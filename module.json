@@ -1,0 +1,76 @@
+{
+  "id": "slow-doors",
+  "title": "Slow Doors",
+  "description": "Doors that block sight, light and movement in step with their opening animation instead of snapping open or shut. Adds barred doors, curtains, louvres, iris, garage, blast, sci-fi, revolving and airlock doors, a view that uncovers gradually behind rising doors, door images that follow the moving pieces, proximity doors, per-door macros, and a compact wall configuration window.",
+  "version": "1.47.42",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "url": "https://github.com/Jarminatorx/slow-doors",
+  "manifest": "https://github.com/Jarminatorx/slow-doors/releases/latest/download/module.json",
+  "download": "https://github.com/Jarminatorx/slow-doors/releases/download/1.47.42/slow-doors.zip",
+  "bugs": "https://github.com/Jarminatorx/slow-doors/issues",
+  "authors": [
+    {
+      "name": "Jarminator",
+      "url": "https://github.com/Jarminatorx"
+    }
+  ],
+  "esmodules": [
+    "slow-doors.js"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "packs": [
+    {
+      "name": "macros",
+      "label": "Slow Doors Macros",
+      "path": "packs/macros",
+      "type": "Macro",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    }
+  ],
+  "relationships": {
+    "recommends": [
+      {
+        "id": "lib-wrapper",
+        "type": "module",
+        "reason": "Needed for the door click lockout while a door is still swinging."
+      },
+      {
+        "id": "wall-height",
+        "type": "module",
+        "reason": "Gives door walls (and their swinging leaves) a top and bottom elevation."
+      },
+      {
+        "id": "penumbra",
+        "type": "module",
+        "reason": "Soft shadows through moving doors: light comes in only where a rising, sinking or iris door is open."
+      },
+      {
+        "id": "perceptive",
+        "type": "module",
+        "reason": "Peek through a closed curtain or louvres (lock peeking): everyone sees the fabric pulled aside or the slats tilt where the peek is."
+      },
+      {
+        "id": "penumbra-wall-murals",
+        "type": "module",
+        "reason": "Glass and picture bars: a door mural draws tinted, frosted or stained glass, the coloured light through it, and the 3D view through bars drawn from a picture."
+      }
+    ]
+  },
+  "flags": {
+    "allowHooking": true
+  },
+  "socket": true
+}

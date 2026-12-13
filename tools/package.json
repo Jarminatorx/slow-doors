@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Builds Slow Doors' macro compendium (packs/macros) from macros/*.js. Kept apart from the module's own package.json.",
+  "scripts": {
+    "build-pack": "node build-pack.mjs"
+  },
+  "devDependencies": {
+    "@foundryvtt/foundryvtt-cli": "^3.0.5"
+  }
+}

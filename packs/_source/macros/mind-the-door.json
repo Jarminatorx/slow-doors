@@ -1,0 +1,23 @@
+{
+  "_id": "eeL3APdYUagHGp3E",
+  "_key": "!macros!eeL3APdYUagHGp3E",
+  "name": "Mind the door",
+  "type": "script",
+  "scope": "global",
+  "img": "icons/svg/hazard.svg",
+  "command": "// Slow Doors macro: Mind the door.\n// Put it in a door's Macros list and tick Closing. If a visible token is\n// standing in the doorway as the door starts to close, a warning goes to chat\n// at once, and when the door shuts a crunch plays for everyone and chat says\n// who got caught (if they are still there). The GM rules on what happens.\n// Run it by hand with a door selected to see who is in its way.\n// Suits heavy doors: Slide, Ascend, Descend, Garage, Sci-fi, Airlock.\nconst REACH = 0.5;    // how close to the door counts as \"in the doorway\", in grid squares\nconst SOUND = \"\";     // a crunch for when it shuts; blank for none\nconst WARN = \"The door is closing!\";\n\nconst api = game.modules.get(\"slow-doors\")?.api;\nif (!api?.doorTiming) return ui.notifications.warn(\"Slow Doors 1.47.0 or later is needed for this macro.\");\nconst doorDoc = (typeof door !== \"undefined\" ? door : null) ?? canvas.walls.controlled[0]?.document;\nif (!doorDoc) return ui.notifications.warn(\"Run this from a door's Closing event, or select a door first.\");\nconst t = (typeof timing !== \"undefined\" && timing) ? timing : api.doorTiming(doorDoc.id, false);\n\n// Distance from a point to the door's line, in pixels.\nconst [ax, ay, bx, by] = doorDoc.c;\nfunction distance({ x, y }) {\n  const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy || 1;\n  const k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2));\n  return Math.hypot(x - (ax + k * dx), y - (ay + k * dy));\n}\n// Only tokens this user can see, so chat never gives a hidden one away.\nconst inTheWay = () => canvas.tokens.placeables.filter(tk => tk.visible && !tk.document.hidden\n  && distance(tk.center) <= REACH * canvas.grid.size + Math.min(tk.w, tk.h) / 2);\n\nconst first = inTheWay();\nif (!first.length) return;\nChatMessage.create({ content: `${WARN} (${first.map(tk => tk.name).join(\", \")})` });\nsetTimeout(() => {\n  const caught = inTheWay().filter(tk => first.includes(tk));\n  if (!caught.length) return;\n  if (SOUND) foundry.audio.AudioHelper.play({ src: SOUND, volume: 0.9, autoplay: true, loop: false }, true);\n  ChatMessage.create({ content: `${caught.map(tk => tk.name).join(\", \")} ${caught.length > 1 ? \"are\" : \"is\"} caught in the closing door.` });\n}, t?.duration ?? 1500);\n",
+  "folder": "OG2OkPXAF2CR1lcp",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "slow-doors": {
+      "file": "mind-the-door.js",
+      "events": [
+        "closing"
+      ],
+      "needs": null
+    }
+  }
+}

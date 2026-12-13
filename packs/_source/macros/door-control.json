@@ -1,0 +1,23 @@
+{
+  "_id": "3BZWw5b3DX0q1Uhl",
+  "_key": "!macros!3BZWw5b3DX0q1Uhl",
+  "name": "Door control",
+  "type": "script",
+  "scope": "global",
+  "img": "icons/svg/door-exit.svg",
+  "command": "// Slow Doors macro: Door control.\n// A tool for other macros and modules: opens, closes, toggles, locks or\n// unlocks doors by Name. Call it from Monk's Active Tile Triggers (Run Macro,\n// arguments: the door name, then the action), from another macro:\n//   game.macros.getName(\"Door control\").execute({ doors: [\"Trap door\"], action: \"open\" })\n// or run it from the hotbar with DOORS and ACTION set (or doors selected).\n// A player's lock or unlock goes to the GM's computer, so a GM must be\n// connected.\n// Suits any door type.\nconst DOORS = [];          // door names, used when nothing is passed in; empty: the selected doors\nconst ACTION = \"toggle\";   // open, close, toggle, lock or unlock\n\nconst api = game.modules.get(\"slow-doors\")?.api;\nif (!api?.setDoorState) return ui.notifications.warn(\"Slow Doors 1.47.17 or later is needed for this macro.\");\n// What was passed in: { doors, action } from execute(), or MATT's arguments.\nconst given = (typeof scope !== \"undefined\" && scope) || {};\nconst margs = (typeof args !== \"undefined\" && Array.isArray(args)) ? args : [];\nconst doorNames = [given.doors ?? margs[0] ?? DOORS].flat().filter(Boolean);\nconst todo = String(given.action ?? margs[1] ?? ACTION).toLowerCase();\n\nconst docs = doorNames.length\n  ? doorNames.map(n => api.findDoor(n) ?? (ui.notifications.warn(`Door control: no door named \"${n}\" on this scene.`), null)).filter(Boolean)\n  : canvas.walls.controlled.filter(w => w.document.door).map(w => w.document);\nif (!docs.length) return ui.notifications.warn(\"Door control: name some doors, or select them first.\");\n\nconst S = CONST.WALL_DOOR_STATES;\nfor (const doc of docs) {\n  const target = { open: \"open\", close: \"closed\", unlock: \"closed\", lock: \"locked\",\n    toggle: doc.ds === S.OPEN ? \"closed\" : \"open\" }[todo];\n  if (!target) return ui.notifications.warn(`Door control: \"${todo}\" isn't an action (open, close, toggle, lock, unlock).`);\n  if (todo === \"toggle\" && doc.ds === S.LOCKED) continue;   // a locked door doesn't toggle\n  if (todo === \"unlock\" && doc.ds !== S.LOCKED) continue;     // unlocking an open door shouldn't shut it\n  await api.setDoorState(doc.id, target);\n}\n",
+  "folder": "QDmCNfFBxYkCow4i",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "slow-doors": {
+      "file": "door-control.js",
+      "events": [
+        "manual"
+      ],
+      "needs": null
+    }
+  }
+}

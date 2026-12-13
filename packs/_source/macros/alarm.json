@@ -1,0 +1,24 @@
+{
+  "_id": "DLNRH4ihfTcEgfCQ",
+  "_key": "!macros!DLNRH4ihfTcEgfCQ",
+  "name": "Alarm",
+  "type": "script",
+  "scope": "global",
+  "img": "icons/svg/hazard.svg",
+  "command": "// Slow Doors macro: Alarm.\n// Put it in a door's Macros list and tick Proximity (a door that opens when\n// someone comes near) or Opening (someone opened it). When the door opens, an\n// alarm sounds for everyone and the GM gets a whisper. With Sequencer, a\n// warning light flashes over the door for everyone.\n// It goes off once per COOLDOWN seconds, however often the door opens.\n// Suits Sci-fi, Airlock and Iris doors (any door works).\nconst SOUND = \"sounds/notify.wav\";   // the alarm; something louder of your own is better\nconst REPEATS = 3;                   // times the sound plays\nconst GAP_MS = 700;\nconst LIGHT = \"jb2a.markers.light.complete.red\";   // a Sequencer database path or file; blank for none\nconst LIGHT_MS = 4000;\nconst COOLDOWN = 20;                 // seconds\nconst TELL_GM = true;\n\nconst api = game.modules.get(\"slow-doors\")?.api;\nif (!api?.rattle) return ui.notifications.warn(\"Slow Doors 1.47.0 or later is needed for this macro.\");\nconst doorDoc = (typeof door !== \"undefined\" ? door : null) ?? canvas.walls.controlled[0]?.document;\nif (!doorDoc) return ui.notifications.warn(\"Run this from a door's Proximity or Opening event, or select a door first.\");\n// Proximity fires on closing too: only an opening sets it off.\nif (typeof event === \"string\" && event === \"proximity\" && doorDoc.ds !== CONST.WALL_DOOR_STATES.OPEN) return;\nconst now = Date.now();\nif (now - (doorDoc._sdAlarmAt ?? 0) < COOLDOWN * 1000) return;\ndoorDoc._sdAlarmAt = now;\n\nconst [ax, ay, bx, by] = doorDoc.c;\nconst middle = { x: (ax + bx) / 2, y: (ay + by) / 2 };\nfor (let i = 0; i < REPEATS; i++) {\n  setTimeout(() => foundry.audio.AudioHelper.play({ src: SOUND, volume: 0.9, autoplay: true, loop: false }, true), i * GAP_MS);\n}\nif (LIGHT && globalThis.Sequence) {\n  if (LIGHT.includes(\"/\") || Sequencer.Database.entryExists(LIGHT)) {\n    new Sequence().effect().file(LIGHT).atLocation(middle).size(2, { gridUnits: true })\n      .duration(LIGHT_MS).fadeIn(200).fadeOut(500).play();\n  } else console.warn(`Alarm: Sequencer has no \"${LIGHT}\" (is JB2A installed?)`);\n}\nif (TELL_GM) {\n  ChatMessage.create({ content: `Alarm: ${api.doorName(doorDoc.id) || \"a door\"} opened.`, whisper: game.users.filter(u => u.isGM).map(u => u.id) });\n}\n",
+  "folder": "iW4bH6KwqOADkpnL",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "slow-doors": {
+      "file": "alarm.js",
+      "events": [
+        "proximity",
+        "opening"
+      ],
+      "needs": "Sequencer and JB2A (optional, for the light)"
+    }
+  }
+}

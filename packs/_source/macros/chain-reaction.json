@@ -1,0 +1,24 @@
+{
+  "_id": "PdDIywwDQC3xehbr",
+  "_key": "!macros!PdDIywwDQC3xehbr",
+  "name": "Chain reaction",
+  "type": "script",
+  "scope": "global",
+  "img": "icons/svg/clockwork.svg",
+  "command": "// Slow Doors macro: Chain reaction.\n// Put it in a door's Macros list and tick Opened and Closed. When this door\n// finishes opening, the doors named in NEXT open one after another; when it\n// finishes closing, they close. Give each door a Name in its Slow Doors\n// section. Doors already where they should be are skipped, so two doors may\n// list each other.\n// Run it by hand with a door selected to send its current state down the chain.\n// Suits any door type (a gate run, a row of blast shutters, a portcullis\n// that follows the drawbridge). A locked door in the chain is opened by the\n// GM's computer, so a GM must be connected; a player can open unlocked ones.\nconst NEXT = [\"Gate 2\", \"Gate 3\"];  // door names, in order\nconst STEP_MS = 600;                // pause before each next door\nconst SAME_WAY = true;              // false: opening this one closes the others, and the other way round\n\nconst api = game.modules.get(\"slow-doors\")?.api;\nif (!api?.setDoorState) return ui.notifications.warn(\"Slow Doors 1.47.17 or later is needed for this macro.\");\nconst doorDoc = (typeof door !== \"undefined\" ? door : null) ?? canvas.walls.controlled[0]?.document;\nif (!doorDoc) return ui.notifications.warn(\"Run this from a door's Opened or Closed event, or select a door first.\");\nconst S = CONST.WALL_DOOR_STATES;\nconst ev = typeof event === \"string\" ? event : (doorDoc.ds === S.OPEN ? \"opened\" : \"closed\");\nif (ev !== \"opened\" && ev !== \"closed\") return;\nconst open = (ev === \"opened\") === SAME_WAY;\nconst ds = open ? S.OPEN : S.CLOSED, state = open ? \"open\" : \"closed\";\n\nconst missing = [];\nfor (const [i, name] of NEXT.entries()) {\n  const next = api.findDoor(name);\n  if (!next) { missing.push(name); continue; }\n  setTimeout(async () => {\n    if (next.ds === ds) return;\n    await api.setDoorState(next.id, state);\n  }, (i + 1) * STEP_MS);\n}\nif (missing.length) ui.notifications.warn(`Chain reaction: no door named ${missing.map(n => `\"${n}\"`).join(\", \")} on this scene.`);\n",
+  "folder": "OG2OkPXAF2CR1lcp",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "slow-doors": {
+      "file": "chain-reaction.js",
+      "events": [
+        "opened",
+        "closed"
+      ],
+      "needs": null
+    }
+  }
+}

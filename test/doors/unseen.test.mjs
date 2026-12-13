@@ -1,0 +1,32 @@
+// 1.34: a moving door nobody here can see (and no light reaches) is skipped.
+import fs from "fs";
+let src = fs.readFileSync(new URL("../../slow-doors.js", import.meta.url), "utf8").replace(/^import .*$/gm, "").replace("installWallConfigUI(", "(()=>{})(");
+let now = 0; globalThis.performance = { now: () => now };
+globalThis.PIXI = { Point: class { constructor(x, y) { this.x = x; this.y = y; } }, UPDATE_PRIORITY: { HIGH: 25 } };
+globalThis.CONST = { EDGE_SENSE_TYPES: { NONE: 0, NORMAL: 20 }, WALL_DOOR_STATES: { CLOSED: 0, OPEN: 1 }, WALL_DOOR_TYPES: { NONE: 0 } };
+globalThis.Hooks = { on() {}, once() {}, callAll() {} };
+globalThis.QUALITY = "high";
+globalThis.game = { settings: { get: (_, k) => (k === "quality" ? globalThis.QUALITY : false), register() {} }, modules: new Map([["slow-doors", {}]]), user: { isGM: true }, i18n: { localize: k => k } };
+globalThis.canvas = { ready: true };
+const getWallBounds = () => ({}), wallBoundsProvider = () => "flag", libWrapperCompat = { register: () => false };
+const wallHeightCompat = globalThis.wallHeightCompat ?? { heightsApply: () => !!globalThis.WALL_HEIGHT_ON, sourceSpan: p => { const o = p?.config?.source?.object ?? p?.origin?.object ?? p?.object; if (!o) return null; const e = o.elevation ?? o.document?.elevation; return { b: o.b ?? e ?? -Infinity, t: o.t ?? e ?? Infinity }; }, blocksSpan: (s, b, t) => s.b >= b && s.t <= t, eyeOf: t => (Number.isFinite(Number(t?.losHeight)) ? Number(t.losHeight) : null) };
+globalThis.perceptiveCompat = { isActive: () => false }; globalThis.penumbraCompat = { isActive: () => false, readsHeightBounds: () => false, wantsLightThrottle: () => false };
+eval(src + "\nglobalThis.SD = { doorUnseen };");
+const { doorUnseen } = SD;
+let fail = 0; const ok = (c, m) => { if (!c) { console.log("FAIL", m); fail++; } };
+const rect = (x, y, w, h) => ({ points: [x, y, x + w, y, x + w, y + h, x, y + h], bounds: { x, y, width: w, height: h },
+  contains: (px, py) => px >= x && px <= x + w && py >= y && py <= y + h });
+const door = type => ({ c: [1000, 1000, 1100, 1000], animation: { type } });
+canvas.visibility = { tokenVision: true };
+canvas.effects = { visionSources: new Map([["t", { active: true, los: rect(0, 0, 500, 500) }]]), lightSources: new Map() };
+ok(doorUnseen(door("swing")), "far from the token's view, no lights: skipped");
+canvas.effects.visionSources.get("t").los = rect(0, 0, 1050, 1050);
+ok(!doorUnseen(door("swing")), "view reaches the swept area: animated");
+canvas.effects.visionSources.get("t").los = rect(0, 0, 500, 500);
+canvas.effects.lightSources.set("l", { active: true, data: { x: 1200, y: 1000, radius: 300 } });
+ok(!doorUnseen(door("swing")), "a light reaches it: animated (its shadow may show in view)");
+canvas.effects.lightSources.clear();
+ok(!doorUnseen(door("garage")), "reveal doors are never skipped");
+canvas.visibility.tokenVision = false; ok(!doorUnseen(door("swing")), "no token vision: animated");
+canvas.visibility.tokenVision = true; canvas.effects.visionSources.clear(); ok(!doorUnseen(door("swing")), "GM with no token: animated");
+console.log(fail ? `${fail} failed` : "all passed"); process.exitCode = fail ? 1 : 0;

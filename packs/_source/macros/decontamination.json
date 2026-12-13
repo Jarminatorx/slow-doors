@@ -1,0 +1,23 @@
+{
+  "_id": "Lzue6JpCnVtkgoYf",
+  "_key": "!macros!Lzue6JpCnVtkgoYf",
+  "name": "Decontamination",
+  "type": "script",
+  "scope": "global",
+  "img": "icons/svg/acid.svg",
+  "command": "// Slow Doors macro: Decontamination.\n// Put it in a door's Macros list and tick Pass-through. A token that walks\n// through the door (a curtain, louvres, an airlock, a revolving door) glows\n// for a few seconds, as if scanned or sprayed. Everyone sees the glow.\n// Needs Token Magic FX. The mover owns their token, so no GM is needed.\n// Suits Curtains (a shower curtain), Airlock and Revolving doors.\nconst COLOR = 0x66ff99;\nconst SECONDS = 3;\nconst FILTER_ID = \"slowDoorsDecon\";\n\nconst api = game.modules.get(\"slow-doors\")?.api;\nif (!api?.rattle) return ui.notifications.warn(\"Slow Doors 1.47.0 or later is needed for this macro.\");\nif (!globalThis.TokenMagic) return ui.notifications.warn(\"Decontamination needs the Token Magic FX module.\");\n// The token that walked through (Pass-through), or the selected token by hand.\nconst tokenObj = ((typeof token !== \"undefined\" && token) ? (token.object ?? token) : null) ?? canvas.tokens.controlled[0];\nif (!tokenObj) return ui.notifications.warn(\"Run this from a door's Pass-through event, or select a token first.\");\n\nawait TokenMagic.addFilters(tokenObj, [{\n  filterType: \"glow\", filterId: FILTER_ID, outerStrength: 4, innerStrength: 0, color: COLOR, quality: 0.5, padding: 10,\n  animated: { outerStrength: { active: true, loopDuration: 800, animType: \"syncCosOscillation\", val1: 1, val2: 5 } }\n}]);\nsetTimeout(() => TokenMagic.deleteFilters(tokenObj, FILTER_ID), SECONDS * 1000);\n",
+  "folder": "yYdbX90mRDq8KC7L",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "slow-doors": {
+      "file": "decontamination.js",
+      "events": [
+        "passThrough"
+      ],
+      "needs": "Token Magic FX"
+    }
+  }
+}
