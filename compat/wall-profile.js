@@ -79,6 +79,9 @@ function isToken(object) {
 export function sourceSpan(poly) {
   const object = sweepObject(poly);
   if (!object || !isActive()) return null;
+  const recorded = call("sweepSpan", poly);
+  if (Number.isFinite(recorded?.b) || Number.isFinite(recorded?.t)) return { b: recorded.b, t: recorded.t };
+  // Wall Profile records a span when the sweep initialises; worked out here for a sweep it hasn't seen.
   if (isToken(object)) {
     const eye = eyeOf(object);
     if (eye === null) return null;

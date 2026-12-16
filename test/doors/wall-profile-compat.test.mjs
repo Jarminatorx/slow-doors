@@ -46,6 +46,13 @@ ok(JSON.stringify(wp.sourceSpan(sweep(token(5.3)))) === JSON.stringify({ b: 5.3,
 ok(JSON.stringify(wp.sourceSpan(sweep(token(15.3, 10), "move"))) === JSON.stringify({ b: 10, t: 15.3 }), "a token's move: its feet to its eye");
 ok(JSON.stringify(wp.sourceSpan(sweep({ document: { elevation: 10, rangeTop: 30 } }))) === JSON.stringify({ b: 10, t: 30 }), "a light: its elevation to its Range top");
 ok(wp.sourceSpan({ origin: {} }) === null, "no object: no span");
+{
+  const poly = sweep({ document: { elevation: 10, rangeTop: 30 } });
+  const sweepSpan = globalThis.game.modules.get("wall-profile").api.sweepSpan;
+  globalThis.game.modules.get("wall-profile").api.sweepSpan = p => (p === poly ? { b: 7, t: 7 } : null);
+  ok(JSON.stringify(wp.sourceSpan(poly)) === JSON.stringify({ b: 7, t: 7 }), "the span Wall Profile recorded for the sweep wins");
+  globalThis.game.modules.get("wall-profile").api.sweepSpan = sweepSpan;
+}
 ok(wp.sourceSpan(sweep(token(undefined))) === null, "a token with no eye: no span");
 const s = { b: 5.3, t: 5.3 };
 ok(wp.blocksSpan(s, 0.5, 57) === true && wp.blocksSpan(s, 0, 0.5) === false, "blocks when the eye is within the band (b >= bottom && t <= top)");
