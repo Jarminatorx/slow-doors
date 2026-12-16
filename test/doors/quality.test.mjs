@@ -1,3 +1,4 @@
+import { installWallProfile } from "./wall-profile.mjs";
 // Door Motion Quality: edge rate per level (pictures always every frame), and light through moving doors.
 import fs from "fs";
 let src = fs.readFileSync(new URL("../../slow-doors.js", import.meta.url), "utf8").replace(/^import .*$/gm, "").replace("installWallConfigUI(", "(()=>{})(");
@@ -8,8 +9,8 @@ globalThis.Hooks = { on() {}, once() {}, callAll() {} };
 globalThis.QUALITY = "high";
 globalThis.game = { settings: { get: (_, k) => (k === "quality" ? globalThis.QUALITY : false), register() {} }, modules: new Map([["slow-doors", {}]]), user: { isGM: true }, i18n: { localize: k => k } };
 globalThis.canvas = { ready: true };
-const getWallBounds = () => ({}), wallBoundsProvider = () => "flag", libWrapperCompat = { register: () => false };
-const wallHeightCompat = globalThis.wallHeightCompat ?? { heightsApply: () => !!globalThis.WALL_HEIGHT_ON, sourceSpan: p => { const o = p?.config?.source?.object ?? p?.origin?.object ?? p?.object; if (!o) return null; const e = o.elevation ?? o.document?.elevation; return { b: o.b ?? e ?? -Infinity, t: o.t ?? e ?? Infinity }; }, blocksSpan: (s, b, t) => s.b >= b && s.t <= t, eyeOf: t => (Number.isFinite(Number(t?.losHeight)) ? Number(t.losHeight) : null) };
+const libWrapperCompat = { register: () => false };
+const wallProfile = await installWallProfile();
 globalThis.perceptiveCompat = { isActive: () => false }; globalThis.penumbraCompat = { isActive: () => false, readsHeightBounds: () => false, wantsLightThrottle: () => false };
 eval(src + "\nglobalThis.SD = { edgesDue, placedEdges, quality, forgetFrameTimes, irisBladeCount, airlockPieceCount, curtainFolds };");
 const { edgesDue, placedEdges, quality, forgetFrameTimes, irisBladeCount, airlockPieceCount, curtainFolds } = SD;

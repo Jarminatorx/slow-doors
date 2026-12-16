@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- **Heights come from Wall Profile.** Slow Doors reads and writes every height through Wall Profile's API (`game.modules.get("wall-profile").api`), asked for each time a feature runs: wall tops and bottoms, a token's eye, a sweep's span, the ground for seeing under, and the token height that ceilings hold. `compat/wall-profile.js`, the one file that talks to it, replaces `wall-bounds.js`, `compat/wall-height.js` and `compat/enhanced-wall-height.js`. Scenes made for Wall Height load with full-height walls.
+- `module.json` recommends `wall-profile` in place of `wall-height`. Without Wall Profile every wall is full height, as before without Wall Height. Walls saved with Slow Doors' own wall height (`flags.slow-doors.wallBounds`) load at full height too.
+- The wall window's height section is now called **Heights**. Wall Top and Wall Bottom save through Wall Profile and hide its own two boxes; without Wall Profile those two rows are dimmed.
+
 ## 1.47.42
 - **Wall Murals can draw Slow Doors' own door types** (Jarminator and the Murals chat, 12-07). `api.doorPieces` now gives each piece its slice of the door picture (`u`, the same slice Slow Doors draws it with) for **Louvres** (each slat), **Curtains** (each fold), **Airlock** (the shell's sections), **Sci-fi** and **Blast** (each fragment, with its own `bottom` / `top` when Height Scatter lifts it), and **Garage** reports one rising panel, as Ascend does. While Murals draws such a door for a token, all its pieces leave that token's sight sweep, as for Swing / Slide. Not yet: Iris (blades hang overhead) and Revolving (each wing shows half the picture), and Sci-fi pieces grown past 100% (they float overhead).
 - **Old setting names no longer read** (Jarminator): the old Close Echo checkbox (`closeEcho`), bar Randomness / Seed standing in for a Blast or Sci-fi door's own (from before 1.26), the Airlock-only Ceiling (`airlockCeiling`, 1.44.0–1.44.2) and Roof Opacity (`roofFade`). A door last saved under one of those now shows the setting's default: Closing Echo 0, Fragments Randomness / Seed 0, Ceiling off, Overhead Opacity 25%.

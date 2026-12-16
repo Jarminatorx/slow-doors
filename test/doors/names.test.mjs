@@ -1,3 +1,4 @@
+import { installWallProfile } from "./wall-profile.mjs";
 // Door names: type + number, numbered per scene and type; automatic names follow type changes.
 import fs from "fs";
 let src = fs.readFileSync(new URL("../../slow-doors.js", import.meta.url), "utf8").replace(/^import .*$/gm, "").replace("installWallConfigUI(", "(()=>{})(");
@@ -17,8 +18,8 @@ const wall = (id, type, flags = {}) => {
     update(d) { this.writes.push(d); for (const [k, v] of Object.entries(d)) { if (k.startsWith("flags.slow-doors.")) this.flags["slow-doors"][k.slice(17)] = v; if (k === "animation.texture") this.animation.texture = v; } } };
   walls.push(w); return w;
 };
-const getWallBounds = () => ({}), wallBoundsProvider = () => "flag", libWrapperCompat = { register: () => false };
-const wallHeightCompat = globalThis.wallHeightCompat ?? { heightsApply: () => !!globalThis.WALL_HEIGHT_ON, sourceSpan: p => { const o = p?.config?.source?.object ?? p?.origin?.object ?? p?.object; if (!o) return null; const e = o.elevation ?? o.document?.elevation; return { b: o.b ?? e ?? -Infinity, t: o.t ?? e ?? Infinity }; }, blocksSpan: (s, b, t) => s.b >= b && s.t <= t, eyeOf: t => (Number.isFinite(Number(t?.losHeight)) ? Number(t.losHeight) : null) };
+const libWrapperCompat = { register: () => false };
+const wallProfile = await installWallProfile();
 globalThis.perceptiveCompat = { isActive: () => false, touches: () => false }; globalThis.penumbraCompat = { isActive: () => false, readsHeightBounds: () => false, wantsLightThrottle: () => false };
 eval(src + "\nglobalThis.SD = { autoDoorName, isAutoDoorName, findDoorByName, api, typeTexture };");
 const { autoDoorName, isAutoDoorName, findDoorByName, api, typeTexture } = SD;

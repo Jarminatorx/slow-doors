@@ -1,3 +1,4 @@
+import { installWallProfile, token } from "./wall-profile.mjs";
 import fs from "fs";
 let src = fs.readFileSync(new URL("../../slow-doors.js", import.meta.url), "utf8").replace(/^import .*$/gm, "").replace("installWallConfigUI(", "(()=>{})(");
 let now = 0; globalThis.performance = { now: () => now };
@@ -23,8 +24,7 @@ globalThis.canvas = { ready: true, edges, get scene() { const p = globalThis.wal
   visibility: { tokenVision: true, testVisibility: p => visiblePoints(p) }, walls: { placeables: [], get: () => null } };
 const wrappers = {};
 globalThis.WALL_BOUNDS = {};
-const getWallBounds = w => globalThis.WALL_BOUNDS[(w?.document ?? w)?.id] ?? { bottom: -Infinity, top: Infinity }, wallBoundsProvider = () => "flag";
-const wallHeightCompat = globalThis.wallHeightCompat ?? { heightsApply: () => !!globalThis.WALL_HEIGHT_ON, sourceSpan: p => { const o = p?.config?.source?.object ?? p?.origin?.object ?? p?.object; if (!o) return null; const e = o.elevation ?? o.document?.elevation; return { b: o.b ?? e ?? -Infinity, t: o.t ?? e ?? Infinity }; }, blocksSpan: (s, b, t) => s.b >= b && s.t <= t, eyeOf: t => (Number.isFinite(Number(t?.losHeight)) ? Number(t.losHeight) : null) };
+const wallProfile = await installWallProfile();
 const libWrapperCompat = { register: (id, target, fn) => { wrappers[target.split(".").pop()] = fn; return true; } };
 globalThis.perceptiveCompat = { isActive: () => false, touches: () => false, peek: () => null }; globalThis.penumbraCompat = { isActive: () => false, readsHeightBounds: () => false, wantsLightThrottle: () => false };
 eval(src + "\nglobalThis.SD = { animateDoorEdges, activeAnimations, placedEdges, iconAnswers };");
@@ -78,14 +78,14 @@ ok((SD.iconAnswers.clear(), wrappers.isVisible).call(ctrl, coreHides) === false,
 canvas.visibility.testVisibility = p => p.y < 0; flags.enabled = false;
 ok((SD.iconAnswers.clear(), wrappers.isVisible).call(ctrl, coreHides) === false, "a door Slow Doors doesn't run: core's answer stands");
 globalThis.WALL_HEIGHT_ON = true;
-ok((SD.iconAnswers.clear(), wrappers.isVisible).call(ctrl, coreHides) === false, "even with Wall Height's heights (plain doors are Enhanced Wall Height's)");
+ok((SD.iconAnswers.clear(), wrappers.isVisible).call(ctrl, coreHides) === false, "even with Wall Profile's heights (plain doors are Wall Profile's)");
 globalThis.WALL_HEIGHT_ON = false;
 // 1.47.3: with heights, the door must be in sight at Door Top past other walls' heights.
 {
   flags.enabled = true; flags.doorTop = 8;
   globalThis.WALL_HEIGHT_ON = true;
   canvas.visibility.testVisibility = () => true;   // the plain map spot is in view (seen over the low wall)
-  canvas.effects = { visionSources: [{ x: 100, y: -400, active: true, object: { losHeight: 20, document: { elevation: 15 } } }] };
+  canvas.effects = { visionSources: [{ x: 100, y: -400, active: true, object: token(20, 15) }] };
   canvas.walls.placeables = [{ document: { id: "low", c: [-200, -200, 400, -200], sight: 20, door: 0 } }];
   globalThis.WALL_BOUNDS.low = { bottom: 0, top: 10 };
   // From (100,-400) at 20 ft to the door (y=0) at 8 ft: at the low wall (halfway) the line is at 14 ft: over it.

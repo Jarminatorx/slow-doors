@@ -1,3 +1,4 @@
+import { installWallProfile } from "./wall-profile.mjs";
 import fs from "fs";
 let src = fs.readFileSync(new URL("../../slow-doors.js", import.meta.url), "utf8")
   .replace(/^import .*$/gm, "")
@@ -22,8 +23,8 @@ globalThis.canvas = { ready: true, edges, get scene() { const p = globalThis.wal
   app: { ticker: { add: f => tickers.add(f), remove: f => tickers.delete(f), addOnce() {} } },
   perception: { update() {}, initialize() {}, applyRenderFlags() {} }, visibility: {}, tokens: { placeables: [] },
   walls: { placeables: [], get: () => null } };
-const getWallBounds = () => ({ bottom: -Infinity, top: Infinity }), wallBoundsProvider = () => "flag", libWrapperCompat = { register: () => false };
-const wallHeightCompat = globalThis.wallHeightCompat ?? { heightsApply: () => !!globalThis.WALL_HEIGHT_ON, sourceSpan: p => { const o = p?.config?.source?.object ?? p?.origin?.object ?? p?.object; if (!o) return null; const e = o.elevation ?? o.document?.elevation; return { b: o.b ?? e ?? -Infinity, t: o.t ?? e ?? Infinity }; }, blocksSpan: (s, b, t) => s.b >= b && s.t <= t, eyeOf: t => (Number.isFinite(Number(t?.losHeight)) ? Number(t.losHeight) : null) };
+const libWrapperCompat = { register: () => false };
+const wallProfile = await installWallProfile();
 globalThis.perceptiveCompat = { isActive: () => false, touches: () => false, peek: () => null }; globalThis.penumbraCompat = { isActive: () => false, readsHeightBounds: () => false, wantsLightThrottle: () => false };
 eval(src + "\nglobalThis.SD = { animateDoorEdges, activeAnimations, doorShapeBase };");
 const { animateDoorEdges, activeAnimations, doorShapeBase } = SD; globalThis.revealAvailable = true;

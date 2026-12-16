@@ -1,3 +1,4 @@
+import { installWallProfile, setEye } from "./wall-profile.mjs";
 import fs from "fs";
 let src = fs.readFileSync(new URL("../../slow-doors.js", import.meta.url), "utf8").replace(/^import .*$/gm, "").replace("installWallConfigUI(", "(()=>{})(");
 let now = 0; globalThis.performance = { now: () => now };
@@ -29,8 +30,7 @@ globalThis.canvas = { ready: true, edges, primary, scene: { levels: [] }, dimens
   app: { ticker: { add: f => tickers.add(f), remove: f => tickers.delete(f), addOnce() {} } },
   perception: { update() {}, initialize() {}, applyRenderFlags() {} }, tokens: { placeables: [], controlled: [] },
   visibility: { tokenVision: true, testVisibility: () => true }, walls: { placeables: [], get: () => null } };
-const getWallBounds = () => ({ bottom: -Infinity, top: Infinity }), wallBoundsProvider = () => "flag";
-const wallHeightCompat = globalThis.wallHeightCompat ?? { heightsApply: () => !!globalThis.WALL_HEIGHT_ON, sourceSpan: p => { const o = p?.config?.source?.object ?? p?.origin?.object ?? p?.object; if (!o) return null; const e = o.elevation ?? o.document?.elevation; return { b: o.b ?? e ?? -Infinity, t: o.t ?? e ?? Infinity }; }, blocksSpan: (s, b, t) => s.b >= b && s.t <= t, eyeOf: t => (Number.isFinite(Number(t?.losHeight)) ? Number(t.losHeight) : null) };
+const wallProfile = await installWallProfile();
 const libWrapperCompat = { register: () => true }; globalThis.perceptiveCompat = { isActive: () => false, touches: () => false, peek: () => null }; const penumbraCompat = { isActive: () => false, readsHeightBounds: () => false, wantsLightThrottle: () => false };
 eval(src + "\nglobalThis.SD = { animateDoorEdges, doorImages, restoreDoorPanels, api, hooks, activeAnimations, fadeOverheadDoors, checkProximityDoors, drawRestImages };");
 hooks.init.forEach(f => f());
@@ -109,12 +109,12 @@ tok.center = { x: 100, y: 20 }; SD.checkProximityDoors({ deltaMS: 300 });
 ok(updates.length === 0, "a GM-hidden token near the door: nothing");
 tok.document.hidden = false; SD.checkProximityDoors({ deltaMS: 300 });
 ok(updates.length === 1 && updates[0].ds === 1, "visible (or player-hidden) token: opens");
-// 1.47.0: Use Elevation (on by default) with Wall Height's heights: 3D reach.
+// 1.47.0: Use Elevation (on by default) with Wall Profile's heights: 3D reach.
 {
   const dims = canvas.dimensions; canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   globalThis.WALL_HEIGHT_ON = true; flags.doorTop = 8;
   const near = (elev, eye) => { updates.length = 0; tok.center = { x: 500, y: 500 }; SD.checkProximityDoors({ deltaMS: 300 });
-    tok.document.elevation = elev; tok.document.object = { losHeight: eye }; tok.center = { x: 100, y: 20 }; SD.checkProximityDoors({ deltaMS: 300 });
+    tok.document.elevation = elev; setEye(tok.document, eye); tok.center = { x: 100, y: 20 }; SD.checkProximityDoors({ deltaMS: 300 });
     return updates.some(u => u.ds === 1); };
   ok(!near(40, 45.3), "a token 40 ft up beside an 8 ft door, Proximity 10 ft: nothing");
   ok(near(0, 5.3), "on the floor: opens");
@@ -122,7 +122,7 @@ ok(updates.length === 1 && updates[0].ds === 1, "visible (or player-hidden) toke
   flags.useElevation = false;
   ok(near(40, 45.3), "Use Elevation off: as before, flat distance");
   delete flags.useElevation; globalThis.WALL_HEIGHT_ON = false;
-  ok(near(40, 45.3), "without Wall Height's heights: flat distance");
+  ok(near(40, 45.3), "without Wall Profile's heights: flat distance");
   delete flags.doorTop; canvas.dimensions = dims; tok.document.elevation = 0;
 }
 delete flags.proximity; canvas.tokens.placeables = []; game.user.isGM = false;

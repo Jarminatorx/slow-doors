@@ -1,3 +1,4 @@
+import { installWallProfile, setEye } from "./wall-profile.mjs";
 import fs from "fs";
 let src = fs.readFileSync(new URL("../../slow-doors.js", import.meta.url), "utf8").replace(/^import .*$/gm, "").replace("installWallConfigUI(", "(()=>{})(");
 let now = 0; globalThis.performance = { now: () => now };
@@ -29,8 +30,7 @@ globalThis.canvas = { ready: true, edges, primary, scene: { levels: [] }, dimens
   app: { ticker: { add: f => tickers.add(f), remove: f => tickers.delete(f), addOnce() {} } },
   perception: { update() {}, initialize() {}, applyRenderFlags() {} }, tokens: { placeables: [], controlled: [] },
   visibility: { tokenVision: true, testVisibility: () => true }, walls: { placeables: [], get: () => null } };
-const getWallBounds = () => ({ bottom: -Infinity, top: Infinity }), wallBoundsProvider = () => "flag";
-const wallHeightCompat = globalThis.wallHeightCompat ?? { heightsApply: () => !!globalThis.WALL_HEIGHT_ON, sourceSpan: p => { const o = p?.config?.source?.object ?? p?.origin?.object ?? p?.object; if (!o) return null; const e = o.elevation ?? o.document?.elevation; return { b: o.b ?? e ?? -Infinity, t: o.t ?? e ?? Infinity }; }, blocksSpan: (s, b, t) => s.b >= b && s.t <= t, eyeOf: t => (Number.isFinite(Number(t?.losHeight)) ? Number(t.losHeight) : null) };
+const wallProfile = await installWallProfile();
 const libWrapperCompat = { register: () => true }; globalThis.perceptiveCompat = { isActive: () => false, touches: () => false, peek: () => null }; const penumbraCompat = { isActive: () => false, readsHeightBounds: () => false, wantsLightThrottle: () => false };
 eval(src + "\nglobalThis.SD = { animateDoorEdges, doorImages, restoreDoorPanels, api, hooks, passSwing, activeAnimations };");
 hooks.init.forEach(f => f());
@@ -76,14 +76,14 @@ ok(synth().length === 0 && !SD.activeAnimations.has("door1"), "settled: nothing 
 // 1.47.0: Use Elevation: a token flying over the doorway doesn't push it.
 {
   globalThis.WALL_HEIGHT_ON = true; flags.doorTop = 8;
-  token.elevation = 40; token.object.losHeight = 45.3;
+  token.elevation = 40; setEye(token, 45.3);
   cross(100); step(50);
   ok(!SD.activeAnimations.has("door1") && real.sight === 20, "flying 40 ft over an 8 ft doorway: no push");
-  token.elevation = 0; token.object.losHeight = 5.3;
+  token.elevation = 0; setEye(token, 5.3);
   cross(100); step(50);
   ok(SD.activeAnimations.has("door1"), "on the floor: pushed");
   await run(3000);
-  globalThis.WALL_HEIGHT_ON = false; delete flags.doorTop; delete token.elevation; delete token.object.losHeight;
+  globalThis.WALL_HEIGHT_ON = false; delete flags.doorTop; delete token.elevation; setEye(token, undefined);
 }
 ok(real.sight === 20 && real.move === 0, "real Edge back: sight blocked, movement still passes");
 ok(doorImages.has("door1") && mesh.renderable === false && doorImages.get("door1").sprites.every(s => Math.abs(s.y) < 1e-6), "settled: our closed door drawn (takeover)");

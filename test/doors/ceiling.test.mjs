@@ -6,7 +6,7 @@ const MODULE_ID = "slow-doors", PIECE_BOUNDS = "slowDoorsPieceBounds", SCIFI = "
 const CEILING_TYPES = [AIRLOCK, REVOLVING], CEILING_GAP_SHARE = 0.02;
 const WAYPOINT_KEYS = ["x", "y", "elevation", "width", "height", "shape", "action", "snapped", "explicit", "checkpoint"];
 const placedEdges = new Map();
-const wallHeightCompat = { tokenHeight: d => (d?.depth ? d.depth * 5 : null) };
+const wallProfile = await import("../../compat/wall-profile.js");
 let FLAGS = {}, TYPE = "scifi", BAND = { top: 10 };
 const slowDoorOn = () => true, doorFlags = () => FLAGS, doorAnimation = () => ({ animType: TYPE }), doorBand = () => BAND;
 const doorRoof = (doc, c, type, band) => ({ polygon: [[0, -100], [200, -100], [200, 0], [0, 0]], top: band.top });

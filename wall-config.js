@@ -23,8 +23,7 @@
 // and re-rendering the sheet on every write makes other modules' injected
 // sections (Tagger) stack up. Other clients still get updateWall.
 
-import * as wallHeight from "./compat/wall-height.js";
-import { getWallBounds, wallBoundsData } from "./wall-bounds.js";
+import * as wallProfile from "./compat/wall-profile.js";
 import { kit } from "./panel.js";
 
 const { escapeAttr, refit, helpIcon } = kit;
@@ -64,7 +63,7 @@ const CSS = `
 .sd-section .sd-macro-empty { grid-column: 1 / -1; margin: 0; opacity: 0.6; font-style: italic; }
 .sd-section .sd-field > .sd-reroll { flex: 0 0 auto; width: auto; height: var(--sd-ctl-h); line-height: calc(var(--sd-ctl-h) - 2px); padding: 0 0.5rem; margin: 0; }
 
-/* Wall Height: door rows only on doors. */
+/* Heights: door rows only on doors. */
 .sd-section .sd-row[data-sd-door][hidden] { display: none; }
 /* Name: one kit row, no frame (it sits in the kit's pinned block). */
 .sd-name-block { padding: 0.15rem 0.6rem 0; border: none; }
@@ -347,7 +346,7 @@ function buildSection(app, wallDoc, deps) {
   };
   // While a slider is dragged (1.47.39; Jarminator: the door only changed on
   // release): its value is saved as it goes, at most one write per
-  // LIVE_WRITE_MS per field, as the Wall Height rows do. The release's change
+  // LIVE_WRITE_MS per field, as the Heights rows do. The release's change
   // event below still saves (and tidies) the final value. The box is read when
   // the write runs, so it holds whatever the kit put there last.
   const liveTimers = new Map(), liveLast = new Map();
@@ -601,16 +600,16 @@ function buildNameBlock(app, wallDoc, deps) {
   return block;
 }
 
-/* ---------- Wall Height (with the doorway's own top and bottom) ---------- */
+/* ---------- Heights (the wall's, and the doorway's own top and bottom) ---------- */
 
 // Wall Top / Wall Bottom (any wall) and, on doors, Door Top / Door Bottom,
 // right under Door Configuration (1.44). All four are the kit's weighted
 // sliders (finer near the low end: halfway = a quarter of the range; the box
 // takes any value) and they save as you drag (at most one write per
 // HEIGHT_WRITE_MS, then one on release), so a looping door follows at once.
-// Wall heights are written through wall-bounds.js (Wall Height's flags when
-// it's active, else Slow Doors' own); Wall Height's own two boxes are hidden
-// and kept out of Update Wall. Door Top and Bottom are kept within the
+// Wall heights are written through Wall Profile's api (compat/wall-profile.js),
+// and its own two boxes are hidden and kept out of Update Wall; without it
+// the wall rows are dimmed and save nothing. Door Top and Bottom are kept within the
 // wall's (Slow Doors reads them that way too: doorBand). Blank = no limit
 // (wall: the slider's end) or Auto (door: its value greyed in the box, the
 // slider resting there). The saved value is each row's hidden named field.
@@ -645,7 +644,7 @@ function buildHeightSection(app, wallDoc, deps) {
   const step = grid >= 5 ? 0.1 : 0.01;
   const tidy = heightSnap(grid);
   const span = WALL_SPAN_SQUARES * grid;
-  const bounds = getWallBounds(wallDoc);
+  const bounds = wallProfile.getWallBounds(wallDoc);
   const f = doorFlags(wallDoc);
   const fin = v => (Number.isFinite(v) ? v : "");
   const fieldName = key => `sd-height-${key}`;
@@ -679,6 +678,7 @@ function buildHeightSection(app, wallDoc, deps) {
       ${row("DoorBottom", "doorBottom", true)}
     </div>`;
   for (const el of fieldset.querySelectorAll("input")) el.setAttribute("form", "sd-detached");
+  for (const key of ["wallTop", "wallBottom"]) fieldset.querySelector(`[data-sd-height-row="${key}"]`)?.classList.toggle("sd-na", !wallProfile.isActive());
   ui.finish(app, fieldset, fieldset);   // wires the weighted rows
   const field = key => fieldset.querySelector(`[name="${fieldName(key)}"]`);
   const handle = key => kit.weightedOf(field(key));
@@ -733,7 +733,7 @@ function buildHeightSection(app, wallDoc, deps) {
     const data = {};
     if (keys.some(k => k.startsWith("wall"))) {
       const w = wallNow();
-      Object.assign(data, wallBoundsData(Math.min(w.bottom, w.top), Math.max(w.bottom, w.top)));
+      Object.assign(data, wallProfile.wallBoundsData(Math.min(w.bottom, w.top), Math.max(w.bottom, w.top)));
     }
     for (const key of keys.filter(k => k.startsWith("door"))) {
       const v = num(key);
@@ -741,6 +741,7 @@ function buildHeightSection(app, wallDoc, deps) {
       const old = doorFlags(wallDoc).doorHeight;
       if (old !== null && old !== undefined) data[`flags.${MODULE_ID}.doorHeight`] = null; // the old single height retires
     }
+    if (!Object.keys(data).length) return;
     try { await wallDoc.update(data, { render: false }); }
     catch (err) { console.warn("slow-doors | height update failed:", err); }
   };
@@ -779,10 +780,10 @@ function buildHeightSection(app, wallDoc, deps) {
   return fieldset;
 }
 
-// Wall Height's own section (its two plain boxes): hidden, and its boxes left
+// Wall Profile's own section (its two plain boxes): hidden, and its boxes left
 // out of Update Wall, so it never puts back a height the sliders replaced.
-function retireWallHeightSection(root, ours) {
-  const theirs = wallHeight.configSection(root);
+function retireWallProfileSection(root, ours) {
+  const theirs = wallProfile.configSection(root);
   if (!theirs || theirs === ours || theirs.contains(ours)) return;
   theirs.hidden = true;
   theirs.style.display = "none";
@@ -817,7 +818,7 @@ function findCoreFieldset(root, selectors, titleTest, nameTest) {
 const PIN_TOP = ".sd-pin-top";   // the kit's compact.pinTop block (prefix sd)
 
 // A redraw that keeps the form (a normal document update while the window is
-// open, e.g. Enhanced Wall Height's Live Wall Points) renders new Wall
+// open, e.g. Wall Profile's Live Wall Points) renders new Wall
 // Coordinates, Levels and Name, but the pinned block still holds the last
 // render's copies, and pinTop would keep them. Drop every pinned element that
 // now has a fresh copy outside the block: the Name block by its class, others
@@ -947,8 +948,8 @@ function watchLiveChanges(app, root) {
 
 // Runs after every render hook, so sections other modules inject are in place.
 //   [pinned: Name, Wall Coordinates, Levels], ..., Door Configuration,
-//   Wall Height, Door Animation, Slow Doors, (the rest)
-// Wall Height (ours, 1.44) right under Door Configuration, Door Animation
+//   Heights, Door Animation, Slow Doors, (the rest)
+// Heights (ours, 1.44) right under Door Configuration, Door Animation
 // under that (Foundry draws it further down), Slow Doors under that.
 function doorSections(root, section) {
   const doorFieldset = root.querySelector('select[name="door"]')?.closest("fieldset");
@@ -957,15 +958,15 @@ function doorSections(root, section) {
   return { doorFieldset, animationFieldset };
 }
 
-// Wall Height under Door Configuration, Door Animation under that, Slow
+// Heights under Door Configuration, Door Animation under that, Slow
 // Doors under that. Only moves what is out of place, so calling it again
 // changes nothing.
 function placeDoorSections(root, section) {
   const { doorFieldset, animationFieldset } = doorSections(root, section);
   if (!doorFieldset) return;
-  // Ours, or (no GM controls) Wall Height's own section.
+  // Ours, or (no GM controls) Wall Profile's own section.
   const own = root.querySelector("fieldset.sd-height");
-  const theirs = own ? null : wallHeight.configSection(root);
+  const theirs = own ? null : wallProfile.configSection(root);
   const height = own ?? (theirs && theirs !== doorFieldset && !theirs.contains(doorFieldset) && !doorFieldset.contains(theirs) ? theirs : null);
   let after = doorFieldset;
   for (const el of [height, animationFieldset, section?.isConnected ? section : null]) {
@@ -1206,7 +1207,7 @@ export function installWallConfigUI(deps) {
       const doorGroup = select?.closest(".form-group");
       if (doorGroup) {
         root.querySelectorAll(".slow-doors-config-fieldset, .sd-name-block, fieldset.sd-height").forEach(el => el.remove());
-        // Name (any wall) and Wall Height (any wall; door top and bottom on doors).
+        // Name (any wall) and Heights (any wall; door top and bottom on doors).
         nameBlock = buildNameBlock(app, app.document, deps);
         heightSection = buildHeightSection(app, app.document, deps);
         const doorFs = select.closest("fieldset");
@@ -1238,7 +1239,7 @@ export function installWallConfigUI(deps) {
     queueMicrotask(() => {
       pruneStalePin(root);
       kit.compact.removeDuplicateSections(root);
-      if (heightSection) retireWallHeightSection(root, heightSection);
+      if (heightSection) retireWallProfileSection(root, heightSection);
       arrangeSections(root, section);
       // Name first in the form (pinned with Coordinates and Levels in the compact layout).
       if (nameBlock && !compact) {

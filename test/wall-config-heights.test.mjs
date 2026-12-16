@@ -1,5 +1,5 @@
 // Wall window (1.44): Name for any wall, pinned at the top with Wall Coordinates
-// and Levels; Wall Height right under Door Configuration with weighted sliders
+// and Levels; Heights right under Door Configuration with weighted sliders
 // (Wall Top / Bottom, Door Top / Bottom) that save as you drag.
 // Needs jsdom (npm i -D jsdom). Run from the module folder: node test/wall-config-heights.test.mjs
 import { JSDOM } from "jsdom";
@@ -16,9 +16,13 @@ const lookup = k => { const v = k.split(".").reduce((o, p) => o?.[p], lang); if 
 const hooks = {};
 globalThis.Hooks = { once: (n, f) => (hooks[n] = f), on: (n, f) => (hooks[n] = f) };
 const settings = { liveWallConfig: true, compactWallConfig: true };
+const bounds = { top: 12, bottom: 0 };
 globalThis.game = {
   user: { isGM: true },
-  modules: new Map([["wall-height", { active: true }]]),
+  modules: new Map([["wall-profile", { active: true, api: {
+    getWallBounds: () => ({ ...bounds }),
+    wallBoundsUpdate: (bottom, top) => ({ "flags.wall-profile.bottom": Number.isFinite(bottom) ? bottom : null, "flags.wall-profile.top": Number.isFinite(top) ? top : null })
+  } }]]),
   i18n: { localize: lookup, format: (k, d) => lookup(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) },
   settings: { register() {}, get: (m, k) => settings[k] }
 };
@@ -33,11 +37,11 @@ const fire = (el, type = "change") => el.dispatchEvent(new Event(type, { bubbles
 const writes = [];
 const flags = { enabled: true, lockout: false, name: null, doorTop: null, doorBottom: null, doorHeight: 9, bars: 0, barRatio: 0.5 };
 const wallDoc = { id: "w1", door: 1, ds: 0, animation: { type: "scifi", duration: 500 }, parent: { grid: { units: "ft", distance: 5 } },
-  flags: { "wall-height": { top: 12, bottom: 0 } },
+  flags: {},
   update: async (d, o) => { writes.push([d, o]); } };
 // The real doorBand rule, enough of it: clamp to the wall, Auto = floor .. floor + 8.
 const doorBand = (doc, over = {}) => {
-  const wb = over.wallBottom ?? doc.flags["wall-height"].bottom ?? -Infinity, wt = over.wallTop ?? doc.flags["wall-height"].top ?? Infinity;
+  const wb = over.wallBottom ?? bounds.bottom, wt = over.wallTop ?? bounds.top;
   const lo = Number.isFinite(wb) ? wb : -Infinity, floor = Number.isFinite(wb) ? wb : 0;
   const c = (v, a, b) => Math.min(Math.max(v, a), b);
   const bottom = c(over.doorBottom ?? flags.doorBottom ?? floor, lo, wt);
@@ -62,9 +66,9 @@ const page = door => `<header class="window-header"><h1 class="window-title">Wal
   <fieldset><legend>Door Configuration</legend>
     <div class="form-group"><label>Door</label><select name="door"><option value="0" ${door ? "" : "selected"}>None</option><option value="1" ${door ? "selected" : ""}>Door</option></select></div>
   </fieldset>
-  <fieldset><legend>Wall Height</legend>
-    <div class="form-group"><label>Top</label><input name="flags.wall-height.top" type="number" value="12"></div>
-    <div class="form-group"><label>Bottom</label><input name="flags.wall-height.bottom" type="number" value="0"></div>
+  <fieldset><legend>Heights</legend>
+    <div class="form-group"><label>Wall top</label><input name="flags.wall-profile.top" type="number" value="12"></div>
+    <div class="form-group"><label>Wall bottom</label><input name="flags.wall-profile.bottom" type="number" value="0"></div>
   </fieldset>
   <fieldset><legend>Door Animation</legend>
     <div class="form-group"><label>Type</label><select name="animation.type"><option value="scifi" selected>s</option></select></div>
@@ -90,7 +94,7 @@ assert.deepEqual(pinnedParts, ["Name", "Wall Coordinates", "Levels"], `pinned in
 assert.ok(pinned.querySelector('[name="c.0"]') && pinned.querySelector('[name="levels"]'), "Foundry's own fields stay (still in the form)");
 
 // 1.47.14: a redraw that keeps the form (a document update while the window is
-// open; EWH's Live Wall Points): the pinned block still holds the last render's
+// open; Wall Profile's Live Wall Points): the pinned block still holds the last render's
 // Coordinates / Levels; the fresh ones are pinned, the stale ones dropped.
 {
   const tmp = document.createElement("div"); tmp.innerHTML = page(true).replace('name="c.0" value="0"', 'name="c.0" value="77"');
@@ -106,14 +110,14 @@ assert.ok(pinned.querySelector('[name="c.0"]') && pinned.querySelector('[name="l
   assert.equal(form.querySelectorAll(".sd-name-block").length, 1, "redraw: one Name block");
 }
 
-// Order below: Door Configuration, Wall Height (ours), Door Animation, Slow Doors.
+// Order below: Door Configuration, Heights (ours), Door Animation, Slow Doors.
 const order = [...form.children].filter(el => el.tagName === "FIELDSET")
   .map(f => f.classList.contains("slow-doors-config-fieldset") ? "Slow Doors" : f.classList.contains("sd-height") ? "Ours" : f.querySelector("legend")?.textContent.trim());
 const iDoor = order.indexOf("Door Configuration");
 assert.deepEqual(order.slice(iDoor, iDoor + 4), ["Door Configuration", "Ours", "Door Animation", "Slow Doors"], order.join(" | "));
-// Wall Height's own section: hidden, its boxes kept out of Update Wall.
-const theirs = app.querySelector('input[name="flags.wall-height.top"]').closest("fieldset");
-assert.ok(theirs.hidden && [...theirs.querySelectorAll("input")].every(i => i.disabled), "Wall Height's own boxes retired");
+// Wall Profile's own section: hidden, its boxes kept out of Update Wall.
+const theirs = app.querySelector('input[name="flags.wall-profile.top"]').closest("fieldset");
+assert.ok(theirs.hidden && [...theirs.querySelectorAll("input")].every(i => i.disabled), "Wall Profile's own boxes retired");
 assert.equal(app.querySelectorAll(".slow-doors-config-fieldset [name=\"flags.slow-doors.name\"]").length, 0, "Name no longer in the Slow Doors section");
 
 // Heights shown.
@@ -128,6 +132,7 @@ assert.equal(field("doorTop").value, ""); assert.equal(box("doorTop").placeholde
 assert.ok(Math.abs(Number(slider("doorTop").value) - kit.weightedOf(field("doorTop")).position(8)) < 1e-9, "and the slider rests there");
 assert.equal(box("doorBottom").placeholder, "0", "door bottom Auto: the wall's bottom");
 assert.ok([...H.querySelectorAll("[data-sd-door]")].every(r => !r.hidden && !r.classList.contains("sd-na")), "door rows on a Slow Doors door");
+assert.ok(!row("wallTop").classList.contains("sd-na") && !row("wallBottom").classList.contains("sd-na"), "wall rows live with Wall Profile");
 assert.ok(!H.querySelector(".sd-slider"), "not the kit's linear sliders");
 
 // Weighted (the kit's): Wall Top's slider reaches 200 ft before ∞, with 20 ft at halfway.
@@ -151,17 +156,17 @@ slider("wallTop").value = "0.31"; fire(slider("wallTop"), "input");
 slider("wallTop").value = "0.32"; fire(slider("wallTop"), "input");
 await tick(5);
 assert.equal(writes.length, 1, "one save for a quick drag");
-assert.deepEqual(Object.keys(writes[0][0]).sort(), ["flags.wall-height.bottom", "flags.wall-height.top"], "saved through Wall Height");
+assert.deepEqual(Object.keys(writes[0][0]).sort(), ["flags.wall-profile.bottom", "flags.wall-profile.top"], "saved through Wall Profile's api");
 assert.equal(writes[0][1].render, false);
 fire(slider("wallTop")); await tick();
-assert.equal(writes.at(-1)[0]["flags.wall-height.top"], Number(field("wallTop").value), "release saves the final value");
+assert.equal(writes.at(-1)[0]["flags.wall-profile.top"], Number(field("wallTop").value), "release saves the final value");
 // Door Top follows the lower wall: Auto shows within it.
 assert.ok(Number(box("doorTop").placeholder) <= Number(field("wallTop").value) + 1e-9, `door top Auto within the wall (${box("doorTop").placeholder} <= ${field("wallTop").value})`);
 // Far right end = no limit.
 writes.length = 0;
 slider("wallTop").value = "1"; fire(slider("wallTop"), "input"); fire(slider("wallTop")); await tick();
 assert.equal(field("wallTop").value, ""); assert.equal(box("wallTop").value, "∞", "far end shows ∞");
-assert.equal(writes.at(-1)[0]["flags.wall-height.top"], null, "far end: no limit (null)");
+assert.equal(writes.at(-1)[0]["flags.wall-profile.top"], null, "far end: no limit (null)");
 box("wallTop").value = "10"; fire(box("wallTop")); await tick();
 assert.equal(field("wallTop").value, "10", "typed in the box");
 writes.length = 0;
@@ -207,7 +212,7 @@ menu = await menuOn(barsBox.closest(".sd-row"));
 assert.ok(button(menu, "Copy value"), "a field's menu");
 document.querySelectorAll(".sd-field-menu").forEach(m => m.remove());
 
-// A plain wall: Name and Wall Height, no door rows, no Slow Doors section shown.
+// A plain wall: Name and Heights, no door rows, no Slow Doors section shown.
 writes.length = 0;
 wallDoc.door = 0; flags.enabled = false;
 app.innerHTML = page(false);
