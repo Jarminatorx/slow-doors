@@ -1,8 +1,19 @@
 {
+  "name": "slow-doors",
+  "private": true,
+  "type": "module",
+  "description": "Slow Doors (Foundry VTT module): the panel kit, and test dependencies",
+  "scripts": {
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
   "dependencies": {
     "panel-kit": "github:rune-goblin/panel-kit#1.10.2"
   },
   "devDependencies": {
-    "jsdom": "^29.1.1"
+    "@playwright/test": "^1.66.1",
+    "foundry-test": "github:rune-goblin/foundry-test#0.1.0",
+    "jsdom": "^29.1.1",
+    "vitest": "^4.1.12"
   }
 }
