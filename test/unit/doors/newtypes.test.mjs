@@ -1,0 +1,38 @@
+import fs from "fs";
+globalThis.AIRLOCK = "airlock"; globalThis.MIN_AIRLOCK_ARC = 10; globalThis.MAX_AIRLOCK_ARC = 180; globalThis.DEFAULT_AIRLOCK_ARC = 90;
+globalThis.doorFrame = globalThis.doorFrame ?? (() => ({ roof: null }));
+globalThis.doorLintels = globalThis.doorLintels ?? (() => []);
+const src = fs.readFileSync(new URL("../../../slow-doors.js", import.meta.url), "utf8");
+globalThis.LIGHT_TAG = "slowDoorsLight"; globalThis.doorLightsWanted = () => false; globalThis.doorLightBlockers = () => []; globalThis.mirrorPieces = () => [];
+const grab = name => { const i = src.indexOf(`\nfunction ${name}(`) + 1; return src.slice(i, src.indexOf("\n}\n", i) + 2); };
+const line = n => src.split("\n").find(l => l.startsWith(`const ${n} `)).replace(/^const (\w+) =/, "globalThis.$1 =");
+globalThis.REVOLVING = "revolving"; globalThis.MIN_WINGS = 3; globalThis.MAX_WINGS = 6; globalThis.DEFAULT_WINGS = 4;
+globalThis.REVEAL_MAX_LEAN_IN = 1.2; globalThis.REVEAL_WALL_SNAP_PX = 3; globalThis.REVEAL_WALL_MARGIN = 0.03; globalThis.revealLimitCache = new Map();
+eval(["MIN_REVEAL_PX","REVEAL_ARC_STEPS","IRIS_CIRCLE_POWER","LOUVRE_SLAT_PX","GARAGE_REVEAL_POWER","GARAGE_PASSABLE_AT","MAX_BARS","CURTAINS","IRIS","LOUVRES","GARAGE","LOUVRE_OPEN_THICKNESS","BLAST","SCIFI","REVEAL_FUNNEL","REVEAL_END_FROM","REVEAL_END_ANGLE","GARAGE_REACH_FT","GARAGE_PANELS","GARAGE_STRIP_FADE","IRIS_BLADE_PX","IRIS_RING","IRIS_BLADE_OVERLAP","IRIS_BLADE_TILT","IRIS_BLADE_THICKEN"].map(line).join("\n"));
+globalThis.revealAvailable = true; let bars = 0;
+globalThis.doorFlags = () => ({ bars }); globalThis.revealRadiusPx = () => 300; globalThis.doorLeaves = () => []; globalThis.curtainFolds = () => [];
+globalThis.canvas = { dimensions: { size: 100, distance: 5 } };
+eval(["revealSlope","clipAtWall","revealLimits","openSide","garagePanels","irisBlades","irisBladeCount","segmentLength","louvreSlatCount","louvreSlats","irisAperture","revealIris","revealOpening","revealEndBlend","revealFlat","isRevealDoor","doorPanelShape","framedShape","doorShapeBase"].map(grab).join("\n") + "\nglobalThis.T={louvreSlats,louvreSlatCount,doorPanelShape};");
+const { louvreSlats, louvreSlatCount, doorPanelShape } = T;
+let fail = 0; const ok = (c, m) => { if (!c) { console.log("FAIL", m); fail++; } };
+const c = [0, 0, 200, 0], len = s => Math.hypot(s[2]-s[0], s[3]-s[1]);
+const angleOf = s => Math.round(Math.atan2(s[3]-s[1], s[2]-s[0]) * 180 / Math.PI);
+// --- louvres
+ok(louvreSlatCount({}, c) === 10, "10 slats by default on 200px"); bars = 6; ok(louvreSlatCount({}, c) === 6, "Bars sets slat count"); bars = 0;
+ok(louvreSlats(c, 0, 10, false, false).every(s => Math.abs(s[1]) < 1e-9 && Math.abs(s[3]) < 1e-9 && Math.abs(len(s) - 20) < 1e-9), "closed: flush along the doorway");
+ok(louvreSlats(c, 1, 10, false, false).every(s => Math.abs(angleOf(s)) === 90 && Math.abs(len(s) - 20) < 1e-9), "open: edge-on, full length");
+ok(louvreSlats(c, 0.5, 10, false, false).every(s => angleOf(s) === 45), "half open: 45 degrees");
+ok(louvreSlats(c, 0.5, 10, true, false).every(s => angleOf(s) === -45), "reversed turns the other way");
+const dbl = louvreSlats(c, 0.5, 10, false, true).map(angleOf);
+ok(dbl.slice(0, 5).every(a => a === 45) && dbl.slice(5).every(a => a === -45), "double: halves mirror each other");
+const lv = doorPanelShape({}, c, 1, 1, { animType: "louvres", direction: 1 }, []);
+ok(lv.leaves.length === 0 && lv.slats.length === 10, "louvres: slats only, nothing blocks movement");
+// --- garage
+const g = o => doorPanelShape({}, c, o, 1, { animType: "garage" }, []);
+const R = sh => sh.reveal ? Math.max(...sh.reveal.map(e => Math.max(Math.abs(e.segment[1]), Math.abs(e.segment[3])))) : 0;
+const rows = [0.1, 0.25, 0.5, 0.69, 0.71, 0.9].map(o => `${o}: view ${R(g(o)).toFixed(0)}px, ${g(o).leaves.length ? "blocked" : "passable"}`);
+console.log("garage:", rows.join(" | "));
+ok(g(0.69).leaves.length === 1 && g(0.71).leaves.length === 0, "tokens can duck under from 70%");
+ok(R(g(0.25)) < R(g(0.5)) / 3, "view starts slow and accelerates");
+ok(g(0).leaves.length === 1 && !g(0).leaves[0].moveOnly && g(1).leaves.length === 0, "closed solid, open nothing");
+console.log(fail ? `${fail} failed` : "all passed"); process.exitCode = fail ? 1 : 0;

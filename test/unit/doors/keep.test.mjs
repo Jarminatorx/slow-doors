@@ -1,0 +1,45 @@
+import fs from "fs";
+const src = fs.readFileSync(new URL("../../../slow-doors.js", import.meta.url), "utf8");
+const grab = name => { const i = src.indexOf(`\nfunction ${name}(`) + 1; if (i < 1) throw name; return src.slice(i, src.indexOf("\n}\n", i) + 2); };
+globalThis.MODULE_ID = "slow-doors"; globalThis.IMAGE_CHECK_FRAMES = 10; globalThis.imageCheckFrame = 0;
+let calls = [];
+globalThis.doorImages = new Map(); globalThis.activeAnimations = new Map(); globalThis.forcedGraphic = new Map(); globalThis.placedEdges = new Map();
+globalThis.wantsDoorImages = d => d.wants;
+globalThis.drawRestImages = d => { calls.push("draw:" + d.id); const m = doorMeshesOf(d); doorImages.set(d.id, { container: {}, meshes: m, base: m[0].texture.baseTexture, coordsKey: d.c.join() }); m.forEach(x => x.renderable = false); };
+globalThis.removeDoorImages = id => { calls.push("remove:" + id); doorImages.delete(id); };
+globalThis.deleteDoorEdgesOnly = id => calls.push("edges:" + id); globalThis.forgetFrameTimes = () => {};
+globalThis.doorMeshesOf = d => d.meshes;
+eval(["isWallPreview", "keepDoorImagesCurrent", "forgetDoor", "syncRestImages"].map(grab).join("\n")
+  + "\nglobalThis.T={keepDoorImagesCurrent,forgetDoor,syncRestImages};");
+
+const { keepDoorImagesCurrent, syncRestImages } = T;
+let fail = 0; const ok = (c, m) => { if (!c) { console.log("FAIL", m); fail++; } };
+const base = { valid: true };
+const mk = (id, extra = {}) => { const doc = { id, door: 1, c: [0, 0, 100, 0], wants: true, meshes: [{ renderable: true, texture: { baseTexture: base } }], ...extra }; const wall = { document: doc }; doc.parent = { walls: { has: x => walls.has(x) } }; return wall; };
+const walls = new Map();
+const A = mk("A"), B = mk("B", { wants: false });
+walls.set("A", A); walls.set("B", B);
+globalThis.canvas = { ready: true, scene: { walls: walls }, walls: { get: id => walls.get(id), get doors() { return [...walls.values()]; } } };
+const run = () => { calls = []; for (let i = 0; i < 10; i++) keepDoorImagesCurrent(); return calls; };
+ok(run().join() === "draw:A", "draws a door missing its images, leaves others");
+ok(run().length === 0, "then nothing to do");
+A.document.c = [0, 0, 120, 30];
+ok(run().join() === "draw:A", "moved points (Monk's): redrawn");
+A.document.meshes = [{ renderable: true, texture: { baseTexture: base } }];
+ok(run().join() === "draw:A", "Foundry replaced its image (settings change): redrawn");
+A.document.meshes[0].renderable = true;
+ok(run().join() === "draw:A", "Foundry's image showing again: hidden");
+A.document.meshes = [{ renderable: true, texture: { baseTexture: { valid: false } } }];
+ok(run().length === 0, "waits for a loading texture");
+A.document.meshes[0].texture.baseTexture = base;
+ok(run().join() === "draw:A", "then draws");
+activeAnimations.set("A", {}); A.document.c = [1, 1, 2, 2];
+ok(run().length === 0, "leaves moving doors alone"); activeAnimations.clear(); run();
+A.document.wants = false;
+ok(run().join() === "remove:A", "removes images the door no longer wants"); A.document.wants = true; run();
+walls.delete("A");
+ok(run().join() === "remove:A,edges:A", `deleted wall: images and edges gone (${calls})`);
+// preview copies never touch ours
+const P = mk("C"); P.isPreview = true; calls = []; syncRestImages(P);
+ok(calls.length === 0, "preview ignored");
+console.log(fail ? `${fail} failed` : "all passed"); process.exitCode = fail ? 1 : 0;

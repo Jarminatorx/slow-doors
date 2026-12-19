@@ -1,0 +1,27 @@
+import fs from "fs";
+const src = fs.readFileSync(new URL("../../../slow-doors.js", import.meta.url), "utf8");
+const grab = name => { const i = src.indexOf(`\nfunction ${name}(`) + 1; return src.slice(i, src.indexOf("\n}\n", i) + 2); };
+let now = 0; const calls = [];
+globalThis.performance = { now: () => now };
+const penumbra = { active: true, api: {} };
+globalThis.game = { modules: { get: id => (id === "penumbra" ? penumbra : null) } };
+globalThis.penumbraCompat = await import(new URL("../../../compat/penumbra.js", import.meta.url));
+globalThis.canvas = { perception: { update: f => calls.push(f) } };
+globalThis.LIGHT_FRAME_MS = 80; globalThis.lastLightFrame = 0;
+globalThis.quality = () => ({ lightMs: 0 }); // High
+eval(grab("movingDoorRefresh") + "\nglobalThis.m = movingDoorRefresh;");
+let fail = 0; const ok = (c, msg) => { if (!c) { console.log("FAIL", msg); fail++; } };
+const second = () => { calls.length = 0; for (let i = 0; i < 60; i++) { m(); now += 16.7; } return calls.filter(c => c.initializeLightSources).length; };
+now = 1000;
+let lit = second();
+ok(calls.every(c => c.initializeVision) && lit >= 11 && lit <= 14, `older Penumbra (no flag): lights ${lit}/60, vision every frame`);
+penumbra.api.handlesMovingEdges = true;
+ok(second() === 60, "Penumbra 0.11 (flag set later, read live): every frame");
+penumbra.api.handlesMovingEdges = false;
+ok(second() < 15, "flag false: capped again");
+penumbra.active = false;
+ok(second() === 60, "no Penumbra: every frame");
+ok(penumbraCompat.readsHeightBounds() === false, "nothing reads heightBounds without Penumbra");
+penumbra.active = true; penumbra.api.handlesMovingEdges = true;
+ok(penumbraCompat.readsHeightBounds() === true, "Penumbra reads heightBounds, whatever its version");
+console.log(fail ? `${fail} failed` : "all passed"); process.exitCode = fail ? 1 : 0;

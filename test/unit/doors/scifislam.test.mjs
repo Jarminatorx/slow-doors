@@ -1,0 +1,11 @@
+import fs from "fs";
+const src = fs.readFileSync(new URL("../../../slow-doors.js", import.meta.url), "utf8");
+const grab = name => { const i = src.indexOf(`\nfunction ${name}(`) + 1; return src.slice(i, src.indexOf("\n}\n", i) + 2); };
+eval(grab("fragmentPieces") + "\nglobalThis.fp = fragmentPieces;");
+let fail = 0; const ok = (c, m) => { if (!c) { console.log("FAIL", m); fail++; } };
+const seeds = [{ delay: 0 }, { delay: 1 }], targets = seeds.map(() => ({ home: [0, 0], frag: 10, doorAngle: 0, to: [100, 0], endAngle: 0 }));
+const x = (e, slam, d = 0.3) => fp(seeds, targets, e, false, d, slam).map(p => (p.segment[0] + p.segment[2]) / 2);
+const n = x(0.05, false), sl = x(0.05, true, 0);
+ok(sl[0] === sl[1], "slam: pieces together");
+ok(sl[0] > 9 && n[0] < 1, `slam: still moving fast just before home (${sl[0].toFixed(1)} vs eased ${n[0].toFixed(1)})`);
+console.log(fail ? `${fail} failed` : "all passed"); process.exitCode = fail ? 1 : 0;
