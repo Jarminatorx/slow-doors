@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- e2e runs on foundry-test 0.2.0, which can log in to Foundry 14, against the shared world `foundry-test` (`npx foundry-test create-world`).
+- e2e runs on foundry-test 0.2.1, which can log in to Foundry 14, against the shared world `foundry-test` (`npx foundry-test create-world`).
 - Tests sit in `test/unit` and `test/e2e`. `npm test` runs the unit tests under vitest (`node test/run-all.mjs` is gone); `npm run test:e2e` runs a smoke test against a real Foundry through `foundry-test`. Run `npm install` after pulling.
 - `node tools/release.mjs` builds the release zip from an allowlist and fails if `test/`, `package.json`, `package-lock.json` or any `node_modules` entry but `panel-kit` gets in.
 - The panel kit is the `panel-kit` npm package (`github:rune-goblin/panel-kit`, pinned in `package.json`), loaded from `node_modules/panel-kit/`; the `kit/` folder is gone. Run `npm install` after pulling. The release zip carries `node_modules/panel-kit/` and still leaves out the rest of `node_modules`.
