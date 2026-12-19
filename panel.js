@@ -1,12 +1,12 @@
 /**
- * Slow Doors' panel kit instance (kit/kit.js: vendored, shared with Penumbra
- * and Heightmaps). Prefix "sd": every class, stored key and style sheet is
+ * Slow Doors' panel kit instance (the panel-kit npm package, shared with
+ * Penumbra). Prefix "sd": every class, stored key and style sheet is
  * Slow Doors' own, whatever kit version another module carries.
  *
  * The store key is the wall panel's old one, so remembered open / closed
  * sections carry over.
  */
-import { createKit } from "./kit/kit.js";
+import { createKit } from "./node_modules/panel-kit/kit.js";
 
 export const kit = createKit({
   prefix: "sd",

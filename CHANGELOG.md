@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+- The panel kit is the `panel-kit` npm package (`github:rune-goblin/panel-kit`, pinned in `package.json`), loaded from `node_modules/panel-kit/`; the `kit/` folder is gone. Run `npm install` after pulling. The release zip carries `node_modules/panel-kit/` and still leaves out the rest of `node_modules`.
 - **Heights come from Wall Profile.** Slow Doors reads and writes every height through Wall Profile's API (`game.modules.get("wall-profile").api`), asked for each time a feature runs: wall tops and bottoms, a token's eye, a sweep's span, the ground for seeing under, and the token height that ceilings hold. `compat/wall-profile.js`, the one file that talks to it, replaces `wall-bounds.js`, `compat/wall-height.js` and `compat/enhanced-wall-height.js`. Scenes made for Wall Height load with full-height walls.
 - `module.json` recommends `wall-profile` in place of `wall-height`. Without Wall Profile every wall is full height, as before without Wall Height. Walls saved with Slow Doors' own wall height (`flags.slow-doors.wallBounds`) load at full height too.
 - The wall window's height section is now called **Heights**. Wall Top and Wall Bottom save through Wall Profile and hide its own two boxes; without Wall Profile those two rows are dimmed.

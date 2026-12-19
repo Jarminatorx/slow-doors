@@ -1,13 +1,13 @@
 // wall-config.js — the Wall Config dialog: the Slow Doors section, the Loop
 // switch, and an optional compact layout for the whole dialog.
 //
-// The look and its behaviour come from the panel kit (kit/kit.js, vendored and
-// shared with Penumbra and Heightmaps; prefix "sd", see panel.js): section and
+// The look and its behaviour come from the panel kit (the panel-kit npm package,
+// shared with Penumbra; prefix "sd", see panel.js): section and
 // row builders, linked slider + number boxes, (?) tooltips, collapsing
 // (remembered per client), and the whole-sheet tightening (hints → tooltips,
 // collapsible legends and headings, duplicate sections removed). Everything
-// here is about walls and doors. Never edit kit/ here: change the kit's source
-// and copy it into every module.
+// here is about walls and doors. Change the kit in rune-goblin/panel-kit, tag
+// it, and update the tag in package.json.
 //
 // The Slow Doors section is always compact. The rest of the dialog only when
 // the client setting "compactWallConfig" is on (default).

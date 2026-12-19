@@ -147,9 +147,7 @@ Data/modules/slow-doors/
   slow-doors.js
   wall-config.js
   panel.js
-  kit/kit.js        (panel kit 1.10.1: vendored from the kit page, shared with every module; don't edit here)
-  kit/README.md
-  kit/INSTALL.md
+  node_modules/panel-kit/  (panel kit 1.10.2, from npm install: kit.js, preview.js, fx.js, README.md, INSTALL.md; don't edit here)
   compat/lib-wrapper.js
   compat/penumbra.js
   compat/perceptive.js

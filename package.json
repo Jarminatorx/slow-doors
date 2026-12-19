@@ -1,4 +1,7 @@
 {
+  "dependencies": {
+    "panel-kit": "github:rune-goblin/panel-kit#1.10.2"
+  },
   "devDependencies": {
     "jsdom": "^29.1.1"
   }
