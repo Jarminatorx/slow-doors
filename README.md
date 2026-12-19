@@ -167,7 +167,7 @@ After changing `module.json`, return to Setup (not just reload) so Foundry resca
 Run `npm install` after cloning: Slow Doors loads the panel kit from `node_modules/panel-kit/`.
 
 - `npm test` runs the unit tests in `test/unit` (Node, with Foundry stubbed; the wall-window tests use jsdom).
-- `npm run test:e2e` runs `test/e2e` against a headless Foundry v14 through `foundry-test`. It needs a licensed Foundry and a test world: `TEST_WORLD=<world> npm run test:e2e`.
+- `npm run test:e2e` runs `test/e2e` against a headless Foundry v14 through `foundry-test`. It needs a licensed Foundry and the shared test world, built once per machine with `npx foundry-test create-world`. Set `TEST_WORLD` to use another world.
 - `node tools/release.mjs` builds the release zip from the files listed under Install.
 
 ## Macros and hooks
