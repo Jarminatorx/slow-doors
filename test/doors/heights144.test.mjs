@@ -1,3 +1,4 @@
+import { installWallProfile, api as wallProfileApi, token } from "./wall-profile.mjs";
 // 1.44: Door Bottom / Door Top, Piece Scale, Height Scatter, Airlock Ceiling.
 import fs from "fs";
 let src = fs.readFileSync(new URL("../../slow-doors.js", import.meta.url), "utf8").replace(/^import .*$/gm, "").replace("installWallConfigUI(", "(()=>{})(");
@@ -30,8 +31,9 @@ globalThis.canvas = { ready: true, edges, primary, get scene() { const p = globa
   app: { ticker: { add: f => tickers.add(f), remove: f => tickers.delete(f), addOnce() {} } },
   perception: { update() {}, initialize() {}, applyRenderFlags() {} }, tokens: { placeables: [], controlled: [] },
   visibility: { tokenVision: true, testVisibility: () => true }, walls: { placeables: [], get: () => null } };
-let WB = { bottom: -Infinity, top: Infinity }; const getWallBounds = () => ({ ...WB }), wallBoundsProvider = () => "flag";
-const wallHeightCompat = { sourceEye: p => { const o = p?.config?.source?.object ?? p?.origin?.object ?? p?.object; const v = Number(o?.losHeight); if (Number.isFinite(v)) return v; const b = o?.b, t = o?.t; return Number.isFinite(t) ? t : Number.isFinite(b) ? b : null; }, heightsApply: () => globalThis.WALL_HEIGHT_ON !== false, sourceSpan: p => { const o = p?.config?.source?.object ?? p?.origin?.object ?? p?.object; if (!o) return null; const e = o.elevation ?? o.document?.elevation; return { b: o.b ?? e ?? -Infinity, t: o.t ?? e ?? Infinity }; }, blocksSpan: (s, b, t) => s.b >= b && s.t <= t, eyeOf: t => (Number.isFinite(Number(t?.losHeight)) ? Number(t.losHeight) : null) };
+let WB = { bottom: -Infinity, top: Infinity };
+const wallProfile = await installWallProfile();
+Object.assign(wallProfileApi, { getWallBounds: () => ({ ...WB }), heightsApply: () => globalThis.WALL_HEIGHT_ON !== false });
 const libWrapperCompat = { register: () => true }; globalThis.perceptiveCompat = { isActive: () => false, touches: () => false, peek: () => null }; const penumbraCompat = { isActive: () => !!game.modules.get("penumbra")?.active, readsHeightBounds: () => !!game.modules.get("penumbra")?.active, wantsLightThrottle: () => false };
 eval(src + "\nglobalThis.SD = { ringPartInRoom, leafThreshold, makeLeafEdge, animateDoorEdges, doorImages, restoreDoorPanels, api, hooks, revealEdgeInclusion, doorLightBlockers, doorBand, doorPanelShape, irisBlades, scifiShape, blastShape, placeDoorPanel, doorFlags, refreshRestPanel, revealIdentifyEdges, roofs, showRoofs, doorHeightUnits, doorLintels, passThroughShape, syncRoof };");
 hooks.init.forEach(f => f());
@@ -126,14 +128,14 @@ ok(!shape.particleBounds, "sci-fi Auto, no scatter: full-height pieces as before
     const rb = ringEdges[0]?.slowDoorsPieceBounds;
     ok(rb && Number.isFinite(rb.top), `ring edges carry the doorway's band (${JSON.stringify(rb)})`);
     const midH = (rb.bottom + rb.top) / 2;
-    const tall = { b: midH, t: rb.top + 6 };   // its top pokes out above the ring
+    const tall = token(rb.top + 6, midH);   // its top pokes out above the ring
     const move = (origin, object) => SD.revealEdgeInclusion.call({ origin, config: { type: "move", source: { object } } }, () => true, ringEdges[0]);
     ok(move({ x: 0, y: 0, elevation: midH }, tall) === true, "move: feet inside the band, head above it: blocked");
     ok(move({ x: 0, y: 0, elevation: rb.bottom }, tall) === true, "move: feet at the band's bottom: blocked");
     ok(move({ x: 0, y: 0, elevation: rb.top }, tall) === false, "move: feet at the band's top: hovers over");
     ok(move({ x: 0, y: 0 }, { document: { elevation: midH } }) === true, "move: no elevated origin, the token's elevation");
     ok(move({ x: 0, y: 0 }, { document: { elevation: rb.top + 1 } }) === false, "move: token above the ring passes");
-    ok(SD.revealEdgeInclusion.call({ origin: { x: 0, y: 0 }, config: { type: "sight", source: { object: tall } } }, () => true, ringEdges[0]) === false, "sight sweeps keep Wall Height's span rule");
+    ok(SD.revealEdgeInclusion.call({ origin: { x: 0, y: 0 }, config: { type: "sight", source: { object: tall } } }, () => true, ringEdges[0]) === false, "sight sweeps keep Wall Profile's span rule");
     globalThis.WALL_HEIGHT_ON = false;
     ok(move({ x: 0, y: 0, elevation: rb.top + 5 }, tall) === true, "move without heights: blocks at every height");
     globalThis.WALL_HEIGHT_ON = true;
@@ -201,13 +203,13 @@ SD.placeDoorPanel(Edge, wallDoc, shape, { move: 20, sight: 20, light: 20, sound:
 const bits = [...edges.values()].filter(e => e.id?.includes("-bit") && !e.id.endsWith("-lit"));
 const floating = bits.find(e => e.slowDoorsPieceBounds?.bottom > 3);
 ok(floating, "fragment edges carry their height band");
-const eyeSweep = eye => ({ origin: { x: 0, y: 50 }, config: { source: { object: { b: eye, t: eye } } } });   // Wall Height's span on the token
+const eyeSweep = eye => ({ origin: { x: 0, y: 50 }, config: { source: { object: token(eye) } } });   // the token's eye
 const look = elev => SD.revealEdgeInclusion.call(eyeSweep(elev), () => true, floating);
 ok(look(0) === false && look(floating.slowDoorsPieceBounds.bottom + 0.5) === true, "seen under from the floor, blocked at its height");
 ok(SD.revealEdgeInclusion.call({ origin: { x: 0, y: 50 } }, () => true, floating) === true, "no elevation known: blocks as before");
-ok(SD.revealEdgeInclusion.call({ origin: { x: 0, y: 50 }, config: { source: { object: { document: { elevation: 0 } } } } }, () => true, floating) === false, "no span set: the token's elevation, as Wall Height reads it");
+ok(SD.revealEdgeInclusion.call({ origin: { x: 0, y: 50 }, config: { source: { object: { document: { elevation: 0 } } } } }, () => true, floating) === false, "a light at 0 ft: its elevation, as Wall Profile's span for a light");
 globalThis.WALL_HEIGHT_ON = false;
-ok(look(0) === true, "Wall Height off (or Advanced Vision off): a floating piece blocks at every height, as in Foundry");
+ok(look(0) === true, "no heights (Advanced Vision off): a floating piece blocks at every height, as in Foundry");
 globalThis.WALL_HEIGHT_ON = true;
 const lit = [...edges.values()].filter(e => e.id?.includes("-bit") && e.id.endsWith("-lit"));
 ok(lit.length > 0 && lit.some(e => e.heightBounds.bottom > 3), "with Penumbra, each piece's light copy carries its own band");
@@ -222,7 +224,7 @@ shape = SD.doorPanelShape(wallDoc, coords, 0, 1, alCfg, []);
 ok(shape.ceiling === true, "airlock with Ceiling");
 SD.placeDoorPanel(Edge, wallDoc, shape, { move: 20, sight: 20, light: 20, sound: 20 });
 let shell = [...edges.values()].filter(e => e.id?.includes("door1-leaf"));
-ok(shell.length > 0 && shell.every(e => e.object === null), "capped: no Wall object (Wall Height can't see over it)");
+ok(shell.length > 0 && shell.every(e => e.object === null), "capped: no Wall object (Wall Profile can't see over it)");
 shape = SD.doorPanelShape(wallDoc, coords, 0.5, 1, alCfg, []);
 ok(!shape.doorLight && !shape.lights, "capped: moving pieces stop light at every height");
 // 1.44.13: Ceiling only roofs a footprint (Airlock, Revolving). On a Swing it does nothing:
@@ -248,7 +250,7 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
   const ascendCfg = { animType: "ascend", strength: 1, direction: 1, isDoubleDoor: false, duration: 1000 };
   wallDoc.animation = { type: "ascend", duration: 1000, strength: 1, direction: 1 };
   const lintels = () => [...edges.values()].filter(e => e.id?.includes("door1-lintel"));
-  const sees = (edge, eye) => SD.revealEdgeInclusion.call(eye === undefined ? { origin: { x: 100, y: 300 } } : { origin: { x: 100, y: 300 }, config: { source: { object: { b: eye, t: eye } } } }, () => true, edge) === false;
+  const sees = (edge, eye) => SD.revealEdgeInclusion.call(eye === undefined ? { origin: { x: 100, y: 300 } } : { origin: { x: 100, y: 300 }, config: { source: { object: token(eye) } } }, () => true, edge) === false;
   const place = openness => SD.placeDoorPanel(Edge, wallDoc, SD.doorPanelShape(wallDoc, coords, openness, 1, ascendCfg, []), { move: 20, sight: 20, light: 20, sound: 20 });
   // Screenshot 1: wall 0..57 ft, doorway 0..0.5 ft, open.
   WB = { bottom: 0, top: 57 }; flags.doorTop = 0.5; delete flags.doorBottom;
@@ -259,7 +261,7 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
   ok(!sees(L[0], 5.3) && sees(L[0], 0), "a standing eye (5.3 ft) is blocked; an eye on the floor sees through");
   ok(sees(L[0]), "no source object: the doorway counts as open");
   globalThis.WALL_HEIGHT_ON = false;
-  ok(sees(L[0], 5.3), "Wall Height off (or Advanced Vision off): an open doorway is open, whatever Door Top says (Foundry has no heights)");
+  ok(sees(L[0], 5.3), "no heights (Advanced Vision off): an open doorway is open, whatever Door Top says (Foundry has no heights)");
   globalThis.WALL_HEIGHT_ON = true;
   // Screenshot 2: wall 0..∞, doorway 32..60 ft, open.
   WB = { bottom: 0, top: Infinity }; flags.doorBottom = 32; flags.doorTop = 60;
@@ -305,7 +307,7 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
   ok(sh.roof && sh.roof.top === 13.5 && sh.roof.polygon.length > 10, "a roofed Airlock gets a roof over its pod at Door Top");
   SD.placeDoorPanel(Edge, wallDoc, sh, { move: 20, sight: 20, light: 20, sound: 20 });
   const shellEdges = [...edges.values()].filter(e => e.id?.includes("door1-leaf"));
-  const look2 = (edge, eye) => SD.revealEdgeInclusion.call({ origin: { x: 100, y: 300 }, config: { source: { object: { b: eye, t: eye } } } }, () => true, edge);
+  const look2 = (edge, eye) => SD.revealEdgeInclusion.call({ origin: { x: 100, y: 300 }, config: { source: { object: token(eye) } } }, () => true, edge);
   ok(shellEdges.length && shellEdges.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 13.5), "shell: no Wall behind it, blocking up to the roof");
   ok(shellEdges.every(e => look2(e, 5) === true && look2(e, 30) === false), "a standing token is blocked; one on the roof (eye 30 ft) looks over the shell");
   const lin = [...edges.values()].filter(e => e.id?.includes("door1-lintel"));
@@ -320,35 +322,35 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
     delete flags.roofImage; SD.syncRoof(wallDoc, roof.roof);
     ok(!roof.image, "cleared: plain roof again");
   }
-  SD.showRoofs([{ losHeight: 30, document: { elevation: 25 } }]); ok(roof.g.visible === true, "shown for a token at 25 ft (Wall Height eye 30 ft, above the roof)");
+  SD.showRoofs([token(30, 25)]); ok(roof.g.visible === true, "shown for a token at 25 ft (Wall Profile eye 30 ft, above the roof)");
   ok(roof.g.elevation < 25, "and drawn under that token");
-  SD.showRoofs([{ losHeight: 30, center: { x: 100, y: -60 }, document: { elevation: 25 } }]);
+  SD.showRoofs([token(30, 25, { center: { x: 100, y: -60 } })]);
   ok(roof.g.visible === false, "a token on the room side, even high up: no roof (it sees under it through the doorway)");
-  SD.showRoofs([{ losHeight: 30, center: { x: 100, y: 60 }, document: { elevation: 25 } }]);
+  SD.showRoofs([token(30, 25, { center: { x: 100, y: 60 } })]);
   ok(roof.g.visible === true, "on the pod's side: the roof");
-  SD.showRoofs([{ losHeight: 15.3, document: { elevation: 10 } }]);
+  SD.showRoofs([token(15.3, 10)]);
   ok(roof.g.visible === true && roof.g.elevation < 10 && roof.g.elevation > 0, `a token at 10 ft (eye 15.3 ft, above the 13.5 ft roof): roof shown, drawn under the token (roof at ${roof.g.elevation}), over the pod's floor`);
-  SD.showRoofs([{ losHeight: 5.3, document: { elevation: 0 } }]); ok(roof.g.visible === false, "hidden for a token on the floor (it's under it)");
-  SD.showRoofs([{ document: { elevation: 25 } }]); ok(roof.g.visible === false, "no Wall Height eye: hidden (no made-up eye height)");
+  SD.showRoofs([token(5.3, 0)]); ok(roof.g.visible === false, "hidden for a token on the floor (it's under it)");
+  SD.showRoofs([{ document: { elevation: 25 } }]); ok(roof.g.visible === false, "no eye from Wall Profile: hidden (no made-up eye height)");
   { // 1.47.1: Roof Overhead, like an overhead tile.
     flags.roofOverhead = true; SD.syncRoof(wallDoc, roof.roof);
-    SD.showRoofs([{ losHeight: 5.3, center: { x: 100, y: -200 }, document: { elevation: 0 } }]);
+    SD.showRoofs([token(5.3, 0, { center: { x: 100, y: -200 } })]);
     ok(roof.g.visible === true && roof.g.alpha === 1 && roof.g.elevation === roof.roof.top, "Overhead: a token on the floor outside sees the roof, at Door Top");
     const inside = roof.roof.polygon.reduce((a, [x, y]) => [a[0] + x / roof.roof.polygon.length, a[1] + y / roof.roof.polygon.length], [0, 0]);
-    SD.showRoofs([{ losHeight: 5.3, center: { x: inside[0], y: inside[1] }, document: { elevation: 0 } }]);
+    SD.showRoofs([token(5.3, 0, { center: { x: inside[0], y: inside[1] } })]);
     ok(roof.g.visible === true && Math.abs(roof.g.alpha - 0.25) < 1e-9, "faded while your token is under it (Overhead Opacity, 25% by default)");
     flags.overheadOpacity = 0.4; SD.syncRoof(wallDoc, roof.roof);
-    SD.showRoofs([{ losHeight: 5.3, center: { x: inside[0], y: inside[1] }, document: { elevation: 0 } }]);
+    SD.showRoofs([token(5.3, 0, { center: { x: inside[0], y: inside[1] } })]);
     ok(Math.abs(roof.g.alpha - 0.4) < 1e-9, "Overhead Opacity 40%: that much stays while you're under it");
     delete flags.overheadOpacity; flags.roofFade = 0; SD.syncRoof(wallDoc, roof.roof);
-    SD.showRoofs([{ losHeight: 5.3, center: { x: inside[0], y: inside[1] }, document: { elevation: 0 } }]);
+    SD.showRoofs([token(5.3, 0, { center: { x: inside[0], y: inside[1] } })]);
     ok(Math.abs(roof.g.alpha - 0.25) < 1e-9, "the earlier Roof Opacity is no longer read: the default 25% (1.47.42)");
     delete flags.roofFade; SD.syncRoof(wallDoc, roof.roof);
-    SD.showRoofs([{ losHeight: 30, document: { elevation: 25 } }]);
+    SD.showRoofs([token(30, 25)]);
     ok(roof.g.alpha === 1 && roof.g.elevation < 25, "above it: shown under your token, as before");
     delete flags.roofOverhead; SD.syncRoof(wallDoc, roof.roof);
   }
-  globalThis.WALL_HEIGHT_ON = false; SD.showRoofs([{ losHeight: 30 }]); ok(roof.g.visible === false, "Advanced Vision off: hidden"); globalThis.WALL_HEIGHT_ON = true;
+  globalThis.WALL_HEIGHT_ON = false; SD.showRoofs([token(30)]); ok(roof.g.visible === false, "Advanced Vision off: hidden"); globalThis.WALL_HEIGHT_ON = true;
   SD.showRoofs([]); ok(roof.g.visible === false, "hidden with no viewing token");
   flags.doorTop = FULL;
   sh = SD.doorPanelShape(wallDoc, coords, 0, 1, alCfg2, []);
@@ -377,7 +379,7 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
   const lin = [...edges.values()].find(e => e.id?.includes("door1-lintel"));
   ok(lin && lin.slowDoorsPieceBounds.lintel === true && !("floor" in lin.slowDoorsPieceBounds), "the wall above the doorway: a lintel, no unused floor field (1.47.26)");
   const viewer = { x: 100, y: -300 };
-  const sweep = eye => { const set = new Set([lin]); SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: { b: eye, t: eye } } }, edges: set }, () => null); return [...set][0]; };
+  const sweep = eye => { const set = new Set([lin]); SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: token(eye) } }, edges: set }, () => null); return [...set][0]; };
   const moved = sweep(15.3), k = 15.3 / (15.3 - 12);
   const expect = p => [viewer.x + (p.x - viewer.x) * k, viewer.y + (p.y - viewer.y) * k];
   ok(Math.abs(moved.a.x - expect(lin.a)[0]) < 1e-6 && Math.abs(moved.a.y - expect(lin.a)[1]) < 1e-6 && Math.abs(moved.b.y - expect(lin.b)[1]) < 1e-6,
@@ -385,7 +387,7 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
   const higher = sweep(25);
   ok(higher.a.y < moved.a.y, "higher up, less of the floor beyond shows");
   globalThis.WALL_HEIGHT_ON = false;
-  ok(sweep(15.3) === lin, "without Wall Height's heights: left alone (it doesn't block then anyway)");
+  ok(sweep(15.3) === lin, "without Wall Profile's heights: left alone (it doesn't block then anyway)");
   globalThis.WALL_HEIGHT_ON = true;
   delete flags.doorTop; WB = { bottom: -Infinity, top: Infinity };
 }
@@ -398,7 +400,7 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
   WB = { bottom: 7.5, top: 94 }; flags.doorTop = 29; flags.doorBottom = 11;
   SD.placeDoorPanel(Edge, wallDoc, SD.doorPanelShape(wallDoc, coords, 0, 1, cfg, []), { move: 20, sight: 20, light: 20, sound: 20 });
   const viewer = { x: 100, y: -300 };
-  const sweep = (e, eye) => { const set = new Set([e]); SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: { b: eye, t: eye } } }, edges: set }, () => null); return [...set][0]; };
+  const sweep = (e, eye) => { const set = new Set([e]); SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: token(eye) } }, edges: set }, () => null); return [...set][0]; };
   const kUnder = 40 / (40 - 7.5);
   const leaf = [...edges.values()].find(e => e.id?.includes("door1-leaf") && !e.id.endsWith("-lit"));
   const ml = sweep(leaf, 40.3 - 0.3);
@@ -427,49 +429,49 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
     const k2 = Math.hypot(m2.b.x - viewer.x, m2.b.y - viewer.y) / Math.hypot(f.bx - viewer.x, f.by - viewer.y);
     ok(Math.abs(k2 - 40 / (40 - f.wallBottom)) < 1e-6, "a piece standing in the doorway (not risen) keeps the wall's bottom, as before");
   }
-  { // 1.47.2: from a token's span (elevation 25 .. eye 30.3) the eye is its top, as Enhanced Wall Height uses.
+  { // 1.47.2: a token at 25 ft with its eye at 30.3 ft is seen from its eye, as Wall Profile uses.
     const set = new Set([leaf]);
-    SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: { b: 25, t: 30.3 } } }, edges: set }, () => null);
+    SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: token(30.3, 25) } }, edges: set }, () => null);
     const m = [...set][0], want = 30.3 / (30.3 - 7.5);
-    ok(Math.abs((m.a.y - viewer.y) / (leaf.a.y - viewer.y) - want) < 1e-6, `seen under from the eye (losHeight), not the token's feet (${want.toFixed(3)})`);
+    ok(Math.abs((m.a.y - viewer.y) / (leaf.a.y - viewer.y) - want) < 1e-6, `seen under from the eye, not the token's feet (${want.toFixed(3)})`);
   }
-  { // 1.47.3: Wall Height's span on the token can be its elevation alone (b = t = 25): the eye is still losHeight.
+  { // 1.47.3: a span that starts at the token's feet (a move: 25 .. 30.3): the eye is still its eye.
     const set = new Set([leaf]);
-    SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: { b: 25, t: 25, losHeight: 30.3 } } }, edges: set }, () => null);
+    SD.revealIdentifyEdges.call({ origin: viewer, config: { type: "move", source: { object: token(30.3, 25) } }, edges: set }, () => null);
     const m = [...set][0], want = 30.3 / (30.3 - 7.5);
-    ok(Math.abs((m.a.y - viewer.y) / (leaf.a.y - viewer.y) - want) < 1e-6, `span 25..25, losHeight 30.3: pushed ${want.toFixed(3)}x like Enhanced Wall Height's wall`);
+    ok(Math.abs((m.a.y - viewer.y) / (leaf.a.y - viewer.y) - want) < 1e-6, `span 25..30.3: pushed ${want.toFixed(3)}x like Wall Profile's wall`);
   }
-  { // 1.47.18 (EWH 0.5.0): the ground is the sweep's own level's base, not the viewed level's.
+  { // 1.47.18: the ground is the sweep's own level's base, not the viewed level's.
     const set = new Set([leaf]);
     const was = canvas.level; canvas.level = { elevation: { base: 0 } };
-    SD.revealIdentifyEdges.call({ origin: viewer, level: { elevation: { base: 5 } }, config: { source: { object: { b: 25, t: 25, losHeight: 30.3 } } }, edges: set }, () => null);
+    SD.revealIdentifyEdges.call({ origin: viewer, level: { elevation: { base: 5 } }, config: { source: { object: token(30.3, 25) } }, edges: set }, () => null);
     const m = [...set][0], want = (30.3 - 5) / (30.3 - 7.5);
     ok(Math.abs((m.a.y - viewer.y) / (leaf.a.y - viewer.y) - want) < 1e-6, `ground from the sweep's level (base 5): pushed ${want.toFixed(3)}x`);
     const set2 = new Set([leaf]);
-    SD.revealIdentifyEdges.call({ origin: viewer, level: { elevation: { bottom: 2 } }, config: { source: { object: { losHeight: 30.3 } } }, edges: set2 }, () => null);
+    SD.revealIdentifyEdges.call({ origin: viewer, level: { elevation: { bottom: 2 } }, config: { source: { object: token(30.3) } }, edges: set2 }, () => null);
     const m2 = [...set2][0], want2 = (30.3 - 2) / (30.3 - 7.5);
     ok(Math.abs((m2.a.y - viewer.y) / (leaf.a.y - viewer.y) - want2) < 1e-6, "a level with only a bottom: its bottom");
     canvas.level = was;
   }
-  { // 1.47.30 (EWH's answer to our flag): with EWH running, its api.floorAt({ poly }) is the ground.
+  { // 1.47.30: with Wall Profile running, its api.floorAt({ poly }) is the ground.
     const asked = [];
-    globalThis.ewhCompat = { floorAt: poly => { asked.push(poly); return 3; } };
+    wallProfileApi.floorAt = ({ poly }) => { asked.push(poly); return 3; };
     const set = new Set([leaf]);
-    const sweepThis = { origin: viewer, level: { elevation: { base: 5 } }, config: { source: { object: { losHeight: 30.3 } } }, edges: set };
+    const sweepThis = { origin: viewer, level: { elevation: { base: 5 } }, config: { source: { object: token(30.3) } }, edges: set };
     SD.revealIdentifyEdges.call(sweepThis, () => null);
     const m = [...set][0], want = (30.3 - 3) / (30.3 - 7.5);
-    ok(Math.abs((m.a.y - viewer.y) / (leaf.a.y - viewer.y) - want) < 1e-6 && asked[0] === sweepThis, `EWH's floorAt (3) wins over the level's base (5): pushed ${want.toFixed(3)}x`);
-    globalThis.ewhCompat = { floorAt: () => null };
+    ok(Math.abs((m.a.y - viewer.y) / (leaf.a.y - viewer.y) - want) < 1e-6 && asked[0] === sweepThis, `Wall Profile's floorAt (3) wins over the level's base (5): pushed ${want.toFixed(3)}x`);
+    wallProfileApi.floorAt = () => null;
     const set2 = new Set([leaf]);
     SD.revealIdentifyEdges.call({ ...sweepThis, edges: set2 }, () => null);
     const m2 = [...set2][0], want2 = (30.3 - 5) / (30.3 - 7.5);
-    ok(Math.abs((m2.a.y - viewer.y) / (leaf.a.y - viewer.y) - want2) < 1e-6, "no answer from EWH: the level's base, as before");
-    delete globalThis.ewhCompat;
+    ok(Math.abs((m2.a.y - viewer.y) / (leaf.a.y - viewer.y) - want2) < 1e-6, "no answer from Wall Profile: the level's base, as before");
+    delete wallProfileApi.floorAt;
   }
-  { // 1.47.18 (EWH 0.5.0): a Proximity piece the viewer sees through by its threshold isn't pushed; one that blocks is.
+  { // 1.47.18: a Proximity piece the viewer sees through by its threshold isn't pushed; one that blocks is.
     const prox = pass => { const p = new leaf.constructor(leaf.a, leaf.b, { id: leaf.id, object: leaf.object, sight: 30, threshold: { sight: 10 } });
       p.slowDoorsPieceBounds = leaf.slowDoorsPieceBounds; p.applyThreshold = (type, o, r) => { p.asked = [type, o, r]; return pass; }; return p; };
-    const run = e => { const set = new Set([e]); SD.revealIdentifyEdges.call({ origin: viewer, config: { type: "sight", externalRadius: 7, source: { object: { losHeight: 30.3 } } }, edges: set }, () => null); return [...set][0]; };
+    const run = e => { const set = new Set([e]); SD.revealIdentifyEdges.call({ origin: viewer, config: { type: "sight", externalRadius: 7, source: { object: token(30.3) } }, edges: set }, () => null); return [...set][0]; };
     const through = prox(true), m = run(through);
     ok(m === through && through.asked?.[0] === "sight" && through.asked[1] === viewer && through.asked[2] === 7, "Proximity piece seen through: not pushed, threshold asked with the sweep's origin and radius");
     const blocks = prox(false);
@@ -480,7 +482,7 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
   }
   { // 1.47.2: a token whose feet are below Door Top but eye above it: a piece beyond the doorway blocks.
     const beyond = { id: "bx", a: { x: 20, y: 60 }, b: { x: 80, y: 60 }, slowDoorsPieceBounds: leaf.slowDoorsPieceBounds };
-    const res = SD.revealEdgeInclusion.call({ origin: viewer, config: { source: { object: { b: 25, t: 30.3 } } } }, () => true, beyond);
+    const res = SD.revealEdgeInclusion.call({ origin: viewer, config: { source: { object: token(30.3, 25) } } }, () => true, beyond);
     ok(res === true, "feet 25, eye 30.3, Door Top 29: the piece beyond is reached through the doorway, so it blocks");
   }
   { // 1.47.8: a piece out of the door's line (a swung leaf) with its bottom above the ground is seen under by its own bottom
@@ -489,17 +491,17 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
     const mk = (id, bottom) => { const e = new leaf.constructor(new PIXI.Point(offAt.x - 30, offAt.y), new PIXI.Point(offAt.x + 30, offAt.y), { id }); e.slowDoorsPieceBounds = { bottom, top: 19.5, frame: f }; return e; };
     const swung = mk("swung", 11.5);
     const m = sweep(swung, 18);
-    ok(m !== swung && Math.abs((m.a.y - viewer.y) / (swung.a.y - viewer.y) - 18 / (18 - 11.5)) < 1e-6, "swung leaf 11.5–19.5, eye 18: seen under to 18 / 6.5 of its distance, as EWH's wall rule");
+    ok(m !== swung && Math.abs((m.a.y - viewer.y) / (swung.a.y - viewer.y) - 18 / (18 - 11.5)) < 1e-6, "swung leaf 11.5–19.5, eye 18: seen under to 18 / 6.5 of its distance, as Wall Profile's wall rule");
     const grounded = mk("g", 0);
     ok(sweep(grounded, 18) === grounded, "a piece standing on the ground: nothing to see under");
   }
-  { // 1.47.9 (EWH 0.4.8): the shut door's own wall is seen under by Wall Bottom too; api.managesWall says so
+  { // 1.47.9: the shut door's own wall is seen under by Wall Bottom too; api.managesWall says so
     ok(SD.api.managesWall("door1") === true && SD.api.managesWall("nope") === false, "api.managesWall: true for Slow Doors' door, false otherwise");
     const f = leaf.slowDoorsPieceBounds.frame;
     const real = new leaf.constructor(new PIXI.Point(f.ax, f.ay), new PIXI.Point(f.bx, f.by), { id: wallDoc.object?.edge?.id ?? wallDoc.id, object: { document: wallDoc } });
     const m = sweep(real, 40);
     ok(m !== real && Math.abs((m.a.y - viewer.y) / (real.a.y - viewer.y) - kUnder) < 1e-6, `shut door wall, eye 40: seen under like its pieces (${kUnder.toFixed(3)}x), so the swing's end matches`);
-    ok(sweep(real, 5) === real, "eye below Wall Bottom: Wall Height's own result");
+    ok(sweep(real, 5) === real, "eye below Wall Bottom: Wall Profile's own result");
     // 1.47.10: found by its Wall, whatever the edge's id (a level's copy), and asked fresh each sweep.
     const copy = new leaf.constructor(new PIXI.Point(f.ax, f.ay), new PIXI.Point(f.bx, f.by), { id: "door1.level2", object: { document: wallDoc } });
     ok(sweep(copy, 40) !== copy, "the wall's edge under another id is pushed too");
@@ -508,15 +510,15 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
     ok(sweep(v14, 40) !== v14, "V14: the wall's Edge with the WallDocument as its object is pushed");
     const ours = new leaf.constructor(new PIXI.Point(f.ax, f.ay), new PIXI.Point(f.bx, f.by), { id: "slow-doors-door1-x", object: { document: wallDoc } });
     ok(sweep(ours, 40) === ours, "our own edges aren't taken for the wall");
-    const far = { ...{}, origin: viewer, config: { source: { object: { b: 40, t: 40 } }, boundingBox: { x: viewer.x - 5, y: viewer.y - 5, width: 10, height: 10 } } };
+    const far = { ...{}, origin: viewer, config: { source: { object: token(40) }, boundingBox: { x: viewer.x - 5, y: viewer.y - 5, width: 10, height: 10 } } };
     const set = new Set([real]); SD.revealIdentifyEdges.call({ ...far, edges: set }, () => null);
     ok(set.size === 0, "pushed right out of the sweep's box: dropped");
   }
   const below = [...edges.values()].find(e => e.id?.includes("door1-lintel") && e.slowDoorsPieceBounds?.top === 11);
   ok(below && sweep(below, 40) !== below, "the wall below the raised doorway: seen under too");
   const above = [...edges.values()].find(e => e.id?.includes("door1-lintel") && e.slowDoorsPieceBounds?.bottom === 29);
-  const ma = sweep(above, 40), kDown = (40 - 0) / (40 - 29);   // 1.47.8: down to the ground (EWH's), not Door Bottom
-  ok(Math.abs((ma.a.y - viewer.y) / (above.a.y - viewer.y) - kDown) < 1e-6, "the wall above: looking down through the doorway to the ground, as EWH's strips");
+  const ma = sweep(above, 40), kDown = (40 - 0) / (40 - 29);   // 1.47.8: down to the ground (Wall Profile's), not Door Bottom
+  ok(Math.abs((ma.a.y - viewer.y) / (above.a.y - viewer.y) - kDown) < 1e-6, "the wall above: looking down through the doorway to the ground, as Wall Profile's strips");
   ok(kDown > kUnder, "which is always further than seeing under the wall");
   WB = { bottom: 0, top: 94 };
   SD.placeDoorPanel(Edge, wallDoc, SD.doorPanelShape(wallDoc, coords, 0, 1, cfg, []), { move: 20, sight: 20, light: 20, sound: 20 });
@@ -532,11 +534,11 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
   SD.placeDoorPanel(Edge, wallDoc, SD.doorPanelShape(wallDoc, coords, 0, 1, alCfg3, []), { move: 20, sight: 20, light: 20, sound: 20 });
   const lin = [...edges.values()].find(e => e.id?.includes("door1-lintel"));
   ok(lin?.slowDoorsPieceBounds?.frame?.roof?.outward, "a roofed Airlock's lintel knows its roof (and so the pod's side)");
-  const sweepFrom = (viewer, eye) => { const set = new Set([lin]); SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: { b: eye, t: eye } } }, edges: set }, () => null); return [...set][0]; };
+  const sweepFrom = (viewer, eye) => { const set = new Set([lin]); SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: token(eye) } }, edges: set }, () => null); return [...set][0]; };
   ok(sweepFrom({ x: 100, y: 150 }, 15.3) === lin, "token on the pod's side at 10 ft (eye 15.3): the wall above the doorway still blocks the room beyond");
   ok(sweepFrom({ x: 100, y: -150 }, 15.3) !== lin, "from the room side it still looks down through the doorway");
   const shell = [...edges.values()].filter(e => e.id?.includes("door1-leaf"));
-  const incl = (viewer, eye) => SD.revealEdgeInclusion.call({ origin: viewer, config: { source: { object: { b: eye, t: eye } } } }, () => true, shell[0]);
+  const incl = (viewer, eye) => SD.revealEdgeInclusion.call({ origin: viewer, config: { source: { object: token(eye) } } }, () => true, shell[0]);
   ok(shell.length && shell.every(e => e.slowDoorsPieceBounds?.frame?.doorTop === 12), "the shell knows its door's frame");
   ok(incl({ x: 100, y: -150 }, 20.3) === true, "from the doorway side, eye above the roof: the shell still blocks (you only reach it under the roof)");
   ok(incl({ x: 100, y: 150 }, 20.3) === false, "from outside it, eye above the roof: you look over the shell");
@@ -547,7 +549,7 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
 {
   const sense = { move: 20, sight: 20, light: 20, sound: 20 };
   const piecesOf = () => [...edges.values()].filter(e => String(e.id).startsWith("slow-doors-door1-") && !e.id.includes("-lintel") && !e.id.includes("-reveal") && !e.slowDoorsLight);
-  const blocks = (edge, viewer, eye) => SD.revealEdgeInclusion.call({ origin: viewer, config: { source: { object: { b: eye, t: eye } } } }, () => true, edge);
+  const blocks = (edge, viewer, eye) => SD.revealEdgeInclusion.call({ origin: viewer, config: { source: { object: token(eye) } } }, () => true, edge);
   const room = { x: 100, y: -150 }, pod = { x: 100, y: 150 };   // the door runs along y = 0; pods / leaves bulge to +y
   WB = { bottom: 0, top: 31 }; flags.doorTop = 12; delete flags.doorBottom;
   // Airlock, no Ceiling, shut (it keeps a panel).
@@ -583,16 +585,16 @@ ok(shell.every(e => e.object === null && e.slowDoorsPieceBounds?.top === 8), "no
   ok(rvShape.roof?.both && rvShape.roof.polygon.length >= 16, "a roofed Revolving door: its drum roofed, straddling the wall");
   SD.placeDoorPanel(Edge, wallDoc, rvShape, sense);
   const rlin = [...edges.values()].find(e => e.id?.includes("door1-lintel"));
-  const look = viewer => { const set = new Set([rlin]); SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: { b: 20.3, t: 20.3 } } }, edges: set }, () => null); return [...set][0]; };
+  const look = viewer => { const set = new Set([rlin]); SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: token(20.3) } }, edges: set }, () => null); return [...set][0]; };
   ok(look(room) === rlin && look(pod) === rlin, "no looking down through a roofed drum from either side");
   const rroof = SD.roofs.get("door1");
-  SD.showRoofs([{ losHeight: 20.3, center: room, document: { elevation: 15 } }]); ok(rroof.g.visible === true, "its roof shows from either side above it");
+  SD.showRoofs([token(20.3, 15, { center: room })]); ok(rroof.g.visible === true, "its roof shows from either side above it");
   // Airlock roof from the room side: only once you're above the whole wall.
   wallDoc.animation = { type: "airlock", duration: 1000, strength: 1, direction: 1 };
   SD.placeDoorPanel(Edge, wallDoc, SD.doorPanelShape(wallDoc, coords, 0, 1, al, []), sense);
   const aroof = SD.roofs.get("door1");
-  SD.showRoofs([{ losHeight: 20.3, center: room, document: { elevation: 15 } }]); ok(aroof.g.visible === false, "Airlock roof from the room side at 15 ft: hidden (behind the wall)");
-  SD.showRoofs([{ losHeight: 95.3, center: room, document: { elevation: 90 } }]); ok(aroof.g.visible === true, "from the room side above the 31 ft wall: shown");
+  SD.showRoofs([token(20.3, 15, { center: room })]); ok(aroof.g.visible === false, "Airlock roof from the room side at 15 ft: hidden (behind the wall)");
+  SD.showRoofs([token(95.3, 90, { center: room })]); ok(aroof.g.visible === true, "from the room side above the 31 ft wall: shown");
   // 1.47.0: pieces standing in the doorway (louvre slats turning on their
   // middles, a sliding leaf) are reached through it from either side, at any
   // eye above Door Top; rounding no longer decides.

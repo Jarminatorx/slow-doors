@@ -79,7 +79,7 @@ const boxOf = key => F(key).closest(".sd-wslide").querySelector(".sd-wbox");
 const typeIn = (key, v) => { boxOf(key).value = v; fire(boxOf(key)); };
 assert.equal(F("barRatio").value, "0.35", "bar ratio: the field keeps the share (kit 1.5's scale)");
 assert.equal(boxOf("barRatio").value, "35", "bar ratio shown in %");
-assert.equal(F("doorHeight"), null, "the single Door Height row is gone (1.44: Door Top / Bottom under Wall Height)");
+assert.equal(F("doorHeight"), null, "the single Door Height row is gone (1.44: Door Top / Bottom under Heights)");
 assert.equal(F("pieceScale").value, "", "Piece Scale blank = Auto");
 assert.equal(boxOf("pieceScale").placeholder, "Auto", "Piece Scale blank shows Auto");
 assert.equal(F("pieceScale").closest(".sd-wslide").querySelector(".sd-wslider").value, String((100 - 10) / (400 - 10)), "Auto rests the slider at 100%");
@@ -191,9 +191,10 @@ assert.equal(sec.hidden, true); assert.equal(app.querySelector('.sd-footer-switc
 hooks.renderWallConfig(sheet, app); await tick();
 assert.equal(app.querySelectorAll(".slow-doors-config-fieldset").length, 1);
 assert.equal(app.querySelectorAll(".sd-name-block").length, 1, "one Name block");
-assert.equal(app.querySelectorAll("fieldset.sd-height").length, 1, "one Wall Height section");
+assert.equal(app.querySelectorAll("fieldset.sd-height").length, 1, "one Heights section");
 assert.ok([...app.querySelectorAll("fieldset.sd-height [data-sd-door]")].every(r => r.hidden), "plain wall: no door rows");
-assert.equal(app.querySelector("fieldset.sd-height").hidden, false, "Wall Height stays for any wall");
+assert.equal(app.querySelector("fieldset.sd-height").hidden, false, "Heights stays for any wall");
+assert.ok(["wallTop", "wallBottom"].every(k => app.querySelector(`fieldset.sd-height [data-sd-height-row="${k}"]`).classList.contains("sd-na")), "no Wall Profile: the wall rows dimmed");
 assert.equal(app.querySelectorAll(".sd-footer-switch").length, 1);
 
 // 1.47.32: with Murals' glass on the door, still no See-through group (Murals decides).

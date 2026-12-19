@@ -1,12 +1,10 @@
 const MODULE_ID = "slow-doors";
 
-import * as ewhCompat from "./compat/enhanced-wall-height.js";
 import * as libWrapperCompat from "./compat/lib-wrapper.js";
 import * as penumbraCompat from "./compat/penumbra.js";
 import * as perceptiveCompat from "./compat/perceptive.js";
-import * as wallHeightCompat from "./compat/wall-height.js";
 import * as wallMuralsCompat from "./compat/wall-murals.js";
-import { getWallBounds, wallBoundsProvider } from "./wall-bounds.js";
+import * as wallProfile from "./compat/wall-profile.js";
 import { installWallConfigUI } from "./wall-config.js";
 
 // Terms used throughout (shared with heightmap-elevation and penumbra-sun):
@@ -96,9 +94,9 @@ const api = {
   // (no tint, no Frost), so Murals may draw it. Since 1.47.29 on every door:
   // Slow Doors has no glass look at all.
   leavesGlassViewToMurals: true,
-  // Enhanced Wall Height 0.4.8 handshake (1.47.9): true for every wall whose
-  // see-under / look-down Slow Doors applies itself, in any state (its
-  // doors); EWH then skips its own see-under there. A Set lookup.
+  // Wall Profile handshake (1.47.9): true for every wall whose see-under /
+  // look-down Slow Doors applies itself, in any state (its doors); Wall
+  // Profile then skips its own see-under there. A Set lookup.
   managesWall: wallId => managesWall(wallId),
   doorPieces: (...a) => doorPieces(...a),
   // Doors by name: api.findDoor("Slide door 01") -> its WallDocument (this scene unless given), or null.
@@ -116,7 +114,7 @@ const api = {
     return `${name} = ${refreshOptions[name]}`;
   },
   syntheticEdges: () => syntheticEdgeIds(),
-  getWallBounds,
+  getWallBounds: wall => wallProfile.getWallBounds(wall),
   // Foundry's own visibility test for a point — bypasses the rendered vision
   // mask, so it shows whether the underlying data is correct even when the
   // screen hasn't caught up.
@@ -136,8 +134,8 @@ const api = {
     return {
       ds: doc.ds,
       wallSense: senseOf(doc),
-      wallBounds: getWallBounds(doc),
-      wallBoundsProvider: wallBoundsProvider(),
+      wallBounds: wallProfile.getWallBounds(doc),
+      wallProfile: wallProfile.isActive(),
       realEdgeId: realEdgeId(doc),
       levels: doorEdgeCollections(doc).map(c => c.level?.id ?? "(viewed)"),
       realEdgeSense: edge ? senseOf(edge) : null,
@@ -706,8 +704,8 @@ function slowDoorOn(doc) {
 }
 
 // The walls Slow Doors owns the look-down / see-under of, in every state
-// (closed, moving, open): its doors (1.47.9, agreed with Enhanced Wall Height
-// 0.4.8, which skips its own see-under on them: api.managesWall). 1.47.10:
+// (closed, moving, open): its doors (1.47.9, agreed with Wall Profile, which
+// skips its own see-under on them: api.managesWall). 1.47.10:
 // asked of the wall itself each time (a map lookup and a flag), not a cached
 // list that could miss walls drawn after it was built.
 function managesDoc(doc) {
@@ -734,9 +732,6 @@ function isGlassDoor(doc) {
     return slowDoorOn(doc) && muralGlassBox(doc)
       && doc.getFlag(MODULE_ID, "destroyed") !== true && !muralDrawsSight(doc);
   } catch { return false; }
-}
-function ewhFloor(poly) {
-  try { return ewhCompat.floorAt(poly); } catch { return null; }
 }
 function muralsActive() {
   try { return wallMuralsCompat.isActive() === true; } catch { return false; }
@@ -995,13 +990,13 @@ function setRealEdgeSense(doorDoc, sense) {
   edgesChanged(doorDoc);
 }
 
-// V14 Edges carry no height of their own. Height-aware code (Wall Height's
+// V14 Edges carry no height of their own. Height-aware code (Wall Profile's
 // _testEdgeInclusion, our getWallBounds) resolves an Edge's bounds from
 // edge.object, the Wall that produced it — so pointing a leaf at its door's
-// Wall gives it the door's bounds under every provider.
+// Wall gives it the door's bounds.
 // `own` (a door piece, 1.44.13): no Wall behind it. Its heights are its own
-// (PIECE_BOUNDS, the doorway's band), not its wall's, which Wall Height would
-// otherwise give it through edge.object.
+// (PIECE_BOUNDS, the doorway's band), not its wall's, which Wall Profile
+// would otherwise give it through edge.object.
 function makeLeafEdge(EdgeClass, doorDoc, id, segment, sense, own = false) {
   return new EdgeClass(
     new PIXI.Point(segment[0], segment[1]),
@@ -1252,8 +1247,8 @@ function removeRoof(doorId) {
 }
 
 // Every frame (with the overhead fade): each roof shows while a viewing
-// token's eye (Wall Height's) is above it. No height-aware sight (no Wall
-// Height, or Advanced Vision off): never.
+// token's eye (Wall Profile's) is above it. No height-aware sight (no Wall
+// Profile, or Advanced Vision off): never.
 // A roof shows for the viewing tokens whose eye sees its top (rule 4): above
 // it on its side of the wall, or above the whole wall. Your own token always
 // draws above it (its eye clears it, even when its feet don't): the roof sits
@@ -1268,12 +1263,12 @@ function pointInRoof(polygon, x, y) {
 }
 
 function showRoofs(tokens) {
-  const heights = wallHeightCompat.heightsApply();
+  const heights = wallProfile.heightsApply();
   for (const [id, entry] of roofs) {
     if (entry.g.destroyed) { roofs.delete(id); continue; }
     const roof = entry.roof;
     const sees = t => {
-      const eye = wallHeightCompat.eyeOf(t) ?? -Infinity;
+      const eye = wallProfile.eyeOf(t) ?? -Infinity;
       if (!(eye > roof.top)) return false;
       if (eye > roof.wallTop) return true;
       const c = t.center ?? t.document;
@@ -1286,7 +1281,7 @@ function showRoofs(tokens) {
     if (!above.length && entry.overhead) {
       if (!entry.g.visible) entry.g.visible = true;
       const under = tokens.some(t => {
-        const c = t.center, eye = wallHeightCompat.eyeOf(t) ?? (Number(t.document?.elevation) || 0);
+        const c = t.center, eye = wallProfile.eyeOf(t) ?? (Number(t.document?.elevation) || 0);
         return c && eye <= roof.top && pointInRoof(roof.polygon, c.x, c.y);
       });
       const alpha = under ? entry.fadeTo : 1;
@@ -2042,9 +2037,9 @@ function markDoorBusy(doorDoc, busy) {
 // 1.47.2: also for every door Slow Doors runs, with or without a panel, and
 // the retest leaves out the icon as the test's object. Core's test hands the
 // icon to the visibility test, which then judges the point at the icon's
-// (wall's) elevation; with Wall Height that lost icons on shut doors in low
+// (wall's) elevation; with wall heights that lost icons on shut doors in low
 // walls as a token rose above them (Jarminator, 2026-11-07: icons gone at
-// 15-40 ft, coming back only at 0 ft, Enhanced Wall Height off), while
+// 15-40 ft, coming back only at 0 ft), while
 // doors holding a panel kept theirs through this retest. Seen from above, the
 // door is in plain view: the points are tested as plain places on the map,
 // against your tokens' sight as it stands.
@@ -2082,9 +2077,8 @@ function doorControlVisible(wrapped, ...args) {
 
 function doorControlRetest(doc, visible) {
   // Only doors Slow Doors runs. Plain Foundry doors lose their icon (and
-  // picture) the same way under Wall Height (Jarminator, 2026-11-07); that's
-  // left to Enhanced Wall Height, which handles Wall Height's look for every
-  // wall and door.
+  // picture) the same way under wall heights (Jarminator, 2026-11-07); that's
+  // left to Wall Profile, which handles the look of every wall and door.
   if (!placedEdges.get(doc.id)?.length && !doorFlags(doc).enabled) return visible;
   if (doc.door === CONST.WALL_DOOR_TYPES?.SECRET && !game.user.isGM) return visible;
   if (!canvas.edges?.has(realEdgeId(doc))) return visible;
@@ -2115,12 +2109,12 @@ function doorControlRetest(doc, visible) {
   const los = losShapes();
   const seen = points.filter(p => canvas.visibility.testVisibility(p, { tolerance: 0 }) || los.some(s => s.contains(p.x, p.y)));
   if (!seen.length) return false;
-  // 1.47.3: in 3D (Wall Height's heights), the door must also be in sight at
+  // 1.47.3: in 3D (Wall Profile's heights), the door must also be in sight at
   // its own height: a sight line from a viewer's eye down to Door Top (or to
   // eye level, for a door taller than the eye) mustn't pass through another
   // wall's height on the way (Jarminator: from above, icons showed over the
   // 10 ft walls in between). Without heights, the plain test stands.
-  if (!wallHeightCompat.heightsApply()) return true;
+  if (!wallProfile.heightsApply()) return true;
   return seen.some(p => doorSeenIn3D(doc, p));
 }
 
@@ -2141,7 +2135,7 @@ function doorSeenIn3D(doc, p) {
     const tok = src.object;
     const ox = Number(src.x ?? src.data?.x ?? tok?.center?.x), oy = Number(src.y ?? src.data?.y ?? tok?.center?.y);
     if (!Number.isFinite(ox) || !Number.isFinite(oy)) return true;
-    const eye = wallHeightCompat.eyeOf(tok) ?? Number(tok?.document?.elevation ?? src.elevation ?? 0);
+    const eye = wallProfile.eyeOf(tok) ?? Number(tok?.document?.elevation ?? src.elevation ?? 0);
     const target = Number.isFinite(doorTop) ? Math.min(doorTop, eye) : eye;
     if (!sightLineBlocked3D(doc, ox, oy, eye, p.x, p.y, target)) return true;
   }
@@ -2169,7 +2163,7 @@ function sightLineBlocked3D(doc, ox, oy, eye, px, py, target) {
     const t = ((x1 - ox) * sy - (y1 - oy) * sx) / den, u = ((x1 - ox) * ry - (y1 - oy) * rx) / den;
     if (t <= 0 || t >= 1 || u < 0 || u > 1) continue;
     const h = eye + (target - eye) * t;
-    const b = getWallBounds(w);
+    const b = wallProfile.getWallBounds(w);
     const bottom = Number.isFinite(b.bottom) ? b.bottom : -Infinity, top = Number.isFinite(b.top) ? b.top : Infinity;
     if (h >= bottom && h <= top) return true;
   }
@@ -2496,7 +2490,7 @@ function doorBarLayout(doorDoc) {
 // ---------------------------------------------------------------------------
 
 // Ascend/descend doors rise or sink out of view. A vertical move has no clean
-// 2D edge equivalent (Wall Height only answers "is this token's eye height
+// 2D edge equivalent (Wall Profile only answers "is this token's eye height
 // inside the wall", so a rising gate would snap open per token), and thinning
 // strips stalls at the minimum bar width. Instead these doors REVEAL: the
 // sight-blocking moves off the doorway onto a boundary around it that grows
@@ -2884,14 +2878,14 @@ function revealIdentifyEdges(wrapped, ...args) {
   const o = this.origin, edges = this.edges;
   if (!o || !(edges instanceof Set)) return result;
   if (muralsActive()) dropMuralSightPieces(this, edges);   // Murals draws the door's sight (1.47.27)
-  const managed = wallHeightCompat.heightsApply();   // shut door walls are seen under (1.47.9)
+  const managed = wallProfile.heightsApply();   // shut door walls are seen under (1.47.9)
   if (!revealTagById.size && !pieceBoundsById.size && !managed) return result;
-  let span;   // this sweep's Wall Height span, looked up once if needed
+  let span;   // this sweep's Wall Profile span, looked up once if needed
   let changed = false;   // edges moved or clipped: their crossings are redone below
   let eyeOnce, groundOnce;
   for (const e of [...edges]) {
     // The wall above an open doorway, for an eye above the doorway's top (it's
-    // only here when it blocks this eye, Wall Height's rule): looking down
+    // only here when it blocks this eye, Wall Profile's rule): looking down
     // through the opening, the floor beyond shows out to where that line of
     // sight meets it. The lintel moves there: its line pushed away from the
     // viewer by (eye - floor) / (eye - doorway top), the door's own reveal
@@ -2900,43 +2894,43 @@ function revealIdentifyEdges(wrapped, ...args) {
     // Under a raised wall (1.47.1): when the wall's bottom is above the
     // ground and the eye is within the wall, everything standing in the
     // doorway's line (lintels, a shut or sliding leaf) is seen under like the
-    // wall itself, by Wall Height's eye and Enhanced Wall Height's rule:
+    // wall itself, by Wall Profile's eye and its rule for walls:
     // pushed by (eye - ground) / (eye - Wall Bottom). Before, those pieces
     // blocked right at the door's line, flashing a wall where the rest of it
     // is seen under, as a door started to open or finished closing.
     // 1.47.8: one see-under rule for every piece and lintel, on the ground
-    // Enhanced Wall Height uses (groundElevation): an eye within a piece's
+    // Wall Profile uses (groundElevation): an eye within a piece's
     // band, above the ground, sees under it to where its line of sight under
     // the piece's bottom meets the ground: the edge is pushed away by
     // (eye - ground) / (eye - bottom). The bottom is what's open beneath it:
     //  - the wall above the doorway: its own bottom (Door Top): looking down
     //    through the opening. Before, its floor was Door Bottom, so the
-    //    doorway's floor showed far less than EWH's strips around it (a dark
+    //    doorway's floor showed far less than Wall Profile's strips around it (a dark
     //    wedge between Door Bottom's and the ground's lines of sight);
     //  - pieces standing in the door's line: the wall's bottom (the wall
     //    below the doorway fills in under them), as 1.47.1;
     //  - the wall below a raised doorway: its own bottom (the wall's);
     //  - pieces out of the line (a swung leaf, fragments): their own bottom.
     //    Before, they blocked right where they stood, with no seeing under.
-    // A Slow Doors door's own wall, shut (1.47.9, agreed with Enhanced Wall
-    // Height 0.4.8): seen under by its Wall Bottom like its pieces, so the
-    // closed door matches the end of its swing with or without EWH (EWH
-    // leaves see-under on these walls to us: api.managesWall). While the
+    // A Slow Doors door's own wall, shut (1.47.9, agreed with Wall Profile):
+    // seen under by its Wall Bottom like its pieces, so the closed door
+    // matches the end of its swing (Wall Profile leaves see-under on these
+    // walls to us: api.managesWall). While the
     // door moves or stands open its real edge doesn't block sight, so it
     // isn't here; its pieces and lintels are.
     // 1.47.10: found by its Wall (any of the wall's own edges, not ours),
     // not by matching the edge's id to the Wall's, which missed it in
-    // Foundry (EWH's trace: never pushed at rest).
+    // Foundry (Wall Profile's trace: never pushed at rest).
     const wdoc = !pb && managed ? edgeWallDoc(e) : null;
     if (wdoc?.door && e.a && e.b && !String(e.id ?? "").startsWith("slow-doors-") && managesDoc(wdoc)) {
       if (passesThreshold(e, this)) continue;
       // Only the wall's own bottom and top (1.47.16: not doorBand, which reads
       // every door flag, for every shut door in every sweep).
-      const wb = getWallBounds(wdoc);
+      const wb = wallProfile.getWallBounds(wdoc);
       const band = { wallBottom: Number(wb.bottom), wallTop: Number(wb.top) };
       if (eyeOnce === undefined) {
-        span ??= wallHeightCompat.sourceSpan(this);
-        eyeOnce = sweepEye(this, span); groundOnce = groundElevation(this);
+        span ??= wallProfile.sourceSpan(this);
+        eyeOnce = sweepEye(span); groundOnce = groundElevation(this);
       }
       const eye = eyeOnce, ground = groundOnce, bottom = band.wallBottom;
       const k = Number.isFinite(eye) && Number.isFinite(bottom) && bottom > ground && eye > bottom
@@ -2959,8 +2953,8 @@ function revealIdentifyEdges(wrapped, ...args) {
       // its own once it has risen off the floor (a rising door's bars, 1.47.23).
       const bottom = pb.lintel || !inLine ? pb.bottom : (pb.risen ? Math.max(Number(f?.wallBottom ?? -Infinity), pb.bottom) : f?.wallBottom);
       if (eyeOnce === undefined) {   // once per sweep: every piece edge asks
-        span ??= wallHeightCompat.heightsApply() ? wallHeightCompat.sourceSpan(this) : null;
-        eyeOnce = sweepEye(this, span); groundOnce = groundElevation(this);
+        span ??= wallProfile.heightsApply() ? wallProfile.sourceSpan(this) : null;
+        eyeOnce = sweepEye(span); groundOnce = groundElevation(this);
       }
       const eye = eyeOnce, ground = groundOnce;
       // A roof on your side of the wall is in front of the doorway: nothing
@@ -3011,26 +3005,23 @@ function revealIdentifyEdges(wrapped, ...args) {
 }
 
 // The eye a sweep looks from, for seeing under and looking down (1.47.2,
-// 1.47.3): the sweep's token's losHeight (Wall Height's eye), as Enhanced
-// Wall Height uses, else the top of the sweep's span. Before, the
-// bottom (the token's elevation) was used: a door's pieces were seen under
-// a little further than the wall around them, so the view popped as the door
-// started to open or finished closing. A light's span is one point (b = t).
-function sweepEye(poly, span) {
+// 1.47.3): the top of the sweep's span (a token's eye, as Wall Profile
+// uses). Before, the bottom (the token's elevation) was used: a door's pieces
+// were seen under a little further than the wall around them, so the view
+// popped as the door started to open or finished closing.
+function sweepEye(span) {
   if (!span) return null;
-  const eye = typeof wallHeightCompat.sourceEye === "function" ? wallHeightCompat.sourceEye(poly) : null;
-  if (Number.isFinite(eye)) return eye;
   return Number.isFinite(span.t) ? span.t : Number.isFinite(span.b) ? span.b : null;
 }
 
-// The ground for a sweep (1.47.18, EWH 0.5.0's rule, shared by both
+// The ground for a sweep (1.47.18, Wall Profile's rule, shared by both
 // modules): the base of the level the sweep belongs to (a token on another
 // level than the one viewed is swept on its own), else the viewed level's,
-// else 0. Base, else bottom. With Enhanced Wall Height running, its own
-// answer (api.floorAt({ poly }), 1.47.30), so the edges meet its strips.
+// else 0. Base, else bottom. With Wall Profile running, its own answer
+// (api.floorAt({ poly }), 1.47.30), so the edges meet its strips.
 function groundElevation(poly) {
-  const ewh = ewhFloor(poly);
-  if (ewh !== null) return ewh;
+  const floor = wallProfile.floorAt(poly);
+  if (floor !== null) return floor;
   for (const lvl of [poly?.level, canvas?.level]) {
     const el = lvl?.elevation;
     const b = Number(el?.base ?? el?.bottom);
@@ -3042,7 +3033,7 @@ function groundElevation(poly) {
 // Does this edge let this sweep's viewer through by its threshold (a
 // Proximity / Reverse Proximity sense, core's edge.applyThreshold)? Then
 // it isn't there for them: no seeing under or looking down to work out
-// (1.47.18, EWH 0.5.0). Edges with no threshold for the sense: false.
+// (1.47.18, as Wall Profile does). Edges with no threshold for the sense: false.
 function passesThreshold(e, poly) {
   const type = poly?.config?.type ?? "sight";
   if (!e?.threshold?.[type] || typeof e.applyThreshold !== "function") return false;
@@ -3069,7 +3060,7 @@ function edgeWallDoc(e) {
 }
 
 // Debug (client setting "debug"): what the shut-wall push did, at most twice
-// a second per door, for comparing with Enhanced Wall Height's trace.
+// a second per door, for comparing with Wall Profile's trace.
 const shutPushLogged = new Map();
 function debugShutPush(doc, e, info) {
   if (!debugEnabled() || !Number.isFinite(info.bottom)) return;   // walls standing on the ground: nothing to tell
@@ -3135,13 +3126,13 @@ function revealEdgeInclusion(wrapped, edge, ...args) {
   }
   const included = wrapped(edge, ...args);
   // A fragment with its own height band (1.44): seen and lit under or over,
-  // like Wall Height does for walls (the viewer's eye must be within it).
+  // like Wall Profile does for walls (the viewer's eye must be within it).
   const band = edge?.[PIECE_BOUNDS] ?? (pieceBoundsById.size ? pieceBoundsById.get(edge?.id) : undefined);
   if (!included || !band) return included;
-  // Heights only where Wall Height does height-aware sight, by its own rule.
+  // Heights only where Wall Profile does height-aware sight, by its own rule.
   // Otherwise Foundry's: a piece blocks at every height; a lintel doesn't
   // (the doorway is open). See "Door heights" for the rules.
-  if (!wallHeightCompat.heightsApply()) return !band.lintel;
+  if (!wallProfile.heightsApply()) return !band.lintel;
   // Movement (1.47.39): a token is stopped by a piece while its feet are
   // within the piece's band, bottom included, top not (Jarminator: a 10 ft
   // Closed Ring let a token at 5 ft walk out, since the token's whole span had
@@ -3151,14 +3142,14 @@ function revealEdgeInclusion(wrapped, edge, ...args) {
     if (feet === null) return !band.lintel;
     return feet >= band.bottom && feet < band.top;
   }
-  const span = wallHeightCompat.sourceSpan(this);
+  const span = wallProfile.sourceSpan(this);
   if (!span) return !band.lintel;
   const seen = band.lintel ? span : spanThroughDoorway(span, band.frame, this.origin, edge);
-  return wallHeightCompat.blocksSpan(seen, band.bottom, band.top);
+  return wallProfile.blocksSpan(seen, band.bottom, band.top);
 }
 
 // A movement sweep's token feet: V14 moves from an elevated origin (each
-// waypoint's elevation), else the token's own elevation, else Wall Height's
+// waypoint's elevation), else the token's own elevation, else Wall Profile's
 // span bottom. null when none is known.
 function moveFeet(poly) {
   const fromOrigin = Number(poly?.origin?.elevation);
@@ -3166,7 +3157,7 @@ function moveFeet(poly) {
   const object = poly?.config?.source?.object ?? poly?.origin?.object ?? poly?.object;
   const own = Number(object?.document?.elevation ?? object?.elevation);
   if (Number.isFinite(own)) return own;
-  const span = wallHeightCompat.sourceSpan(poly);
+  const span = wallProfile.sourceSpan(poly);
   return span && Number.isFinite(span.b) ? span.b : null;
 }
 
@@ -3386,7 +3377,7 @@ function doorLightsWanted(doorDoc, animType, closedBars = []) {
 // `over` ({ doorBottom, doorTop, wallBottom, wallTop }) stands in for saved
 // values (the wall window's sliders, before they're saved).
 function doorBand(doorDoc, over = null) {
-  const bounds = getWallBounds(doorDoc);
+  const bounds = wallProfile.getWallBounds(doorDoc);
   const pick = (key, fallback) => (over && key in over ? over[key] : fallback);
   const wallBottom = Number(pick("wallBottom", bounds.bottom)), wallTop = Number(pick("wallTop", bounds.top));
   const f = doorFlags(doorDoc);
@@ -3426,15 +3417,15 @@ function doorHeightUnits(doorDoc) {
 // ---------------------------------------------------------------------------
 //
 // A door is a hole in its wall. The wall runs from Wall Bottom to Wall Top,
-// the doorway from Door Bottom to Door Top. With Wall Height's heights on
-// (compat/wall-height.js), every edge a door places follows Wall Height's own
+// the doorway from Door Bottom to Door Top. With Wall Profile's heights on
+// (compat/wall-profile.js), every edge a door places follows Wall Profile's own
 // rule (an eye within an edge's band is blocked by it), with these bands:
 //   1. Lintels: the wall above and below the doorway, on the door's line,
 //      whenever the door's own Edge isn't doing the blocking.
 //   2. Pieces (leaves, shells, folds, slats, bars, fragments, wings): the
 //      doorway's band (Door Bottom when the wall goes lower, Door Top), or a
 //      fragment's own (Height Scatter). Not the wall's: they carry no Wall,
-//      so Wall Height doesn't give them its full height.
+//      so Wall Profile doesn't give them its full height.
 //   3. Through the opening: a piece beyond the door's line, seen by an eye
 //      that is within the wall but above (below) the doorway, is reached only
 //      under (over) the lintel, so at most at Door Top (at least at Door
@@ -3445,11 +3436,11 @@ function doorHeightUnits(doorDoc) {
 //      side (no looking down through it there).
 //   5. Looking down / seeing under (1.47.8, one rule): an eye within a
 //      piece's band above the ground sees under it to where its line of
-//      sight meets the ground (groundElevation, EWH's): the wall above the
+//      sight meets the ground (groundElevation, Wall Profile's): the wall above the
 //      doorway by Door Top, pieces in the door's line by Wall Bottom, the
 //      wall below a raised doorway by Wall Bottom, other pieces by their own
 //      bottom (revealIdentifyEdges).
-// Without Wall Height's heights none of this applies: Foundry's own walls.
+// Without Wall Profile's heights none of this applies: Foundry's own walls.
 const CEILING_TYPES = [AIRLOCK, REVOLVING];
 
 function doorFrame(doorDoc, coords, animType) {
@@ -3628,7 +3619,7 @@ function onPreMoveToken(tokenDoc, movement) {
   if (!ceilings.length) return;
   const path = ceilingPath(tokenDoc, movement);
   const size = Number(canvas?.grid?.distance ?? tokenDoc?.parent?.grid?.distance) || 5;
-  const stop = ceilingStop(tokenDoc, path, ceilings, size * CEILING_GAP_SHARE, wallHeightCompat.tokenHeight?.(tokenDoc) ?? null);
+  const stop = ceilingStop(tokenDoc, path, ceilings, size * CEILING_GAP_SHARE, wallProfile.tokenHeight(tokenDoc));
   if (!stop) return;
   ui.notifications?.warn(game.i18n.format("SLOWDOORS.CeilingStop", { name: tokenDoc.name ?? "" }));
   const keep = wp => Object.fromEntries(WAYPOINT_KEYS.filter(k => wp[k] !== undefined).map(k => [k, wp[k]]));
@@ -3664,8 +3655,8 @@ function spanThroughDoorway(span, frame, origin, edge) {
   if (Math.abs(dv) < DOOR_LINE_TOL) return span;
   const dp = dist((edge.a.x + edge.b.x) / 2, (edge.a.y + edge.b.y) / 2);
   if (Math.abs(dp) >= DOOR_LINE_TOL && Math.sign(dp) === Math.sign(dv)) return span; // on your side: as it stands
-  // By Wall Height's rule a token sees over an edge when its top (the eye,
-  // losHeight) is above it and under when its bottom (its elevation) is
+  // By Wall Profile's rule a token sees over an edge when its top (the eye)
+  // is above it and under when its bottom (its elevation) is
   // below it (1.47.2: these used the other ends, the same only for a point
   // span, so a token whose feet were below Door Top but whose eye was above
   // it saw over a piece beyond the doorway).
@@ -5023,9 +5014,9 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
   }
 
   if (debugEnabled()) {
-    const { bottom, top } = getWallBounds(doorDoc);
+    const { bottom, top } = wallProfile.getWallBounds(doorDoc);
     const levels = doorEdgeCollections(doorDoc).map(c => c.level?.id ?? "(viewed)").join(",");
-    log(`animateDoorEdges: door=${doorDoc.id} bounds=${bottom}..${top} via ${wallBoundsProvider()} levels=${levels} bars=${bars.length}`);
+    log(`animateDoorEdges: door=${doorDoc.id} bounds=${bottom}..${top} wallProfile=${wallProfile.isActive()} levels=${levels} bars=${bars.length}`);
   }
 
   let lastOpenness = fromOpenness;
@@ -5295,18 +5286,18 @@ function distanceToSegment(p, [x1, y1, x2, y2]) {
 }
 
 // --- 3D reach (1.47.0): Proximity and Walk-Through at the doorway's height ---
-// With Use Elevation on and Wall Height's heights in play (heightsApply), a
+// With Use Elevation on and Wall Profile's heights in play (heightsApply), a
 // token only reaches a door through its doorway's band (Door Bottom to Door
 // Top): a token flying over a Revolving door doesn't spin it, and Proximity
-// measures in 3D, from the token's span (its elevation up to Wall Height's
+// measures in 3D, from the token's span (its elevation up to Wall Profile's
 // eye) to the band.
 
-// A token's vertical span { b, t }: elevation to its eye (Wall Height's
-// losHeight), at `elevation` when given (where a move takes it).
+// A token's vertical span { b, t }: elevation to its eye (Wall Profile's),
+// at `elevation` when given (where a move takes it).
 function tokenSpan(tokenDoc, elevation = null) {
   const e0 = Number(tokenDoc?.elevation) || 0;
   const e = Number.isFinite(Number(elevation)) && elevation !== null ? Number(elevation) : e0;
-  const eye = wallHeightCompat.eyeOf(tokenDoc?.object);
+  const eye = wallProfile.eyeOf(tokenDoc);
   const h = eye !== null ? Math.max(eye - e0, 0) : 0;
   return { b: e, t: e + h };
 }
@@ -5314,7 +5305,7 @@ function tokenSpan(tokenDoc, elevation = null) {
 // How far (scene units) a token's span is above or below the doorway's band
 // (0 = within it), or 0 when heights don't count for this door.
 function doorwayGap(doc, span) {
-  if (!span || !doorFlags(doc).useElevation || !wallHeightCompat.heightsApply()) return 0;
+  if (!span || !doorFlags(doc).useElevation || !wallProfile.heightsApply()) return 0;
   const { bottom, top } = doorBand(doc);
   return Math.max(bottom - span.t, span.b - top, 0);
 }
@@ -5838,7 +5829,7 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
   // Perceptive's peek started or ended (or its gap moved).
   if (perceptiveCompat.touches(change)) updatePeek(doc);
 
-  const touchesPanel = change.flags?.[MODULE_ID] !== undefined || change.flags?.["wall-height"] !== undefined
+  const touchesPanel = change.flags?.[MODULE_ID] !== undefined || wallProfile.touchesBounds(change)
     || PANEL_FIELDS.some(k => k in change)
     // The door's mural changed: it may now draw the door's sight (no longer
     // glass in the flat view), or cast its light, or stop (1.47.27: any door).

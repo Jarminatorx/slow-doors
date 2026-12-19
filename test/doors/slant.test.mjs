@@ -1,6 +1,6 @@
 // 1.44.4/1.44.5: a viewer looking through a rising door at a slant sees the view cut
 // only by the far line, never by a funnel side (the line Jarminator spotted
-globalThis.muralsActive = () => false; globalThis.pieceBoundsById = new Map(); globalThis.PIECE_BOUNDS = "slowDoorsPieceBounds"; globalThis.wallHeightCompat = { heightsApply: () => false, sourceSpan: () => null };
+globalThis.muralsActive = () => false; globalThis.pieceBoundsById = new Map(); globalThis.PIECE_BOUNDS = "slowDoorsPieceBounds"; globalThis.wallProfile = await import("../../compat/wall-profile.js");
 // halfway through an Ascend door's movement).
 import fs from "fs";
 const src = fs.readFileSync(new URL("../../slow-doors.js", import.meta.url), "utf8");

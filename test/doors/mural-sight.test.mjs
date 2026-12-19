@@ -1,3 +1,4 @@
+import { installWallProfile, token } from "./wall-profile.mjs";
 import fs from "fs";
 let src = fs.readFileSync(new URL("../../slow-doors.js", import.meta.url), "utf8").replace(/^import .*$/gm, "").replace("installWallConfigUI(", "(()=>{})(");
 let now = 0; globalThis.performance = { now: () => now };
@@ -36,8 +37,7 @@ globalThis.canvas = { ready: true, edges, primary, get scene() { const p = globa
   app: { ticker: { add: f => tickers.add(f), remove: f => tickers.delete(f), addOnce() {} } },
   perception: { update() {}, initialize() {}, applyRenderFlags() {} }, tokens: { placeables: [], controlled: [] },
   visibility: { tokenVision: true, testVisibility: () => true }, walls: { placeables: [], get: () => null } };
-const getWallBounds = () => ({ bottom: -Infinity, top: Infinity }), wallBoundsProvider = () => "flag";
-const wallHeightCompat = globalThis.wallHeightCompat ?? { heightsApply: () => !!globalThis.WALL_HEIGHT_ON, sourceSpan: p => { const o = p?.config?.source?.object ?? p?.origin?.object ?? p?.object; if (!o) return null; const e = o.elevation ?? o.document?.elevation; return { b: o.b ?? e ?? -Infinity, t: o.t ?? e ?? Infinity }; }, blocksSpan: (s, b, t) => s.b >= b && s.t <= t, eyeOf: t => (Number.isFinite(Number(t?.losHeight)) ? Number(t.losHeight) : null) };
+const wallProfile = await installWallProfile();
 globalThis.murals = { covers: null, light: false, draws: false, has: true };
 globalThis.wallMuralsCompat = { isActive: () => true, hasMural: () => murals.has, drawsDoorSight: () => murals.draws, touchesMural: () => false, doorSightCover: () => murals.covers, tintsLight: () => false, glassKey: () => "", MODULE: "penumbra-wall-murals" };
 const libWrapperCompat = { register: () => true }; globalThis.perceptiveCompat = { isActive: () => false, touches: () => false, peek: () => null }; const penumbraCompat = { isActive: () => false, readsHeightBounds: () => false, wantsLightThrottle: () => false };
@@ -59,7 +59,7 @@ wallDoc.documentName = "Wall";
 wallDoc.object.edge.object = wallDoc;
 game.settings.get = (m, k) => (k === "quality" ? "medium" : false);
 canvas.walls.get = id => (id === "door1" ? { document: wallDoc } : null);
-const viewer = { id: "tok", losHeight: 4 };
+const viewer = Object.assign(token(4), { id: "tok" });
 const sweep = (type, covers) => {
   murals.covers = covers;
   const set = new Set(edges.values());

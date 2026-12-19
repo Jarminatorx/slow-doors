@@ -1,3 +1,4 @@
+import { installWallProfile } from "./wall-profile.mjs";
 // 1.47.16 Per-frame cost: door flags kept for the frame (and dropped on updateWall),
 // door icon answers kept while tokens stand still, no extra token hiding per frame.
 import fs from "fs";
@@ -11,8 +12,8 @@ globalThis.game = { settings: { settings: new Map(), get: () => false, register(
 const ticker = { lastTime: 100, add() {}, remove() {} };
 globalThis.canvas = { ready: true, app: { ticker, renderer: {} }, edges: new Map(), walls: { placeables: [] }, scene: {}, dimensions: { size: 100 } };
 globalThis.foundry = { canvas: { groups: { PrimaryCanvasGroup: { SORT_LAYERS: { WEATHER: 1000 } } } } };
-const getWallBounds = () => ({}), wallBoundsProvider = () => "flag", libWrapperCompat = { register: () => false };
-const wallHeightCompat = { heightsApply: () => false, sourceSpan: () => null, blocksSpan: () => true, eyeOf: () => null };
+const libWrapperCompat = { register: () => false };
+const wallProfile = await installWallProfile();
 globalThis.perceptiveCompat = { isActive: () => false, touches: () => false, peek: () => null }; globalThis.penumbraCompat = { isActive: () => false, readsHeightBounds: () => false, wantsLightThrottle: () => false };
 eval(src + "\nglobalThis.SD = { doorFlags, iconAnswers, refreshOptions };");
 let fail = 0; const ok = (c, m) => { if (!c) { console.log("FAIL", m); fail++; } };

@@ -64,16 +64,16 @@ hooks.renderWallConfig(sheet, app); await tick();
 const legends = [...app.querySelectorAll("form > fieldset")].map(f => f.querySelector("legend")?.textContent.trim() ?? f.className);
 const iDoor = legends.indexOf("Door Configuration"), iAnim = legends.indexOf("Door Animation");
 const iSd = [...app.querySelectorAll("form > fieldset")].findIndex(f => f.classList.contains("slow-doors-config-fieldset"));
-const iHeight = legends.indexOf("Wall Height");
-assert.equal(iHeight, iDoor + 1, `Wall Height right under Door Configuration (${legends.join(" | ")})`);
-assert.equal(iAnim, iHeight + 1, `Door Animation under Wall Height (${legends.join(" | ")})`);
+const iHeight = legends.indexOf("Heights");
+assert.equal(iHeight, iDoor + 1, `Heights right under Door Configuration (${legends.join(" | ")})`);
+assert.equal(iAnim, iHeight + 1, `Door Animation under Heights (${legends.join(" | ")})`);
 assert.equal(iSd, iAnim + 1, "Slow Doors right under Door Animation");
 assert.equal(app.querySelector(".window-title").textContent, "Wall Configuration: Garage Door 03", "the Name replaces the id in the title");
 // Foundry redraws Door Animation at the bottom: put back.
 app.querySelector("form").insertBefore(app.querySelectorAll("form > fieldset")[iAnim], app.querySelector("form > footer"));
 await tick();
 const again = [...app.querySelectorAll("form > fieldset")].map(f => f.querySelector("legend")?.textContent.trim());
-assert.equal(again.indexOf("Door Animation"), again.indexOf("Door Configuration") + 2, "kept under Wall Height after a redraw");
+assert.equal(again.indexOf("Door Animation"), again.indexOf("Door Configuration") + 2, "kept under Heights after a redraw");
 // Walls tab: the id becomes the name.
 globalThis.canvas.scene.walls = new Map([["lxifFRPlsy84hHJI", wallDoc]]);
 const tab = document.createElement("section");

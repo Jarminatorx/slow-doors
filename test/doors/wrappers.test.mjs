@@ -1,3 +1,4 @@
+import { installWallProfile } from "./wall-profile.mjs";
 // libWrapper: a WRAPPER must always call the wrapped function (libWrapper unregisters one that
 // doesn't). Every wrapper Slow Doors registers is checked: one that can return without calling
 // through must be MIXED. Regression for 1.32.1 (_testEdgeInclusion was WRAPPER and skipped).
@@ -10,8 +11,7 @@ globalThis.CONFIG = { Wall: { animationTypes: { slide: {}, ascend: {}, swivel: {
 const hooks = {}; globalThis.Hooks = { on: (n, f) => (hooks[n] ??= []).push(f), once: (n, f) => (hooks[n] ??= []).push(f), callAll() {} };
 globalThis.game = { settings: { get: () => false, register() {} }, modules: new Map([["slow-doors", {}]]), user: { isGM: true }, i18n: { localize: k => k } };
 globalThis.canvas = { ready: true, edges: new Map(), visibility: { tokenVision: true }, walls: { placeables: [] } };
-const getWallBounds = () => ({}), wallBoundsProvider = () => "flag";
-const wallHeightCompat = globalThis.wallHeightCompat ?? { heightsApply: () => !!globalThis.WALL_HEIGHT_ON, sourceSpan: p => { const o = p?.config?.source?.object ?? p?.origin?.object ?? p?.object; if (!o) return null; const e = o.elevation ?? o.document?.elevation; return { b: o.b ?? e ?? -Infinity, t: o.t ?? e ?? Infinity }; }, blocksSpan: (s, b, t) => s.b >= b && s.t <= t, eyeOf: t => (Number.isFinite(Number(t?.losHeight)) ? Number(t.losHeight) : null) };
+const wallProfile = await installWallProfile();
 const registered = [];
 const libWrapperCompat = { register: (id, target, fn, type) => { registered.push({ target, fn, type }); return true; } };
 globalThis.perceptiveCompat = { isActive: () => false, touches: () => false }; globalThis.penumbraCompat = { isActive: () => false, readsHeightBounds: () => false, wantsLightThrottle: () => false };
