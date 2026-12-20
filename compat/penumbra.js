@@ -1,9 +1,9 @@
 // compat/penumbra.js — the only file that asks about the Penumbra module.
-// Penumbra is a soft dependency (module.json relationships.recommends). What
-// the two share is a convention on Edges, not a mode: an Edge may carry
-// `heightBounds = { bottom, top }` (absolute elevations; top Infinity = as
-// tall as its wall). Penumbra's Soft Shadows reads it for finite shadows; the
-// module placing such an Edge keeps it out of Foundry's own sweeps.
+// Penumbra is a soft dependency (module.json relationships.recommends). Slow
+// Doors registers a light-only Edge's heights with Wall Profile (role "light";
+// absolute elevations, top Infinity = as tall as its wall) and keeps the Edge
+// out of Foundry's own sweeps. Penumbra's Soft Shadows reads the heights from
+// Wall Profile for finite shadows.
 
 export const MODULE = "penumbra";
 
@@ -11,7 +11,7 @@ export function isActive() {
   return !!game.modules?.get?.(MODULE)?.active;
 }
 
-// Whether anything reads `edge.heightBounds` (today: Penumbra). Door Height
+// Whether anything draws light-only edges with heights (today: Penumbra). Door Height
 // and Light Through Moving Doors only matter then — a data question.
 export function readsHeightBounds() {
   return isActive();

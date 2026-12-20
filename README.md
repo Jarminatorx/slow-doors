@@ -82,11 +82,11 @@ A token's eye is Wall Profile's (`api.eye`): its elevation plus most of its heig
 
 ## Light through moving doors (Penumbra)
 
-Slow Doors puts `heightBounds = { bottom, top }` on the edges it places, for any lighting module that reads it (Penumbra does). With Penumbra 0.11+, which handles edges that move every frame itself, lights follow a moving door as often as *Door Motion Quality* allows (every frame at High and Highest); with an older Penumbra at most about 12 times a second so the canvas doesn't stall.
+Slow Doors registers the heights of the light-only edges it places with Wall Profile (role `light`), for any lighting module that reads them there (Penumbra 0.56.0 and later). With Penumbra 0.11+, which handles edges that move every frame itself, lights follow a moving door as often as *Door Motion Quality* allows (every frame at High and Highest); with an older Penumbra at most about 12 times a second so the canvas doesn't stall.
 
 With Penumbra's Soft Shadows on a light, Ascend, Descend, Garage and Iris doors let its light through only where the gap is while they move: under a rising door, over a sinking one, through the iris. The shadow edge sweeps across the floor, and the wall above the doorway (from Door Top up to the wall's top), and below it when Door Bottom is raised, keeps blocking once the door is open. Directional lights at a low altitude show it best.
 
-This works through light-only Edges in the doorway that carry their own heights (`edge.heightBounds = { bottom, top }`, absolute elevations). They never enter Foundry's own sweeps, so without Penumbra, or for lights it doesn't soften, doors light exactly as before. Needs libWrapper. Part of *Door Motion Quality*: off at Low, coarser at Medium, finer Iris strips at Highest.
+This works through light-only Edges in the doorway with their own heights (absolute elevations, registered with Wall Profile). They never enter Foundry's own sweeps, so without Penumbra, or for lights it doesn't soften, doors light exactly as before. Needs libWrapper. Part of *Door Motion Quality*: off at Low, coarser at Medium, finer Iris strips at Highest.
 
 Every other type (since 1.32), with Penumbra: its moving pieces stop light only between Door Bottom and Door Top, and the wall above (and below) the doorway keeps stopping light, moving or open at rest. With Height Scatter or Piece Scale, each Blast or Sci-fi piece stops light only within its own height. So light falls past the top of a swinging door, and Penumbra's shadows show the gap above it.
 

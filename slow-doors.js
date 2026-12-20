@@ -58,12 +58,12 @@ const REVEAL_TAG = "slowDoorsReveal";
 const REVEAL_FAR_REACH = 1e5; // px a far line is stretched each way in a viewer's own sweep (the wedge trims it)
 const revealTagById = new Map(); // edge id -> reveal tag (Foundry's sweep works on copies of edges)
 // Property on a light-only door Edge with heights (see doorLightBlockers):
-// never part of Foundry's sweeps; Penumbra's Soft Shadows reads its heights.
+// never part of Foundry's sweeps. Its heights are in Wall Profile's registry
+// (role "light"), where Penumbra's Soft Shadows reads them.
 const LIGHT_TAG = "slowDoorsLight";
-// Property on a fragment Edge with its own height band { bottom, top }
-// (Height Scatter / Piece Scale, 1.44): sight and light pass under or over it.
-const PIECE_BOUNDS = "slowDoorsPieceBounds";
-const pieceBoundsById = new Map(); // edge id -> band, for copies of the edge
+// A piece's or lintel's band { bottom, top, frame?, lintel?, risen? } by edge
+// id (Height Scatter / Piece Scale, 1.44): sight and light pass under or over it.
+const pieceBoundsById = new Map();
 
 // A piece's or lintel's band: its frame, lintel and risen marks from here, its
 // bottom and top as Wall Profile holds them. undefined for any other edge.
@@ -72,10 +72,8 @@ function pieceBand(edge) {
   return own && { ...own, ...wallProfile.edgeBounds(edge) };
 }
 
-// Gives a piece or lintel its band: here by id, in Wall Profile's registry,
-// and on the edge for the Wall Profile and Penumbra that still read it there.
+// Gives a piece or lintel its band: here by id, and in Wall Profile's registry.
 function setPieceBand(edge, band, wallId) {
-  edge[PIECE_BOUNDS] = band;
   pieceBoundsById.set(edge.id, band);
   wallProfile.registerEdge(edge.id, { bottom: band.bottom, top: band.top, role: band.lintel ? "lintel" : "piece", wallId });
 }
@@ -731,7 +729,11 @@ function managesWall(wallId) {
 }
 
 // Wall Profile attaches its api at init, before or after this module's own init.
-Hooks.once("setup", () => wallProfile.registerProvider(MODULE_ID, { seesUnder: managesWall }));
+Hooks.once("setup", () => wallProfile.registerProvider(MODULE_ID, {
+  seesUnder: managesWall,
+  appliesWallChanges: () => game.settings.get(MODULE_ID, "liveWallConfig") === true,
+  ownsConfigField: el => !!el?.closest?.(".sd-section, .slow-doors-config-fieldset")
+}));
 
 function isGlassDoor(doc) {
   try {
@@ -1013,7 +1015,7 @@ function setRealEdgeSense(doorDoc, sense) {
 // edge.object, the Wall that produced it — so pointing a leaf at its door's
 // Wall gives it the door's bounds.
 // `own` (a door piece, 1.44.13): no Wall behind it. Its heights are its own
-// (PIECE_BOUNDS, the doorway's band), not its wall's, which Wall Profile
+// (the doorway's band, in Wall Profile's registry), not its wall's, which Wall Profile
 // would otherwise give it through edge.object.
 function makeLeafEdge(EdgeClass, doorDoc, id, segment, sense, own = false) {
   return new EdgeClass(
@@ -1075,7 +1077,7 @@ const doorPieceInfo = new Map();
 // (1.46: Murals put the image on it and make the wall around it solid).
 // u: the slice of the door's width a piece carries (0 = end a); null = no
 // clean image mapping (don't cast). bottom/top: absolute elevations (scene
-// units, as edge.heightBounds) for a leaf that rises or sinks.
+// units) for a leaf that rises or sinks.
 // An open door's leaves are where they stand open (1.44.1: a swung glass door
 // still casts; before, open meant no pieces). A slid-away leaf is inside the
 // wall: its u range is empty (skip it).
@@ -1359,34 +1361,37 @@ function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
   // piece: { bottom, top } a fragment's own height band (Height Scatter, Piece Scale).
   const frame = shape.frame ?? null;
   // solid: a piece that isn't see-through on a see-through door (Gaps: the bars).
-  const add = (id, segment, edgeSense, tag = null, extra = null, piece = null, solid = false) => {
+  // light: { bottom, top } of a light-only copy.
+  const add = (id, segment, edgeSense, tag = null, light = null, piece = null, solid = false) => {
     if (segmentLength(segment) < 1) return; // zero-length edges crash some vision modules
     const NONE = CONST.EDGE_SENSE_TYPES.NONE;
-    if (!tag && !extra && !solid && !id.endsWith("-lit")) {
+    if (!tag && !light && !solid && !id.endsWith("-lit")) {
       const onlyMove = (edgeSense.move ?? NONE) !== NONE && [edgeSense.sight, edgeSense.light, edgeSense.sound].every(v => (v ?? NONE) === NONE);
       laid.push({ segment: [...segment], moveOnly: onlyMove && id.endsWith("-move") });
     }
-    if (heightLight && !tag && !extra && (edgeSense.light ?? NONE) !== NONE) {
+    if (heightLight && !tag && !light && (edgeSense.light ?? NONE) !== NONE) {
       const band = piece ?? heightLight;
-      add(`${id}-lit`, segment, lightOnlySense(edgeSense), null, { [LIGHT_TAG]: true, heightBounds: { bottom: band.bottom, top: band.top } }, null, solid);
+      add(`${id}-lit`, segment, lightOnlySense(edgeSense), null, { bottom: band.bottom, top: band.top }, null, solid);
       edgeSense = noLightSense(edgeSense);
     }
     if ([edgeSense.move, edgeSense.sight, edgeSense.light, edgeSense.sound].every(v => (v ?? NONE) === NONE)) return; // blocks nothing
     // A piece (rule 2): the doorway's band, or a fragment's own; no Wall behind it.
-    const isPiece = !!frame && !tag && !extra;
+    const isPiece = !!frame && !tag && !light;
     const edge = makeLeafEdge(EdgeClass, doorDoc, id, segment, edgeSense, isPiece);
     if (tag) { edge[REVEAL_TAG] = tag; revealTagById.set(id, tag); }
     const band = isPiece ? (piece ?? { bottom: frame.pieceBottom, top: frame.doorTop }) : null;
     if (band && (Number.isFinite(band.top) || Number.isFinite(band.bottom))) {
       setPieceBand(edge, { bottom: band.bottom, top: band.top, frame, ...(band.risen ? { risen: true } : {}) }, doorDoc.id);
     }
-    else pieceBoundsById.delete(id);
-    if (extra) Object.assign(edge, extra);
-    if (extra?.heightBounds) wallProfile.registerEdge(id, { ...extra.heightBounds, role: "light", wallId: doorDoc.id });
+    else {
+      pieceBoundsById.delete(id);
+      wallProfile.registerEdge(id, light ? { ...light, role: "light", wallId: doorDoc.id } : { role: "other", wallId: doorDoc.id });
+    }
+    if (light) edge[LIGHT_TAG] = true;
     for (const c of collections) c.set(id, edge);
     link(edge);
     ids.push(id);
-    if (!tag && !extra) pieceDoorById.set(id, doorDoc.id);   // a door piece, for Murals' sight (1.47.27)
+    if (!tag && !light) pieceDoorById.set(id, doorDoc.id);   // a door piece, for Murals' sight (1.47.27)
   };
   const bars = shape.bars ?? [];
   // A see-through barred door (Bars and Glass, 1.47.0; Murals' since 1.47.32):
@@ -1435,8 +1440,7 @@ function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
     barSegments(fold, bars).forEach((segment, k) => add(`${foldId}-${k}`, segment, fabricSense));
   });
   (shape.lights ?? []).forEach(({ segment, bottom, top }, j) =>
-    add(`${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-light${j}`, segment, lightOnlySense(sense), null,
-      { [LIGHT_TAG]: true, heightBounds: { bottom, top } }));
+    add(`${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-light${j}`, segment, lightOnlySense(sense), null, { bottom, top }));
   (shape.reveal ?? []).forEach(({ segment, tag }, j) =>
     add(`${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-reveal${j}`, segment, sightOnlySense(sense), tag));
   // Lintels: sight only, for eyes within their band (revealEdgeInclusion).
@@ -3307,8 +3311,8 @@ function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, close
 // where the gap is, and the wall above the doorway still blocks it. (Every
 // other door type, since 1.32: its moving pieces stop light only up to Door
 // Height, and the wall above the doorway keeps stopping it: doorPanelShape.) Each
-// frame the door gets light-only Edges carrying their own heights
-// (edge.heightBounds, absolute elevations): Penumbra's Soft Shadows casts
+// frame the door gets light-only Edges with their own heights (absolute
+// elevations, registered with Wall Profile): Penumbra's Soft Shadows casts
 // their finite shadows, so the shadow edge sweeps across the floor as the
 // door moves. They never enter Foundry's sweeps (revealEdgeInclusion), so
 // without Penumbra, or for lights it doesn't soften, nothing changes.
@@ -5853,7 +5857,7 @@ export const _test = {
   louvrePart, louvreSlatCount, louvreSlats, makeLeafEdge, MAX_BARS, MAX_BLAST_RADIUS, MAX_DOOR_HEIGHT,
   MAX_ECHO, MAX_PROXIMITY_DISTANCE, MAX_REVEAL_DISTANCE, MAX_WINGS, MIN_REVEAL_PX, MIN_WINGS, movementPath,
   movesUnconstrained, movingDoorRefresh, nearEdges, onMuralGlassChanged, onPreMoveToken, passSwing,
-  passThroughShape, peekLooks, PIECE_BOUNDS, pieceDoorById, setPieceBand, placedEdges, placeDoorPanel, placeRestPanel,
+  passThroughShape, peekLooks, pieceBand, pieceDoorById, setPieceBand, placedEdges, placeDoorPanel, placeRestPanel,
   pointInPolygon, quality, refreshOptions, refreshRestPanel, removeDoorImages, restoreDoorPanels,
   REVEAL_ARC_STEPS, REVEAL_FUNNEL, REVEAL_TAG, revealEdgeInclusion, revealEndBlend, revealFlat,
   revealIdentifyEdges, revealIris, revealTagById, revolvingShape, ringFootprint, ringPartInRoom, roofs,

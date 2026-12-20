@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadHeights, token } from '../../support/heights.js';
+import { lightBounds } from '../../support/wall-profile.js';
 
 let door, SD, flags, wallDoc;
 const FULL = 99999;
@@ -78,14 +79,14 @@ describe('Ceiling', () => {
       expect(solid.length).toBeGreaterThan(0);
       for (const e of solid) {
         expect(e.object).toBeNull();
-        expect(e.slowDoorsPieceBounds?.top).toBe(8);
+        expect(SD.pieceBand(e)?.top).toBe(8);
       }
     });
 
     it("gives the shut panel's light copies heights, never endless (1.47.0)", () => {
       const lit = shell().filter((e) => e.id.endsWith('-lit'));
       expect(lit.length).toBeGreaterThan(0);
-      for (const e of lit) expect(e.heightBounds?.top).toBe(8);
+      for (const e of lit) expect(lightBounds(e)?.top).toBe(8);
     });
   });
 });
@@ -111,7 +112,7 @@ describe('roofed Airlock (1.44.7)', () => {
     expect(shell().length).toBeGreaterThan(0);
     for (const e of shell()) {
       expect(e.object).toBeNull();
-      expect(e.slowDoorsPieceBounds?.top).toBe(13.5);
+      expect(SD.pieceBand(e)?.top).toBe(13.5);
     }
   });
 
@@ -125,7 +126,7 @@ describe('roofed Airlock (1.44.7)', () => {
   it('shut, the wall above the doorway blocks the token on the roof (no view into the room beyond)', () => {
     const lin = lintels();
     expect(lin).toHaveLength(1);
-    expect(lin[0].slowDoorsPieceBounds).toMatchObject({ bottom: 13.5, top: Infinity });
+    expect(SD.pieceBand(lin[0])).toMatchObject({ bottom: 13.5, top: Infinity });
     expect(blocks(lin[0], 30)).toBe(true);
   });
 
@@ -252,7 +253,7 @@ describe('roofed Airlock (1.44.7)', () => {
     });
 
     it('blocks at every height, as before', () => {
-      for (const e of shell()) expect(e.slowDoorsPieceBounds).toBeFalsy();
+      for (const e of shell()) expect(SD.pieceBand(e)).toBeFalsy();
     });
   });
 });
@@ -276,7 +277,7 @@ describe("from the pod's side of a roofed Airlock (1.44.11)", () => {
   });
 
   it("gives the lintel its roof (and so the pod's side)", () => {
-    expect(lin?.slowDoorsPieceBounds?.frame?.roof?.outward).toBeTruthy();
+    expect(SD.pieceBand(lin)?.frame?.roof?.outward).toBeTruthy();
   });
 
   it('keeps the wall above the doorway blocking the room beyond for a token at 10 ft (eye 15.3) on the pod side', () => {
@@ -289,7 +290,7 @@ describe("from the pod's side of a roofed Airlock (1.44.11)", () => {
 
   it("gives the shell its door's frame", () => {
     expect(shell().length).toBeGreaterThan(0);
-    for (const e of shell()) expect(e.slowDoorsPieceBounds?.frame?.doorTop).toBe(12);
+    for (const e of shell()) expect(SD.pieceBand(e)?.frame?.doorTop).toBe(12);
   });
 
   it('keeps the shell blocking from the doorway side, eye above the roof (you only reach it under the roof)', () => {

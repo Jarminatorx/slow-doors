@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Edge } from '../../support/foundry.js';
 import { cfgs, coords, loadHeights, token } from '../../support/heights.js';
+import { lightBounds } from '../../support/wall-profile.js';
 
 let door, SD, flags, wallDoc;
 
@@ -165,7 +166,7 @@ describe('Sci-fi', () => {
         flags.fragmentRing = true;
         door.place(door.shape(1));
         ring = door.edges((e) => /-ring\d+$/.test(e.id))[0];
-        rb = ring?.slowDoorsPieceBounds;
+        rb = SD.pieceBand(ring);
         midH = (rb.bottom + rb.top) / 2;
         tall = token(rb.top + 6, midH); // its top pokes out above the ring
       });
@@ -326,7 +327,7 @@ describe('Sci-fi', () => {
       beforeEach(() => {
         door.place(door.shape(1));
         floating = door.edges((e) => e.id?.includes('-bit') && !e.id.endsWith('-lit'))
-          .find((e) => e.slowDoorsPieceBounds?.bottom > 3);
+          .find((e) => SD.pieceBand(e)?.bottom > 3);
       });
 
       it('gives the door light and the bands through doorPanelShape with Penumbra', () => {
@@ -341,7 +342,7 @@ describe('Sci-fi', () => {
 
       it('lets an eye on the floor see under a floating piece, and blocks one at its height', () => {
         expect(look(0)).toBe(false);
-        expect(look(floating.slowDoorsPieceBounds.bottom + 0.5)).toBe(true);
+        expect(look(SD.pieceBand(floating).bottom + 0.5)).toBe(true);
       });
 
       it('blocks as before with no elevation known', () => {
@@ -361,7 +362,7 @@ describe('Sci-fi', () => {
       it("gives each piece's light copy its own band with Penumbra", () => {
         const lit = door.edges((e) => e.id?.includes('-bit') && e.id.endsWith('-lit'));
         expect(lit.length).toBeGreaterThan(0);
-        expect(lit.some((e) => e.heightBounds.bottom > 3)).toBe(true);
+        expect(lit.some((e) => lightBounds(e).bottom > 3)).toBe(true);
       });
     });
   });

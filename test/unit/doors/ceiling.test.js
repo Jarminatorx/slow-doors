@@ -32,8 +32,8 @@ beforeAll(async () => {
       id: `slow-doors-d1-ring${k}`,
       a: { x: 100 + 150 * Math.cos(a0), y: 150 * Math.sin(a0) },
       b: { x: 100 + 150 * Math.cos(a1), y: 150 * Math.sin(a1) },
-      [SD.PIECE_BOUNDS]: { bottom: -Infinity, top: 10 },
     };
+    SD.setPieceBand(e, { bottom: -Infinity, top: 10 }, 'd1');
     ringEdges.push(e);
     canvas.edges.set(e.id, e);
   }
@@ -61,7 +61,9 @@ describe('ringFootprint', () => {
   });
 
   it('is null for a ring with no finite top (its sides reach any height)', () => {
-    expect(SD.ringFootprint(door, ringEdges.map((e) => ({ ...e, [SD.PIECE_BOUNDS]: { bottom: 0, top: Infinity } })))).toBeNull();
+    const open = ringEdges.map((e, k) => ({ ...e, id: `slow-doors-d1-open${k}` }));
+    for (const e of open) SD.setPieceBand(e, { bottom: 0, top: Infinity }, 'd1');
+    expect(SD.ringFootprint(door, open)).toBeNull();
   });
 });
 

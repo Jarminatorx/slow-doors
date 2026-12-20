@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
+import { lightBounds } from '../../support/wall-profile.js';
 
 // Door Height for every type (1.32): with Penumbra, a Swing door's leaf stops light only up to Door Height,
 // and the wall above the doorway (Door Height .. the wall's top) keeps stopping it, moving or open at rest.
@@ -9,8 +10,8 @@ let env, SD, wallDoc, flags;
 const settings = { quality: 'high' };
 const penumbra = { active: true, api: { handlesMovingEdges: true } };
 const flush = () => new Promise((r) => setTimeout(r, 0));
-const lit = () => [...canvas.edges.values()].filter((e) => e.heightBounds);
-const others = () => [...canvas.edges.entries()].filter(([id, e]) => id !== 'door1' && !e.heightBounds).map(([, e]) => e);
+const lit = () => [...canvas.edges.values()].filter((e) => lightBounds(e));
+const others = () => [...canvas.edges.entries()].filter(([id, e]) => id !== 'door1' && !lightBounds(e)).map(([, e]) => e);
 const swing = (ds) => { wallDoc.ds = ds; SD.animateDoorEdges(wallDoc, ds, 1000, 1, 'swing', 1); };
 const finish = async () => { for (let i = 0; i < 8; i++) env.step(100); await flush(); };
 
@@ -38,14 +39,14 @@ describe('a swing door with Door Height 8, moving', () => {
   beforeEach(() => { swing(1); env.step(500); });
 
   it('stops light with the doorway\'s wall above Door Height', () => {
-    const lintel = lit().filter((e) => e.heightBounds.bottom === 8);
+    const lintel = lit().filter((e) => lightBounds(e).bottom === 8);
     expect(lintel).toHaveLength(1);
     expect(lintel[0].a.x).toBe(0);
     expect(lintel[0].b.x).toBe(200);
   });
 
   it('stops light up to Door Height with a light-only copy of the leaf', () => {
-    expect(lit().filter((e) => e.heightBounds.bottom === 0 && e.heightBounds.top === 8).length).toBeGreaterThanOrEqual(1);
+    expect(lit().filter((e) => lightBounds(e).bottom === 0 && lightBounds(e).top === 8).length).toBeGreaterThanOrEqual(1);
   });
 
   it('lets light past the leaf itself (its copy stops it)', () => {
@@ -63,7 +64,7 @@ it('stops light with the wall above the doorway while open at rest', async () =>
   env.step(500);
   await finish();
   SD.restoreDoorPanels();
-  expect(lit().some((e) => e.heightBounds.bottom === 8)).toBe(true);
+  expect(lit().some((e) => lightBounds(e).bottom === 8)).toBe(true);
 });
 
 it('places nothing above a doorway as tall as the wall', () => {
@@ -74,8 +75,8 @@ it('places nothing above a doorway as tall as the wall', () => {
     SD.restoreDoorPanels();
     swing(0);
     env.step(500);
-    expect(lit().filter((e) => e.heightBounds.bottom >= 40)).toEqual([]);
-    expect(lit().some((e) => e.heightBounds.top === 40)).toBe(true);
+    expect(lit().filter((e) => lightBounds(e).bottom >= 40)).toEqual([]);
+    expect(lit().some((e) => lightBounds(e).top === 40)).toBe(true);
   } finally {
     delete globalThis.WALL_BOUNDS;
   }

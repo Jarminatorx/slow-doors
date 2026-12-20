@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
+import { lightBounds } from '../../support/wall-profile.js';
 
 let env, SD, wallDoc, flags;
 const settings = { quality: 'high' };
@@ -42,8 +43,8 @@ describe('ascend', () => {
     env.step(500);
     const L = lights();
     expect(L).toHaveLength(1);
-    expect(L[0].heightBounds.bottom).toBeCloseTo(4, 2);
-    expect(L[0].heightBounds.top).toBe(Infinity);
+    expect(lightBounds(L[0]).bottom).toBeCloseTo(4, 2);
+    expect(lightBounds(L[0]).top).toBe(Infinity);
     expect(L[0]).toMatchObject({ light: 20, sight: 0, move: 0, sound: 0 });
     expect(SD.revealEdgeInclusion.call({ origin: { x: 0, y: 50 } }, () => true, L[0])).toBe(false);
   });
@@ -53,7 +54,7 @@ describe('ascend', () => {
     await finish();
     const L = lights();
     expect(L).toHaveLength(1);
-    expect(L[0].heightBounds.bottom).toBe(8);
+    expect(lightBounds(L[0]).bottom).toBe(8);
   });
 
   it('closed: no light blockers (the door\'s own Edge blocks)', async () => {
@@ -68,7 +69,7 @@ describe('ascend', () => {
 it('descend half open: the sinking door blocks up to 4 ft, and the wall above the doorway from 8 ft', () => {
   animate('descend', 1);
   env.step(500);
-  const L = lights().map((e) => e.heightBounds).sort((a, b) => a.bottom - b.bottom);
+  const L = lights().map((e) => lightBounds(e)).sort((a, b) => a.bottom - b.bottom);
   expect(L).toHaveLength(2);
   expect(L[0].bottom).toBe(0);
   expect(L[0].top).toBeCloseTo(4, 2);

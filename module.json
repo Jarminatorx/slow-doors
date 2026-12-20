@@ -60,7 +60,10 @@
       {
         "id": "penumbra",
         "type": "module",
-        "reason": "Soft shadows through moving doors: light comes in only where a rising, sinking or iris door is open."
+        "reason": "Soft shadows through moving doors: light comes in only where a rising, sinking or iris door is open.",
+        "compatibility": {
+          "minimum": "0.56.0"
+        }
       },
       {
         "id": "perceptive",

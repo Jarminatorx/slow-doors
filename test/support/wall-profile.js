@@ -47,6 +47,11 @@ function floorAt(context) {
 export const registered = new Map();
 export const providers = new Map();
 
+export function lightBounds(edge) {
+  const entry = registered.get(edge.id);
+  return entry?.role === "light" ? entry : undefined;
+}
+
 export const api = {
   heightsApply: () => !!globalThis.WALL_HEIGHT_ON,
   getWallBounds: w => ({ bottom: -Infinity, top: Infinity, ...globalThis.WALL_BOUNDS?.[(w?.document ?? w)?.id] }),
@@ -54,8 +59,9 @@ export const api = {
   heightsChanged: change => change?.flags?.["wall-profile"] !== undefined || Object.keys(change ?? {}).some(k => k.startsWith("flags.wall-profile")),
   wallConfigSection: root => root?.querySelector?.('[name="flags.wall-profile.top"]')?.closest?.("fieldset") ?? null,
   edgeBounds: edge => {
-    const own = registered.get(edge.id) ?? edge.slowDoorsPieceBounds ?? edge.heightBounds;
-    return { bottom: nullable(own?.bottom) ?? -Infinity, top: nullable(own?.top) ?? Infinity };
+    const own = registered.get(edge.id);
+    if (!own || own.role === "other") return edge.object && api.heightsApply() ? api.getWallBounds(edge.object) : { bottom: -Infinity, top: Infinity };
+    return { bottom: nullable(own.bottom) ?? -Infinity, top: nullable(own.top) ?? Infinity };
   },
   eye: eyeOf,
   sweepSpan,
