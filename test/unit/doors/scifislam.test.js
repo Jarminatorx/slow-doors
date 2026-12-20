@@ -1,13 +1,5 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
-
-let fragmentPieces;
-
-beforeAll(async () => {
-  installFoundry();
-  ({ fragmentPieces } = await loadSlowDoors());
-});
+import { describe, expect, it } from 'vitest';
+import { fragmentPieces } from '../../../scripts/core/fragments.js';
 
 const seeds = [{ delay: 0 }, { delay: 1 }];
 const targets = seeds.map(() => ({ home: [0, 0], frag: 10, doorAngle: 0, to: [100, 0], endAngle: 0 }));

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Edge, installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
+import { REVEAL_FUNNEL, revealFlat } from '../../../scripts/core/reveal.js';
 
 // 1.44.4/1.44.5: a viewer looking through a rising door at a slant sees the view cut
 // only by the far line, never by a funnel side (the line Jarminator spotted
@@ -16,7 +17,7 @@ beforeAll(async () => {
 const door = [175, 130, 335, 215];
 const depth = 120;
 const [x1, y1, x2, y2] = door, L = Math.hypot(x2 - x1, y2 - y1);
-const bound = () => SD.revealFlat(door, depth, 0, { 1: { a: null, b: null }, [-1]: { a: null, b: null }, walls: [] });
+const bound = () => revealFlat(door, depth, 0, { 1: { a: null, b: null }, [-1]: { a: null, b: null }, walls: [] });
 
 // A viewer's own sweep: the placed edges after revealIdentifyEdges, the far side's only.
 function remaining(viewer) {
@@ -71,6 +72,6 @@ describe('the placed funnel', () => {
     const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
     const points = bound().flatMap((p) => [[p.segment[0], p.segment[1]], [p.segment[2], p.segment[3]]]);
     const reach = Math.max(...points.map(([x, y]) => Math.abs(((x - mx) * (x2 - x1) + (y - my) * (y2 - y1)) / L)));
-    expect(reach).toBeLessThanOrEqual(L / 2 + depth * SD.REVEAL_FUNNEL + 1);
+    expect(reach).toBeLessThanOrEqual(L / 2 + depth * REVEAL_FUNNEL + 1);
   });
 });

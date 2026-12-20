@@ -2,14 +2,15 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
 import { hits, lcg, seenReveal } from '../../support/geometry.js';
+import { revealEndBlend, revealFlat, revealIris } from '../../../scripts/core/reveal.js';
+import { irisAperture } from '../../../scripts/core/iris.js';
 
-let revealIris, revealFlat, revealEndBlend, irisAperture, seen;
+let seen;
 const door = [0, 0, 100, 0], L = 100;
 
 beforeAll(async () => {
   installFoundry();
   const SD = await loadSlowDoors();
-  ({ revealIris, revealFlat, revealEndBlend, irisAperture } = SD);
   seen = (bound, o) => seenReveal(SD.revealEdgeInclusion, SD.REVEAL_TAG, bound, o);
 });
 

@@ -1,0 +1,26 @@
+const ECHO_DECAY = 0.45;           // each echo swings this much of the last
+const ECHO_QUICKEN = 0.8;          // and takes this much of its time
+const ECHO_FIRST_BOOST = 1.4;      // the first bounce back is this much bigger; the rest shrink from it
+
+// The push over time: { s (signed openness; negative = swung back past
+// closed), done }. Hump 0 is the push, then `echo` smaller, quicker humps,
+// alternating sides when signed.
+export function passSwing(elapsed, firstMs, echo, amplitude, signed, fromHump = 0) {
+  let t = elapsed, ms = firstMs * Math.pow(ECHO_QUICKEN, fromHump), a = amplitude * Math.pow(ECHO_DECAY, fromHump);
+  for (let k = fromHump; k <= echo; k++) {
+    if (t < ms) {
+      const v = a * (k >= 1 ? ECHO_FIRST_BOOST : 1) * Math.sin(Math.PI * t / ms);
+      return { s: signed && k % 2 ? -v : v, done: false };
+    }
+    t -= ms; ms *= ECHO_QUICKEN; a *= ECHO_DECAY;
+  }
+  return { s: 0, done: true };
+}
+
+// A revolving door pushed through turns one wing over its own duration,
+// easing in and out (no echo).
+export function revolveTurn(elapsed, duration) {
+  const ms = Math.min(Math.max(Number(duration) > 0 ? Number(duration) : 1500, 400), 4000);
+  const p = Math.min(Math.max(elapsed / ms, 0), 1);
+  return { s: p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, done: p >= 1 };
+}

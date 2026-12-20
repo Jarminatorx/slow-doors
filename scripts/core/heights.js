@@ -1,0 +1,50 @@
+// Door Top / Door Bottom at their slider's far end: "as tall / as low
+// as the wall", saved as this many scene units (read as ±Infinity).
+export const DOOR_FULL = 99999;
+
+// Door Top / Bottom: DOOR_FULL or beyond means as tall (or low) as the wall.
+export function fullFlag(v) {
+  if (v === null || v === undefined) return null;
+  return v >= DOOR_FULL ? Infinity : v <= -DOOR_FULL ? -Infinity : v;
+}
+
+// The eye a sweep looks from, for seeing under and looking down: the top of
+// the sweep's span (a token's eye, as Wall Profile uses), so a door's pieces
+// are seen under exactly as far as the wall around them.
+export function sweepEye(span) {
+  if (!span) return null;
+  return Number.isFinite(span.t) ? span.t : Number.isFinite(span.b) ? span.b : null;
+}
+
+// An edge standing in the doorway's line (its middle within DOOR_LINE_TOL).
+export function onDoorLine(frame, e) {
+  if (!frame || !e?.a || !e?.b) return false;
+  const len = Math.hypot(frame.bx - frame.ax, frame.by - frame.ay) || 1;
+  const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2;
+  return Math.abs(((frame.bx - frame.ax) * (my - frame.ay) - (frame.by - frame.ay) * (mx - frame.ax)) / len) < DOOR_LINE_TOL;
+}
+
+// Rule 3: the span a piece is seen with through the doorway.
+// A piece whose middle is within DOOR_LINE_TOL px of the door's line stands
+// in the doorway itself (a closed or sliding leaf, louvre slats turning on
+// their middles, an iris's aperture): it's reached through the doorway, like
+// a piece beyond. Without the tolerance, rounding puts such pieces on either
+// side frame by frame: Slide and Iris flicker and louvre slats vanish for an
+// eye above Door Top.
+const DOOR_LINE_TOL = 2;
+export function spanThroughDoorway(span, frame, origin, edge) {
+  if (!frame || !origin || !edge?.a || !edge?.b) return span;
+  const len = Math.hypot(frame.bx - frame.ax, frame.by - frame.ay) || 1;
+  const dist = (x, y) => ((frame.bx - frame.ax) * (y - frame.ay) - (frame.by - frame.ay) * (x - frame.ax)) / len;
+  const dv = dist(origin.x, origin.y);
+  if (Math.abs(dv) < DOOR_LINE_TOL) return span;
+  const dp = dist((edge.a.x + edge.b.x) / 2, (edge.a.y + edge.b.y) / 2);
+  if (Math.abs(dp) >= DOOR_LINE_TOL && Math.sign(dp) === Math.sign(dv)) return span; // on your side: as it stands
+  // By Wall Profile's rule a token sees over an edge when its top (the eye)
+  // is above it and under when its bottom (its elevation) is
+  // below it.
+  const eps = 1e-6;
+  if (span.t > frame.doorTop && span.t <= frame.wallTop) return { b: frame.doorTop - eps, t: frame.doorTop - eps };
+  if (span.b < frame.doorBottom && span.b >= frame.wallBottom) return { b: frame.doorBottom + eps, t: frame.doorBottom + eps };
+  return span;
+}

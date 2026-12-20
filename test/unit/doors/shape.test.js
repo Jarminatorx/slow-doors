@@ -2,6 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
 import { doorDoc } from '../../support/geometry.js';
+import { doorLeaves } from '../../../scripts/core/leaves.js';
+import { DOOR_FULL } from '../../../scripts/core/heights.js';
 
 const c = [0, 0, 100, 0];
 const ascend = { animType: 'ascend' };
@@ -83,7 +85,7 @@ describe('a door part-way open', () => {
     });
 
     it('stand full height in a doorway with no finite top, as before', () => {
-      flags.doorTop = SD.DOOR_FULL;
+      flags.doorTop = DOOR_FULL;
       expect(shape(0.5, 1, ascend, bars).barBand).toBeNull();
     });
   });
@@ -91,7 +93,7 @@ describe('a door part-way open', () => {
   describe('other types', () => {
     it('leave a swing door untouched', () => {
       const cfg = { animType: 'swing' };
-      expect(shape(0.5, 1, cfg, []).leaves).toEqual(SD.doorLeaves(c, 0.5, 1, cfg));
+      expect(shape(0.5, 1, cfg, []).leaves).toEqual(doorLeaves(c, 0.5, 1, cfg));
     });
 
     it('give the Curtains animation type fold geometry', () => {

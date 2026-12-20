@@ -1,12 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
+import { barSegments } from '../../../scripts/core/bars.js';
 
-let curtainFolds, barSegments;
+let curtainFolds;
 
 beforeAll(async () => {
   installFoundry();
-  ({ curtainFolds, barSegments } = await loadSlowDoors());
+  ({ curtainFolds } = await loadSlowDoors());
 });
 
 const total = (segs) => segs.reduce((a, [x1, y1, x2, y2]) => a + Math.hypot(x2 - x1, y2 - y1), 0);

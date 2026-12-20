@@ -1,12 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
+import { airlockArcGeometry } from '../../../scripts/core/airlock.js';
 
-let airlockShape, airlockArcGeometry, airlockPieceCount;
+let airlockShape, airlockPieceCount;
 
 beforeAll(async () => {
   installFoundry();
-  ({ airlockShape, airlockArcGeometry, airlockPieceCount } = await loadSlowDoors());
+  ({ airlockShape, airlockPieceCount } = await loadSlowDoors());
 });
 
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

@@ -26,6 +26,7 @@ describe('release zip', () => {
     const entries = execFileSync('unzip', ['-Z1', out], { encoding: 'utf8' }).split('\n').filter(Boolean);
     expect(entries).toContain('module.json');
     expect(entries).toContain('slow-doors.js');
+    expect(entries).toContain('scripts/core/segment.js');
     expect(entries).toContain('packs/macros/CURRENT');
     expect(entries.some((e) => e.startsWith('packs/_source/'))).toBe(false);
     expect(entries).toContain('node_modules/panel-kit/kit.js');

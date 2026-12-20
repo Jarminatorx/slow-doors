@@ -2,6 +2,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
 import { setEye } from '../../support/wall-profile.js';
+import { pointInPolygon } from '../../../scripts/core/segment.js';
+import { DOOR_FULL } from '../../../scripts/core/heights.js';
 
 // 1.47.40: ceilings that hold tokens (Ring Roof, Ceiling Holds Tokens).
 let SD;
@@ -52,8 +54,8 @@ describe('ringFootprint', () => {
   it("is the ring's inside, at its top", () => {
     const fp = SD.ringFootprint(door, ringEdges);
     expect(fp.top).toBe(10);
-    expect(SD.pointInPolygon(fp.polygon, 100, 0)).toBe(true);
-    expect(SD.pointInPolygon(fp.polygon, 100, 300)).toBe(false);
+    expect(pointInPolygon(fp.polygon, 100, 0)).toBe(true);
+    expect(pointInPolygon(fp.polygon, 100, 300)).toBe(false);
   });
 
   it('is null with no ring standing', () => {
@@ -98,7 +100,7 @@ describe('heldCeilings', () => {
   });
 
   it('has none with no finite Door Top', () => {
-    setDoor('airlock', { ceiling: true, ceilingHolds: true, doorTop: SD.DOOR_FULL });
+    setDoor('airlock', { ceiling: true, ceilingHolds: true, doorTop: DOOR_FULL });
     expect(SD.heldCeilings(scene)).toHaveLength(0);
   });
 });

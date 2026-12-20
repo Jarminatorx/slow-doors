@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { animatedDoor, play } from '../../support/animation.js';
+import { fragmentTargets } from '../../../scripts/core/fragments.js';
 
 let env, SD, wallDoc, mesh, flags, reset;
 
@@ -183,7 +184,7 @@ describe('sci-fi ring', () => {
 
   it('leaves no gap with an odd count of 13 pieces', () => {
     const seeds = Array.from({ length: 13 }, () => ({ side: 1, spread: 0, distance: 1, spin: 0, delay: 0 }));
-    const targets = SD.fragmentTargets([0, 0, 200, 0], seeds, 200, 1, true, 0, 0);
+    const targets = fragmentTargets([0, 0, 200, 0], seeds, 200, 1, true, 0, 0);
     const gaps = gapsOf(targets.map((p) => ({ x: p.to[0], y: p.to[1] })));
     expect(Math.max(...gaps)).toBeLessThan((2 * Math.PI / 13) * 1.6);
   });

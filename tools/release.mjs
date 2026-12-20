@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SHIPPED = [
-  'module.json', 'slow-doors.js', 'wall-config.js', 'panel.js', 'compat', 'macros', 'packs/macros', 'lang', 'assets',
+  'module.json', 'slow-doors.js', 'wall-config.js', 'panel.js', 'scripts', 'compat', 'macros', 'packs/macros', 'lang', 'assets',
   'node_modules/panel-kit',
 ];
 

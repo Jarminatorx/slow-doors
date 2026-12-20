@@ -2,8 +2,9 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
 import { doorDoc, segLength } from '../../support/geometry.js';
+import { louvreSlats } from '../../../scripts/core/louvre.js';
 
-let louvreSlats, louvreSlatCount, doorPanelShape;
+let louvreSlatCount, doorPanelShape;
 const c = [0, 0, 200, 0];
 const flags = {};
 const door = doorDoc(flags);
@@ -11,7 +12,7 @@ const angleOf = (s) => Math.round(Math.atan2(s[3] - s[1], s[2] - s[0]) * 180 / M
 
 beforeAll(async () => {
   const env = installFoundry();
-  ({ louvreSlats, louvreSlatCount, doorPanelShape } = await loadSlowDoors());
+  ({ louvreSlatCount, doorPanelShape } = await loadSlowDoors());
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5 };
 });

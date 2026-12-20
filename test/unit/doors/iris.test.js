@@ -3,8 +3,10 @@ import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
 import { doorDoc, hits, lcg, seenReveal } from '../../support/geometry.js';
 import { oldReveal } from '../../fixtures/old-reveal.js';
+import { MIN_REVEAL_PX, REVEAL_ARC_STEPS } from '../../../scripts/core/reveal.js';
+import { irisAperture } from '../../../scripts/core/iris.js';
 
-let irisAperture, doorPanelShape, revealCircle, seen;
+let doorPanelShape, revealCircle, seen;
 const R = 300;
 const c = [0, 0, 200, 0];
 
@@ -13,8 +15,8 @@ beforeAll(async () => {
   const SD = await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5 };
-  ({ irisAperture, doorPanelShape } = SD);
-  ({ revealCircle } = oldReveal(SD));
+  ({ doorPanelShape } = SD);
+  ({ revealCircle } = oldReveal({ REVEAL_ARC_STEPS, MIN_REVEAL_PX }));
   seen = (bound, o) => seenReveal(SD.revealEdgeInclusion, SD.REVEAL_TAG, bound, o);
 });
 

@@ -1,12 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
+import { distanceToSegment } from '../../../scripts/core/segment.js';
 
-let firstDoorContact, doorTouchSegments, distanceToSegment;
+let firstDoorContact, doorTouchSegments;
 
 beforeAll(async () => {
   installFoundry({ settings: { quality: 'high' }, user: { isGM: true } });
-  ({ firstDoorContact, doorTouchSegments, distanceToSegment } = await loadSlowDoors());
+  ({ firstDoorContact, doorTouchSegments } = await loadSlowDoors());
 });
 
 const path = (...pts) => pts.map(([x, y]) => ({ x, y }));

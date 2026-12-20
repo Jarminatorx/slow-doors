@@ -3,13 +3,14 @@ import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
 import { cross, hits, lcg, seenReveal } from '../../support/geometry.js';
 import { oldReveal } from '../../fixtures/old-reveal.js';
+import { MIN_REVEAL_PX, REVEAL_ARC_STEPS } from '../../../scripts/core/reveal.js';
 
 let revealBoundary, seen;
 
 beforeAll(async () => {
   installFoundry();
   const SD = await loadSlowDoors();
-  ({ revealBoundary } = oldReveal(SD));
+  ({ revealBoundary } = oldReveal({ REVEAL_ARC_STEPS, MIN_REVEAL_PX }));
   seen = (bound, o) => seenReveal(SD.revealEdgeInclusion, SD.REVEAL_TAG, bound, o);
 });
 

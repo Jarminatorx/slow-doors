@@ -1,13 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
-
-let barLayout, doorLeaves, barSegments, segmentLength;
-
-beforeAll(async () => {
-  installFoundry();
-  ({ barLayout, doorLeaves, barSegments, segmentLength } = await loadSlowDoors());
-});
+import { segmentLength } from '../../../scripts/core/segment.js';
+import { barLayout, barSegments } from '../../../scripts/core/bars.js';
+import { doorLeaves } from '../../../scripts/core/leaves.js';
 
 const px = (layout, L) => {
   const bars = [], gaps = [];

@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
 import { setEye } from '../../support/wall-profile.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
+import { passSwing } from '../../../scripts/core/swing-timing.js';
 
 let env, SD, wallDoc, mesh, flags, real, token;
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -41,21 +42,21 @@ beforeEach(() => {
 
 describe('passSwing', () => {
   it('pushes one way and echoes the other', () => {
-    expect(SD.passSwing(250, 500, 2, 1, true).s).toBeGreaterThan(0.99);
-    expect(SD.passSwing(650, 500, 2, 1, true).s).toBeLessThan(0);
+    expect(passSwing(250, 500, 2, 1, true).s).toBeGreaterThan(0.99);
+    expect(passSwing(650, 500, 2, 1, true).s).toBeLessThan(0);
   });
 
   it('ends after the push and 2 echoes, each quicker', () => {
-    expect(SD.passSwing(500 + 400 + 320 + 1, 500, 2, 1, true).done).toBe(true);
-    expect(SD.passSwing(500 + 400 + 300, 500, 2, 1, true).done).toBeFalsy();
+    expect(passSwing(500 + 400 + 320 + 1, 500, 2, 1, true).done).toBe(true);
+    expect(passSwing(500 + 400 + 300, 500, 2, 1, true).done).toBeFalsy();
   });
 
   it('bounces unsigned doors the same way', () => {
-    expect(SD.passSwing(650, 500, 2, 1, false).s).toBeGreaterThan(0);
+    expect(passSwing(650, 500, 2, 1, false).s).toBeGreaterThan(0);
   });
 
   it('makes the first echo 40% bigger, then decays', () => {
-    const peak = (from, to) => { let m = 0; for (let t = from; t < to; t += 5) m = Math.max(m, Math.abs(SD.passSwing(t, 500, 3, 1, true).s)); return m; };
+    const peak = (from, to) => { let m = 0; for (let t = from; t < to; t += 5) m = Math.max(m, Math.abs(passSwing(t, 500, 3, 1, true).s)); return m; };
     expect(Math.abs(peak(500, 900) - 0.45 * 1.4)).toBeLessThan(0.01);
     expect(Math.abs(peak(900, 1220) - 0.45 * 0.45 * 1.4)).toBeLessThan(0.01);
   });

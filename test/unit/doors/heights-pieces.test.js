@@ -2,6 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Edge } from '../../support/foundry.js';
 import { cfgs, coords, loadHeights, token } from '../../support/heights.js';
 import { lightBounds } from '../../support/wall-profile.js';
+import { ringPartInRoom } from '../../../scripts/core/reveal.js';
+import { irisBlades } from '../../../scripts/core/iris.js';
 
 let door, SD, flags, wallDoc;
 
@@ -17,7 +19,7 @@ const scifi = (openness = 1) => SD.scifiShape(wallDoc, coords, openness, cfgs.sc
 const pieceCount = () => scifi().images.pieces.length;
 
 describe('Piece Scale: Iris', () => {
-  const blade = (openness, scale) => SD.irisBlades(coords, openness, 8, 1, scale).pieces[0];
+  const blade = (openness, scale) => irisBlades(coords, openness, 8, 1, scale).pieces[0];
 
   it('x3 makes the blades three times their size when open', () => {
     const closed = blade(0, 3);
@@ -211,23 +213,23 @@ describe('Sci-fi', () => {
       const room = { mx: 0, my: 0, walls: [[50, -100, 50, 100]] };
 
       it("keeps a ring edge in the door's room whole", () => {
-        expect(SD.ringPartInRoom(room, [10, 0, 40, 0])?.[2]).toBe(40);
+        expect(ringPartInRoom(room, [10, 0, 40, 0])?.[2]).toBe(40);
       });
 
       it('cuts a ring edge crossing the wall at it', () => {
-        const cut = SD.ringPartInRoom(room, [30, 0, 80, 0]);
+        const cut = ringPartInRoom(room, [30, 0, 80, 0]);
         expect(cut?.[0]).toBe(30);
         expect(cut?.[2]).toBeCloseTo(50, 6);
       });
 
       it('cuts the same from its other end', () => {
-        const cut = SD.ringPartInRoom(room, [80, 10, 30, 10]);
+        const cut = ringPartInRoom(room, [80, 10, 30, 10]);
         expect(cut?.[0]).toBeCloseTo(50, 6);
         expect(cut?.[2]).toBe(30);
       });
 
       it('drops a ring edge wholly past the wall, as fragments are', () => {
-        expect(SD.ringPartInRoom(room, [60, 0, 90, 0])).toBeNull();
+        expect(ringPartInRoom(room, [60, 0, 90, 0])).toBeNull();
       });
     });
   });

@@ -3,8 +3,8 @@
 // the tests that build reveal edges with them still check revealEdgeInclusion
 // and the iris aperture on the same shapes as before. Not part of the module.
 //
-// oldReveal(constants) takes REVEAL_ARC_STEPS and MIN_REVEAL_PX (pass the
-// module's _test) and returns { revealBoundary, revealCircle }.
+// oldReveal(constants) takes REVEAL_ARC_STEPS and MIN_REVEAL_PX (from
+// scripts/core/reveal.js) and returns { revealBoundary, revealCircle }.
 
 let REVEAL_ARC_STEPS, MIN_REVEAL_PX;
 

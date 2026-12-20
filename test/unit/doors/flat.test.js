@@ -2,13 +2,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
 import { cross, hits, lcg, seenReveal } from '../../support/geometry.js';
+import { revealFlat } from '../../../scripts/core/reveal.js';
 
-let revealFlat, seen;
+let seen;
 
 beforeAll(async () => {
   installFoundry();
   const SD = await loadSlowDoors();
-  revealFlat = SD.revealFlat;
   seen = (bound, o) => seenReveal(SD.revealEdgeInclusion, SD.REVEAL_TAG, bound, o);
 });
 
