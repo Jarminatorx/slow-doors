@@ -30,6 +30,8 @@ const PANEL_KIT = "panel-kit";
 const TYPE_KEYS = new Set([
   "swing", "slide", "ascend", "descend", "swivel", "curtains", "iris", "louvres", "garage", "blast", "scifi", "revolving", "airlock"
 ]);
+// The door event "blast" shares its name with a door type.
+const EVENT_LIST = "DOOR_EVENTS";
 
 export const RULES = {
   layers: "1. A file imports only from its own layer or a lower one.",
@@ -101,6 +103,11 @@ function flagSites(node) {
 
 const literalIn = (node, set) => (node.type === "Literal" && set.has(node.value) ? 1 : 0);
 
+function eventNames(node) {
+  if (node.type !== "VariableDeclarator" || node.id.name !== EVENT_LIST) return 0;
+  return [...nodesOf(node.init)].reduce((sum, child) => sum + literalIn(child, TYPE_KEYS), 0);
+}
+
 function importSource(node) {
   if (node.type === "ImportDeclaration" || node.type === "ExportAllDeclaration" || node.type === "ExportNamedDeclaration") return node.source?.value;
   if (node.type === "ImportExpression" && node.source.type === "Literal") return node.source.value;
@@ -119,7 +126,7 @@ function scan(source) {
     found.flags += flagSites(node);
     found.wraps += node.type === "Identifier" && node.name === "libWrapper" ? 1 : 0;
     found.moduleIds += literalIn(node, OTHER_MODULES);
-    found.typeKeys += literalIn(node, TYPE_KEYS);
+    found.typeKeys += literalIn(node, TYPE_KEYS) - eventNames(node);
   }
   const free = analyze(ast, { ecmaVersion: 2022, sourceType: "module" }).globalScope.through.map(ref => ref.identifier.name);
   found.globals = [...new Set(free)].filter(name => !RUNTIME_GLOBALS.has(name)).sort();

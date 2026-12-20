@@ -81,6 +81,12 @@ describe('the rule checker', () => {
     }).typeKeys).toEqual({ 'features/rest.js': 2 });
   });
 
+  it('rule 7: the names in the list of door events are no type keys', () => {
+    expect(breaches({
+      'core/flag-schema.js': 'export const DOOR_EVENTS = ["opening", "blast"]; export const kind = "blast";'
+    }).typeKeys).toEqual({ 'core/flag-schema.js': 1 });
+  });
+
   it('rule 8: the panel kit imported outside ui/', () => {
     expect(breaches({ 'features/rest.js': 'import "../node_modules/panel-kit/kit.js";' }).panelKit).toEqual(['features/rest.js']);
   });
