@@ -34,11 +34,22 @@ Still in place: the `slowDoorsReveal` and `slowDoorsLight` tags (Slow Doors' own
 - **External surface, Edge protocol.** The row now reads: ids prefixed `slow-doors-`; the properties `slowDoorsReveal` and `slowDoorsLight`; heights and roles in Wall Profile's registry. Penumbra and Wall Profile read the registry. Wall Profile no longer uses `api.managesWall` or the `slowDoors.edgesChanged` hook; Penumbra's Bounce still listens for the hook.
 - **Tests.** 1,424 tests. Tests read a piece's band with `SD.pieceBand(edge)` and a light copy's with `lightBounds(edge)`; `SD.PIECE_BOUNDS` is gone from `_test`.
 - **Constraint 10.** Wall Profile and libWrapper are hard dependencies. Wall Murals, Penumbra and Perceptive stay soft.
-- **Host services, `host/heights.js`.** It becomes the only importer of `compat/wall-profile.js`, which in turn is the only importer of the adapter. Consider folding the 27-line file into `host/heights.js` and importing the adapter directly, as Penumbra does.
-- **Step 0.** The dependency-rule test should record the adapter as a file no layer edits: it is replaced whole from Wall Profile's release.
+- **Host services, `host/heights.js`.** It takes over what `compat/wall-profile.js` and the vendored adapter do and calls Wall Profile's API directly (Shared layout, below).
+- **Source directory.** The document assumes the root. The shared layout puts everything under `scripts/`, which changes `esmodules` in `module.json` and the `SHIPPED` list in `tools/release.mjs`.
 - **Step 5, the piece contract.** Each piece now needs a role for the registry. Put `role` (`piece`, `lintel`, `light`, `other`) on the typed piece so `host/panel.js` registers from the contract and the "id-suffix role tests" go with the `add` closure.
 - **Step 6, `host/doors.js`.** `dispose` must unregister each of the door's edges from Wall Profile. Wall Profile clears its whole registry on `canvasTearDown`, so Slow Doors registers again for each scene it draws.
 - **Step 10, `api.debug`.** `api.managesWall` has no caller left in Wall Profile. Check Wall Murals before removing it.
+
+## Shared layout
+
+Decided 2026-12-20, recorded in `../wall-profile/docs/plans/wall-profile-restructuring.md` under Decisions. Slow Doors, Wall Profile and Penumbra share one layout:
+
+- All source sits under `scripts/`: `core/`, `host/`, `ui/`, and the entry file with the API at the top. The layers between `host/` and `ui/` are each module's own.
+- `host/` is everything the module can rely on being there: Foundry, PIXI and the required modules. An optional module is outside it.
+- No module has a `compat/` directory or an adapter file. A required module is called through its API from the one `host/` file that needs it; an optional module is asked from the one file that uses the answer.
+- The vendored `wall-profile-adapter.js` goes: `host/heights.js` calls `game.modules.get("wall-profile").api` directly. Wall Profile deletes `client/wall-profile-adapter.js` once both clients have released without their copy, and the adapter comparison test goes with it.
+
+Wall Profile moved to this layout on its `scripts-layout` branch (`a2110db`).
 
 ## Open points
 
