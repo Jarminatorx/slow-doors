@@ -43,6 +43,7 @@ const wallProfile = {
       'flags.wall-profile.bottom': Number.isFinite(bottom) ? bottom : null,
       'flags.wall-profile.top': Number.isFinite(top) ? top : null,
     }),
+    wallConfigSection: (root) => root.querySelector('[name="flags.wall-profile.top"]')?.closest('fieldset') ?? null,
   },
 };
 

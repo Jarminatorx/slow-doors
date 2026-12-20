@@ -678,7 +678,6 @@ function buildHeightSection(app, wallDoc, deps) {
       ${row("DoorBottom", "doorBottom", true)}
     </div>`;
   for (const el of fieldset.querySelectorAll("input")) el.setAttribute("form", "sd-detached");
-  for (const key of ["wallTop", "wallBottom"]) fieldset.querySelector(`[data-sd-height-row="${key}"]`)?.classList.toggle("sd-na", !wallProfile.isActive());
   ui.finish(app, fieldset, fieldset);   // wires the weighted rows
   const field = key => fieldset.querySelector(`[name="${fieldName(key)}"]`);
   const handle = key => kit.weightedOf(field(key));
@@ -733,7 +732,7 @@ function buildHeightSection(app, wallDoc, deps) {
     const data = {};
     if (keys.some(k => k.startsWith("wall"))) {
       const w = wallNow();
-      Object.assign(data, wallProfile.wallBoundsData(Math.min(w.bottom, w.top), Math.max(w.bottom, w.top)));
+      Object.assign(data, wallProfile.wallBoundsUpdate(Math.min(w.bottom, w.top), Math.max(w.bottom, w.top)));
     }
     for (const key of keys.filter(k => k.startsWith("door"))) {
       const v = num(key);
@@ -783,7 +782,7 @@ function buildHeightSection(app, wallDoc, deps) {
 // Wall Profile's own section (its two plain boxes): hidden, and its boxes left
 // out of Update Wall, so it never puts back a height the sliders replaced.
 function retireWallProfileSection(root, ours) {
-  const theirs = wallProfile.configSection(root);
+  const theirs = wallProfile.wallConfigSection(root);
   if (!theirs || theirs === ours || theirs.contains(ours)) return;
   theirs.hidden = true;
   theirs.style.display = "none";
@@ -966,7 +965,7 @@ function placeDoorSections(root, section) {
   if (!doorFieldset) return;
   // Ours, or (no GM controls) Wall Profile's own section.
   const own = root.querySelector("fieldset.sd-height");
-  const theirs = own ? null : wallProfile.configSection(root);
+  const theirs = own ? null : wallProfile.wallConfigSection(root);
   const height = own ?? (theirs && theirs !== doorFieldset && !theirs.contains(doorFieldset) && !doorFieldset.contains(theirs) ? theirs : null);
   let after = doorFieldset;
   for (const el of [height, animationFieldset, section?.isConnected ? section : null]) {

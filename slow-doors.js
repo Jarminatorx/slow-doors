@@ -135,7 +135,6 @@ const api = {
       ds: doc.ds,
       wallSense: senseOf(doc),
       wallBounds: wallProfile.getWallBounds(doc),
-      wallProfile: wallProfile.isActive(),
       realEdgeId: realEdgeId(doc),
       levels: doorEdgeCollections(doc).map(c => c.level?.id ?? "(viewed)"),
       realEdgeSense: edge ? senseOf(edge) : null,
@@ -2929,7 +2928,7 @@ function revealIdentifyEdges(wrapped, ...args) {
       const wb = wallProfile.getWallBounds(wdoc);
       const band = { wallBottom: Number(wb.bottom), wallTop: Number(wb.top) };
       if (eyeOnce === undefined) {
-        span ??= wallProfile.sourceSpan(this);
+        span ??= wallProfile.sweepSpan(this);
         eyeOnce = sweepEye(span); groundOnce = groundElevation(this);
       }
       const eye = eyeOnce, ground = groundOnce, bottom = band.wallBottom;
@@ -2953,7 +2952,7 @@ function revealIdentifyEdges(wrapped, ...args) {
       // its own once it has risen off the floor (a rising door's bars, 1.47.23).
       const bottom = pb.lintel || !inLine ? pb.bottom : (pb.risen ? Math.max(Number(f?.wallBottom ?? -Infinity), pb.bottom) : f?.wallBottom);
       if (eyeOnce === undefined) {   // once per sweep: every piece edge asks
-        span ??= wallProfile.heightsApply() ? wallProfile.sourceSpan(this) : null;
+        span ??= wallProfile.heightsApply() ? wallProfile.sweepSpan(this) : null;
         eyeOnce = sweepEye(span); groundOnce = groundElevation(this);
       }
       const eye = eyeOnce, ground = groundOnce;
@@ -3014,20 +3013,9 @@ function sweepEye(span) {
   return Number.isFinite(span.t) ? span.t : Number.isFinite(span.b) ? span.b : null;
 }
 
-// The ground for a sweep (1.47.18, Wall Profile's rule, shared by both
-// modules): the base of the level the sweep belongs to (a token on another
-// level than the one viewed is swept on its own), else the viewed level's,
-// else 0. Base, else bottom. With Wall Profile running, its own answer
-// (api.floorAt({ poly }), 1.47.30), so the edges meet its strips.
+// The ground for a sweep: Wall Profile's answer, so the edges meet its strips.
 function groundElevation(poly) {
-  const floor = wallProfile.floorAt(poly);
-  if (floor !== null) return floor;
-  for (const lvl of [poly?.level, canvas?.level]) {
-    const el = lvl?.elevation;
-    const b = Number(el?.base ?? el?.bottom);
-    if (el && Number.isFinite(b)) return b;
-  }
-  return 0;
+  return wallProfile.floorAt(poly);
 }
 
 // Does this edge let this sweep's viewer through by its threshold (a
@@ -3142,10 +3130,10 @@ function revealEdgeInclusion(wrapped, edge, ...args) {
     if (feet === null) return !band.lintel;
     return feet >= band.bottom && feet < band.top;
   }
-  const span = wallProfile.sourceSpan(this);
+  const span = wallProfile.sweepSpan(this);
   if (!span) return !band.lintel;
   const seen = band.lintel ? span : spanThroughDoorway(span, band.frame, this.origin, edge);
-  return wallProfile.blocksSpan(seen, band.bottom, band.top);
+  return wallProfile.blocks(seen, band);
 }
 
 // A movement sweep's token feet: V14 moves from an elevated origin (each
@@ -3157,7 +3145,7 @@ function moveFeet(poly) {
   const object = poly?.config?.source?.object ?? poly?.origin?.object ?? poly?.object;
   const own = Number(object?.document?.elevation ?? object?.elevation);
   if (Number.isFinite(own)) return own;
-  const span = wallProfile.sourceSpan(poly);
+  const span = wallProfile.sweepSpan(poly);
   return span && Number.isFinite(span.b) ? span.b : null;
 }
 
@@ -5016,7 +5004,7 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
   if (debugEnabled()) {
     const { bottom, top } = wallProfile.getWallBounds(doorDoc);
     const levels = doorEdgeCollections(doorDoc).map(c => c.level?.id ?? "(viewed)").join(",");
-    log(`animateDoorEdges: door=${doorDoc.id} bounds=${bottom}..${top} wallProfile=${wallProfile.isActive()} levels=${levels} bars=${bars.length}`);
+    log(`animateDoorEdges: door=${doorDoc.id} bounds=${bottom}..${top} levels=${levels} bars=${bars.length}`);
   }
 
   let lastOpenness = fromOpenness;
@@ -5829,7 +5817,7 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
   // Perceptive's peek started or ended (or its gap moved).
   if (perceptiveCompat.touches(change)) updatePeek(doc);
 
-  const touchesPanel = change.flags?.[MODULE_ID] !== undefined || wallProfile.touchesBounds(change)
+  const touchesPanel = change.flags?.[MODULE_ID] !== undefined || wallProfile.heightsChanged(change)
     || PANEL_FIELDS.some(k => k in change)
     // The door's mural changed: it may now draw the door's sight (no longer
     // glass in the flat view), or cast its light, or stop (1.47.27: any door).

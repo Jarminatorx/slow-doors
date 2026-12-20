@@ -19,15 +19,48 @@ export function setEye(tok, eye) {
 
 const nullable = v => (Number.isFinite(v) ? v : null);
 
+const sweepObject = poly => poly?.config?.source?.object ?? poly?.origin?.object ?? poly?.object ?? null;
+const eyeOf = t => t?.[EYE] ?? NaN;
+
+// A token with an eye sweeps at it (from its feet when it moves); any other source at its elevation.
+function sweepSpan(poly) {
+  const object = sweepObject(poly);
+  if (!object) return null;
+  const doc = object.document ?? object;
+  if (doc.documentName === "Token") {
+    const eye = eyeOf(object);
+    if (!Number.isFinite(eye)) return null;
+    return { b: poly?.config?.type === "move" ? Number(doc.elevation ?? 0) : eye, t: eye };
+  }
+  return { b: Number(doc.elevation ?? -Infinity), t: Number(doc.elevation ?? Infinity) };
+}
+
+function floorAt(context) {
+  for (const level of [context?.level ?? context?.poly?.level, globalThis.canvas?.level]) {
+    const base = Number(level?.elevation?.base ?? level?.elevation?.bottom);
+    if (level?.elevation && Number.isFinite(base)) return base;
+  }
+  return 0;
+}
+
+// What Slow Doors registered: edge id -> { bottom, top, role, wallId }, and module id -> its answers.
+export const registered = new Map();
+export const providers = new Map();
+
 export const api = {
   heightsApply: () => !!globalThis.WALL_HEIGHT_ON,
   getWallBounds: w => ({ bottom: -Infinity, top: Infinity, ...globalThis.WALL_BOUNDS?.[(w?.document ?? w)?.id] }),
   wallBoundsUpdate: (bottom, top) => ({ "flags.wall-profile.bottom": nullable(bottom), "flags.wall-profile.top": nullable(top) }),
-  eye: t => t?.[EYE] ?? NaN,
-  sourceBounds: o => {
-    const e = (o?.document ?? o)?.elevation;
-    return { bottom: e ?? -Infinity, top: e ?? Infinity };
-  }
+  heightsChanged: change => change?.flags?.["wall-profile"] !== undefined || Object.keys(change ?? {}).some(k => k.startsWith("flags.wall-profile")),
+  wallConfigSection: root => root?.querySelector?.('[name="flags.wall-profile.top"]')?.closest?.("fieldset") ?? null,
+  eye: eyeOf,
+  sweepSpan,
+  blocks: (span, bounds) => !(span.b < bounds.bottom || span.t > bounds.top),
+  pushFactor: (eye, floor, h) => (Number.isFinite(eye) && Number.isFinite(floor) && Number.isFinite(h) && eye > h && h > floor ? (eye - floor) / (eye - h) : null),
+  floorAt,
+  registerEdge: (id, entry) => { registered.set(id, { wallId: null, ...entry }); },
+  unregisterEdge: id => { registered.delete(id); },
+  registerProvider: (moduleId, answers) => { providers.set(moduleId, answers); }
 };
 
 // Puts the module in game.modules and returns compat/wall-profile.js.

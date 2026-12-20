@@ -225,12 +225,12 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
     });
   });
 
-  // 1.47.30: with Wall Profile running, its api.floorAt({ poly }) is the ground.
   describe("Wall Profile's floorAt (1.47.30)", () => {
     const sweepThis = () => ({ origin: viewer, level: { elevation: { base: 5 } }, config: { source: { object: token(30.3) } } });
-    afterEach(() => { delete wallProfileApi.floorAt; });
+    const floorAt = wallProfileApi.floorAt;
+    afterEach(() => { wallProfileApi.floorAt = floorAt; });
 
-    it("wins over the level's base", () => {
+    it("is the ground, whatever the level's base", () => {
       const asked = [];
       wallProfileApi.floorAt = ({ poly }) => { asked.push(poly); return 3; };
       const set = new Set([leaf]);
@@ -238,11 +238,6 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
       SD.revealIdentifyEdges.call(sweep, () => null);
       expect(pushedBy([...set][0], leaf)).toBeCloseTo((30.3 - 3) / (30.3 - 7.5), 6);
       expect(asked[0]).toBe(sweep);
-    });
-
-    it("falls back to the level's base when Wall Profile has no answer, as before", () => {
-      wallProfileApi.floorAt = () => null;
-      expect(pushedBy(identify(sweepThis(), leaf), leaf)).toBeCloseTo((30.3 - 5) / (30.3 - 7.5), 6);
     });
   });
 

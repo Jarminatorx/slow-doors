@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { DOOR_DEPS, fire, installWallWindow, lang, mountWindow, tick } from '../support/wall-window.js';
+import { DOOR_DEPS, fire, installWallWindow, lang, mountWindow, tick, wallProfile } from '../support/wall-window.js';
 
 const PAGE = `<div class="window-content"><form>
   <fieldset><legend>Door Configuration</legend>
@@ -63,6 +63,7 @@ afterEach(() => {
   app.remove();
   localStorage.clear();
   game.modules.clear();
+  game.modules.set('wall-profile', wallProfile);
   expect([...env.missing]).toEqual([]);
 });
 
@@ -390,13 +391,13 @@ describe('the rest of the window', () => {
       expect(app.querySelectorAll('.sd-footer-switch')).toHaveLength(1);
     });
 
-    it('keeps Heights for a plain wall, without door rows, its wall rows dimmed without Wall Profile', async () => {
+    it('keeps Heights for a plain wall, without door rows, its wall rows live', async () => {
       await render();
       const heights = app.querySelector('fieldset.sd-height');
       expect(heights.hidden).toBe(false);
       for (const row of heights.querySelectorAll('[data-sd-door]')) expect(row.hidden).toBe(true);
       for (const key of ['wallTop', 'wallBottom']) {
-        expect(heights.querySelector(`[data-sd-height-row="${key}"]`).classList.contains('sd-na')).toBe(true);
+        expect(heights.querySelector(`[data-sd-height-row="${key}"]`).classList.contains('sd-na')).toBe(false);
       }
     });
   });

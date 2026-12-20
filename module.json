@@ -41,17 +41,22 @@
     }
   ],
   "relationships": {
-    "recommends": [
+    "requires": [
       {
         "id": "lib-wrapper",
         "type": "module",
-        "reason": "Needed for the door click lockout while a door is still swinging."
+        "reason": "Wall Profile needs it, and so does the door click lockout while a door is still swinging."
       },
       {
         "id": "wall-profile",
         "type": "module",
-        "reason": "Gives door walls and their leaves a top and bottom."
-      },
+        "reason": "Holds the height of every wall and door piece, and answers every height question.",
+        "compatibility": {
+          "minimum": "0.8.0"
+        }
+      }
+    ],
+    "recommends": [
       {
         "id": "penumbra",
         "type": "module",

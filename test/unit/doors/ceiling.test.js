@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
+import { setEye } from '../../support/wall-profile.js';
 
 // 1.47.40: ceilings that hold tokens (Ring Roof, Ceiling Holds Tokens).
 let SD;
@@ -176,6 +177,7 @@ describe('onPreMoveToken', () => {
     width: 1, height: 1, name: 'Ogre', depth: 1, x: 50, y: -50, elevation: 0,
     move: (wps, o) => { moves.push({ wps, o }); return Promise.resolve(); },
   };
+  setEye(tokenDoc, 5);
   const movement = { origin: at(100, 0, 0), passed: { waypoints: [at(100, 0, 20)] }, pending: { waypoints: [] }, method: 'dragging' };
 
   beforeAll(() => { canvas.scene = scene; });
@@ -189,7 +191,7 @@ describe('onPreMoveToken', () => {
 
   afterEach(() => { vi.useRealTimers(); });
 
-  it('refuses a player rising out with a warning, then moves the token until its head (depth 1 = 5 ft) meets the 10 ft roof', () => {
+  it('refuses a player rising out with a warning, then moves the token until its head (eye at 5 ft) meets the 10 ft roof', () => {
     expect(SD.onPreMoveToken(tokenDoc, movement)).toBe(false);
     expect(warnings).toEqual(['SLOWDOORS.CeilingStop:Ogre']);
     vi.runAllTimers();

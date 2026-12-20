@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { api } from './wall-profile.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -27,11 +28,14 @@ export const DOOR_DEPS = {
   DEFAULT_WINGS: 4,
 };
 
+export const wallProfile = { active: true, api };
+
 // Stubs Foundry for the wall window, imports wall-config.js, installs it with
 // deps and runs its init hook. Each lang key looked up and missing from
 // lang/en.json lands in `missing`. `settings` is read live, so a test may
 // change it between renders.
 export async function installWallWindow({ deps, settings, modules = new Map(), scene = { grid: { units: 'ft' } } }) {
+  if (!modules.has('wall-profile')) modules.set('wall-profile', wallProfile);
   const hooks = {};
   const missing = new Set();
   const localize = (key) => {
