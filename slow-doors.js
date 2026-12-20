@@ -5841,3 +5841,24 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
   refreshRestPanel(doc);
   applyDestroyedLook(doc.object);
 });
+
+// Internals for the unit tests (test/unit); Foundry never reads this.
+export const _test = {
+  activeAnimations, airlockArcGeometry, airlockPieceCount, airlockShape, animateDoorEdges, api,
+  applyDestroyedLook, autoDoorName, barLayout, barSegments, BLAST, blastShape, ceilingStop,
+  checkProximityDoors, crossingPoint, curtainFolds, DEFAULT_WINGS, deleteEdgeEverywhere, distanceToSegment,
+  DOOR_FULL, doorBand, doorEvent, doorFlags, doorHeightUnits, doorImages, doorLeaves, doorLightBlockers,
+  doorLintels, doorPanelShape, doorPieces, doorShapeBase, doorTiming, doorTouchSegments, doorUnseen,
+  drawDoorPieces, drawRestImages, edgesDue, fadeOverheadDoors, findDoorByName, firstDoorContact, forgetDoor,
+  forgetFrameTimes, fragmentPieces, fragmentTargets, heldCeilings, iconAnswers, irisAperture, irisBladeCount,
+  irisBlades, isAutoDoorName, isGlassDoor, keepDoorImagesCurrent, leafThreshold, LIGHT_TAG, linkEdgeCrossings,
+  louvrePart, louvreSlatCount, louvreSlats, makeLeafEdge, MAX_BARS, MAX_BLAST_RADIUS, MAX_DOOR_HEIGHT,
+  MAX_ECHO, MAX_PROXIMITY_DISTANCE, MAX_REVEAL_DISTANCE, MAX_WINGS, MIN_REVEAL_PX, MIN_WINGS, movementPath,
+  movesUnconstrained, movingDoorRefresh, nearEdges, onMuralGlassChanged, onPreMoveToken, passSwing,
+  passThroughShape, peekLooks, PIECE_BOUNDS, pieceDoorById, placedEdges, placeDoorPanel, placeRestPanel,
+  pointInPolygon, quality, refreshOptions, refreshRestPanel, removeDoorImages, restoreDoorPanels,
+  REVEAL_ARC_STEPS, REVEAL_FUNNEL, REVEAL_TAG, revealEdgeInclusion, revealEndBlend, revealFlat,
+  revealIdentifyEdges, revealIris, revealTagById, revolvingShape, ringFootprint, ringPartInRoom, roofs,
+  runListedMacro, scifiShape, seenDoorState, seeThroughSeen, segmentLength, segmentsCross, senseOf, shapeBox,
+  showRoofs, sourcesReach, syncRestImages, syncRoof, typeTexture
+};

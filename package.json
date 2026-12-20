@@ -5,6 +5,7 @@
   "description": "Slow Doors (Foundry VTT module): the panel kit, and test dependencies",
   "scripts": {
     "test": "vitest run",
+    "bench": "vitest bench --run",
     "test:e2e": "playwright test"
   },
   "dependencies": {

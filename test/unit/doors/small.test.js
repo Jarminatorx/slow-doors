@@ -1,0 +1,54 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { installFoundry } from '../../support/foundry.js';
+import { loadSlowDoors } from '../../support/slow-doors.js';
+import { doorDoc, segLength } from '../../support/geometry.js';
+import { oldReveal } from '../../fixtures/old-reveal.js';
+
+let doorPanelShape, barLayout, revealBoundary;
+const c = [0, 0, 200, 0];
+
+beforeAll(async () => {
+  const env = installFoundry();
+  const SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true } });
+  env.run('init');
+  canvas.dimensions = { size: 100, distance: 5 };
+  ({ doorPanelShape, barLayout } = SD);
+  ({ revealBoundary } = oldReveal(SD));
+});
+
+describe('an iris opening', () => {
+  it('is solid, or a circle with every piece 1px or longer, in every frame', () => {
+    const door = doorDoc({ revealDistance: 15 });
+    let circles = 0;
+    for (let o = 0.001; o < 1; o += 0.001) {
+      const shape = doorPanelShape(door, c, o, 1, { animType: 'iris' }, []);
+      if (!shape.reveal) {
+        expect(shape.leaves, `solid at ${o.toFixed(3)}`).toHaveLength(1);
+        expect(shape.leaves[0].moveOnly, `solid at ${o.toFixed(3)}`).toBeFalsy();
+        continue;
+      }
+      circles++;
+      for (const e of shape.reveal) expect(segLength(e.segment), `circle whole at ${o.toFixed(3)}`).toBeGreaterThanOrEqual(1);
+    }
+    expect(circles).toBeGreaterThan(0);
+  });
+});
+
+describe('the old Ascend reveal', () => {
+  it('draws its arcs whole at the minimum radius', () => {
+    for (const e of revealBoundary(c, 8)) expect(segLength(e.segment)).toBeGreaterThanOrEqual(1);
+  });
+});
+
+// The user's door: 7 bars, spread 3, low Bar Width.
+describe('a 200px door with 7 bars', () => {
+  it.each([0.05, 0.15, 0.25, 0.4])('shows all 7 bars at Bar Width %s', (r) => {
+    const b = barLayout('d', 7, r, 0, 0, 200, 3);
+    expect(b).toHaveLength(7);
+    for (const [a, z] of b) expect((z - a) * 200).toBeGreaterThanOrEqual(3 - 1e-9);
+  });
+
+  it('caps a spread above 5 (layout as at 5)', () => {
+    expect(barLayout('d', 7, 0.5, 0, 0, 200, 20)).toHaveLength(7);
+  });
+});

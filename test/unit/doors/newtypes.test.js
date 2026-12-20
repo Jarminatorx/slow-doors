@@ -1,0 +1,86 @@
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { installFoundry } from '../../support/foundry.js';
+import { loadSlowDoors } from '../../support/slow-doors.js';
+import { doorDoc, segLength } from '../../support/geometry.js';
+
+let louvreSlats, louvreSlatCount, doorPanelShape;
+const c = [0, 0, 200, 0];
+const flags = {};
+const door = doorDoc(flags);
+const angleOf = (s) => Math.round(Math.atan2(s[3] - s[1], s[2] - s[0]) * 180 / Math.PI);
+
+beforeAll(async () => {
+  const env = installFoundry();
+  ({ louvreSlats, louvreSlatCount, doorPanelShape } = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true } }));
+  env.run('init');
+  canvas.dimensions = { size: 100, distance: 5 };
+});
+
+beforeEach(() => {
+  for (const k of Object.keys(flags)) delete flags[k];
+  flags.revealDistance = 15;
+});
+
+describe('louvres', () => {
+  it('have 10 slats by default on 200px', () => {
+    expect(louvreSlatCount(door, c)).toBe(10);
+  });
+
+  it('take their slat count from Bars', () => {
+    flags.bars = 6;
+    expect(louvreSlatCount(door, c)).toBe(6);
+  });
+
+  it('lie flush along the doorway when closed', () => {
+    for (const s of louvreSlats(c, 0, 10, false, false)) {
+      expect(Math.abs(s[1])).toBeLessThan(1e-9);
+      expect(Math.abs(s[3])).toBeLessThan(1e-9);
+      expect(segLength(s)).toBeCloseTo(20, 9);
+    }
+  });
+
+  it('turn edge-on at full length when open', () => {
+    for (const s of louvreSlats(c, 1, 10, false, false)) {
+      expect(Math.abs(angleOf(s))).toBe(90);
+      expect(segLength(s)).toBeCloseTo(20, 9);
+    }
+  });
+
+  it('stand at 45 degrees half open', () => {
+    expect(louvreSlats(c, 0.5, 10, false, false).map(angleOf)).toEqual(Array(10).fill(45));
+  });
+
+  it('turn the other way reversed', () => {
+    expect(louvreSlats(c, 0.5, 10, true, false).map(angleOf)).toEqual(Array(10).fill(-45));
+  });
+
+  it('mirror each other in halves on a double door', () => {
+    expect(louvreSlats(c, 0.5, 10, false, true).map(angleOf)).toEqual([...Array(5).fill(45), ...Array(5).fill(-45)]);
+  });
+
+  it('are slats only, with nothing blocking movement', () => {
+    const shape = doorPanelShape(door, c, 1, 1, { animType: 'louvres', direction: 1 }, []);
+    expect(shape.leaves).toHaveLength(0);
+    expect(shape.slats).toHaveLength(10);
+  });
+});
+
+describe('a garage door', () => {
+  const garage = (o) => doorPanelShape(door, c, o, 1, { animType: 'garage' }, []);
+  const reach = (shape) => (shape.reveal ? Math.max(...shape.reveal.map((e) => Math.max(Math.abs(e.segment[1]), Math.abs(e.segment[3])))) : 0);
+
+  it('lets tokens duck under from 70%', () => {
+    expect(garage(0.69).leaves).toHaveLength(1);
+    expect(garage(0.71).leaves).toHaveLength(0);
+  });
+
+  it('opens its view slowly, then faster', () => {
+    expect(reach(garage(0.25))).toBeLessThan(reach(garage(0.5)) / 3);
+  });
+
+  it('is solid when closed and nothing when open', () => {
+    expect(garage(0).leaves).toHaveLength(1);
+    expect(garage(0).leaves[0].moveOnly).toBeFalsy();
+    expect(garage(1).leaves).toHaveLength(0);
+  });
+});
