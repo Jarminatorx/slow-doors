@@ -21,7 +21,7 @@ beforeAll(async () => {
   env = installFoundry({ settings, user: { id: 'me', isGM: true } });
   ({ wallDoc, flags } = doorScene());
   canvas.scene = Object.assign(wallDoc.parent, { levels: [] });
-  SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true }, wallMurals });
+  SD = await loadSlowDoors({ wallMurals });
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   for (const f of env.hooks.canvasReady ?? []) { try { f(); } catch { /* hooks that need a fuller canvas */ } }

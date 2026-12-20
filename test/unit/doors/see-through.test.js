@@ -25,7 +25,7 @@ beforeAll(async () => {
   env = installFoundry({ settings: { quality: 'high' }, modules: [['penumbra', { active: false }]] });
   // Old flags: ignored now.
   ({ wallDoc, flags } = doorScene({ animation: { type: 'swing' }, flags: { glass: true, glassBars: 'gaps', glassColor: '#ff0000' } }));
-  SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true }, penumbra: 'real', wallMurals });
+  SD = await loadSlowDoors({ penumbra: 'real', wallMurals });
   env.run('init');
   canvas.walls = { placeables: [{ isDoor: true, id: 'door1', document: wallDoc }], get: (id) => (id === 'door1' ? { document: wallDoc } : null) };
   canvas.scene = Object.assign(wallDoc.parent, { levels: [], grid: { distance: 5 } });

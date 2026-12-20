@@ -27,22 +27,9 @@ function second() {
 }
 
 describe('lights following a moving door, on High quality', () => {
-  it('are capped with an older Penumbra (no flag), while vision follows every frame', () => {
-    const lit = second();
-    expect(calls.every((c) => c.initializeVision)).toBe(true);
-    expect(lit).toBeGreaterThanOrEqual(11);
-    expect(lit).toBeLessThanOrEqual(14);
-  });
-
-  it('follow every frame with Penumbra 0.11 (flag set later, read live)', () => {
-    second();
-    penumbra.api.handlesMovingEdges = true;
+  it('follow every frame with Penumbra, as vision does', () => {
     expect(second()).toBe(60);
-  });
-
-  it('are capped again with the flag false', () => {
-    penumbra.api.handlesMovingEdges = false;
-    expect(second()).toBeLessThan(15);
+    expect(calls.every((c) => c.initializeVision)).toBe(true);
   });
 
   it('follow every frame without Penumbra', () => {
@@ -57,8 +44,7 @@ describe('heightBounds', () => {
     expect(penumbraCompat.readsHeightBounds()).toBe(false);
   });
 
-  it('is read by Penumbra, whatever its version', () => {
-    penumbra.api.handlesMovingEdges = true;
+  it('is read by Penumbra', () => {
     expect(penumbraCompat.readsHeightBounds()).toBe(true);
   });
 });

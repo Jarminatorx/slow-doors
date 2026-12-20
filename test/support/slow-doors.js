@@ -5,8 +5,8 @@ const root = new URL('../../', import.meta.url);
 const path = (p) => new URL(p, root).pathname;
 
 const quiet = {
-  libWrapper: { isActive: () => false, register: () => false },
-  penumbra: { MODULE: 'penumbra', isActive: () => false, readsHeightBounds: () => false, wantsLightThrottle: () => false },
+  libWrapper: { register: () => {} },
+  penumbra: { MODULE: 'penumbra', isActive: () => false, readsHeightBounds: () => false },
   perceptive: { isActive: () => false, touches: () => false, peek: () => null },
 };
 

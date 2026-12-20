@@ -157,9 +157,6 @@
       "RoofImageHint": "With Ceiling: a picture for the roof (a room seen from above, a domed top), cut to the roof's outline and running along the door. Blank: plain grey.",
       "CeilingHint": "Airlock and Revolving: roof the door's footprint (the Airlock's pod, the Revolving door's drum) at Door Top. A token whose eye is above the roof, on its side of the wall or above the whole wall, sees the roof instead of what's under it, and can't look down through the doorway from that side. (Like every door, the pieces stand from Door Bottom to Door Top; for a door that blocks all the way up, set Door Top to ∞.) Needs Wall Profile with Advanced Vision on."
     },
-    "Warnings": {
-      "NoLibWrapper": "Slow Doors: libWrapper is not active, so doors can be clicked again mid-swing and ascend/descend doors open without the expanding reveal. Install and enable libWrapper to restore both."
-    },
     "AnimationTypes": {
       "Curtains": "Curtains",
       "Iris": "Iris",

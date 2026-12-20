@@ -7,7 +7,7 @@ let env, SD, wallDoc;
 beforeAll(async () => {
   env = installFoundry();
   ({ wallDoc } = doorScene());
-  SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true } });
+  SD = await loadSlowDoors();
   env.run('init');
   canvas.walls = { placeables: [], get: () => ({ document: wallDoc }) };
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };

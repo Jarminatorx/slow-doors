@@ -53,7 +53,7 @@ beforeAll(async () => {
   canvas.edges.level = { id: 'L1' };
   const { wallDoc } = doorScene({ c: [0, 0, 100, 0], animation: { type: 'swing' } });
   canvas.scene = Object.assign(wallDoc.parent, { levels: [] });
-  SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: (id, target) => target.endsWith('._testEdgeInclusion') } });
+  SD = await loadSlowDoors({ libWrapper: { register: (id, target) => target.endsWith('._testEdgeInclusion') } });
   env.run('init');
   canvas.walls.placeables = sceneWalls.map((w) => ({ document: { ...w, id: w._id } }));
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };

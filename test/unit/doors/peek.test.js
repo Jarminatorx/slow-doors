@@ -15,7 +15,7 @@ beforeAll(async () => {
     LockPeekingPosition: () => peekAt,
     LockPeekingSize: () => peekSize,
   } } });
-  SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true }, perceptive: 'real' });
+  SD = await loadSlowDoors({ perceptive: 'real' });
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   canvas.scene.grid = { distance: 5 };

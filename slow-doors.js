@@ -46,11 +46,6 @@ const activeAnimations = new Map();
 // doorId -> ids of the synthetic edges currently placed for that door.
 const placedEdges = new Map();
 
-// Set in init: false when libWrapper is missing and the click lockout is off.
-let lockoutAvailable = false;
-// Set in init: false when libWrapper is missing; ascend/descend doors then
-// stay solid to sight until fully open instead of revealing.
-let revealAvailable = false;
 
 // Property on a reveal Edge holding { ax, ay, bx, by, side }: the door line and
 // which side of it (sign of the cross product) this piece of boundary is on.
@@ -62,7 +57,7 @@ const revealTagById = new Map(); // edge id -> reveal tag (Foundry's sweep works
 // (role "light"), where Penumbra's Soft Shadows reads them.
 const LIGHT_TAG = "slowDoorsLight";
 // A piece's or lintel's band { bottom, top, frame?, lintel?, risen? } by edge
-// id (Height Scatter / Piece Scale, 1.44): sight and light pass under or over it.
+// id (Height Scatter / Piece Scale): sight and light pass under or over it.
 const pieceBoundsById = new Map();
 
 // A piece's or lintel's band: its frame, lintel and risen marks from here, its
@@ -90,10 +85,9 @@ const refreshOptions = {
   tokenVisionInit: true,        // per-token initializeVisionSource()
   tokenVisibilityFlags: true,   // per-token refreshVisibility render flag + applyRenderFlags()
   onEdgeChange: true,           // private WallDocument#_onEdgeChange on the real door
-  // canvas.visibility.restrictVisibility() on every animation frame. Off since
-  // 1.47.16: the door's tick runs before Foundry's render pass in the same
-  // frame, and that pass hides tokens with the fresh polygons; this extra call
-  // ran on last frame's (Jarminator's traces: token hiding 2-3 times a frame).
+  // canvas.visibility.restrictVisibility() on every animation frame. Off:
+  // the door's tick runs before Foundry's render pass in the same frame, and
+  // that pass hides tokens with the fresh polygons.
   tickRestrictVisibility: false
 };
 
@@ -104,18 +98,17 @@ const refreshOptions = {
 const api = {
   activeAnimations,
   // Wall Murals 0.13.1 handshake: Slow Doors draws no view through its doors
-  // (no tint, no Frost), so Murals may draw it. Since 1.47.29 on every door:
-  // Slow Doors has no glass look at all.
+  // (no tint, no Frost) on any door, so Murals may draw it.
   leavesGlassViewToMurals: true,
-  // Wall Profile handshake (1.47.9): true for every wall whose see-under /
+  // Wall Profile handshake: true for every wall whose see-under /
   // look-down Slow Doors applies itself, in any state (its doors); Wall
   // Profile then skips its own see-under there. A Set lookup.
   managesWall: wallId => managesWall(wallId),
   doorPieces: (...a) => doorPieces(...a),
   // Doors by name: api.findDoor("Slide door 01") -> its WallDocument (this scene unless given), or null.
   findDoor: (name, scene) => findDoorByName(name, scene ?? canvas.scene),
-  findWall: (name, scene) => findDoorByName(name, scene ?? canvas.scene), // any named wall (1.44); findDoor finds them too
-  // Door settings (1.44.3): copyDoorSettings(door) -> what was copied; pasteDoorSettings(doors?) -> how many changed (default: the selected doors).
+  findWall: (name, scene) => findDoorByName(name, scene ?? canvas.scene), // any named wall; findDoor finds them too
+  // Door settings: copyDoorSettings(door) -> what was copied; pasteDoorSettings(doors?) -> how many changed (default: the selected doors).
   copyDoorSettings: door => copyDoorSettings(door),
   pasteDoorSettings: (doors, settings) => pasteDoorSettings(doors ?? null, settings ?? copiedDoor),
   copiedDoorSettings: () => copiedDoor,
@@ -188,7 +181,7 @@ const api = {
     return `Fired ${event} on ${doorId}`;
   },
   resetAllAnimations: () => resetAllAnimations(),
-  // Shake a door in its frame (1.47.0): the closing echo's rattle, for
+  // Shake a door in its frame: the closing echo's rattle, for
   // everyone on the scene, without opening it (a locked door tried, a
   // door hit by something). times: bounces (1-6, default 2); strength:
   // how far it moves (0.05-1, default 0.25).
@@ -203,9 +196,8 @@ const api = {
   },
   // Make a door's bars solid (tokens can't pass between them) or not, from a
   // macro: api.setSolid(doorId, { bars: false }). { ring: true / false }
-  // switches a Sci-fi door's Closed Ring (1.47.34): the landed ring no token
-  // can slip through, gaps included. { fragments } is gone (1.47.35: Solid
-  // fragments removed; a small piece rarely lies on a token's path).
+  // switches a Sci-fi door's Closed Ring: the landed ring no token
+  // can slip through, gaps included. { fragments } is ignored.
   // The GM's change applies at once; a player's goes to the connected GM.
   async setSolid(doorId, { bars, fragments, ring } = {}, sceneId = canvas.scene?.id) {
     const changes = solidChanges({ bars, ring });
@@ -214,8 +206,8 @@ const api = {
       : "Nothing to change: pass { bars: true/false } and/or { ring: true/false }";
     const doc = game.scenes.get(sceneId)?.walls.get(doorId);
     if (!doc) return `No wall found with id ${doorId}`;
-    // Ask with the change itself (1.47.31): V14 lets players update a door's
-    // ds, so a bare "update" check said yes and the flag write was refused
+    // Ask with the change itself: V14 lets players update a door's ds, so a
+    // bare "update" check says yes and the flag write is then refused
     // ("User … lacks permission to update Wall") for Trusted players and below.
     if (mayWrite(doc, changes)) {
       await doc.update(changes);
@@ -228,7 +220,7 @@ const api = {
     game.socket.emit(SOCKET, { action: "setSolid", sceneId, doorId, bars, ring });
     return `Asked the GM to change door ${doorId}`;
   },
-  // Open, close or lock a door from a macro (1.47.17): api.setDoorState(doorId, "open" | "closed" | "locked").
+  // Open, close or lock a door from a macro: api.setDoorState(doorId, "open" | "closed" | "locked").
   // Like setSolid: a change the user may make (the GM's; a player opening or
   // closing an unlocked door) applies at once, anything else goes to the
   // connected GM. Any player could call it from the console, as with setSolid.
@@ -271,7 +263,7 @@ function mayWrite(doc, changes) {
 // Flag changes for api.setSolid (booleans only), or null for none.
 function solidChanges({ bars, ring }) {
   const changes = {};
-  if (typeof ring === "boolean") changes[`flags.${MODULE_ID}.fragmentRing`] = ring;   // Closed Ring (1.47.34)
+  if (typeof ring === "boolean") changes[`flags.${MODULE_ID}.fragmentRing`] = ring;   // Closed Ring
   if (typeof bars === "boolean") changes[`flags.${MODULE_ID}.barsSolid`] = bars;
   return Object.keys(changes).length ? changes : null;
 }
@@ -338,18 +330,18 @@ const DEFAULT_PROXIMITY_DISTANCE = 10; // scene units
 const MAX_PROXIMITY_DISTANCE = 60;
 const MAX_BLAST_RADIUS = 60;
 const MAX_REVEAL_DISTANCE = 200;
-const MAX_DOOR_HEIGHT = 40;          // scene units (the old single Door Height, read for doors set up before 1.44)
-// 1.44: Piece Scale (Iris, Sci-fi): what each piece has grown or shrunk to,
+const MAX_DOOR_HEIGHT = 40;          // scene units (the legacy single Door Height flag, still read)
+// Piece Scale (Iris, Sci-fi): what each piece has grown or shrunk to,
 // fully open, x its closed size. Unset = the type's own (Iris: blades grow
 // to overlap in a ring; Sci-fi: no change).
 const MIN_PIECE_SCALE = 0.1;
 const MAX_PIECE_SCALE = 4;
-// 1.44: Height Scatter (Sci-fi, Blast): fragments lift off the floor by up to
+// Height Scatter (Sci-fi, Blast): fragments lift off the floor by up to
 // this share of the door's height (some stay on the floor).
 const MAX_FRAGMENT_LIFT = 2;
-const MIN_FRAGMENT_DENSITY = 0.25;   // x the fragments (1.47.31; below 100% since 1.47.33)
+const MIN_FRAGMENT_DENSITY = 0.25;   // x the fragments
 const MAX_FRAGMENT_DENSITY = 4;
-// 1.44.7: Door Top / Door Bottom at their slider's far end: "as tall / as low
+// Door Top / Door Bottom at their slider's far end: "as tall / as low
 // as the wall", saved as this many scene units (read as ±Infinity).
 const DOOR_FULL = 99999;
 const MAX_ECHO = 6;                  // swings back after a pass-through or a close, at most
@@ -361,9 +353,7 @@ const MAX_ECHO = 6;                  // swings back after a pass-through or a cl
 // closingEcho, fragmentRandomness, fragmentSeed, doorBottom, doorTop, pieceScale, fragmentLift,
 // ceiling }
 // (barRandomness / barSeed drive the bars; fragmentRandomness / fragmentSeed
-// drive blast debris and bashes and sci-fi pieces. Old names (closeEcho, bar
-// values for fragments, airlockCeiling, roofFade) are no longer read since
-// 1.47.42.)
+// drive blast debris and bashes and sci-fi pieces.)
 // touches one place.
 // A 0..MAX_ECHO count flag, or null when unset.
 function echoFlag(doc, key) {
@@ -392,10 +382,10 @@ function unitFlag(doc, key) {
   return Math.min(Math.max(Number(raw), 0), 1);
 }
 
-// 1.47.16: a door's flags are read many times a frame (shapes, icons,
+// A door's flags are read many times a frame (shapes, icons,
 // sweeps, proximity, pictures). Kept per door for the current frame (the
-// ticker's lastTime) and dropped when the wall changes. With no ticker (tests,
-// before the canvas) nothing is kept.
+// ticker's lastTime) and dropped when the wall changes. With no ticker (before
+// the canvas) nothing is kept.
 const flagCache = new WeakMap();
 Hooks.on("updateWall", doc => { if (doc && typeof doc === "object") flagCache.delete(doc); });
 function doorFlags(doc) {
@@ -432,28 +422,26 @@ function readDoorFlags(doc) {
     macroList: doorMacroList(doc),
     passThrough: typeof doc.getFlag(MODULE_ID, "passThrough") === "boolean" ? doc.getFlag(MODULE_ID, "passThrough") : null,
     echo: echoFlag(doc, "echo"),
-    // 1.47.42 (Jarminator): old names no longer read (closeEcho, bar
-    // randomness / seed for fragments, airlockCeiling, roofFade).
     closingEcho: echoFlag(doc, "closingEcho") ?? 0,
     fragmentRandomness: unitFlag(doc, "fragmentRandomness") ?? 0,
     fragmentSeed: Number.isFinite(Number(doc.getFlag(MODULE_ID, "fragmentSeed"))) && doc.getFlag(MODULE_ID, "fragmentSeed") !== null
       ? Math.max(0, Math.round(Number(doc.getFlag(MODULE_ID, "fragmentSeed")))) : 0,
     doorHeight: Number(doc.getFlag(MODULE_ID, "doorHeight")) > 0 ? Math.min(Number(doc.getFlag(MODULE_ID, "doorHeight")), MAX_DOOR_HEIGHT) : null,
-    // 1.44: the doorway's own bottom and top (absolute elevations, null = Auto),
+    // The doorway's own bottom and top (absolute elevations, null = Auto),
     // kept within the wall's bounds when read (doorBand).
     doorBottom: fullFlag(finiteFlag(doc, "doorBottom")),
     doorTop: fullFlag(finiteFlag(doc, "doorTop")),
     pieceScale: finiteFlag(doc, "pieceScale") === null ? null
       : Math.min(Math.max(finiteFlag(doc, "pieceScale"), MIN_PIECE_SCALE), MAX_PIECE_SCALE),
     fragmentLift: Math.min(Math.max(finiteFlag(doc, "fragmentLift") ?? 0, 0), MAX_FRAGMENT_LIFT),
-    // 1.47.31: Density multiplies the number of fragments (Blast, Sci-fi); Closed
+    // Density multiplies the number of fragments (Blast, Sci-fi); Closed
     // Ring makes a landed Sci-fi ring stop sight, light and sound like a wall.
     fragmentDensity: Math.min(Math.max(finiteFlag(doc, "fragmentDensity") ?? 1, MIN_FRAGMENT_DENSITY), MAX_FRAGMENT_DENSITY),
     fragmentRing: doc.getFlag(MODULE_ID, "fragmentRing") === true,
-    // 1.47.40: ceilings that stop tokens rising through them (heldCeilings).
+    // Ceilings that stop tokens rising through them (heldCeilings).
     ringRoof: doc.getFlag(MODULE_ID, "ringRoof") === true,
     ceilingHolds: doc.getFlag(MODULE_ID, "ceilingHolds") === true,
-    // Ceiling (1.44.3, Airlock and Revolving).
+    // Ceiling (Airlock and Revolving).
     ceiling: doc.getFlag(MODULE_ID, "ceiling") === true,
     doorTypeBefore: doc.getFlag(MODULE_ID, "doorTypeBefore") ?? null,
     // Solid: tokens can't pass between the bars (default) / the fragments (off
@@ -462,7 +450,7 @@ function readDoorFlags(doc) {
     useElevation: doc.getFlag(MODULE_ID, "useElevation") !== false,
     roofImage: (v => (typeof v === "string" && v.trim() ? v.trim() : null))(doc.getFlag(MODULE_ID, "roofImage")),
     roofOverhead: doc.getFlag(MODULE_ID, "roofOverhead") === true,
-    // Overhead Opacity (1.47.3): how much of anything this door draws
+    // Overhead Opacity: how much of anything this door draws
     // overhead (an Overhead roof, fragments above you, an open Iris's
     // blades, a raised Garage door) stays while one of your tokens is under
     // it, 0-1.
@@ -514,7 +502,7 @@ function isAutoDoorName(name) {
 }
 
 // The name a wall is shown by (window title, Walls tab): its Name, or null
-// (Foundry's own label). Any wall can be named since 1.44; a door Slow Doors
+// (Foundry's own label). Any wall can be named; a door Slow Doors
 // no longer runs keeps a typed name but not an automatic one.
 function doorDisplayName(doc) {
   if (!doc || typeof doc.getFlag !== "function") return null;
@@ -527,7 +515,7 @@ function doorDisplayName(doc) {
 }
 
 // ---------------------------------------------------------------------------
-// Copy and paste a door's settings (1.44.3)
+// Copy and paste a door's settings
 // ---------------------------------------------------------------------------
 
 // Right-click the Slow Doors section's title in the wall window (or the API):
@@ -650,10 +638,10 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
 });
 
 // A door's macros: [{ macro, events }] in order, each macro (a uuid or a
-// name) run on every event it lists. Stored as flags.slow-doors.macroList
-// since 1.32; before that one macro per event (flags.slow-doors.macros =
-// { <event>: ref }), read here as entries (one per macro, its events merged)
-// until the door's macros are next changed in the wall window.
+// name) run on every event it lists. Stored as flags.slow-doors.macroList.
+// The legacy form, one macro per event (flags.slow-doors.macros =
+// { <event>: ref }), is read here as entries (one per macro, its events
+// merged) until the door's macros are next changed in the wall window.
 function doorMacroList(doc) {
   const raw = doc.getFlag(MODULE_ID, "macroList");
   if (Array.isArray(raw)) {
@@ -696,16 +684,15 @@ function senseOf(obj) {
 }
 
 // ---------------------------------------------------------------------------
-// See-through doors (Glass until 1.47.29)
+// See-through doors
 // ---------------------------------------------------------------------------
 
-// A see-through door (flag `glass`, the wall window's *See-through* tick)
-// stops movement (and sound, as its wall says) but not sight or light. Since
-// 1.47.29 Slow Doors draws no glass look of its own (no tint, Frost or light
-// filter): every glass look is Wall Murals' (a door mural with Glass), which
-// draws the view through the door itself.
+// A see-through door stops movement (and sound, as its wall says) but not
+// sight or light. Slow Doors draws no glass look of its own (no tint, Frost or
+// light filter): every glass look is Wall Murals' (a door mural with Glass),
+// which draws the view through the door itself.
 
-// Whether Slow Doors runs a door (1.47.2): its own tick when set (on or off),
+// Whether Slow Doors runs a door: its own tick when set (on or off),
 // else the world setting "Every door" (on by default), so plain Foundry doors
 // only remain where someone unticked Slow Doors.
 let allDoorsDefault = true;
@@ -716,10 +703,9 @@ function slowDoorOn(doc) {
 }
 
 // The walls Slow Doors owns the look-down / see-under of, in every state
-// (closed, moving, open): its doors (1.47.9, agreed with Wall Profile, which
-// skips its own see-under on them: api.managesWall). 1.47.10:
-// asked of the wall itself each time (a map lookup and a flag), not a cached
-// list that could miss walls drawn after it was built.
+// (closed, moving, open): its doors. Wall Profile skips its own see-under on
+// them (api.managesWall). Asked of the wall itself each time (a map lookup and
+// a flag): a cached list could miss walls drawn after it was built.
 function managesDoc(doc) {
   return !!(doc?.door && slowDoorOn(doc));
 }
@@ -738,13 +724,13 @@ Hooks.once("setup", () => wallProfile.registerProvider(MODULE_ID, {
 function isGlassDoor(doc) {
   try {
     if (!doc?.door || typeof doc.getFlag !== "function") return false;
-    // See-through only by Wall Murals (1.47.32: Slow Doors' own See-through
-    // tick is gone; its old `glass` flag is ignored): a door whose mural lets
+    // See-through only by Wall Murals (the `glass` flag is ignored): a door
+    // whose mural lets
     // light through (api.tintsLight) lets sight and light through, as Murals
     // draws it; which parts, Murals says (glassParts). Without Murals a door's
     // pieces and bars block as the wall says.
     // A door whose mural draws its sight from the picture is never glass in
-    // Slow Doors' flat view (1.47.27): it blocks as a solid door (or by its
+    // Slow Doors' flat view: it blocks as a solid door (or by its
     // classic bars) whenever Murals isn't drawing its sight for a token, and
     // while Murals is, its pieces leave that token's sweep (dropMuralSightPieces).
     // Nothing is ever more seen than without Murals.
@@ -753,27 +739,26 @@ function isGlassDoor(doc) {
   } catch { return false; }
 }
 function muralsActive() {
-  try { return wallMuralsCompat.isActive() === true; } catch { return false; }
+  return wallMuralsCompat.isActive();
 }
 function muralTouched(change) {
-  try { return wallMuralsCompat.touchesMural(change) === true; } catch { return false; }
+  return wallMuralsCompat.touchesMural(change);
 }
-// Which parts of a see-through barred door are see-through (1.47.32, from
+// Which parts of a see-through barred door are see-through (from
 // Murals: api.glassParts(wall) -> "bars" | "gaps"): "gaps" = solid bars with
-// see-through gaps; anything else = the bars see-through too (as before).
+// see-through gaps; anything else = the bars see-through too.
 function muralGlassParts(doc) {
-  try { return wallMuralsCompat.glassParts(doc); } catch { return "bars"; }
+  return wallMuralsCompat.glassParts(doc);
 }
 function muralDrawsSight(doc) {
-  try { return wallMuralsCompat.drawsDoorSight(doc) === true; } catch { return false; }
+  return wallMuralsCompat.drawsDoorSight(doc);
 }
 
 // The mural lets light through somewhere (Murals 0.19: tintsLight), so the
-// door is see-through (1.47.24; the only way since 1.47.32). A mural that
-// draws the door's sight (drawsDoorSight) makes it solid in the flat view
-// instead (1.47.27).
+// door is see-through. A mural that draws the door's sight (drawsDoorSight)
+// makes it solid in the flat view instead.
 function muralGlassBox(doc) {
-  try { return wallMuralsCompat.tintsLight(doc); } catch { return false; }
+  return wallMuralsCompat.tintsLight(doc);
 }
 
 // slowDoors.edgesChanged (shared conventions rev. 1, section 4): a door's
@@ -791,7 +776,7 @@ function edgesChanged(doorDoc) {
 }
 
 // Wall Murals' Glass box (tintsLight) makes a door see-through, so a change
-// to it may change what the door blocks. Murals fire this (1.46.1) with the
+// to it may change what the door blocks. Murals fire this with the
 // wall (document, placeable or id), or nothing for every wall; a door is
 // placed again only when its see-through answer changed (doorId -> last).
 const seeThroughSeen = new Map();
@@ -813,7 +798,7 @@ function onMuralGlassChanged(wall) {
 Hooks.on("penumbraWallMurals.glassChanged", onMuralGlassChanged);
 
 // Murals' eye shadow started or stopped drawing a door: sweep again, so its
-// pieces come back (or go) the same frame (1.47.20; every piece since 1.47.27).
+// pieces come back (or go) the same frame.
 Hooks.on("penumbraWallMurals.doorSightChanged", () => refreshPerception());
 Hooks.on("canvasTearDown", () => { seeThroughSeen.clear(); for (const id of [...roofs.keys()]) removeRoof(id); });
 
@@ -823,8 +808,8 @@ function openSense() {
 }
 
 // The real Edge held open while Slow Doors' own pieces do the blocking: it
-// isn't the glass then, so it carries no light filter (1.47.0: a barred glass
-// door's whole doorway, gaps and all, was filtered through its real Edge).
+// isn't the glass then, so it carries no light filter. A filter on it would
+// cover a barred glass door's whole doorway, gaps and all.
 function heldOpenSense() {
   return Object.defineProperty(openSense(), "heldOpen", { value: true });
 }
@@ -870,9 +855,8 @@ function allEdgeCollections() {
   return [...collections];
 }
 
-// The key a door's real Edge is stored under. Taken from the Edge itself —
-// don't assume it equals the Wall's document id (1.0.2 did, and closing
-// doors stopped suppressing the real Edge).
+// The key a door's real Edge is stored under comes from the Edge itself. It
+// can differ from the Wall's document id.
 // Whether this door is on the scene and level this client is looking at.
 function doorInView(doorDoc) {
   if (!canvas.ready || doorDoc?.parent !== canvas.scene) return false;
@@ -917,12 +901,11 @@ function deleteEdgeEverywhere(id) {
 // Foundry's sight sweep only splits walls where it knows they cross, and it
 // learns that when walls are drawn (CanvasEdges refresh), never for edges
 // added later. A door leaf swinging across a neighbouring wall (a door in a
-// concave corner) then gave a different, wrong polygon on some frames: the
-// shadow flickered out past that wall. Record the crossings for each edge
-// we place, against the walls near it.
-// 1.47.15: never through canvas.edges.getEdges(): in V14 it first redoes the
-// crossings of every edge in the scene, and it was asked once per piece, every
-// frame (Jarminator's traces: 10–23 ms a frame, most of a moving door's cost).
+// concave corner) then gets a wrong polygon on some frames: the shadow
+// flickers out past that wall. Record the crossings for each edge we place,
+// against the walls near it.
+// Never through canvas.edges.getEdges(): in V14 it first redoes the crossings
+// of every edge in the scene, 10–23 ms a frame when asked once per piece.
 // `near` (from nearEdges) holds the edges around the whole door, gathered
 // once per placement; pieces placed in the same pass are added as they go.
 function linkEdgeCrossings(edge, collections, near = null) {
@@ -991,8 +974,7 @@ function realEdgeOf(doorDoc) {
 
 // Set the sense on every copy of the real Edge perception might read: the
 // entry in each level collection and the Wall's own reference. If no
-// collection holds it, put the Wall's Edge into the viewed collection (the
-// pre-1.0.2 behaviour).
+// collection holds it, put the Wall's Edge into the viewed collection.
 function setRealEdgeSense(doorDoc, sense) {
   const id = realEdgeId(doorDoc);
   const own = doorDoc.object?.edge ?? null;
@@ -1014,7 +996,7 @@ function setRealEdgeSense(doorDoc, sense) {
 // _testEdgeInclusion, our getWallBounds) resolves an Edge's bounds from
 // edge.object, the Wall that produced it — so pointing a leaf at its door's
 // Wall gives it the door's bounds.
-// `own` (a door piece, 1.44.13): no Wall behind it. Its heights are its own
+// `own` (a door piece): no Wall behind it. Its heights are its own
 // (the doorway's band, in Wall Profile's registry), not its wall's, which Wall Profile
 // would otherwise give it through edge.object.
 function makeLeafEdge(EdgeClass, doorDoc, id, segment, sense, own = false) {
@@ -1028,15 +1010,12 @@ function makeLeafEdge(EdgeClass, doorDoc, id, segment, sense, own = false) {
   );
 }
 
-// A door piece's Proximity / Reverse Proximity distances (1.47.37): the same
-// as the wall's own Edge carries, which is what core's applyThreshold reads.
-// The WallDocument stores them in scene units (feet), the wall's Edge in
-// pixels. Pieces had the document's feet, so a 14 ft Proximity door's pieces
-// counted 14 pixels: Proximity always blocked (black from the click until
-// shut) and Reverse never did (the doorway vanished). Without a real Edge
-// (tests), the document's values turned into pixels the same way.
+// A door piece's Proximity / Reverse Proximity distances: the same as the
+// wall's own Edge carries, which is what core's applyThreshold reads. The
+// WallDocument stores them in scene units (feet), the wall's Edge in pixels.
+// Without a real Edge (tests), the document's values convert to pixels.
 function leafThreshold(doorDoc) {
-  const real = typeof realEdgeOf === "function" ? realEdgeOf(doorDoc) : null;
+  const real = realEdgeOf(doorDoc);
   if (real?.threshold) return real.threshold;
   const t = doorDoc.threshold;
   if (!t) return t;
@@ -1062,8 +1041,7 @@ function deleteDoorEdgesOnly(doorId) {
 // Edge id -> wall id for every door piece Slow Doors places (leaves, bars,
 // panes, fragments; not lintels, reveal funnels or light-only copies), looked
 // up by id since a sweep may hold a copy of the edge. While Wall Murals draws a
-// door's sight for a token, that door's pieces leave the token's sight sweep
-// (1.47.27; before, only bars from a picture did).
+// door's sight for a token, that door's pieces leave the token's sight sweep.
 const pieceDoorById = new Map();
 
 // doorId -> { openness, animType, coords, leaves }: the door's state when its
@@ -1074,12 +1052,12 @@ const doorPieceInfo = new Map();
 // { state, open, live, doorway: { bottom, top }, pieces: [{ segment, u: [u0, u1] | null, bottom?, top? }] }
 // for any door wall; null for a wall that isn't a door. doorway: the hole in
 // the wall (Door Bottom / Door Top, absolute scene units), moving or at rest
-// (1.46: Murals put the image on it and make the wall around it solid).
+// (Murals put the image on it and make the wall around it solid).
 // u: the slice of the door's width a piece carries (0 = end a); null = no
 // clean image mapping (don't cast). bottom/top: absolute elevations (scene
 // units) for a leaf that rises or sinks.
-// An open door's leaves are where they stand open (1.44.1: a swung glass door
-// still casts; before, open meant no pieces). A slid-away leaf is inside the
+// An open door's leaves are where they stand open (a swung glass door
+// still casts). A slid-away leaf is inside the
 // wall: its u range is empty (skip it).
 // live true: what Slow Doors has laid down for the door right now (moving,
 // or resting with a panel). live false: the door at rest, from its own
@@ -1087,12 +1065,10 @@ const doorPieceInfo = new Map();
 // (calculateLeafCoords): doors Slow Doors doesn't run, and resting doors it
 // holds no panel for. Core switches a door's state the moment it's clicked,
 // so a core door reports where it's going. A destroyed door: open, no pieces.
-// (1.47.28: no more barsImage; picture bars are Wall Murals' own.)
-// 1.47.42 (Jarminator and the Murals chat, 12-07): Slow Doors' own types too,
-// each drawn piece with its slice of the door picture (the `window` it is
-// drawn with), a fragment with its own height band. Garage reports one rising
-// panel, as Ascend does. Not yet: Iris (blades overhead) and Revolving (each
-// wing shows half the picture): a design talk with the Murals chat first.
+// Slow Doors' own types report too, each drawn piece with its slice of the
+// door picture (the `window` it is drawn with), a fragment with its own height
+// band. Garage reports one rising panel, as Ascend does. Iris (blades
+// overhead) and Revolving (each wing shows half the picture) have no mapping.
 const MURAL_MAPPED_TYPES = ["swing", "swivel", "slide", "ascend", "descend", "garage", "louvres", "curtains", "airlock", "scifi", "blast"];
 const MURAL_OWN_TYPES = ["louvres", "curtains", "airlock", "scifi", "blast"];
 // doorId -> [{ segment, u, bottom?, top? }] | null: what placeDoorPanel last
@@ -1131,7 +1107,7 @@ function doorPiecesOf(docOrId) {
   const doorway = { bottom: r(frame.doorBottom), top: r(frame.doorTop) };
   if (rest && doorFlags(doc).enabled && isDestroyedDoor(doc)) return { state: "open", open: 1, live, doorway, pieces: [] };
   if (animType === "ascend" || animType === "descend" || animType === "garage") {
-    // Garage (1.47.42): rolls up into the room like Ascend rises; what stands
+    // Garage: rolls up into the room like Ascend rises; what stands
     // in the doorway is the panel's lower part, as Ascend's.
     const { floor } = doorElevations(doc);
     const H = doorHeightUnits(doc);
@@ -1144,7 +1120,7 @@ function doorPiecesOf(docOrId) {
       .map(l => ({ segment: [...l.segment], u: Array.isArray(l.window) ? [...l.window] : [0, 1] }));
     return { state, open, live, doorway, pieces };
   }
-  // Slow Doors' own types that map (1.47.42): what it drew, each with its
+  // Slow Doors' own types that map: what it drew, each with its
   // slice. Closed and resting with no panel: the whole picture in the doorway;
   // open and resting with none: nothing.
   if (MURAL_OWN_TYPES.includes(animType)) {
@@ -1174,7 +1150,7 @@ function deleteDoorEdges(doorId) {
 }
 
 // ---------------------------------------------------------------------------
-// Roofs (1.44.7): a roofed Airlock's pod, drawn overhead for viewers above it
+// Roofs: a roofed Airlock's pod, drawn overhead for viewers above it
 // ---------------------------------------------------------------------------
 
 // A token standing higher than a roofed Airlock (Ceiling, its roof at Door
@@ -1192,7 +1168,7 @@ function syncRoof(doorDoc, roof) {
     const mesh = doorMeshesOf(doorDoc)[0];
     (mesh?.parent ?? canvas.primary)?.addChild(g);
     // Just under tokens at the same elevation; its elevation is set while
-    // shown (showRoofs), so the viewing tokens always draw above it (1.44.9).
+    // shown (showRoofs), so the viewing tokens always draw above it.
     const layers = foundry.canvas?.groups?.PrimaryCanvasGroup?.SORT_LAYERS;
     g.sortLayer = (layers?.TOKENS ?? 700) - 1;
     g.elevation = roof.top;
@@ -1217,7 +1193,7 @@ function syncRoof(doorDoc, roof) {
   }
 }
 
-// Roof Image (1.47.0): a picture laid over the roof, cut to its outline,
+// Roof Image: a picture laid over the roof, cut to its outline,
 // running along the door (its width along the doorway) and covering the
 // roof. Plain grey roof underneath until it loads, and if it can't.
 function syncRoofImage(entry, roof, src) {
@@ -1295,7 +1271,7 @@ function showRoofs(tokens) {
       return !Number.isFinite(c?.x) || !Number.isFinite(c?.y) || onRoofSide(roof, c);
     };
     const above = heights ? tokens.filter(sees) : [];
-    // Overhead (1.47.1): like an overhead tile, drawn for everyone at Door
+    // Overhead: like an overhead tile, drawn for everyone at Door
     // Top (above tokens lower than it), and faded while one of your tokens
     // is under it.
     if (!above.length && entry.overhead) {
@@ -1391,10 +1367,10 @@ function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
     for (const c of collections) c.set(id, edge);
     link(edge);
     ids.push(id);
-    if (!tag && !light) pieceDoorById.set(id, doorDoc.id);   // a door piece, for Murals' sight (1.47.27)
+    if (!tag && !light) pieceDoorById.set(id, doorDoc.id);   // a door piece, for Murals' sight
   };
   const bars = shape.bars ?? [];
-  // A see-through barred door (Bars and Glass, 1.47.0; Murals' since 1.47.32):
+  // A see-through barred door:
   // the bars see-through too (default) or the gaps see-through with solid bars.
   const gapsAreGlass = bars.length > 0 && isGlassDoor(doorDoc) && muralGlassParts(doorDoc) === "gaps";
   const wallSense = { move: sense.move, sight: doorDoc.sight, light: doorDoc.light, sound: sense.sound };
@@ -1406,7 +1382,7 @@ function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
     if (!bars.length) return add(leafId, leaf.segment, leafSense);
     if (barsSolid) add(`${leafId}-move`, leaf.segment, moveOnlySense(sense)); // not Solid: tokens slip between the bars
     if (gapsAreGlass) {
-      // Gaps (1.47.0): the bars solid, as the wall says; see-through between them.
+      // Gaps: the bars solid, as the wall says; see-through between them.
       const solidSense = leaf.noLight ? noLightSense(wallSense) : wallSense;
       barSegments(leaf, bars).forEach((segment, j) => add(`${leafId}-bar${j}`, segment, barSense(solidSense), null, null, null, true));
       barSegments(leaf, barGaps(bars)).forEach((segment, j) => add(`${leafId}-pane${j}`, segment, openSense()));
@@ -1415,19 +1391,19 @@ function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
     barSegments(leaf, bars).forEach((segment, j) => add(`${leafId}-bar${j}`, segment, barSense(leafSense), null, null, shape.barBand ?? null));
   });
   const fabricSense = curtainSense(sense);
-  // Fragments block as bars do (1.47.35: no Solid fragments; for a cage, Closed Ring).
+  // Fragments block as bars do (for a cage, Closed Ring).
   const bitSense = barSense(sense);
   const shut = shape.particles?.length ? fragmentWalls(doorDoc) : null;
-  // Closed Ring (1.47.31): movement only since 1.47.33 (the pieces and the gaps between them).
+  // Closed Ring blocks movement only (the pieces and the gaps between them).
   (shape.ringGaps ?? []).forEach((segment0, j) => {
-    const segment = shut ? ringPartInRoom(shut, segment0) : segment0;   // cut at a wall, not dropped (1.47.34)
+    const segment = shut ? ringPartInRoom(shut, segment0) : segment0;   // cut at a wall
     if (!segment) return;
     add(`${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-ring${j}`, segment, { ...moveOnlySense(sense), move: doorDoc.move ?? CONST.EDGE_SENSE_TYPES.NORMAL }, null, null, shape.ringGapBounds?.[j] ?? null);   // the wall's own Movement, even on a walk-through door
   });
   (shape.particles ?? []).forEach((segment, j) => {
     // A piece out past a wall (seen from the doorway's middle) is in another
-    // room: it blocks nothing there (1.47.2: Blast fragments and a Sci-fi
-    // ring at a Blast Radius bigger than the room cut sight in rooms next door).
+    // room: it blocks nothing there. Otherwise Blast fragments and a Sci-fi
+    // ring at a Blast Radius bigger than the room cut sight in rooms next door.
     if (shut && beyondWall(shut, segment)) return;
     if (shape.overheadPieces) return;   // grown Sci-fi pieces float overhead and block nothing
     add(`${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-bit${j}`, segment, bitSense, null, null, shape.particleBounds?.[j] ?? null);
@@ -1630,13 +1606,10 @@ const LOUVRE_OPEN_THICKNESS = 0.15;
 // (absolute thickness), band ([from, to] share of the texture's thickness, Slice).
 // Options: thickness (x the door's, all pieces), overhead, fade (area under
 // which the pieces fade for your tokens: { x, y, r } or { x, y, ux, uy, halfLength, halfDepth }).
-// Per piece (1.47.0): liftShare (raised by Height Scatter: drawn bigger, as
+// Per piece: liftShare (raised by Height Scatter: drawn bigger, as
 // seen from above, LIFT_SCALE_PER_DOOR_HEIGHT per doorway height) and, with byHeight,
 // elevation: each sprite then sorts on its own among tokens and tiles.
-// 1.47.3: per doorway height of lift (was 10% per grid square); 1.47.6: a
-// third per doorway height, so at Height Scatter 200% the highest pieces
-// (thrown twice the doorway's height) are drawn about 67% bigger.
-const LIFT_SCALE_PER_DOOR_HEIGHT = 1 / 3;   // 1.47.6 (was 0.25): about two thirds bigger at the top of Height Scatter 200%
+const LIFT_SCALE_PER_DOOR_HEIGHT = 1 / 3;   // about two thirds bigger at the top of Height Scatter 200%
 function drawDoorPieces(doorDoc, pieces, { thickness: thicknessScale = 1, overhead = false, fade = null, byHeight = false } = {}) {
   try {
     const img = doorImageSet(doorDoc, pieces.length);
@@ -1711,9 +1684,8 @@ function drawDoorPieces(doorDoc, pieces, { thickness: thicknessScale = 1, overhe
         host.sortDirty = true;
       }
       // The piece's own opacity, times its overhead fade (fadeOverheadDoors
-      // eases _sdFade). 1.47.5: was saved before this frame's opacity was
-      // set (the fade compounded each redraw until the piece vanished) and
-      // then overwritten without the fade (a one-frame flash).
+      // eases _sdFade). _sdAlpha holds the opacity without the fade, so the
+      // fade never compounds across redraws.
       sprite._sdAlpha = alpha;
       sprite.alpha = alpha * (byHeight && host ? (sprite._sdFade ?? 1) : 1);
       if (!(byHeight && host)) sprite._sdFade = 1;
@@ -1729,7 +1701,7 @@ function drawDoorPieces(doorDoc, pieces, { thickness: thicknessScale = 1, overhe
 // Doors drawn overhead (a raised garage door, an open iris) fade like
 // Foundry's overhead tiles while one of your tokens is underneath (the
 // tokens you control, or as a player the tokens you own).
-const OVERHEAD_FADED_ALPHA = 0.25;   // Overhead Opacity's default (1.47.3)
+const OVERHEAD_FADED_ALPHA = 0.25;   // Overhead Opacity's default
 function fadeOf(doorId) {
   const doc = canvas.walls?.get?.(doorId)?.document;
   try { return doc ? doorFlags(doc).overheadOpacity : OVERHEAD_FADED_ALPHA; } catch { return OVERHEAD_FADED_ALPHA; }
@@ -1779,7 +1751,7 @@ function fadeOverheadDoors() {
       for (const sp of img.loose ?? []) if (sp.renderable !== shown) sp.renderable = shown;
     }
     if (img.loose?.size && !img.container.destroyed) {
-      // Pieces at their own height (1.47.3): each fades like an overhead tile
+      // Pieces at their own height: each fades like an overhead tile
       // while one of your tokens, lower than it, is under it.
       tokens ??= canvas.tokens?.controlled?.length ? canvas.tokens.controlled
         : game.user.isGM ? [] : (canvas.tokens?.placeables ?? []).filter(t => t.isOwner);
@@ -2013,9 +1985,9 @@ Hooks.on("deleteWall", doc => {
 // ignored. Done with a darkening filter rather than the icon's tint: other
 // modules own the tint (Perceptive's Vision Channels colour icons and reset
 // every icon to white each time vision is rebuilt, which a moving door does
-// every frame, so a tint flickered). Checked every frame (cheap, and survives
+// every frame, so a tint flickers). Checked every frame (cheap, and survives
 // the icon redrawing itself).
-const BUSY_BRIGHTNESS = 0.25;          // the look of the old 0x404040 tint
+const BUSY_BRIGHTNESS = 0.25;          // the look of a 0x404040 tint
 let busyFilter;
 
 function doorBusyFilter() {
@@ -2031,7 +2003,7 @@ function doorBusyFilter() {
 function markDoorBusy(doorDoc, busy) {
   const icon = doorDoc.object?.doorControl?.icon;
   if (!icon) return;
-  const want = !!(busy && lockoutAvailable && doorFlags(doorDoc).lockout);
+  const want = !!(busy && doorFlags(doorDoc).lockout);
   const filter = doorBusyFilter();
   if (!filter) { // no filters available: fall back to the tint
     const tint = want ? 0x404040 : 0xffffff;
@@ -2055,25 +2027,21 @@ function markDoorBusy(doorDoc, busy) {
 // points just off the panel. Never for secret doors seen by players, and only
 // for doors on the viewed level, so nothing hidden for other reasons shows.
 //
-// 1.47.2: also for every door Slow Doors runs, with or without a panel, and
-// the retest leaves out the icon as the test's object. Core's test hands the
+// The retest also runs for every door Slow Doors runs, with or without a
+// panel, and leaves out the icon as the test's object. Core's test hands the
 // icon to the visibility test, which then judges the point at the icon's
-// (wall's) elevation; with wall heights that lost icons on shut doors in low
-// walls as a token rose above them (Jarminator, 2026-11-07: icons gone at
-// 15-40 ft, coming back only at 0 ft), while
-// doors holding a panel kept theirs through this retest. Seen from above, the
-// door is in plain view: the points are tested as plain places on the map,
-// against your tokens' sight as it stands.
-// The retest's answer is kept ICON_RECHECK_MS per door (1.47.3: run for every
-// door on every visibility refresh, which is every frame while any door
-// moves, it cost a lot of frame time with Slow Doors on every door).
+// (wall's) elevation; with wall heights that loses icons on shut doors in low
+// walls as a token rises above them. Seen from above, the door is in plain
+// view: the points are tested as plain places on the map, against your tokens'
+// sight as it stands.
+// The retest's answer is kept ICON_RECHECK_MS per door: a visibility refresh
+// asks for every door, every frame while any door moves.
 const ICON_RECHECK_MS = 200;
 const iconAnswers = new Map();
 // Anything that can change what a token sees drops the kept answers.
 for (const hook of ["canvasReady", "updateWall", "createWall", "deleteWall", "controlToken", "updateToken"]) Hooks.on(hook, () => iconAnswers.clear());
-// 1.47.16: refreshToken fires on every visibility refresh, so clearing on it
-// threw the kept answers away every frame while a door moved (the retest ran
-// for every door, every frame). Now only when a token has actually moved.
+// refreshToken fires on every visibility refresh, every frame while a door
+// moves: the kept answers drop only when a token has actually moved.
 const iconTokenAt = new Map();
 Hooks.on("refreshToken", token => {
   if (!token?.id) return iconAnswers.clear();
@@ -2098,7 +2066,7 @@ function doorControlVisible(wrapped, ...args) {
 
 function doorControlRetest(doc, visible) {
   // Only doors Slow Doors runs. Plain Foundry doors lose their icon (and
-  // picture) the same way under wall heights (Jarminator, 2026-11-07); that's
+  // picture) the same way under wall heights; that's
   // left to Wall Profile, which handles the look of every wall and door.
   if (!placedEdges.get(doc.id)?.length && !doorFlags(doc).enabled) return visible;
   if (doc.door === CONST.WALL_DOOR_TYPES?.SECRET && !game.user.isGM) return visible;
@@ -2124,17 +2092,15 @@ function doorControlRetest(doc, visible) {
   // Core's own two points, just either side of the middle, too.
   const off = Math.min(3, L / 4);
   points.push({ x: mx + nx * off, y: my + ny * off }, { x: mx - nx * off, y: my - ny * off });
-  // 1.47.39: in line of sight counts, lit or not (Jarminator: with no light
-  // near, a token saw no door icons at any Darkness Level, even 0). Seeing
-  // a door's place on the map needs sight, not light, as with walls.
+  // In line of sight counts, lit or not: seeing a door's place on the map
+  // needs sight alone, as with walls.
   const los = losShapes();
   const seen = points.filter(p => canvas.visibility.testVisibility(p, { tolerance: 0 }) || los.some(s => s.contains(p.x, p.y)));
   if (!seen.length) return false;
-  // 1.47.3: in 3D (Wall Profile's heights), the door must also be in sight at
+  // In 3D (Wall Profile's heights), the door must also be in sight at
   // its own height: a sight line from a viewer's eye down to Door Top (or to
   // eye level, for a door taller than the eye) mustn't pass through another
-  // wall's height on the way (Jarminator: from above, icons showed over the
-  // 10 ft walls in between). Without heights, the plain test stands.
+  // wall's height on the way. Without heights, the plain test stands.
   if (!wallProfile.heightsApply()) return true;
   return seen.some(p => doorSeenIn3D(doc, p));
 }
@@ -2451,7 +2417,7 @@ function seededRandom(key) {
 // layout smoothly; changing the seed deals a new one. Fewer than 2 bars =
 // solid (no bars).
 const RANDOMNESS_SPREAD = 2.5; // ln(12)
-const MAX_SHADOW_SPREAD = 5;   // barLayout's spreadPx is capped here (callers pass 0 since 1.31)
+const MAX_SHADOW_SPREAD = 5;   // barLayout's spreadPx is capped here (callers pass 0)
 
 // Shortest bar Edge that still casts a visible shadow. Tuned by eye: ~2px
 // bars vanished, 6px was too thick to thin down to. One number to adjust.
@@ -2495,9 +2461,7 @@ function barLayout(doorId, count, ratio, randomness, seed, lengthPx, spreadPx) {
   return layout;
 }
 
-// A door's bar layout from its flags and its length. (Until 1.31 a world
-// Soft Shadow Spread setting widened the narrowest gap; now the Bar Width
-// slider reaches down to 1px gaps and the GM judges by eye, Loop helps.)
+// A door's bar layout from its flags and its length.
 function doorBarLayout(doorDoc) {
   const { bars, barRatio, barRandomness, barSeed } = doorFlags(doorDoc);
   const type = doorAnimation(doorDoc).animType;
@@ -2561,10 +2525,10 @@ function revealEndBlend(openness) {
 }
 
 // The funnel's slope (sideways per forward) and depth stretch for `end` (0..1).
-// The placed edges keep this narrow funnel (1.44.4 opened it out from the
-// start and it showed in gaps along the wall whenever a sweep wasn't clipped
-// per viewer). A viewer's own sweep drops the sides instead and stretches the
-// far line across their view (revealIdentifyEdges, 1.44.5).
+// The placed edges keep this narrow funnel: opened out from the start, it
+// shows in gaps along the wall whenever a sweep isn't clipped per viewer. A
+// viewer's own sweep drops the sides instead and stretches the far line
+// across their view (revealIdentifyEdges).
 function revealOpening(end) {
   const a0 = Math.atan(REVEAL_FUNNEL);
   // Near the end the far line is pushed off past any view (it runs almost
@@ -2713,12 +2677,11 @@ function beyondWall({ mx, my, walls }, [ax, ay, bx, by]) {
   return !!clipAtWall([mx, my], [(ax + bx) / 2, (ay + by) / 2], walls);
 }
 
-// The part of a Closed Ring edge in the door's own room (1.47.34): a ring
-// edge crossing a nearby wall is cut where it meets the wall, so the ring
-// runs up to the wall and the wall closes the rest. Before, the whole edge
-// was dropped when its middle lay past the wall (as fragments are), and the
-// ring had a hole there (Jarminator's zigzag walls, 2026-11-29). An end past
-// a wall = a wall between it and the doorway's middle. Both ends past: none.
+// The part of a Closed Ring edge in the door's own room: a ring edge crossing
+// a nearby wall is cut where it meets the wall, so the ring runs up to the
+// wall and the wall closes the rest. Dropping the whole edge, as fragments
+// are, would leave a hole in the ring. An end past a wall = a wall between it
+// and the doorway's middle. Both ends past: none.
 function ringPartInRoom({ mx, my, walls }, seg) {
   const [ax, ay, bx, by] = seg;
   const past = (x, y) => !!clipAtWall([mx, my], [x, y], walls);
@@ -2814,16 +2777,14 @@ function revealIris(coords, radius, end = 0, limits = null) {
       if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 1) kept.push(p);
       else if (i === points.length - 1) kept[kept.length - 1] = p;
     }
-    // Stop at walls (1.47.2; 1.47.3 cuts instead of moving points): the
-    // circle as seen from the doorway's middle, a side as seen from its door
-    // end. Whatever part of a segment lies behind a wall is dropped (the wall
-    // is the boundary there); moving its ends onto the wall instead dragged
-    // the segment across open floor beside the wall's end, which popped as
-    // the circle grew (Jarminator, 2026-11-08).
+    // Stop at walls: the circle as seen from the doorway's middle, a side as
+    // seen from its door end. Whatever part of a segment lies behind a wall is
+    // dropped (the wall is the boundary there). Moving its ends onto the wall
+    // would drag the segment across open floor beside the wall's end.
     // The two funnel sides carry role "side": a viewer's own sweep drops them
     // (the wedge through the doorway bounds it), as for the flat reveal.
-    // Only walls near this side's reveal (1.47.3: all of the scene's walls
-    // were tried per segment, every frame: slow on big maps).
+    // Only walls near this side's reveal: trying every wall in the scene per
+    // segment, every frame, is slow on big maps.
     const xs = kept.map(p => p[0]).concat(mx), ys = kept.map(p => p[1]).concat(my);
     const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
     const walls = (limits?.walls ?? []).filter(([x1, y1, x2, y2]) =>
@@ -2857,11 +2818,10 @@ function clipHalfPlane(seg, ox, oy, px, py, sign) {
 
 // libWrapper WRAPPER on ClockwiseSweepPolygon#_identifyEdges: a reveal
 // funnel only matters for what is seen through its own doorway. Clipped to
-// the viewer's wedge through that doorway, it no longer cuts views through
-// other openings (lines showing across the map while a door rises or sinks).
-// Wall Murals draws a door's sight (1.47.20 for picture bars, 1.47.27 for
-// every piece): a sight sweep leaves out all of a door's pieces, and its shut
-// wall's own edge, while Murals says its eye shadow draws that door for this
+// the viewer's wedge through that doorway, it leaves views through other
+// openings alone (no lines across the map while a door rises or sinks).
+// Wall Murals draws a door's sight: a sight sweep leaves out all of a door's
+// pieces, and its shut wall's own edge, while Murals says its eye shadow draws that door for this
 // sweep's viewer (api.coversDoorSight(wallId, viewer), asked live once per
 // door per sweep, never kept). The eye shadow only darkens, so nothing is
 // seen that the door would hide from that eye. Without Murals, or with its
@@ -2898,8 +2858,8 @@ function revealIdentifyEdges(wrapped, ...args) {
   const result = wrapped(...args);
   const o = this.origin, edges = this.edges;
   if (!o || !(edges instanceof Set)) return result;
-  if (muralsActive()) dropMuralSightPieces(this, edges);   // Murals draws the door's sight (1.47.27)
-  const managed = wallProfile.heightsApply();   // shut door walls are seen under (1.47.9)
+  if (muralsActive()) dropMuralSightPieces(this, edges);   // Murals draws the door's sight
+  const managed = wallProfile.heightsApply();   // shut door walls are seen under
   if (!revealTagById.size && !pieceBoundsById.size && !managed) return result;
   let span;   // this sweep's Wall Profile span, looked up once if needed
   let changed = false;   // edges moved or clipped: their crossings are redone below
@@ -2910,43 +2870,37 @@ function revealIdentifyEdges(wrapped, ...args) {
     // through the opening, the floor beyond shows out to where that line of
     // sight meets it. The lintel moves there: its line pushed away from the
     // viewer by (eye - floor) / (eye - doorway top), the door's own reveal
-    // trick (1.44.10). Before, the whole doorway went dark.
+    // trick.
     const pb = pieceBand(e);
-    // Under a raised wall (1.47.1): when the wall's bottom is above the
+    // Under a raised wall: when the wall's bottom is above the
     // ground and the eye is within the wall, everything standing in the
     // doorway's line (lintels, a shut or sliding leaf) is seen under like the
     // wall itself, by Wall Profile's eye and its rule for walls:
-    // pushed by (eye - ground) / (eye - Wall Bottom). Before, those pieces
-    // blocked right at the door's line, flashing a wall where the rest of it
-    // is seen under, as a door started to open or finished closing.
-    // 1.47.8: one see-under rule for every piece and lintel, on the ground
+    // pushed by (eye - ground) / (eye - Wall Bottom).
+    // One see-under rule for every piece and lintel, on the ground
     // Wall Profile uses (its floorAt): an eye within a piece's
     // band, above the ground, sees under it to where its line of sight under
     // the piece's bottom meets the ground: the edge is pushed away by
     // (eye - ground) / (eye - bottom). The bottom is what's open beneath it:
     //  - the wall above the doorway: its own bottom (Door Top): looking down
-    //    through the opening. Before, its floor was Door Bottom, so the
-    //    doorway's floor showed far less than Wall Profile's strips around it (a dark
-    //    wedge between Door Bottom's and the ground's lines of sight);
+    //    through the opening;
     //  - pieces standing in the door's line: the wall's bottom (the wall
-    //    below the doorway fills in under them), as 1.47.1;
+    //    below the doorway fills in under them);
     //  - the wall below a raised doorway: its own bottom (the wall's);
     //  - pieces out of the line (a swung leaf, fragments): their own bottom.
-    //    Before, they blocked right where they stood, with no seeing under.
-    // A Slow Doors door's own wall, shut (1.47.9, agreed with Wall Profile):
+    // A Slow Doors door's own wall, shut:
     // seen under by its Wall Bottom like its pieces, so the closed door
     // matches the end of its swing (Wall Profile leaves see-under on these
     // walls to us: api.managesWall). While the
     // door moves or stands open its real edge doesn't block sight, so it
     // isn't here; its pieces and lintels are.
-    // 1.47.10: found by its Wall (any of the wall's own edges, not ours),
-    // not by matching the edge's id to the Wall's, which missed it in
-    // Foundry (Wall Profile's trace: never pushed at rest).
+    // Found by its Wall (any of the wall's own edges): in Foundry the edge's
+    // id can differ from the Wall's.
     const wdoc = !pb && managed ? edgeWallDoc(e) : null;
     if (wdoc?.door && e.a && e.b && !String(e.id ?? "").startsWith("slow-doors-") && managesDoc(wdoc)) {
       if (passesThreshold(e, this)) continue;
-      // Only the wall's own bottom and top (1.47.16: not doorBand, which reads
-      // every door flag, for every shut door in every sweep).
+      // Only the wall's own bottom and top: doorBand reads every door flag,
+      // too slow for every shut door in every sweep.
       const wb = wallProfile.getWallBounds(wdoc);
       const band = { wallBottom: Number(wb.bottom), wallTop: Number(wb.top) };
       if (eyeOnce === undefined) {
@@ -2970,7 +2924,7 @@ function revealIdentifyEdges(wrapped, ...args) {
       const f = pb.frame;
       const inLine = !pb.lintel && onDoorLine(f, e);
       // In the door's line: the wall's bottom (it stands in the doorway), or
-      // its own once it has risen off the floor (a rising door's bars, 1.47.23).
+      // its own once it has risen off the floor (a rising door's bars).
       const bottom = pb.lintel || !inLine ? pb.bottom : (pb.risen ? Math.max(Number(f?.wallBottom ?? -Infinity), pb.bottom) : f?.wallBottom);
       if (eyeOnce === undefined) {   // once per sweep: every piece edge asks
         span ??= wallProfile.heightsApply() ? wallProfile.sweepSpan(this) : null;
@@ -2990,7 +2944,7 @@ function revealIdentifyEdges(wrapped, ...args) {
     if (!sB) { edges.delete(e); changed = true; continue; }
     // A flat reveal's funnel sides aren't needed in a viewer's own sweep (the
     // wedge bounds it) and could cut across a slanted view: dropped. Its far
-    // line runs right across the wedge instead (1.44.5).
+    // line runs right across the wedge instead.
     if (tag.role === "side") { edges.delete(e); changed = true; continue; }
     let seg = [e.a.x, e.a.y, e.b.x, e.b.y];
     if (tag.role === "far") {
@@ -3022,11 +2976,9 @@ function revealIdentifyEdges(wrapped, ...args) {
   return result;
 }
 
-// The eye a sweep looks from, for seeing under and looking down (1.47.2,
-// 1.47.3): the top of the sweep's span (a token's eye, as Wall Profile
-// uses). Before, the bottom (the token's elevation) was used: a door's pieces
-// were seen under a little further than the wall around them, so the view
-// popped as the door started to open or finished closing.
+// The eye a sweep looks from, for seeing under and looking down: the top of
+// the sweep's span (a token's eye, as Wall Profile uses), so a door's pieces
+// are seen under exactly as far as the wall around them.
 function sweepEye(span) {
   if (!span) return null;
   return Number.isFinite(span.t) ? span.t : Number.isFinite(span.b) ? span.b : null;
@@ -3035,7 +2987,7 @@ function sweepEye(span) {
 // Does this edge let this sweep's viewer through by its threshold (a
 // Proximity / Reverse Proximity sense, core's edge.applyThreshold)? Then
 // it isn't there for them: no seeing under or looking down to work out
-// (1.47.18, as Wall Profile does). Edges with no threshold for the sense: false.
+// (as Wall Profile does). Edges with no threshold for the sense: false.
 function passesThreshold(e, poly) {
   const type = poly?.config?.type ?? "sight";
   if (!e?.threshold?.[type] || typeof e.applyThreshold !== "function") return false;
@@ -3052,8 +3004,8 @@ function onDoorLine(frame, e) {
 }
 
 // The WallDocument an Edge belongs to. In V14 a wall's Edge carries the
-// WallDocument itself as `object` (seen in Foundry, 1.47.11), not the Wall
-// placeable; older code paths and tests may still hand the placeable.
+// WallDocument itself as `object`. Older code paths and tests may hand the
+// Wall placeable.
 function edgeWallDoc(e) {
   const o = e?.object;
   if (!o) return null;
@@ -3092,11 +3044,9 @@ function pushEdge(edges, e, o, k, line = null) {
   if (!(k > 1)) return false;
   const push = p => [o.x + (p.x - o.x) * k, o.y + (p.y - o.y) * k];
   // A piece counted as standing in the door's line (within DOOR_LINE_TOL)
-  // is pushed from its spot on that line (1.47.12): a leaf just starting to
-  // swing is a pixel or two off it, and pushed from there its free end
-  // landed short of the wall's see-under line for a frame (a small wedge
-  // on the far side of the hinge, just after the click and at the end of a
-  // close).
+  // is pushed from its spot on that line: a leaf just starting to swing is a
+  // pixel or two off it, and pushed from there its free end lands short of
+  // the wall's see-under line for a frame.
   const onLine = p => {
     if (!line) return p;
     const dx = line.bx - line.ax, dy = line.by - line.ay, len2 = dx * dx + dy * dy || 1;
@@ -3127,7 +3077,7 @@ function revealEdgeInclusion(wrapped, edge, ...args) {
     if (Math.sign(cross) !== -tag.side) return false;
   }
   const included = wrapped(edge, ...args);
-  // A fragment with its own height band (1.44): seen and lit under or over,
+  // A fragment with its own height band: seen and lit under or over,
   // like Wall Profile does for walls (the viewer's eye must be within it).
   const band = pieceBand(edge);
   if (!included || !band) return included;
@@ -3135,10 +3085,9 @@ function revealEdgeInclusion(wrapped, edge, ...args) {
   // Otherwise Foundry's: a piece blocks at every height; a lintel doesn't
   // (the doorway is open). See "Door heights" for the rules.
   if (!wallProfile.heightsApply()) return !band.lintel;
-  // Movement (1.47.39): a token is stopped by a piece while its feet are
-  // within the piece's band, bottom included, top not (Jarminator: a 10 ft
-  // Closed Ring let a token at 5 ft walk out, since the token's whole span had
-  // to fit inside it; at 10 ft it rightly hovers over).
+  // Movement: a token is stopped by a piece while its feet are within the
+  // piece's band, bottom included, top excluded. A 10 ft Closed Ring holds a
+  // token at 5 ft; at 10 ft the token hovers over it.
   if (this.config?.type === "move") {
     const feet = moveFeet(this);
     if (feet === null) return !band.lintel;
@@ -3173,10 +3122,10 @@ function doorPanelShape(doorDoc, coords, progress, targetState, leafConfig, clos
   return framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars);
 }
 
-// The height band of a barred door's bars while it rises or sinks (1.47.23):
+// The height band of a barred door's bars while it rises or sinks:
 // Ascend and Garage lift them off the doorway's bottom, Descend lowers their
 // top, by `openness` of the doorway's height. null (bars at the doorway's
-// full height, as before) when the doorway has no finite height. `risen`:
+// full height) when the doorway has no finite height. `risen`:
 // they're off the doorway's floor, so the sweep sees under them by their own
 // bottom, not the wall's (README, Heights).
 function movingBarBand(doorDoc, animType, openness) {
@@ -3189,11 +3138,11 @@ function movingBarBand(doorDoc, animType, openness) {
 }
 
 // Heights for any shape a door places, however it moves (clicked, walked
-// through, settling): its frame, roof, lintels and light heights (1.47.0:
-// walk-through shapes had none, so a Revolving door's roof vanished while a
-// token pushed it round).
+// through, settling): its frame, roof, lintels and light heights. Walk-through
+// shapes need them too, or a Revolving door's roof vanishes while a token
+// pushes it round.
 function framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars) {
-  // Every edge the door places reads its heights from one frame (1.44.13):
+  // Every edge the door places reads its heights from one frame:
   // the wall, the doorway cut into it, the band its pieces stand in, and the
   // roof over its footprint (Ceiling, Airlock and Revolving).
   shape.frame = doorFrame(doorDoc, coords, leafConfig.animType);
@@ -3204,8 +3153,8 @@ function framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars) {
   // Closed, the door's own Edge (or its solid leaf) stops light as it is.
   // Shut too (the last frame of closing, or a door that keeps a panel shut):
   // the pieces carry no Wall, so without these heights a lighting module
-  // would see them as endlessly tall (1.47.0: the flash of a whole wall's
-  // shadow as a door closed in a Penumbra light).
+  // would see them as endlessly tall (a whole wall's shadow flashing as a
+  // door closes in a Penumbra light).
   if (shape.ceiling || !doorLightsWanted(doorDoc, leafConfig.animType, closedBars)) return shape;
   if (DOOR_LIGHT_TYPES.includes(leafConfig.animType)) {
     shape.leaves = shape.leaves.map(leaf => (leaf.moveOnly ? leaf : { ...leaf, noLight: true }));
@@ -3240,10 +3189,9 @@ function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, close
     const { leaves, radius } = irisAperture(coords, openness, revealRadiusPx(doorDoc));
     // Until the circle is big enough to draw, an opening would have nothing
     // limiting the view through it (a flash of full sight): stay solid.
-    if (revealAvailable && radius < MIN_REVEAL_PX) return { leaves: [doorway], bars: closedBars, images };
-    const shape = { leaves: [{ ...doorway, moveOnly: true }, ...leaves], bars: closedBars, images };
-    if (revealAvailable) shape.reveal = revealIris(coords, radius, revealEndBlend(openness), revealLimits(doorDoc, coords));
-    return shape;
+    if (radius < MIN_REVEAL_PX) return { leaves: [doorway], bars: closedBars, images };
+    return { leaves: [{ ...doorway, moveOnly: true }, ...leaves], bars: closedBars, images,
+      reveal: revealIris(coords, radius, revealEndBlend(openness), revealLimits(doorDoc, coords)) };
   }
   if (leafConfig.animType === CURTAINS) {
     const openness = targetState === 1 ? progress : 1 - progress;
@@ -3276,8 +3224,8 @@ function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, close
     if (openness >= 1) return { leaves: [], bars: [], images }; // stays up on its tracks
     const radius = revealRadiusPx(doorDoc) * Math.pow(openness, GARAGE_REVEAL_POWER);
     if (openness <= 0) return { leaves: [doorway], bars: closedBars, images };
-    if (closedBars.length) return { leaves: [doorway], bars: closedBars, barBand: movingBarBand(doorDoc, GARAGE, openness), images };   // 1.47.23
-    if (!revealAvailable || radius < MIN_REVEAL_PX) {
+    if (closedBars.length) return { leaves: [doorway], bars: closedBars, barBand: movingBarBand(doorDoc, GARAGE, openness), images };
+    if (radius < MIN_REVEAL_PX) {
       return { leaves: [doorway], bars: closedBars, images };
     }
     // Tokens can duck under once the door is high enough.
@@ -3294,10 +3242,9 @@ function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, close
   if (openness >= 1) return { leaves: [], bars: [], images };
   const radius = revealRadiusPx(doorDoc) * openness;
   // Barred: the bars rise (sink) with the door, in the doorway's line, each
-  // with its own height band (1.47.23; before, they stood full height until
-  // the door was fully open, then popped).
+  // with its own height band.
   if (openness > 0 && closedBars.length) return { leaves: [doorway], bars: closedBars, barBand: movingBarBand(doorDoc, leafConfig.animType, openness), images };
-  if (openness <= 0 || closedBars.length || !revealAvailable || radius < MIN_REVEAL_PX) {
+  if (openness <= 0 || closedBars.length || radius < MIN_REVEAL_PX) {
     return { leaves: [doorway], bars: closedBars, images };
   }
   return { leaves: [{ ...doorway, moveOnly: true }], bars: [], reveal: revealFlat(coords, radius, revealEndBlend(openness), revealLimits(doorDoc, coords)), images };
@@ -3309,7 +3256,7 @@ function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, close
 
 // A door that rises, sinks or opens like an iris lets light through only
 // where the gap is, and the wall above the doorway still blocks it. (Every
-// other door type, since 1.32: its moving pieces stop light only up to Door
+// other door type: its moving pieces stop light only up to Door
 // Height, and the wall above the doorway keeps stopping it: doorPanelShape.) Each
 // frame the door gets light-only Edges with their own heights (absolute
 // elevations, registered with Wall Profile): Penumbra's Soft Shadows casts
@@ -3324,27 +3271,25 @@ function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, close
 // than the wall.
 const DOOR_LIGHT_TYPES = ["ascend", "descend", GARAGE, IRIS];
 
-// Door motion quality (client setting, read fresh every frame). Three levels
-// since 1.33 (four were too close to tell apart):
+// Door motion quality (client setting, read fresh every frame). Three levels:
 //   edgeMs / manyEdgeMs: how often a moving door's edges move (doors with
 //     MANY_EDGES or more use the second); pictures always move every frame.
 //     0 = every frame. The ms sit just under a whole number of 60 Hz frames.
 //   lightMs / soundMs: how often the lights / sounds a moving door reaches are
 //     rebuilt while it moves (Infinity = only when it stops). Lights never wait
-//     for the end (1.34): with Penumbra redrawing its own shadows as edges move,
-//     Foundry's lighting frozen mid-swing disagreed with it.
+//     for the end: with Penumbra redrawing its own shadows as edges move,
+//     Foundry's lighting frozen mid-swing would disagree with it.
 //   doorLight, irisStrips: light through moving doors (Penumbra).
 //   detail: piece size factor for many-piece doors (2 = half as many curtain
 //     pleats, iris blades, Blast / Sci-fi pieces, automatic louvre slats,
 //     revolving drum and Airlock pieces): fewer edges, cheaper sight.
-// Medium is how 1.30-1.32 behaved by default.
 const QUALITY_LEVELS = {
   low:    { edgeMs: 45, manyEdgeMs: 75, lightMs: 160,      soundMs: Infinity, doorLight: false, irisStrips: 0,  detail: 2 },
   medium: { edgeMs: 30, manyEdgeMs: 30, lightMs: 0,        soundMs: 0,        doorLight: true,  irisStrips: 12, detail: 1 },
   high:   { edgeMs: 0,  manyEdgeMs: 0,  lightMs: 0,        soundMs: 0,        doorLight: true,  irisStrips: 24, detail: 1 }
 };
 const DEFAULT_QUALITY = "medium";
-const QUALITY_ALIASES = { highest: "high" }; // 1.31-1.32 had four levels
+const QUALITY_ALIASES = { highest: "high" }; // a saved setting may hold the retired fourth level
 
 function quality() {
   let level = DEFAULT_QUALITY;
@@ -3363,18 +3308,18 @@ const DOOR_HEIGHT_SQUARES = 1.6;
 const IRIS_LIGHT_STRIPS = 12;
 
 function doorLightsWanted(doorDoc, animType, closedBars = []) {
-  if (closedBars.length || !revealAvailable) return false;
+  if (closedBars.length) return false;
   if (!penumbraCompat.readsHeightBounds()) return false;
   if (!quality().doorLight) return false;
   return true;
 }
 
-// The doorway's band within its wall (absolute elevations), 1.44:
+// The doorway's band within its wall (absolute elevations):
 //   wallBottom, wallTop: the wall's bounds (±Infinity = no limit)
 //   bottom, top:         the doorway (Door Bottom / Door Top), kept within the wall
 //   autoBottom, autoTop: what Auto gives (the wall's floor, 1.6 squares above it)
 // Door Bottom Auto = the wall's bottom (0 when it has none). Door Top Auto =
-// the old Door Height when one was set (bottom + it), else 1.6 grid squares
+// the legacy Door Height when one is set (bottom + it), else 1.6 grid squares
 // (8 ft on a 5 ft grid) above the bottom, no taller than the wall.
 // `over` ({ doorBottom, doorTop, wallBottom, wallTop }) stands in for saved
 // values (the wall window's sliders, before they're saved).
@@ -3406,7 +3351,7 @@ function doorElevations(doorDoc) {
 
 // The doorway's height (Door Top - Door Bottom), for things that move by
 // it (a rising door, fragments). A door as tall as a wall with no top moves
-// by the Auto height (1.6 grid squares, or an old Door Height).
+// by the Auto height (1.6 grid squares, or a legacy Door Height).
 function doorHeightUnits(doorDoc) {
   const { bottom, top } = doorBand(doorDoc);
   if (Number.isFinite(top - bottom)) return Math.max(top - bottom, 0);
@@ -3415,7 +3360,7 @@ function doorHeightUnits(doorDoc) {
 }
 
 // ---------------------------------------------------------------------------
-// Door heights: one model for every door type (1.44.13)
+// Door heights: one model for every door type
 // ---------------------------------------------------------------------------
 //
 // A door is a hole in its wall. The wall runs from Wall Bottom to Wall Top,
@@ -3436,7 +3381,7 @@ function doorHeightUnits(doorDoc) {
 //      Door Top. Drawn for eyes that see its top: above it on its side of the
 //      wall, or above the whole wall. It hides the doorway from above on its
 //      side (no looking down through it there).
-//   5. Looking down / seeing under (1.47.8, one rule): an eye within a
+//   5. Looking down / seeing under (one rule): an eye within a
 //      piece's band above the ground sees under it to where its line of
 //      sight meets the ground (Wall Profile's floor): the wall above the
 //      doorway by Door Top, pieces in the door's line by Wall Bottom, the
@@ -3488,14 +3433,13 @@ function onRoofSide(roof, p) {
 }
 
 // ---------------------------------------------------------------------------
-// Ceilings that hold tokens (1.47.40)
+// Ceilings that hold tokens
 // ---------------------------------------------------------------------------
 // Foundry only checks sideways moves against edges; a change of elevation is
-// never checked, so no edge can be a ceiling (Jarminator, 2026-12-04: a token
-// rose out of a Closed Ring). Instead, before a token moves (preMoveToken, on
-// the mover's client), a path that crosses a held ceiling inside its
+// never checked, so no edge can be a ceiling. Instead, before a token moves
+// (preMoveToken, on the mover's client), a path that crosses a held ceiling inside its
 // footprint is cancelled and the token moved again as far as the ceiling,
-// with a warning: from below its head stops at it (1.47.41: feet at the
+// with a warning: from below its head stops at it (feet at the
 // ceiling less its height; CEILING_GAP under it when the height isn't known;
 // either way its feet stay inside, so the ring's sides still hold it), from
 // above it lands on it.
@@ -3562,8 +3506,7 @@ function heldCeilings(scene = canvas?.scene) {
 // path's waypoints before `index` and end at `waypoint` (the token's top-left
 // where it stops); null: no crossing. path: [origin, ...waypoints], each
 // { x, y, elevation, ... }. Rising from under a ceiling, the token's head
-// stops at it (1.47.41, Jarminator: a 5 ft token under an 8 ft roof rises
-// 3 ft, and the roof isn't shown from inside): feet at top − height, or
+// stops at it (a 5 ft token under an 8 ft roof rises 3 ft): feet at top − height, or
 // top − gap when its height isn't known; a token whose head is already at or
 // past it doesn't rise. Coming down from above, it lands on the ceiling.
 function ceilingStop(tokenDoc, path, ceilings, gap, height = null) {
@@ -3645,8 +3588,8 @@ Hooks.on("preMoveToken", (tokenDoc, movement) => {
 // A piece whose middle is within DOOR_LINE_TOL px of the door's line stands
 // in the doorway itself (a closed or sliding leaf, louvre slats turning on
 // their middles, an iris's aperture): it's reached through the doorway, like
-// a piece beyond (1.47.0). Before, rounding put such pieces on either side
-// frame by frame: Slide and Iris flickered and louvre slats vanished for an
+// a piece beyond. Without the tolerance, rounding puts such pieces on either
+// side frame by frame: Slide and Iris flicker and louvre slats vanish for an
 // eye above Door Top.
 const DOOR_LINE_TOL = 2;
 function spanThroughDoorway(span, frame, origin, edge) {
@@ -3659,9 +3602,7 @@ function spanThroughDoorway(span, frame, origin, edge) {
   if (Math.abs(dp) >= DOOR_LINE_TOL && Math.sign(dp) === Math.sign(dv)) return span; // on your side: as it stands
   // By Wall Profile's rule a token sees over an edge when its top (the eye)
   // is above it and under when its bottom (its elevation) is
-  // below it (1.47.2: these used the other ends, the same only for a point
-  // span, so a token whose feet were below Door Top but whose eye was above
-  // it saw over a piece beyond the doorway).
+  // below it.
   const eps = 1e-6;
   if (span.t > frame.doorTop && span.t <= frame.wallTop) return { b: frame.doorTop - eps, t: frame.doorTop - eps };
   if (span.b < frame.doorBottom && span.b >= frame.wallBottom) return { b: frame.doorBottom + eps, t: frame.doorBottom + eps };
@@ -3670,8 +3611,7 @@ function spanThroughDoorway(span, frame, origin, edge) {
 
 // Rule 1, the lintels: [{ segment, bottom, top }]. Above: from Door Top to
 // the wall's top (a wall with no top: to Infinity). Below: under a raised
-// Door Bottom. (Looking down through the doorway reaches the ground, not the
-// doorway's bottom, since 1.47.8: rule 5.)
+// Door Bottom. (Looking down through the doorway reaches the ground: rule 5.)
 function doorLintels(doorDoc, coords) {
   const band = doorBand(doorDoc);
   const out = [];
@@ -3761,7 +3701,7 @@ function louvrePart(d, gapPx, L) {
 function louvreSlatCount(doorDoc, coords) {
   const { bars } = doorFlags(doorDoc);
   if (bars >= 2) return bars;
-  return Math.min(Math.max(Math.round(segmentLength(coords) / (LOUVRE_SLAT_PX * (typeof pieceDetail === "function" ? pieceDetail() : 1))), 4), MAX_BARS);
+  return Math.min(Math.max(Math.round(segmentLength(coords) / (LOUVRE_SLAT_PX * pieceDetail())), 4), MAX_BARS);
 }
 
 // `strength` (Foundry's Animation Strength) scales how far the slats turn,
@@ -3810,8 +3750,8 @@ function louvreSlats(coords, openness, count, reversed, isDoubleDoor, strength =
 //   Sci-fi: the fragments glide out and settle in a perfect ring at the
 //          radius (Randomness scatters them), like small machines moving
 //          aside; passable from halfway.
-// Spray: inward (Open Direction side), all directions, or spiral (1.47.0:
-// the pieces swirl out round the doorway's middle and land along a spiral,
+// Spray: inward (Open Direction side), all directions, or spiral (the
+// pieces swirl out round the doorway's middle and land along a spiral,
 // turning the way Open Direction says); Random Seed and Randomness apply to all.
 const SPIRAL_TURNS = 1.25;      // turns the landed spiral makes, inside to out
 const SPIRAL_INNER = 0.25;      // its inner end, as a share of Blast Radius
@@ -3823,11 +3763,11 @@ const BLAST_BASH_MS = 90;
 const SCIFI_PASSABLE_AT = 0.5;
 
 // Fragments for a doorway: one per FRAGMENT_PX (fewer at a lower Door Motion
-// Quality), 6 to 40, times the door's Density (1.47.31: up to 4x, so 160;
-// down to a quarter since 1.47.33, never fewer than 2).
+// Quality), 6 to 40, times the door's Density (a quarter to 4x, so up to
+// 160; never fewer than 2).
 function fragmentCount(coords, density = 1) {
   const d = Math.min(Math.max(Number(density) || 1, MIN_FRAGMENT_DENSITY), MAX_FRAGMENT_DENSITY);
-  const base = Math.min(Math.max(Math.round(segmentLength(coords) / (FRAGMENT_PX * (typeof pieceDetail === "function" ? pieceDetail() : 1))), 6), 40);
+  const base = Math.min(Math.max(Math.round(segmentLength(coords) / (FRAGMENT_PX * pieceDetail())), 6), 40);
   return Math.max(2, Math.round(base * d));
 }
 
@@ -3872,8 +3812,8 @@ function fragmentTargets(coords, seeds, radiusPx, side, omni, chaos, maxSpread, 
   const doorAngle = Math.atan2(uy, ux);
   // Ordered slots: omni alternates sides, each side a half circle from the
   // door's first end round to its second.
-  // With an odd count the two sides get ceil and floor of n / 2 slots each
-  // (1.47.3: both were spaced for ceil, leaving a gap at one side's end).
+  // With an odd count the two sides get ceil and floor of n / 2 slots each:
+  // spacing both for ceil leaves a gap at one side's end.
   const perSideOf = i => (omni ? (i % 2 ? Math.floor(n / 2) : Math.ceil(n / 2)) : n) || 1;
   return seeds.map((f, i) => {
     const home = [x1 + ux * frag * (i + 0.5), y1 + uy * frag * (i + 0.5)];
@@ -3947,9 +3887,9 @@ function fragmentPieces(seeds, targets, e, blast, maxDelay, slam = false, grow =
   });
 }
 
-// Height Scatter and Piece Scale (1.44): each fragment's own height band
-// (absolute elevations), or null when they all stand the doorway's height as
-// before. A piece is as tall as the doorway times its size (Piece Scale
+// Height Scatter and Piece Scale: each fragment's own height band
+// (absolute elevations), or null when they all stand the doorway's height.
+// A piece is as tall as the doorway times its size (Piece Scale
 // shrinks or grows it upward too), and lifts as it flies by up to
 // Height Scatter x the doorway's height; about a third stay on the floor.
 // Seeded apart from the spray, so turning it on moves nothing sideways.
@@ -3984,16 +3924,16 @@ function fragmentBandsShape(doorDoc, kind, pieces) {
     const H = doorHeightUnits(doorDoc) || 1;
     pieces.forEach((p, i) => {
       p.liftUnits = Math.max(bands[i].bottom - floor, 0);
-      // Picture size by how hard Height Scatter threw it (1.47.6), even where
+      // Picture size by how hard Height Scatter threw it, even where
       // the wall's top holds it lower: looks only; blocking and elevation
       // keep its real band. A low room's pieces still read as flung up.
       p.liftShare = Math.max(bands[i].thrown ?? p.liftUnits, p.liftUnits) / H;
-      // Drawn at its top (1.47.3): seen from above a piece covers whatever
+      // Drawn at its top: seen from above a piece covers whatever
       // is lower than its top under it, as an overhead tile at its elevation
-      // does (tall Piece Scale pieces standing on the floor now cover tokens
+      // does (tall Piece Scale pieces standing on the floor cover tokens
       // and fade when one stands among them).
       p.elevation = bands[i].top;
-      p.muralBand = { bottom: bands[i].bottom, top: bands[i].top };   // 1.47.42: doorPieces reports it
+      p.muralBand = { bottom: bands[i].bottom, top: bands[i].top };   // doorPieces reports it
     });
   }
   const particles = [], particleBounds = [];
@@ -4065,8 +4005,7 @@ function scifiShape(doorDoc, coords, openness, leafConfig, closedBars) {
   const pieces = fragmentPieces(seeds, targets, Math.max(openness, 0), false, leafConfig.slam ? 0 : maxDelay, !!leafConfig.slam, grow);
   if (openness <= 0) return { leaves: [doorway], bars: closedBars, images: { pieces } };
   const leaves = openness < SCIFI_PASSABLE_AT ? [{ ...doorway, moveOnly: true }] : [];
-  // Each piece at its own height (1.47.3: always; "By size", where Piece
-  // Scale above 100% floated every piece overhead at once, is gone): drawn
+  // Each piece at its own height: drawn
   // among tokens by its elevation, fading while one of your lower tokens is
   // under it, and blocking within its own height band.
   const bands = fragmentBandsShape(doorDoc, SCIFI, pieces);
@@ -4074,11 +4013,10 @@ function scifiShape(doorDoc, coords, openness, leafConfig, closedBars) {
   return { leaves, bars: [], ...bands, ...(ring ? ring : {}), images: { pieces, byHeight: true } };
 }
 
-// Closed Ring (1.47.31; movement only since 1.47.33, Jarminator: "an
-// impassable one, not a visible closure"): a landed Sci-fi ring tokens can't
-// slip through. Movement-only edges along each landed piece and across each
+// Closed Ring: a landed Sci-fi ring tokens can't slip through.
+// Movement-only edges along each landed piece and across each
 // gap to its neighbour round the doorway's middle; sight, light and sound
-// still pass between the pieces as before. A gap is joined only between two
+// still pass between the pieces. A gap is joined only between two
 // pieces that have both landed, so the ring closes as they arrive and opens
 // as they leave. Each join stands from the lower piece's bottom to the
 // higher one's top. Not when the pieces float overhead (Piece Scale over 100%).
@@ -4146,7 +4084,7 @@ function revolvingShape(coords, wings, turn = 0) {
   }
   const half = step / 2 + REVOLVING_SEAL;
   for (const mid of [0, Math.PI]) {             // around the c[2] end, then the c[0] end
-    const steps = Math.max(2, Math.round(REVOLVING_DRUM_STEPS / (typeof pieceDetail === "function" ? pieceDetail() : 1)));
+    const steps = Math.max(2, Math.round(REVOLVING_DRUM_STEPS / pieceDetail()));
     for (let j = 0; j < steps; j++) {
       const a0 = mid - half + (2 * half * j) / steps, a1 = mid - half + (2 * half * (j + 1)) / steps;
       const segment = [...at(a0), ...at(a1)];
@@ -4200,7 +4138,7 @@ function airlockRoof(coords, arcDeg, flip) {
 }
 
 function airlockPieceCount(arcDeg, isDoubleDoor) {
-  const n = Math.max(AIRLOCK_MIN_PIECES, Math.round((Number(arcDeg) || DEFAULT_AIRLOCK_ARC) / (AIRLOCK_PIECE_DEG * (typeof pieceDetail === "function" ? pieceDetail() : 1))));
+  const n = Math.max(AIRLOCK_MIN_PIECES, Math.round((Number(arcDeg) || DEFAULT_AIRLOCK_ARC) / (AIRLOCK_PIECE_DEG * pieceDetail())));
   return isDoubleDoor ? n + (n % 2) : n;
 }
 
@@ -4343,7 +4281,7 @@ function curtainFolds(coords, openness, isDoubleDoor, reversed, alwaysPleated = 
   const folds = [];
   for (const [ax, ay, dx, dy, len, f0, sign] of panels) {
     const span = len * (1 - curtainGather(strength) * open);
-    const n = 2 * Math.max(2, Math.round(len / (CURTAIN_PLEAT_PX * (typeof pieceDetail === "function" ? pieceDetail() : 1))));
+    const n = 2 * Math.max(2, Math.round(len / (CURTAIN_PLEAT_PX * pieceDetail())));
     const depth = foldDepth(len, span, n);
     const fracAt = fabric => f0 + sign * fabric / L; // doorway fraction of a point `fabric` px along
     if (depth < 0.5 && !alwaysPleated) {             // flat: one straight edge
@@ -4394,11 +4332,11 @@ const IRIS_BLADE_TILT = Math.PI / 9; // open blades lean in from the ring's tang
 const IRIS_BLADE_THICKEN = 2;
 
 function irisBladeCount(coords) {
-  const n = 2 * Math.round(segmentLength(coords) / (IRIS_BLADE_PX * (typeof pieceDetail === "function" ? pieceDetail() : 1)) / 2);
+  const n = 2 * Math.round(segmentLength(coords) / (IRIS_BLADE_PX * pieceDetail()) / 2);
   return Math.min(Math.max(n, 4), 16);
 }
 
-// `scale` (Piece Scale, 1.44): each blade, fully open, at this many times its
+// `scale` (Piece Scale): each blade, fully open, at this many times its
 // closed size, length and thickness alike, growing as it moves; null = the
 // type's own (blades stretch to overlap round the ring and thicken).
 function irisBlades(coords, openness, count, swirl, scale = null) {
@@ -4577,11 +4515,10 @@ Hooks.once("init", () => {
 
   // Input lockout while a door is mid-transition (client-local, no socket).
   // MIXED because a locked-out click deliberately never reaches core.
-  // libWrapper is a soft dependency: without it only the lockout is lost.
-  lockoutAvailable = libWrapperCompat.register(MODULE_ID, "foundry.canvas.containers.DoorControl.prototype._onMouseDown", function (wrapped, event) {
+  libWrapperCompat.register(MODULE_ID, "foundry.canvas.containers.DoorControl.prototype._onMouseDown", function (wrapped, event) {
     if (isGloballyDisabled()) return wrapped(event);
     const id = this.wall?.id || this.document?.id;
-    // A click on a locked door (1.47.0): the Locked event, for the clicker's macros.
+    // A click on a locked door: the Locked event, for the clicker's macros.
     const clicked = this.wall?.document || this.document;
     if (clicked?.ds === CONST.WALL_DOOR_STATES.LOCKED && doorFlags(clicked).enabled) {
       doorEvent(clicked, "locked", { runHere: true, userId: game.user?.id ?? null });
@@ -4611,27 +4548,16 @@ Hooks.once("init", () => {
   // MIXED, not WRAPPER: it deliberately answers "not included" without
   // asking the next wrapper (our light-only edges, reveal edges on the
   // viewer's own side). libWrapper requires a WRAPPER to always call through,
-  // and unregisters one that doesn't (1.32.1).
-  revealAvailable = libWrapperCompat.register(MODULE_ID,
+  // and unregisters one that doesn't.
+  libWrapperCompat.register(MODULE_ID,
     "foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._testEdgeInclusion",
     revealEdgeInclusion, "MIXED", { perf_mode: "FAST" });
-  if (revealAvailable) {
-    try {
-      libWrapperCompat.register(MODULE_ID, "foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._identifyEdges",
-        revealIdentifyEdges, "WRAPPER", { perf_mode: "FAST" });
-    } catch (err) { log(`no _identifyEdges to wrap: ${err?.message ?? err}`); }
-  }
+  try {
+    libWrapperCompat.register(MODULE_ID, "foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._identifyEdges",
+      revealIdentifyEdges, "WRAPPER", { perf_mode: "FAST" });
+  } catch (err) { log(`no _identifyEdges to wrap: ${err?.message ?? err}`); }
 
-  log(`init complete, click lockout ${lockoutAvailable ? "on" : "off"}, reveal ${revealAvailable ? "on" : "off"}`);
-});
-
-// The one warning for a missing soft dependency: console for everyone, a
-// notification for the GM (who can install it).
-Hooks.once("ready", () => {
-  if (lockoutAvailable) return;
-  const message = game.i18n.localize("SLOWDOORS.Warnings.NoLibWrapper");
-  console.warn(`${MODULE_ID} | ${message}`);
-  if (game.user.isGM) ui.notifications.warn(message);
+  log("init complete");
 });
 
 // ---------------------------------------------------------------------------
@@ -4640,9 +4566,9 @@ Hooks.once("ready", () => {
 
 installWallConfigUI({ MODULE_ID, doorFlags, isGloballyDisabled, MAX_BARS, MAX_REVEAL_DISTANCE, MAX_BLAST_RADIUS,
   MIN_AIRLOCK_ARC, MAX_AIRLOCK_ARC,
-  MAX_PROXIMITY_DISTANCE, DOOR_EVENTS, isProximityDoor, MAX_DOOR_HEIGHT, doorBand, DOOR_FULL, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, MIN_PIECE_SCALE, MAX_PIECE_SCALE, MAX_FRAGMENT_LIFT, MIN_FRAGMENT_DENSITY, MAX_FRAGMENT_DENSITY, typeTexture, doorDisplayName,
-  doorLightAvailable: () => penumbraCompat.readsHeightBounds() && revealAvailable, MAX_ECHO,
-  isPassThroughDefault: doc => PASS_THROUGH_DEFAULT_TYPES.includes(doorAnimation(doc).animType), MIN_WINGS, MAX_WINGS, DEFAULT_WINGS });
+  MAX_PROXIMITY_DISTANCE, DOOR_EVENTS, isProximityDoor, doorBand, DOOR_FULL, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, MIN_PIECE_SCALE, MAX_PIECE_SCALE, MAX_FRAGMENT_LIFT, MIN_FRAGMENT_DENSITY, MAX_FRAGMENT_DENSITY, typeTexture, doorDisplayName,
+  doorLightAvailable: () => penumbraCompat.readsHeightBounds(), MAX_ECHO,
+  isPassThroughDefault: doc => PASS_THROUGH_DEFAULT_TYPES.includes(doorAnimation(doc).animType), MIN_WINGS, MAX_WINGS });
 
 // ---------------------------------------------------------------------------
 // Resting panels and edge rebuilds
@@ -4764,13 +4690,8 @@ Hooks.on("initializeEdges", () => {
 });
 
 // One frame of a moving door: queue flags; Foundry applies them once on its
-// own next render. Everything every frame — except with a Penumbra older
-// than 0.11, which rebuilt every light's soft shadows each time an edge moved
-// and stalled the whole canvas: then lights follow at most every
-// LIGHT_FRAME_MS (shared by all moving doors). Penumbra 0.11+ says it handles
-// moving edges itself (api.handlesMovingEdges), checked live each frame. The
-// door's last frame always refreshes everything.
-const LIGHT_FRAME_MS = 80;
+// own next render. Lights and sounds follow at the rate the Quality setting
+// allows; the door's last frame always refreshes everything.
 let lastLightFrame = 0, lastSoundFrame = -Infinity;
 
 // Lights and sounds are rebuilt only when one reaches what the door moves
@@ -4792,7 +4713,7 @@ function movingDoorRefresh(doorDoc = null) {
     wantSounds = sourcesReach(soundSourcesNow(), unionBox(box.sound, prev?.sound));
   }
   const q = quality();
-  const cap = Math.max(q.lightMs, penumbraCompat.wantsLightThrottle() ? LIGHT_FRAME_MS : 0);
+  const cap = q.lightMs;
   const lights = wantLights && (cap <= 0 || now - lastLightFrame >= cap);
   const soundCap = Number(q.soundMs) || 0;
   if (wantSounds && soundCap > 0) {
@@ -5210,10 +5131,10 @@ async function resolveDoorMacro(ref) {
   return game.macros?.getName?.(ref) ?? null;
 }
 
-// Run a macro listed on a door (1.47.17). Core's execute() runs a Script
+// Run a macro listed on a door. Core's execute() runs a Script
 // macro only for a user with at least Limited ownership of it and the "Use
-// Script Macros" permission, so a world macro the GM made (default
-// ownership None) did nothing when a player clicked the door. Only a GM can
+// Script Macros" permission, so through core a world macro the GM made
+// (default ownership None) does nothing when a player clicks the door. Only a GM can
 // edit a door's macro list, so a Script macro listed there is run here the
 // way core runs one (the same variables, `this` = the macro), with the
 // player's own permissions for whatever it does. Anything else, and anything
@@ -5287,7 +5208,7 @@ function distanceToSegment(p, [x1, y1, x2, y2]) {
   return Math.hypot(p.x - (x1 + t * dx), p.y - (y1 + t * dy));
 }
 
-// --- 3D reach (1.47.0): Proximity and Walk-Through at the doorway's height ---
+// --- 3D reach: Proximity and Walk-Through at the doorway's height ---
 // With Use Elevation on and Wall Profile's heights in play (heightsApply), a
 // token only reaches a door through its doorway's band (Door Bottom to Door
 // Top): a token flying over a Revolving door doesn't spin it, and Proximity
@@ -5319,8 +5240,7 @@ function isProximityWriter() {
 }
 
 function checkProximityDoors() {
-  // 1.47.13: PIXI hands a listener a frame ratio, not the ticker: read the
-  // ticker's own deltaMS (before, every frame counted as a whole check period).
+  // PIXI hands a listener a frame ratio: read the ticker's own deltaMS.
   proximityElapsed += canvas.app?.ticker?.deltaMS ?? PROXIMITY_CHECK_MS;
   if (proximityElapsed < PROXIMITY_CHECK_MS) return;
   proximityElapsed = 0;
@@ -5397,7 +5317,7 @@ function isPassThroughDoor(doorDoc) {
   if (!f.enabled || f.destroyed || !state) return false;
   if (Number(doorDoc.door) === (CONST.WALL_DOOR_TYPES?.SECRET ?? 2)) return false; // walking through would give it away
   if (type === BLAST) return false;
-  if (type === SCIFI && f.fragmentRing) return false; // a Closed Ring is a cage, shut too, until a macro lets go (1.47.35; was Solid fragments)
+  if (type === SCIFI && f.fragmentRing) return false; // a Closed Ring is a cage, shut too, until a macro lets go
   return f.passThrough ?? PASS_THROUGH_DEFAULT_TYPES.includes(type);
 }
 
@@ -5783,8 +5703,8 @@ const PANEL_FIELDS = ["c", "door", "dir", "threshold", "animation", "move", "sig
 
 // Each door's last state seen on this computer, so a shut door being locked
 // or unlocked (closed <-> locked: nothing moves) doesn't replay its closing
-// animation or fire Closing / Closed (1.47.17). Filled when a scene is drawn
-// and on every state change; a door not seen yet acts as before.
+// animation or fire Closing / Closed. Filled when a scene is drawn
+// and on every state change; a door not seen yet animates on any change.
 const seenDoorState = new Map(); // wallId -> ds
 function noteDoorStates() {
   seenDoorState.clear();
@@ -5834,7 +5754,7 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
   const touchesPanel = change.flags?.[MODULE_ID] !== undefined || wallProfile.heightsChanged(change)
     || PANEL_FIELDS.some(k => k in change)
     // The door's mural changed: it may now draw the door's sight (no longer
-    // glass in the flat view), or cast its light, or stop (1.47.27: any door).
+    // glass in the flat view), or cast its light, or stop.
     || (!!doc.door && muralTouched(change));
   if (!touchesPanel) return;
   if (!doc.door && !placedEdges.has(doc.id)) return; // plain wall, nothing of ours on it

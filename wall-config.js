@@ -180,14 +180,13 @@ function applyDoorDefaults(app, wallDoc, texture) {
 function buildSection(app, wallDoc, deps) {
   const { MODULE_ID, doorFlags, MAX_BARS, MAX_REVEAL_DISTANCE, MAX_BLAST_RADIUS, MAX_PROXIMITY_DISTANCE, DOOR_EVENTS, isProximityDoor,
     doorLightAvailable = () => false, MAX_ECHO = 6, MIN_PIECE_SCALE = 0.1, MAX_PIECE_SCALE = 4, MAX_FRAGMENT_LIFT = 2, MIN_FRAGMENT_DENSITY = 0.25, MAX_FRAGMENT_DENSITY = 4,
-    isPassThroughDefault = () => false, MIN_WINGS = 3, MAX_WINGS = 6, DEFAULT_WINGS = 4, autoDoorName = () => "",
+    isPassThroughDefault = () => false, MIN_WINGS = 3, MAX_WINGS = 6, autoDoorName = () => "",
     MIN_AIRLOCK_ARC = 10, MAX_AIRLOCK_ARC = 180, typeTexture = null } = deps;
   const DEFAULT_DOOR_TEXTURE = `modules/${MODULE_ID}/assets/door.webp`;
   const f = doorFlags(wallDoc);
-  // The Slow Doors tick (1.47.3): the door's own setting, else the world's
-  // "Slow Doors for Every Door". Not doorFlags' answer, which is off for a
-  // wall that isn't a door yet: picking Door Type "Door" in this window and
-  // saving then wrote an explicit "off" for a brand-new door.
+  // The Slow Doors tick: the door's own setting, else the world's "Slow Doors
+  // for Every Door". doorFlags answers off for a wall that isn't a door yet,
+  // and showing that would save an explicit "off" on a brand-new door.
   const ownEnabled = wallDoc.getFlag?.(MODULE_ID, "enabled");
   let enabledShown = ownEnabled === true || ownEnabled === false ? ownEnabled : f.enabled;
   if (ownEnabled !== true && ownEnabled !== false) { try { enabledShown = game.settings.get(MODULE_ID, "allDoors") !== false; } catch { /* not registered */ } }
@@ -206,7 +205,7 @@ function buildSection(app, wallDoc, deps) {
     return attrs ? html.replace("<div ", `<div ${attrs}`) : html;
   };
   const slider = (key, min, max, step, unit = "", opts = {}) => ui.range(name(key), shown(key), min, max, step, unit, opts);
-  // A 0-1 flag shown as 0-100 % (kit 1.5's scale): its named field keeps 0-1.
+  // A 0-1 flag shown as 0-100 % (the kit's scale): its named field keeps 0-1.
   const percent = (key, min, max, dflt, opts = {}) => ui.range(name(key), f[key] ?? "", min, max, 5, "%",
     { scale: 100, ...(dflt === undefined ? {} : { placeholder: Math.round(dflt * 100) }), ...opts });
   const checkbox = (key, checked) => `<input type="checkbox" name="${name(key)}" ${checked ? "checked" : ""}>`;
@@ -321,7 +320,7 @@ function buildSection(app, wallDoc, deps) {
     }
     return defaults;
   };
-  // A wall becoming a door in this window (1.47.5): with the tick on (the
+  // A wall becoming a door in this window: with the tick on (the
   // world's Slow Doors for Every Door, no setting of its own) it comes on
   // as if ticked: undimmed, with an Animation Type and image. The tick
   // itself still isn't written, so the door keeps following the world.
@@ -344,11 +343,9 @@ function buildSection(app, wallDoc, deps) {
     return { lo: pick("min", "sdMin", "min"), hi: pick("max", "sdMax", "max"),
       step: (el.step && el.step !== "any") ? el.step : (el.dataset?.sdStep ?? sl?.step ?? "") };
   };
-  // While a slider is dragged (1.47.39; Jarminator: the door only changed on
-  // release): its value is saved as it goes, at most one write per
-  // LIVE_WRITE_MS per field, as the Heights rows do. The release's change
-  // event below still saves (and tidies) the final value. The box is read when
-  // the write runs, so it holds whatever the kit put there last.
+  // A dragged slider saves as it goes, at most one write per LIVE_WRITE_MS per
+  // field. The release's change event below still saves (and tidies) the final
+  // value. The box is read when the write runs, so it holds the kit's last value.
   const liveTimers = new Map(), liveLast = new Map();
   const liveNumber = el => {
     const key = el.name.slice(FLAGS.length);
@@ -397,9 +394,9 @@ function buildSection(app, wallDoc, deps) {
     const key = field.slice(FLAGS.length);
     let value;
     const numeric = el.type === "number" || el.type === "range";
-    if (!numeric) value = kit.fieldValue(el);   // ticks, selects, text, file pickers, colours (kit 1.5)
+    if (!numeric) value = kit.fieldValue(el);   // ticks, selects, text, file pickers, colours
     else if (el.classList.contains("sd-wvalue")) {
-      // A percent row's own field (kit 1.5's scale): it already holds 0-1.
+      // A percent row's own field (the kit's scale): it already holds 0-1.
       // Blank = the default (null). Kept within the row's shown range.
       value = kit.fieldValue(el) ?? null;
       if (value !== null) {
@@ -418,7 +415,7 @@ function buildSection(app, wallDoc, deps) {
         value = null;
       } else {
         if (el.value === "" || !Number.isFinite(n)) n = Number(shown(key)) || 0;
-        // Kit 1.10: the box takes any value (step="any", no min / max), so its
+        // The kit's box takes any value (step="any", no min / max), so its
         // range is on the linked slider or the box's data-sd-min / max / step.
         const { lo, hi, step } = boxRange(el);
         if (lo !== "") n = Math.max(n, Number(lo));
@@ -456,7 +453,7 @@ function buildSection(app, wallDoc, deps) {
   });
   // Macros: the whole list is saved whenever any entry changes (drop a macro
   // from the sidebar onto a slot = saved by id; or type a name). Saving the
-  // list also retires the pre-1.32 one-macro-per-event flag.
+  // list also retires the legacy one-macro-per-event flag.
   const list = $(".sd-macro-list");
   const saveMacros = async () => {
     const entries = [...list.querySelectorAll(".sd-macro-entry")].map(el => ({
@@ -560,7 +557,7 @@ function attachDoorMenu(app, wallDoc, fieldset, deps) {
 
 /* ---------- Name (any wall, pinned at the top) ---------- */
 
-// Any wall can have a Name (1.44): shown in the window title and the Walls
+// Any wall can have a Name: shown in the window title and the Walls
 // tab, found by api.findDoor / api.findWall. A Slow Doors door gets an
 // automatic one ("Slide door 01") when it has none; clearing the box gives it
 // a new automatic one. Other walls: cleared = no name.
@@ -588,7 +585,7 @@ function buildNameBlock(app, wallDoc, deps) {
     if (box.value !== (value ?? "")) box.value = value ?? "";
     await wallDoc.update({ [field]: value }, { render: false });
   });
-  // A Slow Doors door from before names existed gets one when its window opens.
+  // A Slow Doors door without a name gets one when its window opens.
   if (f.enabled && wallDoc.door && !f.name) {
     const auto = autoDoorName(wallDoc);
     if (auto) {
@@ -603,7 +600,7 @@ function buildNameBlock(app, wallDoc, deps) {
 /* ---------- Heights (the wall's, and the doorway's own top and bottom) ---------- */
 
 // Wall Top / Wall Bottom (any wall) and, on doors, Door Top / Door Bottom,
-// right under Door Configuration (1.44). All four are the kit's weighted
+// right under Door Configuration. All four are the kit's weighted
 // sliders (finer near the low end: halfway = a quarter of the range; the box
 // takes any value) and they save as you drag (at most one write per
 // HEIGHT_WRITE_MS, then one on release), so a looping door follows at once.
@@ -620,14 +617,13 @@ const HEIGHT_KEYS = ["wallTop", "wallBottom", "doorTop", "doorBottom"];
 // Finer near the low end: halfway is a quarter of the way up the range, or
 // CURVE_MID_SQUARES above its bottom when that's lower (long ranges).
 const curveFor = (lo, hi, grid) => ({ mid: lo + Math.min((hi - lo) / 4, CURVE_MID_SQUARES * grid) });
-// 1.47.0: below the floor too. A range that runs below 0 puts 0 a fifth of the
+// A range that runs below 0 puts 0 a fifth of the
 // way along (the kit's zeroAt), the same weighting above it, gentler below.
 const NEGATIVE_SHARE = 0.2;
 const scaleFor = (lo, hi, grid) => (lo < 0 && hi > 0
   ? { zeroAt: NEGATIVE_SHARE, curve: { mid: Math.min(hi / 4, CURVE_MID_SQUARES * grid) } }
   : { curve: curveFor(lo, hi, grid) });
-// Steps finer near 0 (1.47.0: 0.5 was the smallest step, too coarse for low
-// heights): on a 5 ft grid 0.1 under 2 ft, 0.5 under 20 ft, then 1.
+// Steps finer near 0: on a 5 ft grid 0.1 under 2 ft, 0.5 under 20 ft, then 1.
 const heightSnap = grid => v => {
   const a = Math.abs(v), unit = grid / 5;
   const st = a < 2 * unit ? 0.1 * unit : a < 20 * unit ? 0.5 * unit : unit;
@@ -639,7 +635,7 @@ function buildHeightSection(app, wallDoc, deps) {
   const t = key => game.i18n.localize(`SLOWDOORS.WallConfig.${key}`);
   const units = wallDoc.parent?.grid?.units || canvas.scene?.grid?.units || "";
   const grid = Number(wallDoc.parent?.grid?.distance ?? canvas.scene?.grid?.distance) || 5;
-  // Door Top / Bottom at the slider's far end: as tall / as low as the wall (1.44.7).
+  // Door Top / Bottom at the slider's far end: as tall / as low as the wall.
   const isFull = v => v !== "" && v !== null && v !== undefined && Math.abs(Number(v)) >= DOOR_FULL;
   const step = grid >= 5 ? 0.1 : 0.01;
   const tidy = heightSnap(grid);
@@ -792,13 +788,13 @@ function retireWallProfileSection(root, ours) {
 /* ---------- Pinned at the top ---------- */
 
 // Name, Wall Coordinates and Levels sit at the top and stay there while the
-// rest scrolls (1.44; the kit's compact.pinTop since kit 1.4). Foundry's
+// rest scrolls (the kit's compact.pinTop). Foundry's
 // fieldsets are found by their fields (coordinates: c / c.0..; levels:
 // levels), or by their titles. A fieldset counts only when every field in it
 // is one of these (else just the field's own row is pinned).
 function findCoreFieldset(root, selectors, titleTest, nameTest) {
   // Prefer a match outside the pinned block: after a redraw the block may
-  // still hold the last render's copy (1.47.14).
+  // still hold the last render's copy.
   const fresh = list => list.find(el => !el.closest(PIN_TOP)) ?? list[0] ?? null;
   for (const sel of selectors) {
     const el = fresh([...root.querySelectorAll(sel)]);
@@ -948,7 +944,7 @@ function watchLiveChanges(app, root) {
 // Runs after every render hook, so sections other modules inject are in place.
 //   [pinned: Name, Wall Coordinates, Levels], ..., Door Configuration,
 //   Heights, Door Animation, Slow Doors, (the rest)
-// Heights (ours, 1.44) right under Door Configuration, Door Animation
+// Heights (ours) right under Door Configuration, Door Animation
 // under that (Foundry draws it further down), Slow Doors under that.
 function doorSections(root, section) {
   const doorFieldset = root.querySelector('select[name="door"]')?.closest("fieldset");
@@ -1090,7 +1086,7 @@ function addLoopSwitch(app, root) {
 /* ---------- Scroll position ---------- */
 
 // Foundry re-renders the window whenever its wall changes (clicking the door
-// icon on the canvas, proximity, Loop...): the kit's keepScroll (1.5, one
+// icon on the canvas, proximity, Loop...): the kit's keepScroll (one
 // keeper per window, shared with Wall Murals) keeps it where the user left it.
 const WALL_WINDOW_WIDTH = 560;   // the compact wall window's width (Foundry's light window is about this wide)
 
@@ -1187,7 +1183,7 @@ export function installWallConfigUI(deps) {
     }
   });
 
-  // Game Settings: Slow Doors' rows as compact lines (kit 1.6).
+  // Game Settings: Slow Doors' rows as compact lines.
   Hooks.on("renderSettingsConfig", (app, element) => {
     const root = element instanceof HTMLElement ? element : element?.[0] ?? app?.element;
     if (root) kit.settings.compact(root, { module: MODULE_ID });
@@ -1258,7 +1254,7 @@ export function installWallConfigUI(deps) {
         kit.compact.hintsToTooltips(content);
         kit.compact.makeDialogCollapsibles(app, content);
         kit.compact.pinFooter(root);   // Loop and Update Wall always in view
-        // Wider, like Foundry's light window, so sliders get room (1.47.0).
+        // Wider, like Foundry's light window, so sliders get room.
         // Once per window: a width the user drags to stays theirs.
         if (!app._sdWidened) {
           app._sdWidened = true;

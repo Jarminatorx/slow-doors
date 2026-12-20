@@ -11,7 +11,7 @@ const angleOf = (s) => Math.round(Math.atan2(s[3] - s[1], s[2] - s[0]) * 180 / M
 
 beforeAll(async () => {
   const env = installFoundry();
-  ({ louvreSlats, louvreSlatCount, doorPanelShape } = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true } }));
+  ({ louvreSlats, louvreSlatCount, doorPanelShape } = await loadSlowDoors());
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5 };
 });

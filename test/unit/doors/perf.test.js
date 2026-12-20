@@ -15,7 +15,7 @@ const frames = (n) => { for (let i = 0; i < n; i++) env.step(16.7); };
 beforeAll(async () => {
   env = installFoundry();
   ({ wallDoc, flags } = doorScene());
-  SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true } });
+  SD = await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   canvas.scene.grid = { distance: 5 };

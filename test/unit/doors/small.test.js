@@ -9,7 +9,7 @@ const c = [0, 0, 200, 0];
 
 beforeAll(async () => {
   const env = installFoundry();
-  const SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true } });
+  const SD = await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5 };
   ({ doorPanelShape, barLayout } = SD);

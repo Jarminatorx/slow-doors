@@ -30,7 +30,7 @@ for (const d of scene.walls) d.parent = scene;
 
 beforeAll(async () => {
   env = installFoundry();
-  SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true } });
+  SD = await loadSlowDoors();
   env.run('init');
   const lookup = new Map(scene.walls.map((d) => [d.id, { document: d }]));
   canvas.walls = { placeables: [], get: (id) => lookup.get(id) ?? null, controlled: [] };

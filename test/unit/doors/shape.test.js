@@ -9,10 +9,10 @@ const bars = [[0, 0.1]];
 const flags = {};
 const door = doorDoc(flags, { c });
 
-async function load(libWrapper) {
+async function load() {
   vi.resetModules();
   const env = installFoundry();
-  const SD = await loadSlowDoors({ libWrapper });
+  const SD = await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5 };
   return SD;
@@ -29,11 +29,11 @@ beforeEach(() => {
   Object.assign(flags, { revealDistance: 30, doorTop: 10 });
 });
 
-describe('with libWrapper', () => {
+describe('a door part-way open', () => {
   let SD, shape;
 
   beforeAll(async () => {
-    SD = await load({ isActive: () => true, register: () => true });
+    SD = await load();
     shape = (p, target, cfg, closedBars) => SD.doorPanelShape(door, c, p, target, cfg, closedBars);
   });
 
@@ -100,11 +100,3 @@ describe('with libWrapper', () => {
   });
 });
 
-describe('without libWrapper', () => {
-  let SD;
-  beforeAll(async () => { SD = await load(); });
-
-  it('keeps an Ascend door solid until open', () => {
-    expectSolid(SD.doorPanelShape(door, c, 0.5, 1, ascend, []));
-  });
-});

@@ -19,7 +19,7 @@ beforeAll(async () => {
   Object.assign(game, { users: { activeGM: me, get: (id) => ({ id }) }, macros: { getName: (n) => macros[n] ?? null } });
   ({ wallDoc, flags } = doorScene());
   canvas.scene = Object.assign(wallDoc.parent, { levels: [] });
-  SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true } });
+  SD = await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   sceneReady();

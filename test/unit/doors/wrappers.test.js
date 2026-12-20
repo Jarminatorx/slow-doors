@@ -12,7 +12,6 @@ beforeAll(async () => {
   const env = installFoundry({ user: { id: 'me', isGM: true } });
   SD = await loadSlowDoors({
     libWrapper: {
-      isActive: () => true,
       register: (id, target, fn, type) => { registered.push({ target, fn, type }); return true; },
     },
   });

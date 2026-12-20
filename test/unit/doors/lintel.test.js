@@ -8,7 +8,7 @@ import { lightBounds } from '../../support/wall-profile.js';
 // The wall here has no height (floor 0, top = as tall as the wall: Infinity) unless a test gives it one.
 let env, SD, wallDoc, flags;
 const settings = { quality: 'high' };
-const penumbra = { active: true, api: { handlesMovingEdges: true } };
+const penumbra = { active: true, api: {} };
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const lit = () => [...canvas.edges.values()].filter((e) => lightBounds(e));
 const others = () => [...canvas.edges.entries()].filter(([id, e]) => id !== 'door1' && !lightBounds(e)).map(([, e]) => e);
@@ -18,7 +18,7 @@ const finish = async () => { for (let i = 0; i < 8; i++) env.step(100); await fl
 beforeAll(async () => {
   env = installFoundry({ settings, modules: [['penumbra', penumbra]] });
   ({ wallDoc, flags } = doorScene({ animation: { type: 'swing' } }));
-  SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true }, penumbra: 'real' });
+  SD = await loadSlowDoors({ penumbra: 'real' });
   env.run('init');
   canvas.walls = { placeables: [{ isDoor: true, id: 'door1', document: wallDoc }], get: (id) => (id === 'door1' ? { document: wallDoc } : null) };
   canvas.scene = Object.assign(wallDoc.parent, { levels: [], grid: { distance: 5 } });

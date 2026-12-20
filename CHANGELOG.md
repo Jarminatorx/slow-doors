@@ -8,6 +8,8 @@
 - `compat/wall-profile-adapter.js` is Wall Profile's client adapter, vendored unchanged; a unit test compares it with the published file. `compat/wall-profile.js` is built on it and loses its copies of Wall Profile's rules: the sweep span, the inclusion rule, the flag paths, the fieldset lookup, the level-base fallback for the ground and the push-factor arithmetic.
 - A token's height for ceilings is its eye above its feet, from Wall Profile alone; the fallback to the token's depth × the grid distance is gone.
 - An error inside Wall Profile's API now surfaces in the console; before, Slow Doors swallowed it and treated the wall as full height.
+- The paths for a missing libWrapper are gone: the start-up warning, and doors that stayed solid in place of the reveal. Lights follow a moving door at the rate the Quality setting allows; the slower rate for Penumbra older than 0.11 is gone.
+- `tools/dependency-rules.mjs` checks the dependency rules of `docs/architecture.md`, and a unit test fails when a file gains a breach beyond `test/unit/dependency-breaches.json`.
 - e2e runs on foundry-test 0.2.1, which can log in to Foundry 14, against the shared world `foundry-test` (`npx foundry-test create-world`).
 - Tests sit in `test/unit` and `test/e2e`. `npm test` runs the unit tests under vitest (`node test/run-all.mjs` is gone); `npm run test:e2e` runs a smoke test against a real Foundry through `foundry-test`. Run `npm install` after pulling.
 - `node tools/release.mjs` builds the release zip from an allowlist and fails if `test/`, `package.json`, `package-lock.json` or any `node_modules` entry but `panel-kit` gets in.

@@ -11,7 +11,7 @@ export async function play(env, count, ms = 100) {
 
 const SENSE = { move: 20, sight: 20, light: 20, sound: 20 };
 
-// The standard door scene with libWrapper present, Slow Doors loaded and its
+// The standard door scene, Slow Doors loaded and its
 // init hook run. canvas.scene is the door's parent, as in Foundry. reset()
 // cancels every animation and puts the door, its flags and its mesh back as
 // loaded, shut, with the given animation and flags (and canvas.dimensions,
@@ -21,7 +21,7 @@ export async function animatedDoor({ settings, modules, user, penumbra } = {}) {
   const scene = doorScene();
   scene.wallDoc.parent.levels = [];
   canvas.scene = scene.wallDoc.parent;
-  const SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true }, penumbra });
+  const SD = await loadSlowDoors({ penumbra });
   env.run('init');
   const { wallDoc, mesh, flags } = scene;
   const meshKeys = new Set(Object.keys(mesh));
@@ -54,8 +54,7 @@ export function listDoor(wallDoc) {
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
 }
 
-// A door with no image on a 100px doorway, Slow Doors loaded without libWrapper
-// and its init hook never run.
+// A door with no image on a 100px doorway, Slow Doors loaded and its init hook never run.
 export async function bareDoor(type) {
   const env = installFoundry({ user: { id: 'me', isGM: true } });
   const flags = { enabled: true };

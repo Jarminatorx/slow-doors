@@ -16,16 +16,3 @@ export function isActive() {
 export function readsHeightBounds() {
   return isActive();
 }
-
-// Penumbra 0.11+ sets api.handlesMovingEdges (from its init hook) when it
-// copes with edges moving every frame on its own. Read live each time, never
-// cached: older builds lack it, and the flag may appear after we load.
-export function handlesMovingEdges() {
-  return game.modules?.get?.(MODULE)?.api?.handlesMovingEdges === true;
-}
-
-// Whether lights should follow a moving door at a capped rate: only for a
-// Penumbra that rebuilds every light's shadows each time an edge moves.
-export function wantsLightThrottle() {
-  return isActive() && !handlesMovingEdges();
-}

@@ -9,7 +9,7 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 beforeAll(async () => {
   env = installFoundry();
   ({ wallDoc, mesh, flags } = doorScene());
-  SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true } });
+  SD = await loadSlowDoors();
   env.run('init');
   canvas.walls = { placeables: [{ isDoor: true, id: 'door1', document: wallDoc }], get: (id) => (id === 'door1' ? { document: wallDoc } : null) };
   canvas.scene.grid = { distance: 5 };

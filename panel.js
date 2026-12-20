@@ -11,7 +11,7 @@ import { createKit } from "./node_modules/panel-kit/kit.js";
 export const kit = createKit({
   prefix: "sd",
   storeKey: "slow-doors.wallConfig.collapsed",
-  // The Slow Doors section's right-click menu (copy / paste, 1.44.3).
+  // The Slow Doors section's right-click menu (copy / paste).
   i18n: {
     get menuHint() { return game.i18n.localize("SLOWDOORS.Menu.Hint"); },
     get menuError() { return game.i18n.localize("SLOWDOORS.Menu.Error"); }

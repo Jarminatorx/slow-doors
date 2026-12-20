@@ -20,7 +20,7 @@ beforeAll(async () => {
     get: () => { wallDoc.parent.levels ??= []; return wallDoc.parent; },
     configurable: true,
   });
-  SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true } });
+  SD = await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   for (const f of env.hooks.canvasReady ?? []) { try { f(); } catch { /* hooks that need a fuller canvas */ } }

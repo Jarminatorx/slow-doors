@@ -18,7 +18,6 @@ beforeAll(async () => {
   delete wallDoc.object.doorMeshes;
   canvas.scene = Object.assign(wallDoc.parent, { levels: [] });
   SD = await loadSlowDoors({ libWrapper: {
-    isActive: () => true,
     register: (id, target, fn) => { wrappers[target.split('.').pop()] = fn; return true; },
   } });
   env.run('init');

@@ -82,7 +82,7 @@ A token's eye is Wall Profile's (`api.eye`): its elevation plus most of its heig
 
 ## Light through moving doors (Penumbra)
 
-Slow Doors registers the heights of the light-only edges it places with Wall Profile (role `light`), for any lighting module that reads them there (Penumbra 0.56.0 and later). With Penumbra 0.11+, which handles edges that move every frame itself, lights follow a moving door as often as *Door Motion Quality* allows (every frame at High and Highest); with an older Penumbra at most about 12 times a second so the canvas doesn't stall.
+Slow Doors registers the heights of the light-only edges it places with Wall Profile (role `light`), for any lighting module that reads them there (Penumbra 0.56.0 and later). Lights follow a moving door as often as *Door Motion Quality* allows (every frame at High and Highest).
 
 With Penumbra's Soft Shadows on a light, Ascend, Descend, Garage and Iris doors let its light through only where the gap is while they move: under a rising door, over a sinking one, through the iris. The shadow edge sweeps across the floor, and the wall above the doorway (from Door Top up to the wall's top), and below it when Door Bottom is raised, keeps blocking once the door is open. Directional lights at a low altitude show it best.
 

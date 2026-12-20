@@ -4,8 +4,8 @@
 // lack parts of it).
 //
 // Glass doors: every glass look (tint, Frost, Ripple, stained glass, the light
-// through it) is Murals' (Slow Doors 1.47.29), and since 1.47.32 whether a door
-// is see-through at all (Slow Doors has no See-through tick). Slow Doors reports where the
+// through it) is Murals', and so is whether a door is see-through at all
+// (Slow Doors has no See-through tick). Slow Doors reports where the
 // door's pieces and doorway are (api.doorPieces) and keeps what blocks: a
 // mural's Glass box makes the door see-through (tintsLight), a mural that draws
 // the door's sight makes it solid in the flat view (drawsDoorSight), and while
@@ -35,8 +35,8 @@ export function touchesMural(change) {
   return change?.flags?.[MODULE] !== undefined;
 }
 
-// Murals before 0.10.0 had no API for this; the test agreed with it then,
-// on its saved flags. Used only when the API is missing.
+// Murals before 0.10.0 has no API for this: the same test on its saved
+// flags. Used only when the API is missing.
 function legacyTintsLight(wall) {
   try {
     const f = wall?.flags?.[MODULE]?.mural;
@@ -55,7 +55,7 @@ export function tintsLight(wall) {
 }
 
 // Murals' eye shadow can draw a door's sight in 3D (Murals 0.15.x; every
-// piece of the door since Slow Doors 1.47.27). The answer is read live each
+// piece of the door). The answer is read live each
 // time, never kept, and false when Murals or the call is missing, so Slow
 // Doors' own flat view applies.
 
@@ -72,7 +72,7 @@ export function doorSightCover() {
 
 // Whether the door's mural draws its sight from the picture (Murals 0.15.19:
 // api.drawsDoorSight(wall)), whatever its Glass box says. Then the door is
-// never see-through in Slow Doors' flat view (1.47.27). Read live.
+// never see-through in Slow Doors' flat view. Read live.
 export function drawsDoorSight(wall) {
   const m = mod();
   const fn = m?.api?.drawsDoorSight;
@@ -80,10 +80,10 @@ export function drawsDoorSight(wall) {
   try { return fn.call(m.api, wall) === true; } catch (err) { console.warn(`slow-doors | Wall Murals' drawsDoorSight failed:`, err); return false; }
 }
 
-// Which parts of a see-through barred door are see-through (Slow Doors
-// 1.47.32; Murals' own Bars / Gaps choice): api.glassParts(wall) -> "bars" |
-// "gaps". "gaps" = the bars stay solid; anything else, or no such call yet =
-// "bars" (the bars see-through too), as Slow Doors' default always was.
+// Which parts of a see-through barred door are see-through (Murals' own
+// Bars / Gaps choice): api.glassParts(wall) -> "bars" | "gaps". "gaps" = the
+// bars stay solid; anything else, or a Murals without the call = "bars" (the
+// bars see-through too).
 export function glassParts(wall) {
   const m = mod();
   const fn = m?.api?.glassParts;

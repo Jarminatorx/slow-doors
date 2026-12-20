@@ -18,14 +18,12 @@ export const DOOR_DEPS = {
   MAX_PROXIMITY_DISTANCE: 30,
   DOOR_EVENTS,
   isProximityDoor: () => false,
-  MAX_DOOR_HEIGHT: 40,
   autoDoorHeight: () => 8,
   doorLightAvailable: () => true,
   MAX_ECHO: 6,
   isPassThroughDefault: () => true,
   MIN_WINGS: 3,
   MAX_WINGS: 6,
-  DEFAULT_WINGS: 4,
 };
 
 export const wallProfile = { active: true, api };

@@ -28,12 +28,12 @@ class Graphics extends Container {
 }
 
 // The one-door scene the 1.44 height suites share: Wall Profile heights on,
-// Penumbra reading height bounds, libWrapper present (so the sweep wrappers
+// Penumbra reading height bounds (so the sweep wrappers
 // run), quality High.
 export async function loadHeights() {
   const env = installFoundry({
     settings: { quality: 'high' },
-    modules: [['penumbra', { active: true, api: { handlesMovingEdges: true } }]],
+    modules: [['penumbra', { active: true, api: {} }]],
   });
   PIXI.Graphics = Graphics;
   const { wallDoc, flags } = doorScene();
@@ -41,7 +41,7 @@ export async function loadHeights() {
     get: () => { wallDoc.parent.levels ??= []; return wallDoc.parent; },
     configurable: true,
   });
-  const SD = await loadSlowDoors({ libWrapper: { isActive: () => true, register: () => true }, penumbra: 'real' });
+  const SD = await loadSlowDoors({ penumbra: 'real' });
   env.run('init');
   canvas.walls = { placeables: [{ isDoor: true, id: 'door1', document: wallDoc }], get: (id) => (id === 'door1' ? { document: wallDoc } : null) };
   canvas.scene.grid = { distance: 5 };
