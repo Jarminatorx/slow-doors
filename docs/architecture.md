@@ -1,5 +1,14 @@
 # Slow Doors architecture
 
+## Resume here
+
+Recorded 2026-12-20. Steps 0, 1, 2 and 3a are on `main`. The next step is 3b: feed the wall window's slider limits and placeholders from `scripts/core/flag-schema.js`, delete the 14 `deps` keys that only carried limits, and settle the disagreements listed in `docs/code-health-baseline.md` under "After step 3a".
+
+- `docs/step-3b-prompt.md` holds the full prompt for 3b. Start a session with it, and delete the file when 3b lands.
+- Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch.
+- Nothing is pushed. `npm test` passes 1,472 tests.
+- After 3b the step table in Part 4 gives the order: 4a, 4b, 5, 6, 7, 8, 9, 10.
+
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
 
 Revised 2026-12-20 at `bc2a45c`, after the edge-bounds contract made Wall Profile and libWrapper required modules. `docs/edge-bounds-contract-changes.md` lists what changed. The size table, the external surface, the constraints and the treatment of other modules are current. The census counts and the line numbers in Part 1 and Part 5 still refer to `b91ea19`; lines after 66 have shifted by a few, and step 0 runs the census again.
@@ -355,11 +364,16 @@ Wall Profile's plan names a later move of all wall geometry, lintels and door pi
 `core/flag-schema.js` declares each key once:
 
 ```js
-wings: { kind: "int", min: 3, max: 6, default: 4 },
-overheadOpacity: { kind: "unit", default: 0.25 },
+wings: { kind: "number", accepts: "nonzero", round: true, min: 3, max: 6, default: 4 },
+overheadOpacity: { kind: "number", accepts: "finite", min: 0, max: 1, default: 0.25 },
+barsSolid: { kind: "bool", default: true },
 ```
 
-`host/flags.js` builds the reader from the schema. The wall window takes its slider limits and placeholders from the same entries. The 32-key `deps` object shrinks to the handful of functions the window calls.
+Seven kinds cover the 40 keys: `bool`, `any`, `choice`, `text`, `number`, `level` and `macros`. A number entry's `accepts` names what a stored value must be to count (`nonzero`, `orZero`, `finite`, `filled`, `positive`); anything else reads as the default. The five rules record what the reader did before the schema, where zero, a blank and a word were treated differently from key to key. `parserFor(entry)` turns an entry into the function that reads a stored value.
+
+`host/flags.js` builds one parser per key from the schema. `readDoorFlags` names each key in one object literal, because filling the object in a loop over the schema costs about eight times as much per read; a test holds its keys to the schema's. The file also holds `doorFlags` with the per-frame cache, `readFlag` for one key past the cache, `storedFlags`, `changesFlags`, `mayWriteFlags`, `writeFlags(doc, changes, options, fields)` and `writeFlagsOfMany(writes, options)`, which sends one update per scene. A change of `REMOVE` deletes the flag. The module's flag scope is named only there.
+
+The wall window takes its slider limits and placeholders from the same entries (step 3b). The 32-key `deps` object shrinks to the handful of functions the window calls.
 
 ### Feature contract and composition root
 
@@ -409,7 +423,8 @@ Each step leaves the module releasable with all tests passing. The registry come
 | 0 | Done 2026-12-20. `tools/dependency-rules.mjs` checks the nine rules, `test/unit/dependency-breaches.json` records today's breaches, and `docs/code-health-baseline.md` holds the scores and the census at `1c65ff8`. | — | none |
 | 1 | Done 2026-12-20 except `refreshOptions`, which waits on a live-scene test of each switch. Settle and delete `refreshOptions`. Delete the test-harness guards and the two unused `deps` keys. Delete what the required modules made dead: the libWrapper-absent paths, the light throttle, and the second `try` around each Murals call. Move version history out of comments, keeping each live constraint as one line. | The 120 version-tagged comment lines and the bug stories around them, six switches, dead paths | low |
 | 2 | Done 2026-12-20. `scripts/core/` holds 50 pure functions in 13 files, and their tests import those files directly. The census counts 75 pure functions under the stated test, where step 0 recorded 83; `docs/code-health-baseline.md` lists the 25 that stay and the step that moves each. `garage` and `revolving` have no file yet: every function of theirs reads `quality` or `doorFlags`. | Pure code from the hub; 25 names from `_test` | low: moves only |
-| 3 | `core/flag-schema.js` and `host/flags.js`. Route the 17 write sites through `writeFlags`. Feed the wall window's limits from the schema. | The loose limit constants, 17 of the 32 `deps` keys, the arc-limit disagreement | low |
+| 3a | Done 2026-12-20. `core/flag-schema.js` declares 40 keys in 7 kinds, and `host/flags.js` holds the reader, the per-frame cache and the writers. The 6 path-building sites of `slow-doors.js` go through `writeFlags` and `writeFlagsOfMany`; the other 11 of the 17 sit in `wall-config.js`. `docs/code-health-baseline.md` records the outcome and the two disagreements with `wall-config.js`. | 19 loose limit constants, 54 raw flag sites in `slow-doors.js`, 10 names from `_test` | low |
+| 3b | Feed the wall window's slider limits and placeholders from the schema. Delete the `deps` keys that only carried limits. Settle each disagreement with the value the reader applies, unless the geometry shows it wrong. The 11 write sites of `wall-config.js` stay until a step is given them. | 14 of the 32 `deps` keys, the arc-limit disagreement | low |
 | 4a | `types/registry.js` with one object per type holding only the capability fields. Replace the 20 tables with registry queries. | 20 tables, `addType` | low: data only |
 | 4b | Move each branch of `doorShapeBase`, and each type's pass-through shape and timing, into its type file. | `doorShapeBase`, most of the 157 type tests | medium |
 | 5 | The piece contract. Convert one type at a time to return pieces; `host/panel.js` accepts both forms until the last type converts. Each piece carries its Wall Profile role, and `host/panel.js` registers from the contract. | The 20-field shape object, the `add` closure, id-suffix role tests | high: every door's blocking passes through it |

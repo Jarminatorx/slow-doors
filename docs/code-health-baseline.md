@@ -108,3 +108,65 @@ The census of step 2 treats a function as pure when it references no host global
 - In `reveal.js` the comment for `clipAtWall` sits above `visibleParts`; in `bars.js` the comment for `barSegments` sits above `barGaps`.
 - `calculateLeafCoords` in `leaves.js` holds nine door-type literals, which step 4b removes.
 - `blastExplodesAt` and `blastKnocks` are timing functions in `fragments.js`.
+
+## After step 3a
+
+Recorded 2026-12-20 with `scripts/core/flag-schema.js` and `scripts/host/flags.js` in place. No file scores lower than its baseline.
+
+| File | Lines | Code Health |
+|---|---|---|
+| `slow-doors.js` | 4,560 | 1.17 |
+| `scripts/core/flag-schema.js` | 122 | 10.00 |
+| `scripts/host/flags.js` | 148 | 9.38 |
+| `scripts/core/airlock.js` | 29 | 10.00 |
+| `wall-config.js` | 1,273 | 2.66 |
+| `tools/dependency-rules.mjs` | 236 | 7.90 |
+
+`doorFlags` holds `host/flags.js` at 9.38: it moved unchanged, with a cyclomatic complexity of 9.
+
+| Measure | After step 2 | After step 3a |
+|---|---|---|
+| Top-level functions in `slow-doors.js` | 199 | 187 |
+| Names in the `_test` export of `slow-doors.js` | 90 | 80 |
+| Rule 6 sites | `slow-doors.js` 54, `wall-config.js` 16 | `slow-doors.js` 0, `wall-config.js` 16 |
+| Rule 7 sites | `slow-doors.js` 65, `wall-config.js` 16, `core/leaves.js` 9 | `slow-doors.js` 64, `wall-config.js` 16, `core/leaves.js` 9 |
+| Loose limit constants in `slow-doors.js` | 19 | 0 |
+| Unit tests | 1,436 | 1,472 |
+
+The schema holds 40 keys: 18 `number`, 12 `bool`, 3 `any`, 2 `choice`, 2 `text`, 2 `level` and 1 `macros`. The 18 numbers divide by rule into 6 `nonzero`, 5 `finite`, 3 `orZero`, 3 `filled` and 1 `positive`.
+
+`test/unit/doors/flag-reader.test.js` reads every key at each limit, beyond it, unset and non-numeric: 1,406 probes. Its snapshot was recorded from the reader in `slow-doors.js` before that reader was deleted, and the reader in `host/flags.js` gives the same answers.
+
+`tools/dependency-rules.mjs` no longer counts the names in the `DOOR_EVENTS` list under rule 7: the event "blast" shares its name with a door type. That accounts for the fall from 65 to 64.
+
+### Disagreements with `wall-config.js`
+
+Step 3b settles these. `wall-config.js` is unchanged.
+
+| Key | Reader | `wall-config.js` |
+|---|---|---|
+| `airlockArc` maximum | 300 | 180 as the fallback when `deps` carries no limit; `slow-doors.js` passes 300, so the slider runs to 300 |
+| `barSeed`, `fragmentSeed` maximum | none | 9999 on the number box |
+| `blastRadius`, `proximityDistance` | any fraction | whole numbers (slider step 1) |
+| `revealDistance`, `airlockArc` | any fraction | multiples of 5 (slider step 5) |
+
+The other limits and defaults agree: `bars`, `revealDistance`, `blastRadius`, `proximityDistance`, `echo`, `closingEcho`, `pieceScale`, `fragmentLift`, `fragmentDensity`, `wings`, `barRatio` and both randomness sliders. The window writes the literal 0.25 as the placeholder of `overheadOpacity` and 1 as that of `fragmentDensity`; both match the schema.
+
+### Bench
+
+`npm run bench`, median of three runs, in operations a second. `frames.bench.js` gained the first row for this step. The test ticker has no `lastTime`, so the bench reads flags uncached on every call.
+
+| Case | Before | After |
+|---|---|---|
+| Every flag of one door, uncached | 6,339,308 | 7,490,540 |
+| Proximity check | 26,109 | 28,506 |
+| Keep images current | 131,929 | 149,478 |
+| Moving door, scifi | 5,753 | 6,338 |
+| Moving door, swing | 41,775 | 48,002 |
+| Moving door, curtains | 18,474 | 20,104 |
+
+A reader that filled its object in a loop over the schema measured 300,000 reads a second, so `readDoorFlags` is one object literal.
+
+### Pure functions that stay in `slow-doors.js`
+
+`echoFlag`, `finiteFlag` and `unitFlag` became number rules of the schema, `solidChanges` moved to `host/flags.js`, and `doorMacroList` became the `macros` kind and `legacyMacroList`. `doorAnimation`, `liveLeafConfig` and `keepsClosedPanel` stay: they read the wall's `animation` field or the object `doorFlags` returns.
