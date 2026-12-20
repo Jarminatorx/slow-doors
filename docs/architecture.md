@@ -1,0 +1,479 @@
+# Slow Doors architecture
+
+Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
+
+The measurements come from an AST census of the source files, a reading of `slow-doors.js` and `wall-config.js`, CodeScene, and the changelog. Line numbers refer to that commit. The document follows the form of Penumbra's `docs/architecture.md`.
+
+## Summary
+
+Slow Doors is 7,473 lines in eight source files. Two files hold 95% of them: `slow-doors.js` (5,864 lines, Code Health 1.1) and `wall-config.js` (1,278 lines, Code Health 2.66). The five `compat/` files and `panel.js` score 8.6 to 10.
+
+Function size is a minor cause. CodeScene finds four functions over 70 lines in `slow-doors.js` and none in `wall-config.js`. The low scores come from 248 top-level functions sharing one scope, 34 mutable module bindings, and branching on the door type in most of them.
+
+Four structural causes explain the state of the code:
+
+1. **A door type has no single definition.** Thirteen types are described by 20 lookup tables in two files, a 78-line `if` chain, and 157 further sites that test the type. A new type touches all of them.
+2. **A door's client state has no owner.** Seventeen module-level maps are keyed by door id or edge id. Each cleanup path clears its own subset, and two of them miss entries.
+3. **Pure geometry shares a file with Foundry integration.** 83 of the 248 functions touch no host global and no module state. Tests reach them through a 114-name `_test` export after stubbing all of Foundry.
+4. **Each kind of door movement has its own driver.** A clicked transition and a walk-through each carry their own ticker loop, frame throttling, cancellation and hand-back of the real edge, and a peek runs a third loop for its picture.
+
+The target design arranges the code in six layers with one-way dependencies and rests on three declared contracts: a door type object, a per-door runtime record, and a shape made of typed pieces. The largest gains come from the door type registry, which removes the type tests, and from the runtime record, which gives cleanup one owner.
+
+## Part 1: The system as it stands
+
+### Size and health
+
+| File | Lines | Functions | Code Health | Concerns mixed |
+|---|---|---|---|---|
+| `slow-doors.js` | 5,864 | 248 top-level, 516 in all | 1.10 | Foundry, flags, PIXI, pure geometry, API, macros |
+| `wall-config.js` | 1,278 | 31 top-level, 160 in all | 2.66 | Foundry, DOM, flags, CSS |
+| `compat/wall-profile.js` | 116 | 20 | 8.60 | Wall Profile adapter |
+| `compat/wall-murals.js` | 92 | 10 | 9.38 | Wall Murals adapter |
+| `compat/perceptive.js` | 59 | 6 | 9.19 | Perceptive adapter |
+| `compat/penumbra.js` | 31 | 4 | 10.00 | Penumbra adapter |
+| `compat/lib-wrapper.js` | 14 | 2 | 9.68 | libWrapper adapter |
+| `panel.js` | 19 | 2 | 10.00 | Panel kit instance |
+
+The repository holds 14 commits, and the first is the squashed public release of 1.47.42. The changelog carries the real history: 116 version sections from 1.0 to 1.47.42. Co-change analysis has too little history to use.
+
+The most complex functions in `slow-doors.js`:
+
+| Function | Line | Cyclomatic complexity | Lines |
+|---|---|---|---|
+| `revealIdentifyEdges` | 2876 | 82 | 136 |
+| `fadeOverheadDoors` | 1745 | 47 | 44 |
+| `doorShapeBase` | 3225 | 40 | 78 |
+| `drawDoorPieces` | 1619 | 40 | 92 |
+| the `init` hook | 4492 | 39 | 136 |
+| `doorPiecesOf` | 1096 | 32 | 46 |
+| `animateDoorEdges` | 4960 | 17 in `applyFrame` alone | 229 |
+
+In `wall-config.js`, `buildSection` runs 348 lines (180 to 527) and its nested handlers reach complexity 30; the `updateWall` listener reaches 39.
+
+### Host independence
+
+Host means any of `game`, `canvas`, `CONFIG`, `CONST`, `foundry`, `Hooks`, `PIXI`, `ui`, `document`, `performance`, the five compat imports, or one of the 34 mutable module bindings.
+
+| Group | Functions | Lines | Share of function lines |
+|---|---|---|---|
+| Pure, calling no other function in the file | 68 | 755 | 20% |
+| Pure, calling only pure functions | 15 | 254 | 7% |
+| Host-bound by direct reference | 107 | 2,068 | 54% |
+| Host-bound only through a callee | 58 | 724 | 19% |
+
+The pure functions are the strongest part of the design: leaf geometry, bar layout, the reveal funnel, fragment scatter, iris blades, curtain folds, louvre slats, airlock arcs, pass-through swing timing and segment maths. They are scattered through 20 of the 33 banner sections. "Panel shape" holds 16 pure and 14 host-bound functions side by side.
+
+### Door types
+
+Eight types are constants (`CURTAINS` to `AIRLOCK`, lines 313 to 320). Five core types (`swing`, `swivel`, `slide`, `ascend`, `descend`) appear only as string literals.
+
+A type's behaviour is recorded in these places:
+
+| Place | Count | Sites |
+|---|---|---|
+| Lookup tables in `slow-doors.js` | 13 | `TYPE_TEXTURES:603`, `MURAL_MAPPED_TYPES:1076`, `MURAL_OWN_TYPES:1077`, `IMAGE_DOOR_TYPES:1472`, `CORE_DOOR_TYPES:1478`, `DRAWN_DOOR_TYPES:1479`, `PEEK_TYPES:1813`, `DOOR_LIGHT_TYPES:3323`, `CEILING_TYPES:3444`, `SKIP_REVEAL_TYPES:4876`, `SIGNED_PASS_TYPES:5383`, `PASS_AMPLITUDE:5384`, `PASS_THROUGH_DEFAULT_TYPES:5386` |
+| Lookup tables in `wall-config.js` | 7 | `NO_STRENGTH_TYPES:117`, `PASS_TYPES:119`, `ECHO_TYPES:121`, `REVEAL_TYPES:122`, `SCALE_TYPES:124`, `FRAGMENT_TYPES:125`, `BAR_TYPES:127`, held as comma-joined strings |
+| Registration | 8 calls | `addType` in the `init` hook, lines 4546 to 4574 |
+| Shape selection | 1 chain | `doorShapeBase:3225`, nine branches |
+| Other type tests | 157 sites | 80 comparisons on `animType`; the rest are constant references and literals in 17 functions |
+| Row relevance in the wall window | 16 literals | `types: "airlock,revolving"` on each row |
+
+`SKIP_REVEAL_TYPES`, `DOOR_LIGHT_TYPES` and `REVEAL_TYPES` list the same four types under three names in two files. A type added to one and missed in another gives a door that half works with no error.
+
+The constants disagree in one place already. `wall-config.js:184` defaults `MAX_AIRLOCK_ARC` to 180, and `slow-doors.js` passes 300.
+
+### Door state
+
+`slow-doors.js` keeps 10 top-level `let` bindings and 25 mutated containers. Seventeen of the containers hold per-door or per-edge state:
+
+| Map | Key | Written by |
+|---|---|---|
+| `activeAnimations:44` | door | `animateDoorEdges`, `passThroughDoor`, `forgetDoor`, `cancelAllAnimations` |
+| `placedEdges:47` | door | `placeDoorPanel`, `deleteDoorEdgesOnly`, `resetAllAnimations` |
+| `pieceGeometry:1147`, `muralPieces:1081`, `doorPieceInfo:1051` | door | `placeDoorPanel`, `deleteDoorEdgesOnly` |
+| `pieceDoorById:1047`, `pieceBoundsById:66`, `revealTagById:59` | edge | `placeDoorPanel` |
+| `doorImages:1457`, `roofs:1165`, `forcedGraphic:1483`, `peekLooks:1817` | door | their own sections |
+| `lastReach:4780`, `lastEdgeFrame:4868` | door | the per-frame refresh |
+| `proximityNear:5272`, `seenDoorState:5786`, `seeThroughSeen:778` | door | their own sections |
+
+Three cleanup paths exist, and each clears a different subset. `deleteDoorEdgesOnly` clears five maps. `forgetDoor` clears a further four. `resetAllAnimations` clears `placedEdges` and `doorImages` and leaves `pieceGeometry`, `muralPieces`, `doorPieceInfo`, `pieceDoorById` and `roofs` filled, so `api.doorPieces` reports a door as moving after a reset. The test conversion found this.
+
+`revealTagById` is written at line 1360 and never cleared. The sweep wrapper's early exit at line 2882 tests `revealTagById.size`, so the exit stops applying after the first reveal door moves in a session.
+
+### Shape contract
+
+Every type hands `placeDoorPanel` a "shape": a plain object with up to 20 optional fields (`leaves`, `bars`, `reveal`, `lights`, `passable`, `slats`, `particles`, `images`, `curtain`, `ringGaps`, `ringGapBounds`, `particleBounds`, `overheadPieces`, `barBand`, `doorLight`, `frame`, `roof`, `ceiling`, `lintels`, `pieceInfo`). A comment above `placeDoorPanel` (lines 1305 to 1324) documents ten of them.
+
+`placeDoorPanel` (132 lines) knows each field by name and turns it into edges through a closure `add` with seven positional arguments. `add` decides a piece's role from its id suffix (`id.endsWith("-lit")`, `id.endsWith("-move")`) and from which of `tag`, `extra` and `solid` are set. `shapeBox`, `muralPiecesOf`, `doorPiecesOf` and `drawShapeImages` each read the same fields again in their own way.
+
+### Movement drivers
+
+| Driver | Line | Covers |
+|---|---|---|
+| `animateDoorEdges` | 4960 | A clicked or replicated open or close |
+| `passThroughDoor` | 5678 | A token pushing through, the closing echo, `api.rattle` |
+| `updatePeek` | 1864 | A Perceptive peek (the picture only; it places no edges) |
+
+The first two each hold their own copy of: a ticker callback at `HIGH` priority, a `place` and a draw-only closure that rebuild the shape from fresh settings, the `edgesDue` quality throttle, the `doorUnseen` skip, a `finish` with the reasons `complete`, `superseded`, `cancelled` and `ended`, the hold and hand-back of the real edge, and an entry in `activeAnimations` with `openness`, `cancel` and `reapply`. `animateDoorEdges` takes six positional arguments that its one caller reads from `doorAnimation(doc)` on the line before.
+
+### Flags and settings
+
+`readDoorFlags` (line 399) reads and clamps 38 of the 40 flag keys in one place, and `doorFlags` caches the result per door per frame. 56 call sites use it. This is the right shape and the target design keeps it.
+
+Three weaknesses remain:
+
+- The limits and defaults live as loose constants (lines 308 to 343) and reach the wall window through a 32-key `deps` object (line 4639). `wall-config.js` restates a default for 15 of them. Two keys are never used (`MAX_DOOR_HEIGHT`, `DEFAULT_WINGS`).
+- Writes use `flags.${MODULE_ID}.key` path strings at 17 sites in two files.
+- `readDoorFlags` calls `doc.getFlag` up to three times for one key (`graphic`, `spray`, `name`, `fragmentSeed`).
+
+### Wall window
+
+`wall-config.js` receives its collaborators by injection and never reaches back into `slow-doors.js`. That seam is sound. Inside the file:
+
+- `buildSection` builds the HTML, wires every handler, applies defaults and writes flags in one 348-line closure.
+- Twelve expando properties (`_sdLoop`, `_sdSync`, `_sdRelevanceWatch` and others) carry state on DOM nodes and on Foundry's application object.
+- The file holds its CSS as a template string.
+
+### Hooks and startup
+
+Importing `slow-doors.js` registers 30 hook listeners at the top level, spread through the file beside the code they serve, and calls `installWallConfigUI`. `updateWall` has seven effective listeners in two files; `canvasReady` has eleven. No single place shows the order in which the module reacts to an event.
+
+Five libWrapper registrations sit in the `init` hook and all pass through `compat/lib-wrapper.js`.
+
+### External surface
+
+| Surface | Size | Known consumers |
+|---|---|---|
+| `api` object | 28 keys | Shipped macros use 8. Wall Murals uses `doorPieces` and `leavesGlassViewToMurals`. Wall Profile uses `managesWall`. |
+| Custom hooks | `slowDoors.edgesChanged` and one per door event | Other modules and user macros |
+| Flags | 40 keys under `flags.slow-doors` | Saved worlds; `closed-ring.js` reads `fragmentRing` |
+| Settings | 6 keys | Saved worlds |
+| Edge protocol | Ids prefixed `slow-doors-`; the properties `slowDoorsReveal`, `slowDoorsLight` with `heightBounds`, `slowDoorsPieceBounds` | Penumbra's Soft Shadows, Wall Profile's `compat/slow-doors.js` |
+
+The API mixes the stable surface with diagnostics (`wallState`, `canSeeThrough`, `forceVisibilityRefresh`, `syntheticEdges`) and with `refreshOptions`, a set of experiment switches whose comment at line 68 says they will be deleted once the minimum is known. It also exposes the live `activeAnimations` map.
+
+### Error handling and guards
+
+`slow-doors.js` holds 43 `try` blocks. Twelve catches are empty and 17 return a default. The file uses optional chaining about 520 times, much of it on objects Foundry guarantees (`canvas.walls?.get?.(id)`).
+
+Some guards exist for the old test harness, which evaluated fragments of the file: `typeof realEdgeOf === "function"` (line 1019) tests a function declared in the same file, and `doorFlags` (line 390) carries a path for "no ticker (tests)". The tests now import the real module, so these paths serve nothing.
+
+### Comments
+
+`slow-doors.js` has 1,487 comment-only lines against 4,003 code lines. 120 comment lines carry a version tag, and many tell the story of a past bug ("1.47.37: ... Pieces had the document's feet, so a 14 ft Proximity door's pieces counted 14 pixels"). `CHANGELOG.md` records the same history. The comments that state a live constraint (never call `canvas.edges.getEdges()` per piece; `MIXED` because a wrapper must be free to skip the chain) are valuable and are buried among the rest.
+
+### Tests
+
+| Tier | Size | Seam |
+|---|---|---|
+| Unit (Vitest) | 59 files, 1,431 tests | `test/support/slow-doors.js` installs Foundry stubs, mocks the compat modules, imports the module and returns `_test` |
+| Bench | 1 file | The same loader |
+| End to end (Playwright, real Foundry) | Local only | — |
+
+The `_test` export lists 114 names: 27 pure functions, 58 host-bound functions, 11 mutable maps and 18 constants. A test of pure geometry pays for a full Foundry stub and a module import, and tests reach into the maps to set up and inspect state.
+
+## Part 2: Constraints
+
+1. **Foundry owns walls, their edges and the sweep.** Slow Doors never moves a real edge. It changes the real edge's sense and places synthetic edges beside it.
+2. **Synthetic edges are client-local and derived.** Every client rebuilds them from the replicated `ds` value and its own clock. An edge rebuild (`initializeEdges`) drops them, and the module re-places them.
+3. **A moved edge is a new edge.** Foundry's quadtree follows an edge only through a real remove and re-add.
+4. **Foundry sweeps copies of edges.** A tag set on an edge is lost on the copy, so the module keeps id-keyed side tables.
+5. **Edges carry no height.** Height-aware code resolves a band through `edge.object` or through the module's own piece bounds.
+6. **Integration is by wrapping.** libWrapper is a soft dependency. Without it the click lockout and the reveal are off and everything else runs. A `WRAPPER` must call through; the two that skip the chain are `MIXED`.
+7. **Per-frame cost is budgeted.** A moving door rebuilds edges at a rate set by the Quality setting, refreshes lights and sounds only when a source reaches the door, and skips work for doors nobody sees. `canvas.edges.getEdges()` is never called per piece.
+8. **Only the wall window and the API write documents.** A player's API request goes to the active GM over the socket.
+9. **Every setting is read fresh each frame,** so a change in the wall window shows on a moving door.
+10. **Soft dependencies meet the module only through `compat/`.** Wall Profile owns heights, Wall Murals owns glass, Penumbra draws finite shadows, Perceptive owns peeking.
+11. **No build step.** The module ships raw ES modules. `tools/release.mjs` ships a named allowlist, and `node_modules/panel-kit` ships with it.
+12. **Stable external surface.** The eight API methods the macros use, the three handshake members, the custom hooks, the flag keys, the settings keys and the edge protocol listed in Part 1.
+13. **Upstream.** `module.json` points at Jarminatorx's repository. A restructuring makes every later upstream merge a manual port.
+
+## Part 3: Target design
+
+### Alternatives considered
+
+**A. Split the two files along their banner sections.** This is the cheapest option and raises every per-file score. The type tests, the 17 maps and the duplicated drivers move into more files unchanged, and the files would import each other in a mesh because the sections share state.
+
+**B. Layers, a door type registry, a door runtime record and a declared shape.** Recommended. It removes the four structural causes and fits every constraint.
+
+**C. A class per door type with a shared base class.** The types share behaviour by capability: Garage reveals like Ascend, draws overhead like Iris and carries bars like Swing. A hierarchy would force each type to inherit behaviour it rejects. Type objects composed from shared functions fit the facts.
+
+### Central idea
+
+Three things exist in the domain, and the code names none of them:
+
+- **A door type** is a description: its label, its sample image, the shape it takes at a given openness, and its capabilities (reveals, draws overhead, takes a ceiling, lets tokens through by default).
+- **A door** on this client is one record: its resting or moving state, the edges placed for it, its images, its roof, its caches.
+- **A shape** is a list of pieces, each with a segment, a role and a height band.
+
+The core computes shapes. The host places them and owns the records. Features decide when a door moves. Under this split no feature tests a type by name.
+
+### Layers
+
+```
+slow-doors.js        composition root: the list of parts and the hook table
+    │
+   ui/               the wall window
+    │
+ features/           transition, rest, pass-through, proximity, peek, ceilings,
+    │                events and macros, names, copy and paste, api
+ types/              one file per door type, and the registry
+    │
+ host/               Foundry and PIXI services
+    │
+ core/               pure geometry, the flag schema, the shape contract
+```
+
+Each layer imports only from layers below it. `compat/` sits beside `host/` and is imported by `host/` alone.
+
+| Layer | Contents | Globals permitted |
+|---|---|---|
+| `core/` | `segment` (length, crossing, distance, polygon tests), `leaves`, `bars`, `reveal` (funnel and iris boundary), `fragments`, `curtain`, `louvre`, `iris`, `airlock`, `garage`, `revolving`, `swing-timing`, `heights` (band and see-under arithmetic), `shape` (the piece contract), `flag-schema` | none |
+| `host/` | The services listed below | `game`, `canvas`, `CONFIG`, `CONST`, `foundry`, `Hooks`, `PIXI`, `performance` |
+| `types/` | `registry.js` and thirteen type files | none; a type receives what it needs as arguments |
+| `features/` | The parts listed above, each exporting one feature object | as `host/` |
+| `ui/` | `wall-window/` (section, name block, height section, macro list, loop switch, relevance, layout), `settings-rows` | as `host/`, plus `document` and the panel kit |
+
+`types/` permits no globals because a type's shape is a function of the door's settings, its coordinates and an openness. Today's shape functions take `doorDoc` and read flags inside; under the target they take a settings object the caller has read.
+
+### Door type registry
+
+```js
+export const garage = {
+  key: "garage",
+  label: "SLOWDOORS.AnimationTypes.Garage",
+  imageFrom: "ascend",
+  texture: "samples/garage-steel.webp",
+  reveals: true,
+  lightBlockers: true,
+  overhead: true,
+  ceiling: false,
+  peek: false,
+  passThrough: { default: false, signed: false, amplitude: null, echo: 1 },
+  mural: "mapped",
+  ease: "inOut",
+  keepsClosedPanel: false,
+  shape(door, openness, env) {},
+  timing(door, opening) {},
+};
+```
+
+`registry.js` holds the ordered list and answers `typeOf(key)`. The five core types get objects too, so `"swing"` stops being a string literal. A type registered by another module and unknown to the registry resolves to a declared fallback that leaves the door to Foundry, which is today's behaviour stated once.
+
+This replaces the 20 lookup tables, the `addType` calls, `doorShapeBase`, and the type tests. A test asserts that every registered type declares every field, so a missing capability fails at startup and names the field.
+
+The wall window reads row relevance from the registry and the flag schema. A row for `wings` is relevant to the types that declare `wings`.
+
+### Shape contract
+
+A shape is `{ pieces, images, roof, pieceInfo }`. A piece is:
+
+```js
+{ segment, role, window, band, solid }
+```
+
+`role` is one of `leaf`, `move`, `bar`, `pane`, `fabric`, `fragment`, `ring`, `light`, `reveal`, `lintel`. Each role maps to one sense rule in a table (`fabric` stops sight and light, `move` stops movement, `light` stops light with a height band). `core/shape.js` exports constructors for each role and the function that expands a barred leaf into `move`, `bar` and `pane` pieces.
+
+`host/panel.js` (today's `placeDoorPanel`) then loops over pieces and knows no field by name. `shapeBox`, the Wall Murals export and the piece report for `api.doorPieces` read the same list.
+
+### Door runtime
+
+`host/doors.js` owns one record per door:
+
+```js
+{ id, doc, motion, edges, pieces, images, roof, caches }
+```
+
+`motion` is the running movement or null. `edges` holds the placed ids with their tags and bands, which replaces the three id-keyed side tables. `caches` holds what today's per-door maps hold for throttling and change detection.
+
+The registry exposes `get(id)`, `ensure(doc)`, `dispose(id)` and `disposeAll()`. `dispose` removes edges, images, roof and caches in one place. `forgetDoor`, `deleteDoorEdges`, `resetAllAnimations` and the `canvasTearDown` listeners all call it, which removes the two stale-state defects by construction.
+
+### Movement runner
+
+`features/transition.js` owns one runner:
+
+```js
+run(door, { motion, onStart, onEnd })
+```
+
+`motion(elapsedMs)` returns `{ openness, done }` and an optional `shapeArgs`. The runner owns the ticker callback, the quality throttle, the unseen skip, supersession, cancellation, the hold and hand-back of the real edge, the busy icon and the final perception refresh. A clicked transition, a pass-through swing, a revolving turn, a closing echo, a rattle and a peek each supply a motion. The runner reads the door's settings itself each frame, so `animateDoorEdges`'s six positional arguments disappear.
+
+### Host services
+
+| Service | Replaces |
+|---|---|
+| `host/doors.js` | The 17 maps and three cleanup paths |
+| `host/edges.js` | `allEdgeCollections`, `realEdgeOf`, `setRealEdgeSense`, `deleteEdgeEverywhere`, `linkEdgeCrossings`, `nearEdges`: the functions filed today under "See-through doors" |
+| `host/panel.js` | `placeDoorPanel` and its `add` closure |
+| `host/sweep.js` | `revealEdgeInclusion` and `revealIdentifyEdges`, with the 136-line wrapper split into one step per rule: mural pieces, shut door walls, lintels, see-under, reveal stretch |
+| `host/perception.js` | `refreshPerception`, `movingDoorRefresh`, the source-reach tests and the frame clocks |
+| `host/images.js`, `host/roofs.js` | The PIXI code for door pieces and roofs |
+| `host/flags.js` | `readDoorFlags`, `doorFlags`, the per-frame cache, and one `writeFlags(doc, changes)` |
+| `host/settings.js` | Registration and reads of the six settings |
+| `host/wrap.js` | The five libWrapper registrations and the two availability flags |
+| `host/heights.js` | `doorBand`, `doorFrame`, `doorElevations`; the only importer of `compat/wall-profile.js` |
+| `host/murals.js` | The `mural*` helpers and the two `penumbraWallMurals.*` listeners; the only importer of `compat/wall-murals.js` |
+
+### Flag schema
+
+`core/flag-schema.js` declares each key once:
+
+```js
+wings: { kind: "int", min: 3, max: 6, default: 4 },
+overheadOpacity: { kind: "unit", default: 0.25 },
+```
+
+`host/flags.js` builds the reader from the schema. The wall window takes its slider limits and placeholders from the same entries. The 32-key `deps` object shrinks to the handful of functions the window calls.
+
+### Feature contract and composition root
+
+Each part under `features/` and `ui/` exports one object:
+
+```js
+export const feature = {
+  id: "proximity",
+  registerSettings() {},
+  init(host) {},
+  hooks: { canvasReady() {}, updateWall(doc, change, options, userId) {} },
+};
+```
+
+`slow-doors.js` holds the ordered list of features and registers each hook once, calling the features in list order. The order of the seven `updateWall` reactions becomes a property of that list. Importing a feature file has no side effect.
+
+### Public API
+
+`features/api.js` builds the `api` object in three groups: the stable surface, the handshake members, and `api.debug` for diagnostics. The existing top-level names of the diagnostics stay as aliases for one release line. `refreshOptions` is settled first (step 1) and then removed. `activeAnimations` is exposed as a read-only view.
+
+### Dependency rules
+
+A unit test parses the imports of every source file and fails on a breach:
+
+1. A file imports only from its own layer or a lower one.
+2. `core/` and `types/` reference no host global.
+3. Features never import each other; shared code moves down.
+4. `compat/` is imported only under `host/`.
+5. `libWrapper` appears only in `host/wrap.js`.
+6. Raw `getFlag` and `flags.slow-doors` paths appear only in `host/flags.js`.
+7. A door type's key appears as a literal only in its own type file.
+8. The panel kit is imported only under `ui/`.
+9. No import cycles.
+
+The test starts with the list of current breaches and fails when the list grows.
+
+### Testing under the target design
+
+Tests of `core/` and `types/` import the files directly and need no stub. Features receive `host` as an argument, so a test passes a small fake in place of global stubs. The `_test` export shrinks at each step and disappears when the last host-bound internal has a home. The existing 1,431 tests and the frame bench pin behaviour throughout; each step moves tests to the new seam without changing what they assert.
+
+## Part 4: Gap and sequence
+
+Each step leaves the module releasable with all tests passing. The registry comes before the file splits, because splitting first would spread the type tests across more files.
+
+| Step | Work | Removes | Risk |
+|---|---|---|---|
+| 0 | Add the dependency-rule test with the current breach list. Record the Code Health baseline. Settle the upstream decision below. | — | none |
+| 1 | Settle and delete `refreshOptions`. Delete the test-harness guards and the two unused `deps` keys. Move version history out of comments, keeping each live constraint as one line. | The 120 version-tagged comment lines and the bug stories around them, six switches, dead paths | low |
+| 2 | Create `core/` and move the 83 pure functions into it by theme. Point their tests at the files directly. | Pure code from the hub; 27 names from `_test` | low: moves only |
+| 3 | `core/flag-schema.js` and `host/flags.js`. Route the 17 write sites through `writeFlags`. Feed the wall window's limits from the schema. | The loose limit constants, 17 of the 32 `deps` keys, the arc-limit disagreement | low |
+| 4a | `types/registry.js` with one object per type holding only the capability fields. Replace the 20 tables with registry queries. | 20 tables, `addType` | low: data only |
+| 4b | Move each branch of `doorShapeBase`, and each type's pass-through shape and timing, into its type file. | `doorShapeBase`, most of the 157 type tests | medium |
+| 5 | The piece contract. Convert one type at a time to return pieces; `host/panel.js` accepts both forms until the last type converts. | The 20-field shape object, the `add` closure, id-suffix role tests | high: every door's blocking passes through it |
+| 6 | `host/doors.js`. Fold the 17 maps into the record, one map per commit. | Three cleanup paths, both stale-state defects, 11 maps from `_test` | medium |
+| 7 | The movement runner. Convert the clicked transition first, then pass-through, then peek. | The second driver and the peek loop | high: timing and supersession |
+| 8 | Split the remaining host code into the services listed in Part 3, `host/sweep.js` last. | The complexity-82 wrapper | medium |
+| 9 | Split `wall-config.js` into `ui/wall-window/`. Replace the 12 expandos with one controller per open window held in a `WeakMap`. Move the CSS to a style sheet named in `module.json`. | `buildSection`, the expandos | medium |
+| 10 | Feature objects and the hook table in `slow-doors.js`. `api.debug`. | Import-time side effects, scattered listeners | low |
+
+`tools/release.mjs` ships a named allowlist, so step 2 adds each new directory to `SHIPPED` and the release test covers it.
+
+### Review cadence
+
+Commits are grouped into logical units: one service extracted, one type converted, or one step of the table where the step is small. Each unit gets a C2 audit of its diff and a Code Health comparison with the baseline before it lands.
+
+### Decisions that shape the sequence
+
+**Upstream.** Steps 2 onward move most of the file, and an upstream change to `slow-doors.js` then needs a manual port. Before step 2, agree with Jarminator that later work lands on this fork, as was agreed for Penumbra, or keep to steps 0 and 1 until that is settled.
+
+**Source directory.** Penumbra keeps its source under `scripts/`. Slow Doors keeps its entry at the root, and `module.json` names `slow-doors.js`. The layers can sit at the root beside `compat/`, which leaves the manifest alone, or under `scripts/` to match Penumbra. This document assumes the root.
+
+**Shared code with Penumbra and Wall Profile.** All three modules carry a `compat/` directory, a wrap helper, a flag reader and segment maths. The panel kit shows that a shared package works. Extracting a second shared package waits until Slow Doors' `host/` services exist and can be compared with Penumbra's.
+
+**`refreshOptions`.** Five of the six switches are on and one is off. Step 1 needs a decision on each: keep the call or delete it. The traces quoted in the comments decided `tickRestrictVisibility`; the other five need the same test in a live scene.
+
+## Part 5: Findings by C2 name
+
+Each finding carries a severity and a scope tag. `[local]` findings can land at any time. `[cross-cutting]` findings wait for the step named.
+
+### Critical
+
+**C1. Thirteen door types defined across 20 tables and 157 tests — Switch Statements, Shotgun Surgery** `[cross-cutting]`
+`slow-doors.js:3225`, the tables listed in Part 1. Adding or changing a type edits two files in over 30 places with no check that all were found. Step 4.
+
+**C2. Per-door state in 17 unowned maps — Mutable Global State, Broken Invariants** `[cross-cutting]`
+`slow-doors.js:44` to `5786`. Three cleanup paths clear different subsets; `resetAllAnimations:2225` leaves five maps filled and `revealTagById:59` is never cleared. Step 6.
+
+**C3. `slow-doors.js` as the whole module — God Class, Divergent Change** `[cross-cutting]`
+248 functions and 33 sections in one scope; every feature and every fix edits this file. Steps 2 to 10.
+
+### Major
+
+**M1. Two movement drivers and a peek loop — Once And Only Once** `[cross-cutting]`
+`slow-doors.js:4960`, `5678`, `1864`. Ticker, throttle, supersession and edge hand-back are written twice, and the peek adds a third ticker loop. Step 7.
+
+**M2. The shape object — Stringly Typed, Sequential Coupling** `[cross-cutting]`
+`slow-doors.js:1325`. Twenty optional fields; a piece's role is inferred from its id suffix and from which positional arguments are null. Step 5.
+
+**M3. Pure geometry inside the host file — Hard To Test, Hidden Dependencies** `[cross-cutting]`
+83 pure functions reachable only through `_test` and a full Foundry stub. Step 2.
+
+**M4. `revealIdentifyEdges` — Long Method, Arrow Anti-Pattern** `[local]`
+`slow-doors.js:2876`. Complexity 82; five height rules in one loop with shared mutable locals. Step 8, or earlier as a split into private helpers.
+
+**M5. `buildSection` — Long Method** `[local]`
+`wall-config.js:180`. HTML, wiring, defaults and writes in one 348-line closure. Step 9.
+
+**M6. The 32-key `deps` object — Long Parameter List, Data Clump** `[cross-cutting]`
+`slow-doors.js:4639`. Seventeen keys are limits that belong to a flag schema; 15 are defaulted again on the receiving side and one default disagrees. Step 3.
+
+**M7. Parameters that travel together — Data Clump** `[cross-cutting]`
+`coords`, `doorDoc` and `leafConfig` appear together in seven functions; 37 functions take five or more parameters; `animateDoorEdges` takes six values its caller just read from the document it also passes. Steps 4b and 7.
+
+**M8. Version history in comments — Comments as Deodorant** `[local]`
+120 version-tagged comment lines; `CHANGELOG.md` holds the same record. Step 1.
+
+**M9. Experiment switches in the public API — Lava Flow, Leaky Abstraction** `[local]`
+`slow-doors.js:74`, `110`. `refreshOptions` is marked temporary and is exported; `activeAnimations` is exported as the live map. Steps 1 and 10.
+
+**M10. Import-time side effects — Action At A Distance** `[cross-cutting]`
+30 top-level hook registrations and one install call run on import; the order of seven `updateWall` reactions follows file order. Step 10.
+
+### Minor
+
+**m1. Guards for a retired test harness — Defensive Programming Overreach** `[local]`
+`slow-doors.js:1019`, `390`, `477`, `533`. Step 1.
+
+**m2. Empty catches — Error Hiding** `[local]`
+Twelve in `slow-doors.js`, seven in `wall-config.js`. Several wrap calls that cannot throw. Each stays only where a comment names the failure it expects.
+
+**m3. Wall window state on foreign objects — Inappropriate Intimacy** `[local]`
+Twelve `_sd*` expandos on DOM nodes and on Foundry's application. Step 9.
+
+**m4. `doorPieces` — Middle Man** `[local]`
+`slow-doors.js:1093` only calls `doorPiecesOf`.
+
+**m5. Edge management filed under "See-through doors" — Misleading Names** `[local]`
+39 functions and 470 lines; six concern glass. Step 8.
+
+**m6. Repeated flag reads — Once And Only Once** `[local]`
+`readDoorFlags:413`, `416`, `427`, `462` call `getFlag` two or three times for one key. Step 3.
+
+**m7. Core type names as bare strings — Magic Strings** `[cross-cutting]`
+74 string literals for types beside 92 constant references. Step 4a.
+
+### Clean
+
+- **Compat boundary.** No file names a third-party module outside `compat/`, and each adapter is small.
+- **Wall window seam.** `wall-config.js` takes its collaborators by injection and makes no call back into the main file.
+- **Flag reads.** One reader with clamping and a per-frame cache.
+- **Document writes.** Confined to the wall window and the API, with the GM relay for players.
+- **Abstraction.** No speculative interfaces, no inheritance, no premature generality.
+- **Release.** An allowlist with a forbidden-entry check and a test.
