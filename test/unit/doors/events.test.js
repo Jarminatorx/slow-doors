@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadFlags, loadSlowDoors } from '../../support/slow-doors.js';
 
 let env, SD, wallDoc, flags;
 const executed = [];
@@ -234,9 +234,10 @@ describe('macro lists', () => {
     expect(executed.map((e) => [e.event, e.by])).toEqual([['closed', undefined]]);
   });
 
-  it('reads the pre-1.32 one-per-event macros as a list, one entry per macro with its events merged', () => {
+  it('reads the pre-1.32 one-per-event macros as a list, one entry per macro with its events merged', async () => {
     delete flags.macroList;
     flags.macros = { opening: 'Trap', closed: 'Trap', opened: 'Creak' };
-    expect(SD.doorFlags(wallDoc).macroList).toEqual([{ macro: 'Trap', events: ['opening', 'closed'] }, { macro: 'Creak', events: ['opened'] }]);
+    const { doorFlags } = await loadFlags();
+    expect(doorFlags(wallDoc).macroList).toEqual([{ macro: 'Trap', events: ['opening', 'closed'] }, { macro: 'Creak', events: ['opened'] }]);
   });
 });

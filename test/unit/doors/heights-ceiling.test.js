@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadHeights, token } from '../../support/heights.js';
+import { loadFlags } from '../../support/slow-doors.js';
 import { lightBounds } from '../../support/wall-profile.js';
 
 let door, SD, flags, wallDoc;
@@ -21,9 +22,10 @@ const lintels = () => door.edges((e) => e.id?.includes('door1-lintel'));
 const fromEye = (viewer, eye) => ({ origin: viewer, config: { source: { object: token(eye) } } });
 
 describe('Ceiling', () => {
-  it('no longer reads the old Airlock Ceiling flag (1.47.42)', () => {
+  it('no longer reads the old Airlock Ceiling flag (1.47.42)', async () => {
     flags.airlockCeiling = true; // 1.44.0-1.44.2 flag
-    expect(SD.doorFlags(wallDoc).ceiling).toBe(false);
+    const { doorFlags } = await loadFlags();
+    expect(doorFlags(wallDoc).ceiling).toBe(false);
   });
 
   describe('on an Airlock', () => {

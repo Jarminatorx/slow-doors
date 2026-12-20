@@ -5,12 +5,11 @@
   "moduleIds": {},
   "wraps": {},
   "rawFlags": {
-    "slow-doors.js": 54,
     "wall-config.js": 16
   },
   "typeKeys": {
     "core/leaves.js": 9,
-    "slow-doors.js": 65,
+    "slow-doors.js": 64,
     "wall-config.js": 16
   },
   "panelKit": [],

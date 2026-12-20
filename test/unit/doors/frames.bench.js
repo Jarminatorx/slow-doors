@@ -1,6 +1,6 @@
 import { bench, describe } from 'vitest';
 import { Container, Edge, doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadFlags, loadSlowDoors } from '../../support/slow-doors.js';
 
 // Frame cost on a big scene: 3000 walls, 150 doors, 30 tokens, 40 far lights, 10 sounds.
 const N_WALLS = 3000, N_DOORS = 150, FRAME_MS = 16;
@@ -24,6 +24,7 @@ const SD = await loadSlowDoors({
   penumbra: { isActive: () => false, readsHeightBounds: () => heights.read },
 });
 env.run('init');
+const { doorFlags } = await loadFlags();
 
 const { edges } = canvas;
 const edgeFor = (id, c) => new CrossingEdge({ x: c[0], y: c[1] }, { x: c[2], y: c[3] }, { id, ...SENSE });
@@ -107,6 +108,11 @@ describe('idle', () => {
   bench('keep images current (per frame)', () => { SD.keepDoorImagesCurrent(); }, idle);
   bench('fade overhead doors (per frame)', () => { SD.fadeOverheadDoors(); }, idle);
   bench('proximity check (every 200 ms)', () => { SD.checkProximityDoors({ deltaMS: 250 }); }, idle);
+});
+
+// The stub ticker has no lastTime, so every call reads the flags afresh.
+describe('the flag reader', () => {
+  bench('every flag of one door, uncached', () => { doorFlags(wallDoc); }, { now: realNow });
 });
 
 describe('a moving door: our work per frame', () => {

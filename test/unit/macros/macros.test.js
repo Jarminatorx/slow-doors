@@ -1,14 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DOOR_EVENTS } from '../../../scripts/core/flag-schema.js';
 import { readMacro } from '../../../tools/build-pack.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const files = readdirSync(`${root}macros`).filter((f) => f.endsWith('.js')).sort();
 const source = Object.fromEntries(files.map((f) => [f, readFileSync(`${root}macros/${f}`, 'utf8')]));
 const AsyncFunction = (async () => {}).constructor;
-const DOOR_EVENTS = readFileSync(`${root}slow-doors.js`, 'utf8')
-  .match(/const DOOR_EVENTS = \[([^\]]*)\]/)?.[1].split(',').map((s) => s.trim().replace(/"/g, ''));
 
 const S = { CLOSED: 0, OPEN: 1, LOCKED: 2 };
 const START = Date.UTC(2026, 0, 1);

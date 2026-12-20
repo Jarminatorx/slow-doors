@@ -1,14 +1,15 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadFlags, loadSlowDoors } from '../../support/slow-doors.js';
 
 // 1.47.16 Per-frame cost: door flags kept for the frame (and dropped on updateWall),
 // door icon answers kept while tokens stand still, no extra token hiding per frame.
-let env, SD;
+let env, SD, doorFlags;
 
 beforeAll(async () => {
   env = installFoundry({ user: { id: 'me', isGM: true } });
   SD = await loadSlowDoors();
+  ({ doorFlags } = await loadFlags());
 });
 
 describe('door flags', () => {
@@ -22,37 +23,37 @@ describe('door flags', () => {
   });
 
   it('are read once per frame', () => {
-    const a = SD.doorFlags(doc);
-    expect(SD.doorFlags(doc)).toBe(a);
+    const a = doorFlags(doc);
+    expect(doorFlags(doc)).toBe(a);
     expect(a.bars).toBe(2);
   });
 
   it('give the same answer within a frame', () => {
-    SD.doorFlags(doc);
+    doorFlags(doc);
     flags.bars = 4;
-    expect(SD.doorFlags(doc).bars).toBe(2);
+    expect(doorFlags(doc).bars).toBe(2);
   });
 
   it('drop the kept answer on updateWall', () => {
-    SD.doorFlags(doc);
+    doorFlags(doc);
     flags.bars = 4;
     env.run('updateWall', doc, {});
-    expect(SD.doorFlags(doc).bars).toBe(4);
+    expect(doorFlags(doc).bars).toBe(4);
   });
 
   it('are read again in a new frame', () => {
-    SD.doorFlags(doc);
+    doorFlags(doc);
     flags.bars = 5;
     canvas.app.ticker.lastTime = 117;
-    expect(SD.doorFlags(doc).bars).toBe(5);
+    expect(doorFlags(doc).bars).toBe(5);
   });
 
   it('are not kept with no ticker', () => {
-    SD.doorFlags(doc);
+    doorFlags(doc);
     canvas.app.ticker.lastTime = undefined;
     flags.bars = 6;
-    expect(SD.doorFlags(doc).bars).toBe(6);
-    expect(SD.doorFlags(doc)).not.toBe(SD.doorFlags(doc));
+    expect(doorFlags(doc).bars).toBe(6);
+    expect(doorFlags(doc)).not.toBe(doorFlags(doc));
   });
 });
 

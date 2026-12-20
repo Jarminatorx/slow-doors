@@ -5,9 +5,10 @@ import * as penumbraCompat from "./compat/penumbra.js";
 import * as perceptiveCompat from "./compat/perceptive.js";
 import * as wallMuralsCompat from "./compat/wall-murals.js";
 import * as wallProfile from "./compat/wall-profile.js";
-import { DEFAULT_AIRLOCK_ARC, MAX_AIRLOCK_ARC, MIN_AIRLOCK_ARC, airlockArcGeometry, airlockRoof } from "./scripts/core/airlock.js";
+import { airlockArcGeometry, airlockRoof } from "./scripts/core/airlock.js";
 import { barGaps, barLayout, barSegments } from "./scripts/core/bars.js";
 import { curtainGather, foldDepth } from "./scripts/core/curtain.js";
+import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
 import { blastExplodesAt, blastKnocks, closedRing, fragmentPieces, fragmentSeeds, fragmentTargets } from "./scripts/core/fragments.js";
 import { DOOR_FULL, fullFlag, onDoorLine, spanThroughDoorway, sweepEye } from "./scripts/core/heights.js";
 import { irisAperture, irisBlades } from "./scripts/core/iris.js";
@@ -18,6 +19,7 @@ import { MIN_REVEAL_PX, REVEAL_ARC_STEPS, REVEAL_FUNNEL, REVEAL_WALL_SNAP_PX, be
 import { clipHalfPlane, crossingPoint, distanceToSegment, onRoofSide, pointInPolygon, pointInRoof, segmentLength, segmentMeetsRect, segmentsCross, stepHitsSegment, underArea, unionBox } from "./scripts/core/segment.js";
 import { shapeBox } from "./scripts/core/shape.js";
 import { passSwing, revolveTurn } from "./scripts/core/swing-timing.js";
+import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, setEveryDoor, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
 import { installWallConfigUI } from "./wall-config.js";
 
 // Terms used throughout (shared with heightmap-elevation and penumbra-sun):
@@ -219,11 +221,8 @@ const api = {
       : "Nothing to change: pass { bars: true/false } and/or { ring: true/false }";
     const doc = game.scenes.get(sceneId)?.walls.get(doorId);
     if (!doc) return `No wall found with id ${doorId}`;
-    // Ask with the change itself: V14 lets players update a door's ds, so a
-    // bare "update" check says yes and the flag write is then refused
-    // ("User … lacks permission to update Wall") for Trusted players and below.
-    if (mayWrite(doc, changes)) {
-      await doc.update(changes);
+    if (mayWriteFlags(doc, changes)) {
+      await writeFlags(doc, changes);
       return `Door ${doorId}: ${JSON.stringify({ bars, ring })}`;
     }
     if (!game.users.activeGM) {
@@ -264,23 +263,6 @@ function doorStateValue(state) {
 
 const SOCKET = `module.${MODULE_ID}`;
 
-// Whether this user may write these changes to the wall themselves: asked
-// with the change (expanded), so a player's flag write goes to the GM.
-function mayWrite(doc, changes) {
-  try {
-    const data = foundry.utils.expandObject({ ...changes, _id: doc.id });
-    return doc.canUserModify?.(game.user, "update", data) === true;
-  } catch { return game.user?.isGM === true; }
-}
-
-// Flag changes for api.setSolid (booleans only), or null for none.
-function solidChanges({ bars, ring }) {
-  const changes = {};
-  if (typeof ring === "boolean") changes[`flags.${MODULE_ID}.fragmentRing`] = ring;   // Closed Ring
-  if (typeof bars === "boolean") changes[`flags.${MODULE_ID}.barsSolid`] = bars;
-  return Object.keys(changes).length ? changes : null;
-}
-
 // The active GM applies players' setSolid requests (only those two flags)
 // and setDoorState requests (only ds, only on doors).
 Hooks.once("ready", () => {
@@ -297,7 +279,7 @@ Hooks.once("ready", () => {
     if (msg.action === "setSolid") {
       const changes = solidChanges(msg);
       if (!changes) return;
-      try { await doc.update(changes); } catch (err) { console.error(`${MODULE_ID} | setSolid for a player failed:`, err); }
+      try { await writeFlags(doc, changes); } catch (err) { console.error(`${MODULE_ID} | setSolid for a player failed:`, err); }
     } else if (msg.action === "setDoorState") {
       const ds = doorStateValue(msg.state);
       if (ds === null || !doc.door || doc.ds === ds) return;
@@ -320,12 +302,6 @@ function isSyntheticEdgeId(key) {
   return typeof key === "string" && key.startsWith(SYNTHETIC_EDGE_PREFIX);
 }
 
-// Door events a macro can be attached to (see "Door events and macros").
-const DOOR_EVENTS = ["opening", "opened", "closing", "closed", "passThrough", "proximity", "blast", "locked"];
-const MAX_BARS = 20;
-// Door image: "core" = Foundry's own door animation; "slice" = the door
-// texture cut into one piece per slat; "tile" = the whole texture on each slat.
-const GRAPHIC_MODES = ["core", "slice", "tile"];
 // Door animation types this module adds to CONFIG.Wall.animationTypes.
 const CURTAINS = "curtains";
 const IRIS = "iris";
@@ -335,138 +311,6 @@ const BLAST = "blast";
 const SCIFI = "scifi";
 const REVOLVING = "revolving";
 const AIRLOCK = "airlock";
-
-const MIN_WINGS = 3, MAX_WINGS = 6, DEFAULT_WINGS = 4;
-const DEFAULT_REVEAL_DISTANCE = 60; // scene units (feet on most scenes)
-const DEFAULT_BLAST_RADIUS = 10;     // scene units
-const DEFAULT_PROXIMITY_DISTANCE = 10; // scene units
-const MAX_PROXIMITY_DISTANCE = 60;
-const MAX_BLAST_RADIUS = 60;
-const MAX_REVEAL_DISTANCE = 200;
-const MAX_DOOR_HEIGHT = 40;          // scene units (the legacy single Door Height flag, still read)
-// Piece Scale (Iris, Sci-fi): what each piece has grown or shrunk to,
-// fully open, x its closed size. Unset = the type's own (Iris: blades grow
-// to overlap in a ring; Sci-fi: no change).
-const MIN_PIECE_SCALE = 0.1;
-const MAX_PIECE_SCALE = 4;
-// Height Scatter (Sci-fi, Blast): fragments lift off the floor by up to
-// this share of the door's height (some stay on the floor).
-const MAX_FRAGMENT_LIFT = 2;
-const MIN_FRAGMENT_DENSITY = 0.25;   // x the fragments
-const MAX_FRAGMENT_DENSITY = 4;
-
-const MAX_ECHO = 6;                  // swings back after a pass-through or a close, at most
-
-// Flag layout left as-is (loose keys); all reads go through here so a later
-// move to flags[MODULE_ID].door = { enabled, lockout, bars, barRatio, barRandomness,
-// barSeed, revealDistance, graphic, blastRadius, destroyed, doorTypeBefore, spray,
-// proximity, proximityDistance, macros: { <event>: uuid or name }, doorHeight, passThrough, echo,
-// closingEcho, fragmentRandomness, fragmentSeed, doorBottom, doorTop, pieceScale, fragmentLift,
-// ceiling }
-// (barRandomness / barSeed drive the bars; fragmentRandomness / fragmentSeed
-// drive blast debris and bashes and sci-fi pieces.)
-// touches one place.
-// A 0..MAX_ECHO count flag, or null when unset.
-function echoFlag(doc, key) {
-  const raw = doc.getFlag(MODULE_ID, key);
-  if (raw === null || raw === undefined || !Number.isFinite(Number(raw))) return null;
-  return Math.min(Math.max(Math.round(Number(raw)), 0), MAX_ECHO);
-}
-
-// Any finite number flag, or null when unset.
-function finiteFlag(doc, key) {
-  const raw = doc.getFlag(MODULE_ID, key);
-  if (raw === null || raw === undefined || raw === "" || !Number.isFinite(Number(raw))) return null;
-  return Number(raw);
-}
-
-// A 0..1 flag, or null when unset.
-function unitFlag(doc, key) {
-  const raw = doc.getFlag(MODULE_ID, key);
-  if (raw === null || raw === undefined || !Number.isFinite(Number(raw))) return null;
-  return Math.min(Math.max(Number(raw), 0), 1);
-}
-
-// A door's flags are read many times a frame (shapes, icons,
-// sweeps, proximity, pictures). Kept per door for the current frame (the
-// ticker's lastTime) and dropped when the wall changes. With no ticker (before
-// the canvas) nothing is kept.
-const flagCache = new WeakMap();
-Hooks.on("updateWall", doc => { if (doc && typeof doc === "object") flagCache.delete(doc); });
-function doorFlags(doc) {
-  const frame = globalThis.canvas?.app?.ticker?.lastTime;
-  if (!Number.isFinite(frame) || !doc || typeof doc !== "object") return readDoorFlags(doc);
-  const kept = flagCache.get(doc);
-  if (kept && kept.frame === frame) return kept.flags;
-  const flags = readDoorFlags(doc);
-  flagCache.set(doc, { frame, flags });
-  return flags;
-}
-
-function readDoorFlags(doc) {
-  const bars = Math.round(Number(doc.getFlag(MODULE_ID, "bars")) || 0);
-  const barRandomness = Number(doc.getFlag(MODULE_ID, "barRandomness")) || 0;
-  const barRatio = Number(doc.getFlag(MODULE_ID, "barRatio")) || 0.5;
-  const barSeed = Math.max(0, Math.round(Number(doc.getFlag(MODULE_ID, "barSeed")) || 0));
-  const revealRaw = doc.getFlag(MODULE_ID, "revealDistance");
-  const revealDistance = revealRaw === undefined || revealRaw === null ? DEFAULT_REVEAL_DISTANCE : Number(revealRaw) || 0;
-  return {
-    enabled: slowDoorOn(doc),
-    lockout: doc.getFlag(MODULE_ID, "lockout") ?? true,
-    bars: Math.min(Math.max(bars, 0), MAX_BARS),
-    barRatio: Math.min(Math.max(barRatio, 0.05), 0.95),
-    barSeed,
-    revealDistance: Math.min(Math.max(revealDistance, 0), MAX_REVEAL_DISTANCE),
-    graphic: GRAPHIC_MODES.includes(doc.getFlag(MODULE_ID, "graphic")) ? doc.getFlag(MODULE_ID, "graphic") : null,
-    blastRadius: Math.min(Math.max(Number(doc.getFlag(MODULE_ID, "blastRadius") ?? DEFAULT_BLAST_RADIUS) || 0, 0), MAX_BLAST_RADIUS),
-    destroyed: doc.getFlag(MODULE_ID, "destroyed") === true,
-    spray: ["inward", "omni", "spiral"].includes(doc.getFlag(MODULE_ID, "spray")) ? doc.getFlag(MODULE_ID, "spray") : null,
-    proximity: typeof doc.getFlag(MODULE_ID, "proximity") === "boolean" ? doc.getFlag(MODULE_ID, "proximity") : null,
-    proximityDistance: Math.min(Math.max(Number(doc.getFlag(MODULE_ID, "proximityDistance") ?? DEFAULT_PROXIMITY_DISTANCE) || 0, 0), MAX_PROXIMITY_DISTANCE),
-    macros: doc.getFlag(MODULE_ID, "macros") ?? {},
-    macroList: doorMacroList(doc),
-    passThrough: typeof doc.getFlag(MODULE_ID, "passThrough") === "boolean" ? doc.getFlag(MODULE_ID, "passThrough") : null,
-    echo: echoFlag(doc, "echo"),
-    closingEcho: echoFlag(doc, "closingEcho") ?? 0,
-    fragmentRandomness: unitFlag(doc, "fragmentRandomness") ?? 0,
-    fragmentSeed: Number.isFinite(Number(doc.getFlag(MODULE_ID, "fragmentSeed"))) && doc.getFlag(MODULE_ID, "fragmentSeed") !== null
-      ? Math.max(0, Math.round(Number(doc.getFlag(MODULE_ID, "fragmentSeed")))) : 0,
-    doorHeight: Number(doc.getFlag(MODULE_ID, "doorHeight")) > 0 ? Math.min(Number(doc.getFlag(MODULE_ID, "doorHeight")), MAX_DOOR_HEIGHT) : null,
-    // The doorway's own bottom and top (absolute elevations, null = Auto),
-    // kept within the wall's bounds when read (doorBand).
-    doorBottom: fullFlag(finiteFlag(doc, "doorBottom")),
-    doorTop: fullFlag(finiteFlag(doc, "doorTop")),
-    pieceScale: finiteFlag(doc, "pieceScale") === null ? null
-      : Math.min(Math.max(finiteFlag(doc, "pieceScale"), MIN_PIECE_SCALE), MAX_PIECE_SCALE),
-    fragmentLift: Math.min(Math.max(finiteFlag(doc, "fragmentLift") ?? 0, 0), MAX_FRAGMENT_LIFT),
-    // Density multiplies the number of fragments (Blast, Sci-fi); Closed
-    // Ring makes a landed Sci-fi ring stop sight, light and sound like a wall.
-    fragmentDensity: Math.min(Math.max(finiteFlag(doc, "fragmentDensity") ?? 1, MIN_FRAGMENT_DENSITY), MAX_FRAGMENT_DENSITY),
-    fragmentRing: doc.getFlag(MODULE_ID, "fragmentRing") === true,
-    // Ceilings that stop tokens rising through them (heldCeilings).
-    ringRoof: doc.getFlag(MODULE_ID, "ringRoof") === true,
-    ceilingHolds: doc.getFlag(MODULE_ID, "ceilingHolds") === true,
-    // Ceiling (Airlock and Revolving).
-    ceiling: doc.getFlag(MODULE_ID, "ceiling") === true,
-    doorTypeBefore: doc.getFlag(MODULE_ID, "doorTypeBefore") ?? null,
-    // Solid: tokens can't pass between the bars (default) / the fragments (off
-    // by default; on, a sci-fi ring is a cage). Macros switch them: api.setSolid.
-    barsSolid: doc.getFlag(MODULE_ID, "barsSolid") !== false,
-    useElevation: doc.getFlag(MODULE_ID, "useElevation") !== false,
-    roofImage: (v => (typeof v === "string" && v.trim() ? v.trim() : null))(doc.getFlag(MODULE_ID, "roofImage")),
-    roofOverhead: doc.getFlag(MODULE_ID, "roofOverhead") === true,
-    // Overhead Opacity: how much of anything this door draws
-    // overhead (an Overhead roof, fragments above you, an open Iris's
-    // blades, a raised Garage door) stays while one of your tokens is under
-    // it, 0-1.
-    overheadOpacity: unitFlag(doc, "overheadOpacity") ?? OVERHEAD_FADED_ALPHA,
-    wings: Math.min(Math.max(Math.round(Number(doc.getFlag(MODULE_ID, "wings")) || DEFAULT_WINGS), MIN_WINGS), MAX_WINGS),
-    barRandomness: Math.min(Math.max(barRandomness, 0), 1),
-    airlockArc: Math.min(Math.max(Number(doc.getFlag(MODULE_ID, "airlockArc")) || DEFAULT_AIRLOCK_ARC, MIN_AIRLOCK_ARC), MAX_AIRLOCK_ARC),
-    airlockFlip: doc.getFlag(MODULE_ID, "airlockFlip") === true,
-    name: typeof doc.getFlag(MODULE_ID, "name") === "string" && doc.getFlag(MODULE_ID, "name").trim() ? doc.getFlag(MODULE_ID, "name").trim() : null
-  };
-}
 
 // ---------------------------------------------------------------------------
 // Door names
@@ -540,7 +384,7 @@ const cloneData = v => (globalThis.foundry?.utils?.deepClone ? foundry.utils.dee
 function copyDoorSettings(docOrId) {
   const doc = docOf(docOrId);
   if (!doc?.door) return null;
-  const flags = cloneData(doc.flags?.[MODULE_ID] ?? {}) ?? {};
+  const flags = cloneData(storedFlags(doc)) ?? {};
   for (const k of NOT_COPIED) delete flags[k];
   const raw = doc.animation?.toObject?.() ?? doc.animation ?? {};
   copiedDoor = { from: doorDisplayName(doc) ?? doc.id, flags, animation: cloneData(raw) ?? {}, doorSound: doc.doorSound ?? null };
@@ -577,21 +421,19 @@ async function pasteDoorSettings(targets = null, settings = copiedDoor) {
     next.set(scene, n);
     return `${prefix} ${String(n).padStart(2, "0")}`;
   };
-  const byScene = new Map();
-  for (const doc of docs) {
-    const update = { _id: doc.id, animation: cloneData(settings.animation) };
-    if (settings.doorSound !== undefined) update.doorSound = settings.doorSound;
-    for (const [k, v] of Object.entries(settings.flags)) update[`flags.${MODULE_ID}.${k}`] = cloneData(v);
-    for (const k of Object.keys(doc.flags?.[MODULE_ID] ?? {})) {
-      if (!(k in settings.flags) && !NOT_COPIED.includes(k)) update[`flags.${MODULE_ID}.-=${k}`] = null;
+  const writes = docs.map(doc => {
+    const fields = { animation: cloneData(settings.animation) };
+    if (settings.doorSound !== undefined) fields.doorSound = settings.doorSound;
+    const changes = {};
+    for (const [k, v] of Object.entries(settings.flags)) changes[k] = cloneData(v);
+    for (const k of Object.keys(storedFlags(doc))) {
+      if (!(k in settings.flags) && !NOT_COPIED.includes(k)) changes[k] = REMOVE;
     }
     const name = doorFlags(doc).name;
-    if (settings.flags.enabled === true && (!name || isAutoDoorName(name))) update[`flags.${MODULE_ID}.name`] = nameFor(doc);
-    const list = byScene.get(doc.parent) ?? [];
-    list.push(update);
-    byScene.set(doc.parent, list);
-  }
-  for (const [scene, updates] of byScene) await scene.updateEmbeddedDocuments("Wall", updates, { slowDoorsPaste: true });
+    if (settings.flags.enabled === true && (!name || isAutoDoorName(name))) changes.name = nameFor(doc);
+    return { doc, changes, fields };
+  });
+  await writeFlagsOfMany(writes, { slowDoorsPaste: true });
   return docs.length;
 }
 
@@ -630,41 +472,17 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
   const { enabled, name } = doorFlags(doc);
   if (!enabled) return;
   const type = doc.animation?.type;
-  const update = {};
+  const changes = {}, fields = {};
   if (isAutoDoorName(name)) {
     const next = autoDoorName(doc, type);
-    if (next !== name) update[`flags.${MODULE_ID}.name`] = next;
+    if (next !== name) changes.name = next;
   }
   if (type && isModuleTexture(doc.animation?.texture)) {
     const texture = typeTexture(type);
-    if (texture !== doc.animation?.texture) update["animation.texture"] = texture;
+    if (texture !== doc.animation?.texture) fields["animation.texture"] = texture;
   }
-  if (Object.keys(update).length) doc.update(update, { render: false });
+  writeFlags(doc, changes, { render: false }, fields);
 });
-
-// A door's macros: [{ macro, events }] in order, each macro (a uuid or a
-// name) run on every event it lists. Stored as flags.slow-doors.macroList.
-// The legacy form, one macro per event (flags.slow-doors.macros =
-// { <event>: ref }), is read here as entries (one per macro, its events
-// merged) until the door's macros are next changed in the wall window.
-function doorMacroList(doc) {
-  const raw = doc.getFlag(MODULE_ID, "macroList");
-  if (Array.isArray(raw)) {
-    return raw.filter(e => e && typeof e === "object").map(e => ({
-      macro: typeof e.macro === "string" ? e.macro : "",
-      events: Array.isArray(e.events) ? DOOR_EVENTS.filter(ev => e.events.includes(ev)) : []
-    }));
-  }
-  const old = doc.getFlag(MODULE_ID, "macros") ?? {};
-  const list = [];
-  for (const ev of DOOR_EVENTS) {
-    const ref = old?.[ev];
-    if (!ref || typeof ref !== "string") continue;
-    const same = list.find(e => e.macro === ref);
-    if (same) same.events.push(ev); else list.push({ macro: ref, events: [ev] });
-  }
-  return list;
-}
 
 function isOpen(doorDoc) {
   return doorDoc.ds === CONST.WALL_DOOR_STATES.OPEN;
@@ -696,16 +514,6 @@ function senseOf(obj) {
 // sight or light. Slow Doors draws no glass look of its own (no tint, Frost or
 // light filter): every glass look is Wall Murals' (a door mural with Glass),
 // which draws the view through the door itself.
-
-// Whether Slow Doors runs a door: its own tick when set (on or off),
-// else the world setting "Every door" (on by default), so plain Foundry doors
-// only remain where someone unticked Slow Doors.
-let allDoorsDefault = true;
-function slowDoorOn(doc) {
-  const own = doc?.getFlag?.(MODULE_ID, "enabled");
-  if (own === true || own === false) return own;
-  return allDoorsDefault && !!doc?.door;
-}
 
 // The walls Slow Doors owns the look-down / see-under of, in every state
 // (closed, moving, open): its doors. Wall Profile skips its own see-under on
@@ -740,7 +548,7 @@ function isGlassDoor(doc) {
     // while Murals is, its pieces leave that token's sweep (dropMuralSightPieces).
     // Nothing is ever more seen than without Murals.
     return slowDoorOn(doc) && muralGlassBox(doc)
-      && doc.getFlag(MODULE_ID, "destroyed") !== true && !muralDrawsSight(doc);
+      && !readFlag(doc, "destroyed") && !muralDrawsSight(doc);
   } catch { return false; }
 }
 function muralsActive() {
@@ -1452,6 +1260,8 @@ const DRAWN_DOOR_TYPES = [...IMAGE_DOOR_TYPES, ...CORE_DOOR_TYPES];
 // door being pushed: Foundry can't animate it, so this module draws it).
 const forcedGraphic = new Map();
 
+// "core": Foundry's own door animation. "slice": the door texture cut into one piece per slat.
+// "tile": the whole texture on each slat.
 function doorGraphicMode(doorDoc) {
   const forced = forcedGraphic.get(doorDoc.id);
   if (forced) return forced;
@@ -1674,10 +1484,10 @@ function drawDoorPieces(doorDoc, pieces, { thickness: thicknessScale = 1, overhe
 // Doors drawn overhead (a raised garage door, an open iris) fade like
 // Foundry's overhead tiles while one of your tokens is underneath (the
 // tokens you control, or as a player the tokens you own).
-const OVERHEAD_FADED_ALPHA = 0.25;   // Overhead Opacity's default
 function fadeOf(doorId) {
   const doc = canvas.walls?.get?.(doorId)?.document;
-  try { return doc ? doorFlags(doc).overheadOpacity : OVERHEAD_FADED_ALPHA; } catch { return OVERHEAD_FADED_ALPHA; }
+  const usual = FLAG_SCHEMA.overheadOpacity.default;
+  try { return doc ? doorFlags(doc).overheadOpacity : usual; } catch { return usual; }
 }
 
 // Whether this client shows a door's image. Foundry hides its own door image
@@ -3089,7 +2899,7 @@ const LOUVRE_SLIDE = 1.2; // the gap slats slide open, x the token's half width
 function louvreSlatCount(doorDoc, coords) {
   const { bars } = doorFlags(doorDoc);
   if (bars >= 2) return bars;
-  return Math.min(Math.max(Math.round(segmentLength(coords) / (LOUVRE_SLAT_PX * pieceDetail())), 4), MAX_BARS);
+  return Math.min(Math.max(Math.round(segmentLength(coords) / (LOUVRE_SLAT_PX * pieceDetail())), 4), FLAG_SCHEMA.bars.max);
 }
 
 // ---------------------------------------------------------------------------
@@ -3105,7 +2915,8 @@ const SCIFI_PASSABLE_AT = 0.5;
 // Quality), 6 to 40, times the door's Density (a quarter to 4x, so up to
 // 160; never fewer than 2).
 function fragmentCount(coords, density = 1) {
-  const d = Math.min(Math.max(Number(density) || 1, MIN_FRAGMENT_DENSITY), MAX_FRAGMENT_DENSITY);
+  const limits = FLAG_SCHEMA.fragmentDensity;
+  const d = Math.min(Math.max(Number(density) || 1, limits.min), limits.max);
   const base = Math.min(Math.max(Math.round(segmentLength(coords) / (FRAGMENT_PX * pieceDetail())), 6), 40);
   return Math.max(2, Math.round(base * d));
 }
@@ -3252,7 +3063,8 @@ function revolvingShape(coords, wings, turn = 0) {
   const L = Math.hypot(x2 - x1, y2 - y1) || 1;
   const ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
   const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, R = L / 2;
-  const n = Math.min(Math.max(Math.round(wings) || DEFAULT_WINGS, MIN_WINGS), MAX_WINGS);
+  const limits = FLAG_SCHEMA.wings;
+  const n = Math.min(Math.max(Math.round(wings) || limits.default, limits.min), limits.max);
   const step = (2 * Math.PI) / n;
   const at = a => [cx + R * (Math.cos(a) * ux + Math.sin(a) * nx), cy + R * (Math.cos(a) * uy + Math.sin(a) * ny)];
   const leaves = [], pieces = [];
@@ -3292,7 +3104,7 @@ const AIRLOCK_PIECE_DEG = 10;   // about one piece per this much arc
 const AIRLOCK_MIN_PIECES = 4;
 
 function airlockPieceCount(arcDeg, isDoubleDoor) {
-  const n = Math.max(AIRLOCK_MIN_PIECES, Math.round((Number(arcDeg) || DEFAULT_AIRLOCK_ARC) / (AIRLOCK_PIECE_DEG * pieceDetail())));
+  const n = Math.max(AIRLOCK_MIN_PIECES, Math.round((Number(arcDeg) || FLAG_SCHEMA.airlockArc.default) / (AIRLOCK_PIECE_DEG * pieceDetail())));
   return isDoubleDoor ? n + (n % 2) : n;
 }
 
@@ -3471,12 +3283,12 @@ Hooks.once("init", () => {
     type: Boolean,
     default: true,
     onChange: value => {
-      allDoorsDefault = value !== false;
+      setEveryDoor(value !== false);
       resetAllAnimations();
       restoreDoorPanels();   // door pictures follow within a moment (keepDoorImagesCurrent)
     }
   });
-  allDoorsDefault = game.settings.get(MODULE_ID, "allDoors") !== false;
+  setEveryDoor(game.settings.get(MODULE_ID, "allDoors") !== false);
   game.settings.register(MODULE_ID, "quality", {
     name: "SLOWDOORS.Settings.Quality.Name",
     hint: "SLOWDOORS.Settings.Quality.Hint",
@@ -3585,11 +3397,16 @@ Hooks.once("init", () => {
 // Wall Config dialog (wall-config.js)
 // ---------------------------------------------------------------------------
 
-installWallConfigUI({ MODULE_ID, doorFlags, isGloballyDisabled, MAX_BARS, MAX_REVEAL_DISTANCE, MAX_BLAST_RADIUS,
-  MIN_AIRLOCK_ARC, MAX_AIRLOCK_ARC,
-  MAX_PROXIMITY_DISTANCE, DOOR_EVENTS, isProximityDoor, doorBand, DOOR_FULL, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, MIN_PIECE_SCALE, MAX_PIECE_SCALE, MAX_FRAGMENT_LIFT, MIN_FRAGMENT_DENSITY, MAX_FRAGMENT_DENSITY, typeTexture, doorDisplayName,
-  doorLightAvailable: () => penumbraCompat.readsHeightBounds(), MAX_ECHO,
-  isPassThroughDefault: doc => PASS_THROUGH_DEFAULT_TYPES.includes(doorAnimation(doc).animType), MIN_WINGS, MAX_WINGS });
+installWallConfigUI({ MODULE_ID, doorFlags, isGloballyDisabled,
+  MAX_BARS: FLAG_SCHEMA.bars.max, MAX_REVEAL_DISTANCE: FLAG_SCHEMA.revealDistance.max, MAX_BLAST_RADIUS: FLAG_SCHEMA.blastRadius.max,
+  MIN_AIRLOCK_ARC: FLAG_SCHEMA.airlockArc.min, MAX_AIRLOCK_ARC: FLAG_SCHEMA.airlockArc.max,
+  MAX_PROXIMITY_DISTANCE: FLAG_SCHEMA.proximityDistance.max, MAX_ECHO: FLAG_SCHEMA.echo.max,
+  MIN_PIECE_SCALE: FLAG_SCHEMA.pieceScale.min, MAX_PIECE_SCALE: FLAG_SCHEMA.pieceScale.max, MAX_FRAGMENT_LIFT: FLAG_SCHEMA.fragmentLift.max,
+  MIN_FRAGMENT_DENSITY: FLAG_SCHEMA.fragmentDensity.min, MAX_FRAGMENT_DENSITY: FLAG_SCHEMA.fragmentDensity.max,
+  MIN_WINGS: FLAG_SCHEMA.wings.min, MAX_WINGS: FLAG_SCHEMA.wings.max,
+  DOOR_EVENTS, isProximityDoor, doorBand, DOOR_FULL, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, typeTexture, doorDisplayName,
+  doorLightAvailable: () => penumbraCompat.readsHeightBounds(),
+  isPassThroughDefault: doc => PASS_THROUGH_DEFAULT_TYPES.includes(doorAnimation(doc).animType) });
 
 // ---------------------------------------------------------------------------
 // Resting panels and edge rebuilds
@@ -4568,7 +4385,7 @@ function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null, { settle 
   const bars = doorBarLayout(doorDoc);
   const sense = senseOf(doorDoc);
   const coords = [...doorDoc.c];
-  const echo = Math.min(Math.max(Math.round(echoOver ?? (settle ? doorFlags(doorDoc).closingEcho : passEcho(doorDoc))), 0), MAX_ECHO);
+  const echo = Math.min(Math.max(Math.round(echoOver ?? (settle ? doorFlags(doorDoc).closingEcho : passEcho(doorDoc))), 0), FLAG_SCHEMA.echo.max);
   const firstMs = firstOver ?? passFirstMs(type, leafConfig.duration);
   const amplitude = ampOver ?? (settle ? CLOSE_ECHO_AMPLITUDE : PASS_AMPLITUDE[type] ?? PASS_DEFAULT_AMPLITUDE);
   const signed = SIGNED_PASS_TYPES.includes(type);
@@ -4709,7 +4526,7 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
   // Perceptive's peek started or ended (or its gap moved).
   if (perceptiveCompat.touches(change)) updatePeek(doc);
 
-  const touchesPanel = change.flags?.[MODULE_ID] !== undefined || wallProfile.heightsChanged(change)
+  const touchesPanel = changesFlags(change) || wallProfile.heightsChanged(change)
     || PANEL_FIELDS.some(k => k in change)
     // The door's mural changed: it may now draw the door's sight (no longer
     // glass in the flat view), or cast its light, or stop.
@@ -4726,14 +4543,13 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
 export const _test = {
   activeAnimations, airlockPieceCount, airlockShape, animateDoorEdges, api,
   applyDestroyedLook, autoDoorName, BLAST, blastShape, ceilingStop,
-  checkProximityDoors, curtainFolds, DEFAULT_WINGS, deleteEdgeEverywhere,
-  doorBand, doorEvent, doorFlags, doorHeightUnits, doorImages, doorLightBlockers,
+  checkProximityDoors, curtainFolds, deleteEdgeEverywhere,
+  doorBand, doorEvent, doorHeightUnits, doorImages, doorLightBlockers,
   doorLintels, doorPanelShape, doorPieces, doorShapeBase, doorTiming, doorTouchSegments, doorUnseen,
   drawDoorPieces, drawRestImages, edgesDue, fadeOverheadDoors, findDoorByName, firstDoorContact, forgetDoor,
   forgetFrameTimes, heldCeilings, iconAnswers, irisBladeCount,
   isAutoDoorName, isGlassDoor, keepDoorImagesCurrent, leafThreshold, LIGHT_TAG, linkEdgeCrossings,
-  louvreSlatCount, makeLeafEdge, MAX_BARS, MAX_BLAST_RADIUS, MAX_DOOR_HEIGHT,
-  MAX_ECHO, MAX_PROXIMITY_DISTANCE, MAX_REVEAL_DISTANCE, MAX_WINGS, MIN_WINGS, movementPath,
+  louvreSlatCount, makeLeafEdge, movementPath,
   movesUnconstrained, movingDoorRefresh, nearEdges, onMuralGlassChanged, onPreMoveToken,
   passThroughShape, peekLooks, pieceBand, pieceDoorById, setPieceBand, placedEdges, placeDoorPanel, placeRestPanel,
   quality, refreshOptions, refreshRestPanel, removeDoorImages, restoreDoorPanels,

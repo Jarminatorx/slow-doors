@@ -1,4 +1,7 @@
-export const MIN_AIRLOCK_ARC = 10, MAX_AIRLOCK_ARC = 300, DEFAULT_AIRLOCK_ARC = 90; // degrees of bulge (past 180: a bulb wider than the doorway)
+import { FLAG_SCHEMA } from "./flag-schema.js";
+
+// Degrees of bulge. Past 180 the arc is a bulb wider than the doorway.
+const { min: MIN_AIRLOCK_ARC, max: MAX_AIRLOCK_ARC, default: DEFAULT_AIRLOCK_ARC } = FLAG_SCHEMA.airlockArc;
 
 export function airlockArcGeometry(coords, arcDeg, flip) {
   const [x1, y1, x2, y2] = coords;

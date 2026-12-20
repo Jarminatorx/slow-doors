@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { coords, loadHeights } from '../../support/heights.js';
+import { loadFlags } from '../../support/slow-doors.js';
 
 let door, SD, flags, wallDoc;
 const FULL = 99999;
@@ -82,8 +83,9 @@ describe('Door Bottom and Door Top', () => {
       expect(shape.lintels ?? []).toHaveLength(0);
     });
 
-    it('read as ±Infinity', () => {
-      expect(SD.doorFlags(wallDoc)).toMatchObject({ doorTop: Infinity, doorBottom: -Infinity });
+    it('read as ±Infinity', async () => {
+      const { doorFlags } = await loadFlags();
+      expect(doorFlags(wallDoc)).toMatchObject({ doorTop: Infinity, doorBottom: -Infinity });
     });
   });
 });

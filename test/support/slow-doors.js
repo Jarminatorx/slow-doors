@@ -27,3 +27,6 @@ export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMura
   const mod = await import('../../slow-doors.js');
   return mod._test;
 }
+
+// host/flags.js registers a hook at import, so it loads after installFoundry().
+export const loadFlags = () => import('../../scripts/host/flags.js');
