@@ -715,6 +715,9 @@ function managesWall(wallId) {
   return managesDoc(canvas?.walls?.get?.(wallId)?.document);
 }
 
+// Wall Profile attaches its api at init, before or after this module's own init.
+Hooks.once("setup", () => wallProfile.registerProvider(MODULE_ID, { seesUnder: managesWall }));
+
 function isGlassDoor(doc) {
   try {
     if (!doc?.door || typeof doc.getFlag !== "function") return false;
@@ -891,6 +894,7 @@ function deleteEdgeEverywhere(id) {
     if (!unlinked) { unlinked = true; try { edge.removeIntersections?.(); } catch { /* best-effort */ } }
     c.delete(id);
   }
+  wallProfile.unregisterEdge(id);
 }
 
 // Foundry's sight sweep only splits walls where it knows they cross, and it
@@ -1361,9 +1365,11 @@ function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
     if (band && (Number.isFinite(band.top) || Number.isFinite(band.bottom))) {
       edge[PIECE_BOUNDS] = { bottom: band.bottom, top: band.top, frame, ...(band.risen ? { risen: true } : {}) };
       pieceBoundsById.set(id, edge[PIECE_BOUNDS]);
+      wallProfile.registerEdge(id, { bottom: band.bottom, top: band.top, role: "piece", wallId: doorDoc.id });
     }
     else pieceBoundsById.delete(id);
     if (extra) Object.assign(edge, extra);
+    if (extra?.heightBounds) wallProfile.registerEdge(id, { ...extra.heightBounds, role: "light", wallId: doorDoc.id });
     for (const c of collections) c.set(id, edge);
     link(edge);
     ids.push(id);
@@ -1427,6 +1433,7 @@ function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
     const edge = makeLeafEdge(EdgeClass, doorDoc, id, segment, sightOnlySense(sense));
     edge[PIECE_BOUNDS] = { bottom, top, lintel: true, frame };
     pieceBoundsById.set(id, edge[PIECE_BOUNDS]);
+    wallProfile.registerEdge(id, { bottom, top, role: "lintel", wallId: doorDoc.id });
     for (const c of collections) c.set(id, edge);
     link(edge);
     ids.push(id);
