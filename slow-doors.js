@@ -2905,7 +2905,7 @@ function revealIdentifyEdges(wrapped, ...args) {
     // blocked right at the door's line, flashing a wall where the rest of it
     // is seen under, as a door started to open or finished closing.
     // 1.47.8: one see-under rule for every piece and lintel, on the ground
-    // Wall Profile uses (groundElevation): an eye within a piece's
+    // Wall Profile uses (its floorAt): an eye within a piece's
     // band, above the ground, sees under it to where its line of sight under
     // the piece's bottom meets the ground: the edge is pushed away by
     // (eye - ground) / (eye - bottom). The bottom is what's open beneath it:
@@ -2936,11 +2936,10 @@ function revealIdentifyEdges(wrapped, ...args) {
       const band = { wallBottom: Number(wb.bottom), wallTop: Number(wb.top) };
       if (eyeOnce === undefined) {
         span ??= wallProfile.sweepSpan(this);
-        eyeOnce = sweepEye(span); groundOnce = groundElevation(this);
+        eyeOnce = sweepEye(span); groundOnce = wallProfile.floorAt(this);
       }
       const eye = eyeOnce, ground = groundOnce, bottom = band.wallBottom;
-      const k = Number.isFinite(eye) && Number.isFinite(bottom) && bottom > ground && eye > bottom
-        && !(Number.isFinite(band.wallTop) && eye > band.wallTop) ? (eye - ground) / (eye - bottom) : null;
+      const k = eye > band.wallTop ? null : wallProfile.pushFactor(eye, ground, bottom);
       const moved = k ? pushEdge(edges, e, o, k) : null;
       debugShutPush(wdoc, e, { eye, ground, bottom, top: band.wallTop, k, pushed: !!moved });
       if (moved) {
@@ -2960,14 +2959,12 @@ function revealIdentifyEdges(wrapped, ...args) {
       const bottom = pb.lintel || !inLine ? pb.bottom : (pb.risen ? Math.max(Number(f?.wallBottom ?? -Infinity), pb.bottom) : f?.wallBottom);
       if (eyeOnce === undefined) {   // once per sweep: every piece edge asks
         span ??= wallProfile.heightsApply() ? wallProfile.sweepSpan(this) : null;
-        eyeOnce = sweepEye(span); groundOnce = groundElevation(this);
+        eyeOnce = sweepEye(span); groundOnce = wallProfile.floorAt(this);
       }
       const eye = eyeOnce, ground = groundOnce;
       // A roof on your side of the wall is in front of the doorway: nothing
       // to look down through (rule 4), so what's in the doorway blocks there.
-      const k = Number.isFinite(eye) && Number.isFinite(bottom) && bottom > ground && eye > bottom
-        && !(Number.isFinite(f?.wallTop) && eye > f.wallTop) && !onRoofSide(f?.roof, o)
-        ? (eye - ground) / (eye - bottom) : null;
+      const k = eye > f?.wallTop || onRoofSide(f?.roof, o) ? null : wallProfile.pushFactor(eye, ground, bottom);
       if (k && pushEdge(edges, e, o, k, inLine ? f : null)) changed = true;
       continue;
     }
@@ -3018,11 +3015,6 @@ function revealIdentifyEdges(wrapped, ...args) {
 function sweepEye(span) {
   if (!span) return null;
   return Number.isFinite(span.t) ? span.t : Number.isFinite(span.b) ? span.b : null;
-}
-
-// The ground for a sweep: Wall Profile's answer, so the edges meet its strips.
-function groundElevation(poly) {
-  return wallProfile.floorAt(poly);
 }
 
 // Does this edge let this sweep's viewer through by its threshold (a
@@ -3431,7 +3423,7 @@ function doorHeightUnits(doorDoc) {
 //      side (no looking down through it there).
 //   5. Looking down / seeing under (1.47.8, one rule): an eye within a
 //      piece's band above the ground sees under it to where its line of
-//      sight meets the ground (groundElevation, Wall Profile's): the wall above the
+//      sight meets the ground (Wall Profile's floor): the wall above the
 //      doorway by Door Top, pieces in the door's line by Wall Bottom, the
 //      wall below a raised doorway by Wall Bottom, other pieces by their own
 //      bottom (revealIdentifyEdges).
