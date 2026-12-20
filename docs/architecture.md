@@ -235,7 +235,7 @@ The three modules share one layout. All source sits under `scripts/`: `core/`, `
 
 | Layer | Contents | Globals permitted |
 |---|---|---|
-| `core/` | `segment` (length, crossing, distance, polygon tests), `leaves`, `bars`, `reveal` (funnel and iris boundary), `fragments`, `curtain`, `louvre`, `iris`, `airlock`, `garage`, `revolving`, `swing-timing`, `heights` (band and see-under arithmetic), `shape` (the piece contract), `flag-schema` | none |
+| `core/` | `segment` (length, crossing, distance, polygon tests), `random` (the seeded generator that bars and fragments share), `leaves`, `bars`, `reveal` (funnel and iris boundary), `fragments`, `curtain`, `louvre`, `iris`, `airlock`, `garage`, `revolving`, `swing-timing`, `heights` (band and see-under arithmetic), `shape` (the piece contract), `flag-schema` | none |
 | `host/` | The services listed below | `game`, `canvas`, `CONFIG`, `CONST`, `foundry`, `Hooks`, `PIXI`, `performance` |
 | `types/` | `registry.js` and thirteen type files | none; a type receives what it needs as arguments |
 | `features/` | The parts listed above, each exporting one feature object | as `host/` |
@@ -408,7 +408,7 @@ Each step leaves the module releasable with all tests passing. The registry come
 |---|---|---|---|
 | 0 | Done 2026-12-20. `tools/dependency-rules.mjs` checks the nine rules, `test/unit/dependency-breaches.json` records today's breaches, and `docs/code-health-baseline.md` holds the scores and the census at `1c65ff8`. | — | none |
 | 1 | Done 2026-12-20 except `refreshOptions`, which waits on a live-scene test of each switch. Settle and delete `refreshOptions`. Delete the test-harness guards and the two unused `deps` keys. Delete what the required modules made dead: the libWrapper-absent paths, the light throttle, and the second `try` around each Murals call. Move version history out of comments, keeping each live constraint as one line. | The 120 version-tagged comment lines and the bug stories around them, six switches, dead paths | low |
-| 2 | Create `core/` and move the 83 pure functions into it by theme. Point their tests at the files directly. | Pure code from the hub; 27 names from `_test` | low: moves only |
+| 2 | Done 2026-12-20. `scripts/core/` holds 50 pure functions in 13 files, and their tests import those files directly. The census counts 75 pure functions under the stated test, where step 0 recorded 83; `docs/code-health-baseline.md` lists the 25 that stay and the step that moves each. `garage` and `revolving` have no file yet: every function of theirs reads `quality` or `doorFlags`. | Pure code from the hub; 25 names from `_test` | low: moves only |
 | 3 | `core/flag-schema.js` and `host/flags.js`. Route the 17 write sites through `writeFlags`. Feed the wall window's limits from the schema. | The loose limit constants, 17 of the 32 `deps` keys, the arc-limit disagreement | low |
 | 4a | `types/registry.js` with one object per type holding only the capability fields. Replace the 20 tables with registry queries. | 20 tables, `addType` | low: data only |
 | 4b | Move each branch of `doorShapeBase`, and each type's pass-through shape and timing, into its type file. | `doorShapeBase`, most of the 157 type tests | medium |
@@ -462,6 +462,7 @@ Each finding carries a severity and a scope tag. `[local]` findings can land at 
 
 **M3. Pure geometry inside the host file — Hard To Test, Hidden Dependencies** `[cross-cutting]`
 83 pure functions reachable only through `_test` and a full Foundry stub. Step 2.
+**Resolution (2026-12-20):** 50 functions moved to `scripts/core/` and their tests import them directly. 25 more pass the purity test and stay until their host or type file exists: steps 3, 4 and 8.
 
 **M4. `revealIdentifyEdges` — Long Method, Arrow Anti-Pattern** `[local]`
 `slow-doors.js:2876`. Complexity 82; five height rules in one loop with shared mutable locals. Step 8, or earlier as a split into private helpers.

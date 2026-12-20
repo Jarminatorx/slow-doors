@@ -9,6 +9,7 @@
 - A token's height for ceilings is its eye above its feet, from Wall Profile alone; the fallback to the token's depth × the grid distance is gone.
 - An error inside Wall Profile's API now surfaces in the console; before, Slow Doors swallowed it and treated the wall as full height.
 - The paths for a missing libWrapper are gone: the start-up warning, and doors that stayed solid in place of the reveal. Lights follow a moving door at the rate the Quality setting allows; the slower rate for Penumbra older than 0.11 is gone.
+- `scripts/core/` holds the module's pure geometry in 13 files, moved unchanged out of `slow-doors.js`, and the release zip ships `scripts/`.
 - `tools/dependency-rules.mjs` checks the dependency rules of `docs/architecture.md`, and a unit test fails when a file gains a breach beyond `test/unit/dependency-breaches.json`.
 - e2e runs on foundry-test 0.2.1, which can log in to Foundry 14, against the shared world `foundry-test` (`npx foundry-test create-world`).
 - Tests sit in `test/unit` and `test/e2e`. `npm test` runs the unit tests under vitest (`node test/run-all.mjs` is gone); `npm run test:e2e` runs a smoke test against a real Foundry through `foundry-test`. Run `npm install` after pulling.

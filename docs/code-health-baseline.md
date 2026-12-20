@@ -58,3 +58,53 @@ The restructuring aims at these figures; the Code Health scores should follow th
 | 7. A door type's key as a literal outside `types/` | 74 sites | 16 sites |
 
 Rules 1 to 5, 8 and 9 have no breach yet, because one root file holds the code and the root may import any layer. They start to bind as files move into the layers.
+
+## After step 2
+
+Recorded 2026-12-20 with the 13 files of `scripts/core/` in place. No file scores lower than its baseline.
+
+| File | Lines | Functions | Code Health |
+|---|---|---|---|
+| `slow-doors.js` | 4,744 | 199 top-level | 1.14 |
+| `scripts/core/segment.js` | 100 | 12 | 9.68 |
+| `scripts/core/reveal.js` | 250 | 9 | 6.97 |
+| `scripts/core/fragments.js` | 183 | 6 | 8.59 |
+| `scripts/core/bars.js` | 94 | 4 | 9.68 |
+| `scripts/core/heights.js` | 50 | 4 | 8.95 |
+| `scripts/core/leaves.js` | 156 | 3 | 8.96 |
+| `scripts/core/airlock.js` | 26 | 2 | 10.00 |
+| `scripts/core/curtain.js` | 27 | 2 | 10.00 |
+| `scripts/core/iris.js` | 72 | 2 | 9.38 |
+| `scripts/core/louvre.js` | 41 | 2 | 9.38 |
+| `scripts/core/swing-timing.js` | 26 | 2 | 9.68 |
+| `scripts/core/random.js` | 15 | 1 | 10.00 |
+| `scripts/core/shape.js` | 18 | 1 | 9.50 |
+| `tools/dependency-rules.mjs` | 229 | — | 7.90 |
+
+`revealFlat` and `revealIris` hold `reveal.js` at 6.97; both moved unchanged.
+
+| Measure | Baseline | After step 2 |
+|---|---|---|
+| Top-level functions in `slow-doors.js` | 249 | 199 |
+| Pure functions outside `core/` | 83 recorded; 75 by the census of step 2 | 25 |
+| Names in the `_test` export of `slow-doors.js` | 115 | 90 |
+| Rule 7 sites | `slow-doors.js` 74 | `slow-doors.js` 65, `core/leaves.js` 9 |
+| Unit tests | 1,436 | 1,436 |
+
+The census of step 2 treats a function as pure when it references no host global, no import and no mutable module binding, directly or through a callee. It gives 75 at `1c65ff8` and at step 2. The 83 of step 0 came from a looser test that was not kept.
+
+### Pure functions that stay in `slow-doors.js`
+
+| Functions | Reason | Step |
+|---|---|---|
+| `echoFlag`, `finiteFlag`, `unitFlag`, `doorAnimation`, `liveLeafConfig`, `keepsClosedPanel`, `solidChanges` | They read or write a document's flags | 3 |
+| `isRevealDoor`, `passFirstMs`, `typeTexture`, `isModuleTexture`, `doorTiming` | They name door types or the module's texture paths | 4a, 4b |
+| `realEdgeId`, `linkEdgeCrossings`, `nearEdges`, `edgeWallDoc`, `isSyntheticEdgeId`, `sourcesReach`, `placeRoofImage`, `doorMeshesOf`, `mirrorPieces`, `isWallPreview` | They take an edge, a placeable, a sprite or a light source | 8 |
+| `doorMacroList`, `ceilingPath`, `escapeRegExp` | They belong to the events, ceilings and names features | 10 |
+
+### Findings carried into `core/`
+
+- `pointInRoof` and `pointInPolygon` in `segment.js` have identical bodies.
+- In `reveal.js` the comment for `clipAtWall` sits above `visibleParts`; in `bars.js` the comment for `barSegments` sits above `barGaps`.
+- `calculateLeafCoords` in `leaves.js` holds nine door-type literals, which step 4b removes.
+- `blastExplodesAt` and `blastKnocks` are timing functions in `fragments.js`.
