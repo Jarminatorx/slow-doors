@@ -1,0 +1,17 @@
+{
+  "layers": [],
+  "pureGlobals": [],
+  "features": [],
+  "moduleIds": {},
+  "wraps": {},
+  "rawFlags": {
+    "slow-doors.js": 54,
+    "wall-config.js": 16
+  },
+  "typeKeys": {
+    "slow-doors.js": 74,
+    "wall-config.js": 16
+  },
+  "panelKit": [],
+  "cycles": []
+}

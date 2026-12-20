@@ -2,13 +2,15 @@
 
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
 
+Revised 2026-12-20 at `bc2a45c`, after the edge-bounds contract made Wall Profile and libWrapper required modules. `docs/edge-bounds-contract-changes.md` lists what changed. The size table, the external surface, the constraints and the treatment of other modules are current. The census counts and the line numbers in Part 1 and Part 5 still refer to `b91ea19`; lines after 66 have shifted by a few, and step 0 runs the census again.
+
 The measurements come from an AST census of the source files, a reading of `slow-doors.js` and `wall-config.js`, CodeScene, and the changelog. Line numbers refer to that commit. The document follows the form of Penumbra's `docs/architecture.md`.
 
 ## Summary
 
-Slow Doors is 7,473 lines in eight source files. Two files hold 95% of them: `slow-doors.js` (5,864 lines, Code Health 1.1) and `wall-config.js` (1,278 lines, Code Health 2.66). The five `compat/` files and `panel.js` score 8.6 to 10.
+Slow Doors is 7,427 lines in nine source files. Two files hold 96% of them: `slow-doors.js` (5,866 lines, Code Health 1.1) and `wall-config.js` (1,277 lines, Code Health 2.66). The six `compat/` files and `panel.js` score 9.2 to 10.
 
-Function size is a minor cause. CodeScene finds four functions over 70 lines in `slow-doors.js` and none in `wall-config.js`. The low scores come from 248 top-level functions sharing one scope, 34 mutable module bindings, and branching on the door type in most of them.
+Function size is a minor cause. CodeScene finds four functions over 70 lines in `slow-doors.js` and none in `wall-config.js`. The low scores come from 248 top-level functions sharing one scope, 35 mutable module bindings, and branching on the door type in most of them.
 
 Four structural causes explain the state of the code:
 
@@ -25,9 +27,10 @@ The target design arranges the code in six layers with one-way dependencies and 
 
 | File | Lines | Functions | Code Health | Concerns mixed |
 |---|---|---|---|---|
-| `slow-doors.js` | 5,864 | 248 top-level, 516 in all | 1.10 | Foundry, flags, PIXI, pure geometry, API, macros |
-| `wall-config.js` | 1,278 | 31 top-level, 160 in all | 2.66 | Foundry, DOM, flags, CSS |
-| `compat/wall-profile.js` | 116 | 20 | 8.60 | Wall Profile adapter |
+| `slow-doors.js` | 5,866 | 248 top-level, 516 in all | 1.10 | Foundry, flags, PIXI, pure geometry, API, macros |
+| `wall-config.js` | 1,277 | 31 top-level, 160 in all | 2.66 | Foundry, DOM, flags, CSS |
+| `compat/wall-profile.js` | 27 | 3 | 10.00 | Re-export of the adapter, with `eyeOf`, `floorAt`, `tokenHeight` |
+| `compat/wall-profile-adapter.js` | 42 | 2 | — | Wall Profile's client adapter, vendored unchanged |
 | `compat/wall-murals.js` | 92 | 10 | 9.38 | Wall Murals adapter |
 | `compat/perceptive.js` | 59 | 6 | 9.19 | Perceptive adapter |
 | `compat/penumbra.js` | 31 | 4 | 10.00 | Penumbra adapter |
@@ -52,7 +55,7 @@ In `wall-config.js`, `buildSection` runs 348 lines (180 to 527) and its nested h
 
 ### Host independence
 
-Host means any of `game`, `canvas`, `CONFIG`, `CONST`, `foundry`, `Hooks`, `PIXI`, `ui`, `document`, `performance`, the five compat imports, or one of the 34 mutable module bindings.
+Host means any of `game`, `canvas`, `CONFIG`, `CONST`, `foundry`, `Hooks`, `PIXI`, `ui`, `document`, `performance`, the five compat imports, or one of the 35 mutable module bindings.
 
 | Group | Functions | Lines | Share of function lines |
 |---|---|---|---|
@@ -144,11 +147,12 @@ Five libWrapper registrations sit in the `init` hook and all pass through `compa
 
 | Surface | Size | Known consumers |
 |---|---|---|
-| `api` object | 28 keys | Shipped macros use 8. Wall Murals uses `doorPieces` and `leavesGlassViewToMurals`. Wall Profile uses `managesWall`. |
-| Custom hooks | `slowDoors.edgesChanged` and one per door event | Other modules and user macros |
+| `api` object | 28 keys | Shipped macros use 8. Wall Murals uses `doorPieces` and `leavesGlassViewToMurals`. `managesWall` has no caller left in Wall Profile. |
+| Custom hooks | `slowDoors.edgesChanged` and one per door event | Penumbra's edge clock listens for `edgesChanged`; user macros for the door events |
+| Registrations with Wall Profile | `registerEdge` for every placed edge (roles `piece`, `lintel`, `light`, `other`); a provider answering `seesUnder`, `appliesWallChanges`, `ownsConfigField` | Wall Profile; Penumbra reads roles and heights from Wall Profile |
 | Flags | 40 keys under `flags.slow-doors` | Saved worlds; `closed-ring.js` reads `fragmentRing` |
 | Settings | 6 keys | Saved worlds |
-| Edge protocol | Ids prefixed `slow-doors-`; the properties `slowDoorsReveal`, `slowDoorsLight` with `heightBounds`, `slowDoorsPieceBounds` | Penumbra's Soft Shadows, Wall Profile's `compat/slow-doors.js` |
+| Edge protocol | Ids prefixed `slow-doors-`; the properties `slowDoorsReveal` and `slowDoorsLight` | Slow Doors' own sweep code. No other module reads an edge property or the id prefix |
 
 The API mixes the stable surface with diagnostics (`wallState`, `canSeeThrough`, `forceVisibilityRefresh`, `syntheticEdges`) and with `refreshOptions`, a set of experiment switches whose comment at line 68 says they will be deleted once the minimum is known. It also exposes the live `activeAnimations` map.
 
@@ -166,7 +170,7 @@ Some guards exist for the old test harness, which evaluated fragments of the fil
 
 | Tier | Size | Seam |
 |---|---|---|
-| Unit (Vitest) | 59 files, 1,431 tests | `test/support/slow-doors.js` installs Foundry stubs, mocks the compat modules, imports the module and returns `_test` |
+| Unit (Vitest) | 1,424 tests | `test/support/slow-doors.js` installs Foundry stubs, mocks three compat modules by file path, installs a Wall Profile stub, imports the module and returns `_test` |
 | Bench | 1 file | The same loader |
 | End to end (Playwright, real Foundry) | Local only | — |
 
@@ -178,15 +182,15 @@ The `_test` export lists 114 names: 27 pure functions, 58 host-bound functions, 
 2. **Synthetic edges are client-local and derived.** Every client rebuilds them from the replicated `ds` value and its own clock. An edge rebuild (`initializeEdges`) drops them, and the module re-places them.
 3. **A moved edge is a new edge.** Foundry's quadtree follows an edge only through a real remove and re-add.
 4. **Foundry sweeps copies of edges.** A tag set on an edge is lost on the copy, so the module keeps id-keyed side tables.
-5. **Edges carry no height.** Height-aware code resolves a band through `edge.object` or through the module's own piece bounds.
-6. **Integration is by wrapping.** libWrapper is a soft dependency. Without it the click lockout and the reveal are off and everything else runs. A `WRAPPER` must call through; the two that skip the chain are `MIXED`.
+5. **Edges carry no height.** Wall Profile holds the height of every edge by edge id. Slow Doors registers each edge it places and unregisters each edge it removes. Wall Profile clears its registry when the canvas is torn down, and every registration makes it work out each viewer's strips again.
+6. **Integration is by wrapping.** libWrapper is required. A `WRAPPER` must call through; the two that skip the chain are `MIXED`. A wrap target that a Foundry version lacks is the one remaining reason for a feature to be off.
 7. **Per-frame cost is budgeted.** A moving door rebuilds edges at a rate set by the Quality setting, refreshes lights and sounds only when a source reaches the door, and skips work for doors nobody sees. `canvas.edges.getEdges()` is never called per piece.
 8. **Only the wall window and the API write documents.** A player's API request goes to the active GM over the socket.
 9. **Every setting is read fresh each frame,** so a change in the wall window shows on a moving door.
-10. **Soft dependencies meet the module only through `compat/`.** Wall Profile owns heights, Wall Murals owns glass, Penumbra draws finite shadows, Perceptive owns peeking.
+10. **Two modules are required and three are optional.** Wall Profile owns heights and libWrapper owns wrapping; both are always present, and an error inside either surfaces. Wall Murals owns glass, Penumbra draws finite shadows and Perceptive owns peeking; each may be absent, older than expected, or loaded after Slow Doors.
 11. **No build step.** The module ships raw ES modules. `tools/release.mjs` ships a named allowlist, and `node_modules/panel-kit` ships with it.
 12. **Stable external surface.** The eight API methods the macros use, the three handshake members, the custom hooks, the flag keys, the settings keys and the edge protocol listed in Part 1.
-13. **Upstream.** `module.json` points at Jarminatorx's repository. A restructuring makes every later upstream merge a manual port.
+13. **Upstream.** Development continues on this fork. A later upstream change to `slow-doors.js` is ported by hand.
 
 ## Part 3: Target design
 
@@ -211,7 +215,8 @@ The core computes shapes. The host places them and owns the records. Features de
 ### Layers
 
 ```
-slow-doors.js        composition root: the list of parts and the hook table
+scripts/
+  slow-doors.js      composition root: the list of parts and the hook table
     │
    ui/               the wall window
     │
@@ -219,12 +224,14 @@ slow-doors.js        composition root: the list of parts and the hook table
     │                events and macros, names, copy and paste, api
  types/              one file per door type, and the registry
     │
- host/               Foundry and PIXI services
+ host/               Foundry, PIXI and the required modules
     │
  core/               pure geometry, the flag schema, the shape contract
 ```
 
-Each layer imports only from layers below it. `compat/` sits beside `host/` and is imported by `host/` alone.
+Each layer imports only from layers below it. The target has no `compat/` directory; the section Other modules gives each of its six files a home.
+
+The three modules share one layout. All source sits under `scripts/`: `core/`, `host/`, `ui/`, and an entry file with the API at the top. No module has a `compat/` directory or an adapter file. A required module is called through its API from the one `host/` file that needs it; an optional module is asked from the one file that uses the answer. `host/` is everything the module can rely on being there: Foundry, PIXI and the required modules. An optional module is outside it. Wall Profile and libWrapper are required, so heights and wrapping are host services. The layers between `host/` and `ui/` are each module's own: `types/` and `features/` here, `height-model/` and `vision/` in Wall Profile, `light/` and `effects/` in Penumbra. Paths in this document are relative to `scripts/`. To match, Wall Profile moves its source under `scripts/` while `client/` stays at its root, because that path is published.
 
 | Layer | Contents | Globals permitted |
 |---|---|---|
@@ -310,9 +317,38 @@ run(door, { motion, onStart, onEnd })
 | `host/images.js`, `host/roofs.js` | The PIXI code for door pieces and roofs |
 | `host/flags.js` | `readDoorFlags`, `doorFlags`, the per-frame cache, and one `writeFlags(doc, changes)` |
 | `host/settings.js` | Registration and reads of the six settings |
-| `host/wrap.js` | The five libWrapper registrations and the two availability flags |
-| `host/heights.js` | `doorBand`, `doorFrame`, `doorElevations`; the only importer of `compat/wall-profile.js` |
-| `host/murals.js` | The `mural*` helpers and the two `penumbraWallMurals.*` listeners; the only importer of `compat/wall-murals.js` |
+| `host/wrap.js` | The five libWrapper registrations through one `wrap(target, fn, type)` that reports a missing target once, as Wall Profile's does; `compat/lib-wrapper.js` |
+| `host/heights.js` | `doorBand`, `doorFrame`, `doorElevations`, `pieceBand`, `setPieceBand`, the provider registration, and `eyeOf`, `floorAt`, `tokenHeight` from `compat/wall-profile.js`; the only file that calls Wall Profile's API, asked for at each call because Wall Profile attaches it at `init` |
+| `host/murals.js` | `compat/wall-murals.js` merged with the six `mural*` helpers that wrap it, and the two `penumbraWallMurals.*` listeners |
+
+### Other modules
+
+Wall Profile's edge-bounds contract replaced a pattern that Slow Doors still follows toward its other neighbours. Before it, each side kept an adapter that named the other module, read its markers and guarded every call. Now the module that owns a fact publishes the contract: it takes registrations, it answers through its API, and no party recognises another by name, id prefix or edge property. The same contract removed 89 lines of copied rules from `compat/wall-profile.js`.
+
+Three rules follow for Slow Doors:
+
+1. **A required module needs no adapter of its own.** Its calls go straight into the host service that uses them.
+2. **A sibling module registers its answers with the owner of the question.** Slow Doors owns doors, so a module with something to say about a door registers a provider with Slow Doors, as Slow Doors registers one with Wall Profile.
+3. **An optional module is asked from the one file that uses the answer.** That file carries the guards for a module that is absent, old or loaded late.
+
+| File today | Relationship | Target |
+|---|---|---|
+| `compat/wall-profile-adapter.js` | Required; Wall Profile's file | Deleted with its comparison test. It holds one line per API function and adds nothing the API lacks |
+| `compat/wall-profile.js` | Required | Folded into `host/heights.js` |
+| `compat/lib-wrapper.js` | Required | Folded into `host/wrap.js`. `isActive`, the `false` return, `lockoutAvailable`, the `ready` warning and its `NoLibWrapper` string go |
+| `compat/penumbra.js` | Optional, sibling | Deleted. `wantsLightThrottle` is false for every Penumbra since 0.11, and `module.json` names 0.56.0, so the throttle branch at `slow-doors.js:4795` goes with it. `readsHeightBounds` asks whether any module draws `light` edges; it stays as one function in `host/heights.js` until Wall Profile can answer it |
+| `compat/wall-murals.js` | Optional, sibling | Merged into `host/murals.js` now. Murals is optional, so this file is the one recorded exception to the meaning of `host/`. Later a provider: Murals registers `{ tintsLight, drawsDoorSight, coversDoorSight, glassParts }` with Slow Doors and reports a change through one call, and `host/murals.js` goes |
+| `compat/perceptive.js` | Optional, third party | Moves into the peek feature's own directory at step 10. Until then it stays where it is, the last file in `compat/` |
+
+Three of these wait on another repository:
+
+- **Wall Profile:** a public way to hear its edge epoch. Penumbra's edge clock then drops `slowDoors.edgesChanged`, the one thing Penumbra knows about Slow Doors, and Slow Doors stops firing it.
+- **Wall Profile:** an answer to "some module reads `light` edges", which retires `readsHeightBounds`.
+- **Wall Murals:** provider registration. Its repository is absent from this machine, and its `api.doorPieces` use needs checking before `api.managesWall` goes.
+
+Wall Profile's plan names a later move of all wall geometry, lintels and door pieces included, into one home. The sweep wrapper's look-down and lintel rules are the code that would leave. Step 8 therefore isolates each rule behind its own function and stops there.
+
+`test/support/wall-profile.js` restates Wall Profile's rules for the tests, and Penumbra carries its own copy in `test/unit/wall-profile-stub.js`. Wall Profile should publish one test stub with its release.
 
 ### Flag schema
 
@@ -351,7 +387,7 @@ A unit test parses the imports of every source file and fails on a breach:
 1. A file imports only from its own layer or a lower one.
 2. `core/` and `types/` reference no host global.
 3. Features never import each other; shared code moves down.
-4. `compat/` is imported only under `host/`.
+4. Another module's id appears as a literal only in `host/heights.js`, `host/wrap.js`, `host/murals.js` and the peek feature's Perceptive file.
 5. `libWrapper` appears only in `host/wrap.js`.
 6. Raw `getFlag` and `flags.slow-doors` paths appear only in `host/flags.js`.
 7. A door type's key appears as a literal only in its own type file.
@@ -362,7 +398,7 @@ The test starts with the list of current breaches and fails when the list grows.
 
 ### Testing under the target design
 
-Tests of `core/` and `types/` import the files directly and need no stub. Features receive `host` as an argument, so a test passes a small fake in place of global stubs. The `_test` export shrinks at each step and disappears when the last host-bound internal has a home. The existing 1,431 tests and the frame bench pin behaviour throughout; each step moves tests to the new seam without changing what they assert.
+Tests of `core/` and `types/` import the files directly and need no stub. Features receive `host` as an argument, so a test passes a small fake in place of global stubs and of the three compat mocks keyed by file path. The `_test` export shrinks at each step and disappears when the last host-bound internal has a home. The existing 1,424 tests and the frame bench pin behaviour throughout; each step moves tests to the new seam without changing what they assert.
 
 ## Part 4: Gap and sequence
 
@@ -370,20 +406,20 @@ Each step leaves the module releasable with all tests passing. The registry come
 
 | Step | Work | Removes | Risk |
 |---|---|---|---|
-| 0 | Add the dependency-rule test with the current breach list. Record the Code Health baseline. Settle the upstream decision below. | — | none |
-| 1 | Settle and delete `refreshOptions`. Delete the test-harness guards and the two unused `deps` keys. Move version history out of comments, keeping each live constraint as one line. | The 120 version-tagged comment lines and the bug stories around them, six switches, dead paths | low |
+| 0 | Done 2026-12-20. `tools/dependency-rules.mjs` checks the nine rules, `test/unit/dependency-breaches.json` records today's breaches, and `docs/code-health-baseline.md` holds the scores and the census at `1c65ff8`. | — | none |
+| 1 | Done 2026-12-20 except `refreshOptions`, which waits on a live-scene test of each switch. Settle and delete `refreshOptions`. Delete the test-harness guards and the two unused `deps` keys. Delete what the required modules made dead: the libWrapper-absent paths, the light throttle, and the second `try` around each Murals call. Move version history out of comments, keeping each live constraint as one line. | The 120 version-tagged comment lines and the bug stories around them, six switches, dead paths | low |
 | 2 | Create `core/` and move the 83 pure functions into it by theme. Point their tests at the files directly. | Pure code from the hub; 27 names from `_test` | low: moves only |
 | 3 | `core/flag-schema.js` and `host/flags.js`. Route the 17 write sites through `writeFlags`. Feed the wall window's limits from the schema. | The loose limit constants, 17 of the 32 `deps` keys, the arc-limit disagreement | low |
 | 4a | `types/registry.js` with one object per type holding only the capability fields. Replace the 20 tables with registry queries. | 20 tables, `addType` | low: data only |
 | 4b | Move each branch of `doorShapeBase`, and each type's pass-through shape and timing, into its type file. | `doorShapeBase`, most of the 157 type tests | medium |
-| 5 | The piece contract. Convert one type at a time to return pieces; `host/panel.js` accepts both forms until the last type converts. | The 20-field shape object, the `add` closure, id-suffix role tests | high: every door's blocking passes through it |
-| 6 | `host/doors.js`. Fold the 17 maps into the record, one map per commit. | Three cleanup paths, both stale-state defects, 11 maps from `_test` | medium |
+| 5 | The piece contract. Convert one type at a time to return pieces; `host/panel.js` accepts both forms until the last type converts. Each piece carries its Wall Profile role, and `host/panel.js` registers from the contract. | The 20-field shape object, the `add` closure, id-suffix role tests | high: every door's blocking passes through it |
+| 6 | `host/doors.js`. Fold the 17 maps into the record, one map per commit. `dispose` unregisters the door's edges from Wall Profile, and the record registers again for each scene drawn. | Three cleanup paths, both stale-state defects, 11 maps from `_test` | medium |
 | 7 | The movement runner. Convert the clicked transition first, then pass-through, then peek. | The second driver and the peek loop | high: timing and supersession |
-| 8 | Split the remaining host code into the services listed in Part 3, `host/sweep.js` last. | The complexity-82 wrapper | medium |
+| 8 | Split the remaining host code into the services listed in Part 3, `host/sweep.js` last. Each service takes its `compat/` file, `host/heights.js` calls Wall Profile's API directly, and the vendored adapter and its comparison test go. Step 10 moves Perceptive into the peek feature and deletes `compat/`. | The complexity-82 wrapper | medium |
 | 9 | Split `wall-config.js` into `ui/wall-window/`. Replace the 12 expandos with one controller per open window held in a `WeakMap`. Move the CSS to a style sheet named in `module.json`. | `buildSection`, the expandos | medium |
 | 10 | Feature objects and the hook table in `slow-doors.js`. `api.debug`. | Import-time side effects, scattered listeners | low |
 
-`tools/release.mjs` ships a named allowlist, so step 2 adds each new directory to `SHIPPED` and the release test covers it.
+`tools/release.mjs` ships a named allowlist. Step 2 creates `scripts/` and names it in `SHIPPED` once, and each file leaves the root as its step moves it. The entry file moves last, at step 10, with the `esmodules` path in `module.json`. `panel.js` moves at step 9 and its import of the panel kit gains one `../`.
 
 ### Review cadence
 
@@ -391,11 +427,13 @@ Commits are grouped into logical units: one service extracted, one type converte
 
 ### Decisions that shape the sequence
 
-**Upstream.** Steps 2 onward move most of the file, and an upstream change to `slow-doors.js` then needs a manual port. Before step 2, agree with Jarminator that later work lands on this fork, as was agreed for Penumbra, or keep to steps 0 and 1 until that is settled.
+**Upstream.** Settled 2026-12-20: the work lands on this fork and the break with upstream is accepted.
 
-**Source directory.** Penumbra keeps its source under `scripts/`. Slow Doors keeps its entry at the root, and `module.json` names `slow-doors.js`. The layers can sit at the root beside `compat/`, which leaves the manifest alone, or under `scripts/` to match Penumbra. This document assumes the root.
+**Source directory.** Settled 2026-12-20: `scripts/` in all three modules. The files ship as written, and `src/` would promise a build step.
 
-**Shared code with Penumbra and Wall Profile.** All three modules carry a `compat/` directory, a wrap helper, a flag reader and segment maths. The panel kit shows that a shared package works. Extracting a second shared package waits until Slow Doors' `host/` services exist and can be compared with Penumbra's.
+**Adapter and `compat/`.** Settled 2026-12-20: both go, in all three modules. Wall Profile's API is the contract, and `host/heights.js` calls it directly.
+
+**Shared code with Penumbra and Wall Profile.** All three modules carry a wrap helper, a flag reader and segment maths. The panel kit shows that a shared package works. Extracting a second shared package waits until Slow Doors' `host/` services exist and can be compared with Penumbra's.
 
 **`refreshOptions`.** Five of the six switches are on and one is off. Step 1 needs a decision on each: keep the call or delete it. The traces quoted in the comments decided `tickRestrictVisibility`; the other five need the same test in a live scene.
 
@@ -471,7 +509,7 @@ Twelve `_sd*` expandos on DOM nodes and on Foundry's application. Step 9.
 
 ### Clean
 
-- **Compat boundary.** No file names a third-party module outside `compat/`, and each adapter is small.
+- **Module boundary.** No file names another module outside `compat/`, and each file there is small. The six `mural*` helpers in `slow-doors.js` guard calls that `compat/wall-murals.js` already guards.
 - **Wall window seam.** `wall-config.js` takes its collaborators by injection and makes no call back into the main file.
 - **Flag reads.** One reader with clamping and a per-frame cache.
 - **Document writes.** Confined to the wall window and the API, with the GM relay for players.
