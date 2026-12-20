@@ -53,6 +53,10 @@ export const api = {
   wallBoundsUpdate: (bottom, top) => ({ "flags.wall-profile.bottom": nullable(bottom), "flags.wall-profile.top": nullable(top) }),
   heightsChanged: change => change?.flags?.["wall-profile"] !== undefined || Object.keys(change ?? {}).some(k => k.startsWith("flags.wall-profile")),
   wallConfigSection: root => root?.querySelector?.('[name="flags.wall-profile.top"]')?.closest?.("fieldset") ?? null,
+  edgeBounds: edge => {
+    const own = registered.get(edge.id) ?? edge.slowDoorsPieceBounds ?? edge.heightBounds;
+    return { bottom: nullable(own?.bottom) ?? -Infinity, top: nullable(own?.top) ?? Infinity };
+  },
   eye: eyeOf,
   sweepSpan,
   blocks: (span, bounds) => !(span.b < bounds.bottom || span.t > bounds.top),

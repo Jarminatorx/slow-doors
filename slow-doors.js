@@ -65,6 +65,21 @@ const LIGHT_TAG = "slowDoorsLight";
 const PIECE_BOUNDS = "slowDoorsPieceBounds";
 const pieceBoundsById = new Map(); // edge id -> band, for copies of the edge
 
+// A piece's or lintel's band: its frame, lintel and risen marks from here, its
+// bottom and top as Wall Profile holds them. undefined for any other edge.
+function pieceBand(edge) {
+  const own = pieceBoundsById.size ? pieceBoundsById.get(edge?.id) : undefined;
+  return own && { ...own, ...wallProfile.edgeBounds(edge) };
+}
+
+// Gives a piece or lintel its band: here by id, in Wall Profile's registry,
+// and on the edge for the Wall Profile and Penumbra that still read it there.
+function setPieceBand(edge, band, wallId) {
+  edge[PIECE_BOUNDS] = band;
+  pieceBoundsById.set(edge.id, band);
+  wallProfile.registerEdge(edge.id, { bottom: band.bottom, top: band.top, role: band.lintel ? "lintel" : "piece", wallId });
+}
+
 // Step-2 test switches for refreshPerception() and the per-frame path.
 // All true = the pre-refactor behaviour. Turn them off one at a time (with
 // Waves disabled) and keep only what's needed, e.g.
@@ -1363,9 +1378,7 @@ function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
     if (tag) { edge[REVEAL_TAG] = tag; revealTagById.set(id, tag); }
     const band = isPiece ? (piece ?? { bottom: frame.pieceBottom, top: frame.doorTop }) : null;
     if (band && (Number.isFinite(band.top) || Number.isFinite(band.bottom))) {
-      edge[PIECE_BOUNDS] = { bottom: band.bottom, top: band.top, frame, ...(band.risen ? { risen: true } : {}) };
-      pieceBoundsById.set(id, edge[PIECE_BOUNDS]);
-      wallProfile.registerEdge(id, { bottom: band.bottom, top: band.top, role: "piece", wallId: doorDoc.id });
+      setPieceBand(edge, { bottom: band.bottom, top: band.top, frame, ...(band.risen ? { risen: true } : {}) }, doorDoc.id);
     }
     else pieceBoundsById.delete(id);
     if (extra) Object.assign(edge, extra);
@@ -1431,9 +1444,7 @@ function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
     if (segmentLength(segment) < 1 || (sense.sight ?? CONST.EDGE_SENSE_TYPES.NONE) === CONST.EDGE_SENSE_TYPES.NONE) return;
     const id = `${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-lintel${j}`;
     const edge = makeLeafEdge(EdgeClass, doorDoc, id, segment, sightOnlySense(sense));
-    edge[PIECE_BOUNDS] = { bottom, top, lintel: true, frame };
-    pieceBoundsById.set(id, edge[PIECE_BOUNDS]);
-    wallProfile.registerEdge(id, { bottom, top, role: "lintel", wallId: doorDoc.id });
+    setPieceBand(edge, { bottom, top, lintel: true, frame }, doorDoc.id);
     for (const c of collections) c.set(id, edge);
     link(edge);
     ids.push(id);
@@ -2896,7 +2907,7 @@ function revealIdentifyEdges(wrapped, ...args) {
     // sight meets it. The lintel moves there: its line pushed away from the
     // viewer by (eye - floor) / (eye - doorway top), the door's own reveal
     // trick (1.44.10). Before, the whole doorway went dark.
-    const pb = e?.[PIECE_BOUNDS] ?? (pieceBoundsById.size ? pieceBoundsById.get(e?.id) : undefined);
+    const pb = pieceBand(e);
     // Under a raised wall (1.47.1): when the wall's bottom is above the
     // ground and the eye is within the wall, everything standing in the
     // doorway's line (lintels, a shut or sliding leaf) is seen under like the
@@ -3114,7 +3125,7 @@ function revealEdgeInclusion(wrapped, edge, ...args) {
   const included = wrapped(edge, ...args);
   // A fragment with its own height band (1.44): seen and lit under or over,
   // like Wall Profile does for walls (the viewer's eye must be within it).
-  const band = edge?.[PIECE_BOUNDS] ?? (pieceBoundsById.size ? pieceBoundsById.get(edge?.id) : undefined);
+  const band = pieceBand(edge);
   if (!included || !band) return included;
   // Heights only where Wall Profile does height-aware sight, by its own rule.
   // Otherwise Foundry's: a piece blocks at every height; a lintel doesn't
@@ -3513,7 +3524,7 @@ function ringFootprint(doc, ringEdges) {
   let top = -Infinity;
   for (const e of ringEdges) {
     if (e?.a && e?.b) pts.push([e.a.x, e.a.y], [e.b.x, e.b.y]);
-    const t = Number(e?.[PIECE_BOUNDS]?.top);
+    const t = e ? wallProfile.edgeBounds(e).top : NaN;
     if (Number.isFinite(t)) top = Math.max(top, t);
   }
   if (pts.length < 6 || !Number.isFinite(top)) return null;
@@ -5842,7 +5853,7 @@ export const _test = {
   louvrePart, louvreSlatCount, louvreSlats, makeLeafEdge, MAX_BARS, MAX_BLAST_RADIUS, MAX_DOOR_HEIGHT,
   MAX_ECHO, MAX_PROXIMITY_DISTANCE, MAX_REVEAL_DISTANCE, MAX_WINGS, MIN_REVEAL_PX, MIN_WINGS, movementPath,
   movesUnconstrained, movingDoorRefresh, nearEdges, onMuralGlassChanged, onPreMoveToken, passSwing,
-  passThroughShape, peekLooks, PIECE_BOUNDS, pieceDoorById, placedEdges, placeDoorPanel, placeRestPanel,
+  passThroughShape, peekLooks, PIECE_BOUNDS, pieceDoorById, setPieceBand, placedEdges, placeDoorPanel, placeRestPanel,
   pointInPolygon, quality, refreshOptions, refreshRestPanel, removeDoorImages, restoreDoorPanels,
   REVEAL_ARC_STEPS, REVEAL_FUNNEL, REVEAL_TAG, revealEdgeInclusion, revealEndBlend, revealFlat,
   revealIdentifyEdges, revealIris, revealTagById, revolvingShape, ringFootprint, ringPartInRoom, roofs,

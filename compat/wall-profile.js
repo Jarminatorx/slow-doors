@@ -4,7 +4,7 @@
 import * as adapter from "./wall-profile-adapter.js";
 
 export const {
-  heightsApply, getWallBounds, wallBoundsUpdate, heightsChanged, wallConfigSection,
+  heightsApply, getWallBounds, edgeBounds, wallBoundsUpdate, heightsChanged, wallConfigSection,
   sweepSpan, blocks, pushFactor, registerEdge, unregisterEdge, registerProvider
 } = adapter;
 
