@@ -17,6 +17,7 @@ export const heightsApply = call("heightsApply");
 export const getWallBounds = call("getWallBounds");
 export const sweepBounds = call("sweepBounds");
 export const edgeBounds = call("edgeBounds");
+export const edgeRole = call("edgeRole");
 export const eye = call("eye");
 export const floorAt = call("floorAt");
 
