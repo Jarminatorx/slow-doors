@@ -28,6 +28,7 @@ import { doorUnseen } from "./scripts/host/unseen.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
 import { fadeOverheadDoors, overhead } from "./scripts/features/overhead.js";
+import { firstPeek } from "./scripts/features/peek/first-peek.js";
 import { updatePeek } from "./scripts/features/peek/look.js";
 import { typeDefaults } from "./scripts/features/type-defaults.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
@@ -243,11 +244,7 @@ Hooks.once("setup", registerHeightsProvider);
 
 for (const [hook, react] of Object.entries(glass.hooks)) Hooks.on(hook, react);
 
-// A scene drawn while someone is already peeking shows it straight away.
-Hooks.on("canvasReady", () => {
-  if (!perceptive.isActive()) return;
-  for (const wall of canvas.walls?.doors ?? []) updatePeek(wall.document, { instant: true });
-});
+Hooks.on("canvasReady", firstPeek.hooks.canvasReady);
 
 // Foundry redraws a door's image now and then (texture change, scene
 // redraw, a texture that finished loading): keep ours on top of the new one.
