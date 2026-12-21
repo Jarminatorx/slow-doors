@@ -1,4 +1,3 @@
-import * as perceptive from "./scripts/features/peek/perceptive.js";
 import { DOOR_EVENTS } from "./scripts/core/flag-schema.js";
 import { typeOf } from "./scripts/types/registry.js";
 import { markDoorBusy } from "./scripts/host/busy-icon.js";
@@ -29,7 +28,7 @@ import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
 import { fadeOverheadDoors, overhead } from "./scripts/features/overhead.js";
 import { firstDoorContact, movementPath, passThrough } from "./scripts/features/pass-through.js";
 import { firstPeek } from "./scripts/features/peek/first-peek.js";
-import { updatePeek } from "./scripts/features/peek/look.js";
+import { peeking } from "./scripts/features/peek/index.js";
 import { checkProximityDoors, proximity } from "./scripts/features/proximity.js";
 import { revealIdentifyEdges, sight } from "./scripts/features/sight.js";
 import { typeDefaults } from "./scripts/features/type-defaults.js";
@@ -488,10 +487,7 @@ function lockOnlyChange(before, after) {
   return before !== undefined && before !== OPEN && after !== OPEN;
 }
 
-Hooks.on("updateWall", (doc, change) => {
-  if (isGloballyDisabled() || change.ds !== undefined) return;
-  if (perceptive.touches(change)) updatePeek(doc);
-});
+Hooks.on("updateWall", peeking.hooks.updateWall);
 
 Hooks.on("updateWall", (doc, change) => {
   if (isGloballyDisabled() || change.ds !== undefined) return;
