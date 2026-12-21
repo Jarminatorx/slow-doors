@@ -20,6 +20,12 @@
   "esmodules": [
     "slow-doors.js"
   ],
+  "styles": [
+    {
+      "src": "styles/wall-window.css",
+      "layer": null
+    }
+  ],
   "languages": [
     {
       "lang": "en",

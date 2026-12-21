@@ -1,10 +1,16 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { forbidden } from '../../tools/release.mjs';
+
+// Foundry puts a sheet with no `layer` of its own in the modules layer, where every rule of the kit's unlayered style outranks it.
+it('loads its style sheets outside the CSS layers', () => {
+  const { styles } = JSON.parse(readFileSync(new URL('../../module.json', import.meta.url), 'utf8'));
+  expect(styles).toEqual([{ src: 'styles/wall-window.css', layer: null }]);
+});
 
 describe('release zip', () => {
   it('refuses tests, package manifests and node_modules other than the panel kit', () => {
@@ -30,6 +36,9 @@ describe('release zip', () => {
     expect(entries).toContain('scripts/core/segment.js');
     for (const file of readdirSync(new URL('../../scripts/host/', import.meta.url))) expect(entries).toContain(`scripts/host/${file}`);
     expect(entries.filter((e) => e.startsWith('compat/') && !e.endsWith('/'))).toEqual(['compat/perceptive.js']);
+    const { styles } = JSON.parse(readFileSync(new URL('../../module.json', import.meta.url), 'utf8'));
+    expect(styles.length).toBeGreaterThan(0);
+    for (const { src } of styles) expect(entries).toContain(src);
     expect(entries).toContain('scripts/types/registry.js');
     expect(entries).toContain('scripts/types/garage.js');
     expect(entries).toContain('packs/macros/CURRENT');
