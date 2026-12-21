@@ -122,7 +122,7 @@ describe('icon of an open door with a swivelled panel in place', () => {
 describe('icon of a shut door with no panel', () => {
   beforeEach(() => {
     wallDoc.ds = 0;
-    SD.doors.ensure(wallDoc).edges = [];
+    SD.doors.ensure(wallDoc).clearPanel();
     canvas.visibility.testVisibility = (p) => p.y < 0;
   });
 

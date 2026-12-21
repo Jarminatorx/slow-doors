@@ -17,13 +17,13 @@ const freshCaches = () => ({
 // A door on this client. What it has placed: `edges`, `pieces`, `images`, `roof`. What it remembers: `motion`, `peek`, `caches`.
 class Door {
   #ledger;
+  #edges = [];
 
   constructor(ledger, doc) {
     this.#ledger = ledger;
     this.id = doc.id;
     this.doc = doc;
     this.motion = null;   // { targetState, openness, duration, slam, graphic, cancel(reason), reapply() }: its running transition
-    this.edges = [];      // ids of the edges placed for it, in the order laid
     this.pieces = null;   // { info, laid, drawn }: what its panel last laid, for api.doorPieces; null with no panel
     this.images = null;
     this.roof = null;
@@ -31,21 +31,24 @@ class Door {
     this.caches = freshCaches();
   }
 
+  // The ids of the edges placed for it, in the order laid. addEdge and clearPanel alone change them, with the index.
+  get edges() { return this.#edges; }
+
   // `tag`: a reveal edge's tag. `band`: a piece's or lintel's own heights. `piece`: a door piece, which Wall Murals may draw.
   addEdge(id, tag = null, band = null, piece = false) {
-    this.edges.push(id);
+    this.#edges.push(id);
     this.#ledger.placed.set(id, { door: this, tag, band, piece });
   }
 
   /** Takes the door's panel away. Answers whether it had edges. */
   clearPanel() {
     const { placed, release } = this.#ledger;
-    const had = this.edges.length > 0;
-    for (const id of this.edges) {
+    const had = this.#edges.length > 0;
+    for (const id of this.#edges) {
       release.edge(id);
       placed.delete(id);
     }
-    this.edges = [];
+    this.#edges = [];
     this.pieces = null;
     return had;
   }

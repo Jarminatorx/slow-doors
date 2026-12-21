@@ -109,7 +109,7 @@ describe('the door image check', () => {
     it("takes a deleted wall's images and edges with it", () => {
       const id = 'slow-doors-A-leaf';
       canvas.edges.set(id, new Edge({ x: 0, y: 0 }, { x: 1, y: 1 }, { id }));
-      SD.doors.ensure(A).edges = [id];
+      SD.doors.ensure(A).addEdge(id);
       walls.delete('A');
       expect(check().has).toBe(false);
       expect(SD.doors.get('A')?.edges ?? []).toEqual([]);

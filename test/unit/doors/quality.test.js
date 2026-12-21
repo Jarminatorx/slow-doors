@@ -16,7 +16,8 @@ const atLevel = (level) => { settings.quality = level; return SD.quality(); };
 const moves = (level, n) => {
   settings.quality = level;
   const door = SD.doors.ensure({ id: 'd' });
-  door.edges = Array.from({ length: n }, (_, i) => `e${i}`);
+  door.clearPanel();
+  for (let i = 0; i < n; i++) door.addEdge(`e${i}`);
   door.caches.edgeFrame = undefined;
   let count = 0;
   for (let i = 0; i < 60; i++) {
