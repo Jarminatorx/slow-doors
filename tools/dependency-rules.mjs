@@ -1,11 +1,11 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "acorn";
 import { analyze } from "eslint-scope";
 
 const LAYERS = ["core", "types", "host", "features", "ui", "root"];
-const ROOT_FILES = new Set(["slow-doors.js"]);
+const ENTRY = "slow-doors.js";
 const PURE_LAYERS = new Set(["core", "types"]);
 
 const MODULE = "slow-doors";
@@ -44,7 +44,7 @@ const FLAG_PATH = /flags\??\.(?:-=)?(?:slow-doors|\$\{MODULE_ID\})/g;
 const FLAG_CALLS = new Set(["getFlag", "setFlag", "unsetFlag"]);
 
 function layerOf(path) {
-  if (ROOT_FILES.has(path)) return "root";
+  if (path === ENTRY) return "root";
   const top = path.split("/")[0];
   if (!LAYERS.includes(top)) throw new Error(`${path} has no layer: move it under a layer directory`);
   return top;
@@ -123,9 +123,7 @@ const isPanelKit = specifier => specifier === PANEL_KIT || specifier.split("/").
 
 function resolve(from, specifier, known) {
   if (!specifier.startsWith(".") || specifier.includes("node_modules/")) return null;
-  // Files under scripts/ are keyed from scripts/; the entry file keeps its path from the root.
-  const onDisk = ROOT_FILES.has(from) ? from : `scripts/${from}`;
-  const target = posix.normalize(posix.join(posix.dirname(onDisk), specifier)).replace(/^scripts\//, "");
+  const target = posix.normalize(posix.join(posix.dirname(from), specifier));
   if (!known.has(target)) throw new Error(`${from} imports ${specifier}, which is no runtime file`);
   return target;
 }
@@ -203,19 +201,10 @@ export function growth(found, recorded) {
   return grown;
 }
 
-function jsFilesUnder(dir, prefix = "") {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { recursive: true }).map(name => prefix + name.split("\\").join("/")).filter(name => name.endsWith(".js"));
-}
-
-/** The module's runtime files. The entry file sits at the repository root, the rest under scripts/. */
-export function readSources(root = fileURLToPath(new URL("../", import.meta.url))) {
-  const sources = {};
-  for (const name of ROOT_FILES) {
-    if (existsSync(posix.join(root, name))) sources[name] = readFileSync(posix.join(root, name), "utf8");
-  }
-  for (const name of jsFilesUnder(posix.join(root, "scripts"))) sources[name] = readFileSync(posix.join(root, "scripts", name), "utf8");
-  return sources;
+/** The module's runtime files, keyed by their path under scripts/. */
+export function readSources(root = fileURLToPath(new URL("../scripts/", import.meta.url))) {
+  const names = readdirSync(root, { recursive: true }).map(name => name.split("\\").join("/")).filter(name => name.endsWith(".js"));
+  return Object.fromEntries(names.map(name => [name, readFileSync(posix.join(root, name), "utf8")]));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

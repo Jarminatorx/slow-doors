@@ -10,7 +10,7 @@ let imported;
 
 beforeAll(async () => {
   vi.spyOn(Math, 'random').mockReturnValue(0.37);
-  ({ imported } = await installScene(() => import('../../slow-doors.js')));
+  ({ imported } = await installScene(() => import('../../scripts/slow-doors.js')));
 });
 
 const user = 'me';
@@ -62,7 +62,7 @@ describe('startup', () => {
     const { on, once } = Hooks;
     Hooks.on = Hooks.once = (name, fn) => { if (name === 'init') fresh.push(fn); };
     vi.resetModules();
-    await import('../../slow-doors.js');
+    await import('../../scripts/slow-doors.js');
     for (const fn of fresh) fn();
     Object.assign(Hooks, { on, once });
     libWrapper.register = wrap;

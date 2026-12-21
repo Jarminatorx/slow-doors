@@ -35,7 +35,7 @@ export async function installEntry() {
   canvas.scene = { grid: { units: 'ft', distance: 5 }, walls: new Map() };
   canvas.walls.controlled = [];
   await installWallProfile();
-  await import('../../slow-doors.js');
+  await import('../../scripts/slow-doors.js');
   env.run('init');
 }
 

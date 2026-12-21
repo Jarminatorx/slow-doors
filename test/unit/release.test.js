@@ -20,7 +20,7 @@ describe('release zip', () => {
     expect(forbidden('node_modules/pixi.js/dist/pixi.js')).toBe(true);
     expect(forbidden('node_modules/panel-kit/kit.js')).toBe(false);
     expect(forbidden('node_modules/panel-kit/package.json')).toBe(false);
-    expect(forbidden('slow-doors.js')).toBe(false);
+    expect(forbidden('scripts/slow-doors.js')).toBe(false);
   });
 
   const dir = mkdtempSync(join(tmpdir(), 'slow-doors-release-'));
@@ -32,7 +32,7 @@ describe('release zip', () => {
     const entries = execFileSync('unzip', ['-Z1', out], { encoding: 'utf8' }).split('\n').filter(Boolean);
     expect(entries).toContain('module.json');
     expect(entries).toContain('LICENSE');
-    expect(entries).toContain('slow-doors.js');
+    expect(entries).toContain('scripts/slow-doors.js');
     expect(entries).toContain('scripts/core/segment.js');
     for (const file of readdirSync(new URL('../../scripts/host/', import.meta.url))) expect(entries).toContain(`scripts/host/${file}`);
     expect(entries).toContain('scripts/features/peek/perceptive.js');
