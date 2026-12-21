@@ -822,7 +822,8 @@ function watchLockoutLength(app, root, section, wallDoc) {
 // current Animation Type, following the form as it changes. Bar randomness
 // only matters with bars (not slats); Animation Strength not on every type.
 // Walk-through Echo's default (its placeholder) follows the type too.
-function watchRelevance(root, section, wallDoc, MODULE_ID) {
+function watchRelevance(app, root, section, MODULE_ID) {
+  const wallDoc = app.document;
   const field = key => section.querySelector(`[name="flags.${MODULE_ID}.${key}"]`);
   const BARS = `flags.${MODULE_ID}.bars`;
   const shownType = () => root.querySelector('[name="animation.type"]')?.value ?? wallDoc.animation?.type ?? "";
@@ -846,11 +847,10 @@ function watchRelevance(root, section, wallDoc, MODULE_ID) {
     const strength = root.querySelector('[name="animation.strength"]')?.closest(".form-group");
     strength?.classList.toggle("sd-na", !typeOf(type).strength);
   };
-  root._sdRelevanceWatch?.abort();
-  const watch = root._sdRelevanceWatch = new AbortController();
+  const signal = controllerOf(app).watch("relevance");
   const onChange = ev => { const n = ev.target?.name; if (n === "animation.type" || n === BARS) update(); };
-  root.addEventListener("change", onChange, { signal: watch.signal });
-  root.addEventListener("input", onChange, { signal: watch.signal });
+  root.addEventListener("change", onChange, { signal });
+  root.addEventListener("input", onChange, { signal });
   update();
 }
 
@@ -1167,7 +1167,7 @@ export function installWallConfigUI(deps) {
       if (section) {
         watchLockoutLength(app, root, section, app.document);
         kit.followSelect(root, section, '[name="animation.type"]');
-        watchRelevance(root, section, app.document, MODULE_ID);
+        watchRelevance(app, root, section, MODULE_ID);
       }
       root.classList.toggle("sd-compact", !!compact);
       if (compact) {
