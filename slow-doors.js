@@ -1,6 +1,6 @@
 import * as perceptive from "./scripts/features/peek/perceptive.js";
 import { DOOR_EVENTS } from "./scripts/core/flag-schema.js";
-import { crossingPoint, distanceToSegment, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
+import { crossingPoint, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
 import { TYPES, typeOf } from "./scripts/types/registry.js";
 import { markDoorBusy } from "./scripts/host/busy-icon.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
@@ -30,6 +30,7 @@ import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
 import { fadeOverheadDoors, overhead } from "./scripts/features/overhead.js";
 import { firstPeek } from "./scripts/features/peek/first-peek.js";
 import { updatePeek } from "./scripts/features/peek/look.js";
+import { checkProximityDoors, proximity } from "./scripts/features/proximity.js";
 import { typeDefaults } from "./scripts/features/type-defaults.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
@@ -641,77 +642,7 @@ function animateDoorEdges(doorDoc, targetState, { userId = null, loop = false } 
   });
 }
 
-// ---------------------------------------------------------------------------
-// Proximity doors
-// ---------------------------------------------------------------------------
-
-// A proximity door opens when any token comes within Proximity Distance of
-// it, and closes when the last one leaves — a real open/close, saved, so
-// everyone sees it. Only the active GM's client decides and writes (one
-// writer; needs a GM connected). It reacts to changes only (someone arrives,
-// the last one leaves), so opening or closing it by hand isn't fought.
-// Locked doors stay shut. Checked a few times a second against the tokens
-// as drawn, so it opens as a token visibly arrives and closes once it has
-// visibly left. Default: on for Sci-fi doors.
-const PROXIMITY_CHECK_MS = 200;
-let proximityElapsed = 0;
-// Counts the checks: a door acts on its `near` of the check before, so one that was no proximity door then starts afresh.
-let proximityCheck = 0;
-
-// --- 3D reach: Proximity and Walk-Through at the doorway's height ---
-// With Use Elevation on and Wall Profile's heights in play (heightsApply), a
-// token only reaches a door through its doorway's band (Door Bottom to Door
-// Top): a token flying over a Revolving door doesn't spin it, and Proximity
-// measures in 3D, from the token's span (its elevation up to Wall Profile's
-// eye) to the band.
-
-function isProximityWriter() {
-  if (!game.user?.isGM) return false;
-  const active = game.users?.activeGM;
-  return !active || active === game.user;
-}
-
-function checkProximityDoors() {
-  // PIXI hands a listener a frame ratio: read the ticker's own deltaMS.
-  proximityElapsed += canvas.app?.ticker?.deltaMS ?? PROXIMITY_CHECK_MS;
-  if (proximityElapsed < PROXIMITY_CHECK_MS) return;
-  proximityElapsed = 0;
-  if (!canvas.ready || isGloballyDisabled() || !isProximityWriter()) return;
-  const d = canvas.dimensions;
-  const perUnit = d?.distancePixels ?? (d ? d.size / d.distance : 0);
-  // Any token, except ones the GM has hidden (invisible or stealthy tokens still count).
-  const tokens = (canvas.tokens?.placeables ?? []).filter(t => !t.document?.hidden && t.center)
-    .map(t => ({ c: t.center, span: tokenSpan(t.document) }));
-  const { OPEN, CLOSED, LOCKED } = CONST.WALL_DOOR_STATES;
-  const updates = [];
-  proximityCheck++;
-  for (const wall of canvas.walls.placeables) {
-    const doc = wall.document;
-    if (!isProximityDoor(doc)) continue;
-    const reachUnits = doorFlags(doc).proximityDistance;
-    const touch = doorTouchSegments(doc);
-    const near = tokens.some(({ c, span }) => {
-      const up = doorwayGap(doc, span);
-      if (up > reachUnits) return false;
-      const flat = Math.sqrt(reachUnits * reachUnits - up * up) * perUnit;
-      return touch.some(seg => distanceToSegment(c, seg) <= flat);
-    });
-    const { caches } = doors.ensure(doc);
-    const before = caches.nearCheck === proximityCheck - 1 ? caches.near : undefined;
-    caches.near = near;
-    caches.nearCheck = proximityCheck;
-    if (before === undefined || before === near || doc.ds === LOCKED) continue; // only act on a change
-    const ds = near ? OPEN : CLOSED;
-    if (doc.ds !== ds) updates.push({ _id: doc.id, ds });
-  }
-  if (updates.length) {
-    log(`proximity: ${updates.map(u => `${u._id}->${u.ds}`).join(", ")}`);
-    canvas.scene.updateEmbeddedDocuments("Wall", updates, { slowDoorsProximity: true, render: false })
-      .catch(err => console.error(`${MODULE_ID} | proximity door update failed:`, err));
-  }
-}
-
-Hooks.once("canvasReady", () => canvas.app.ticker.add(checkProximityDoors));         // give up waiting for the token to arrive
+Hooks.on("canvasReady", proximity.hooks.canvasReady);         // give up waiting for the token to arrive
 
 // The centre-to-centre path of a movement: origin, then every passed waypoint.
 // Not assumed to be one straight line or one waypoint per square.
