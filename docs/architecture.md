@@ -2,12 +2,12 @@
 
 ## Resume here
 
-Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b and 4a are done. The next step is 4b: each branch of `doorShapeBase`, and each type's pass-through shape and timing, moves into its type file under `scripts/types/`.
+Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b, 4a and 4b are done. The next step is 5: the piece contract. A type returns a list of pieces, each with a role, and the panel code registers from that list.
 
-- `docs/step-4b-prompt.md` holds the full prompt for 4b. Start a session with it, and delete the file when 4b lands.
+- `docs/step-5-prompt.md` holds the full prompt for step 5. Start a session with it, and delete the file when step 5 lands.
 - Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch.
-- Steps 0 to 4a are pushed: `main` and `origin/main` matched at `20e7cae` with a clean working tree. `npm test` passes 1,554 tests.
-- After 4b the step table in Part 4 gives the order: 5, 6, 7, 8, 9, 10, 11.
+- Steps 0 to 4a are committed; `main` stood at `533c765` when 4b was written. Step 4b sits in the working tree until it is committed. `npm test` passes 1,698 tests.
+- After step 5 the step table in Part 4 gives the order: 6, 7, 8, 9, 10, 11.
 
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
 
@@ -274,6 +274,8 @@ export const garage = {
 };
 ```
 
+As built in steps 4a and 4b, a type holds 33 fields; `scripts/types/registry.js` describes each, with the fields of `door`, `env`, `push` and `look`. The host builds `door` with `settingsOf` and `env` with `SceneEnv`, whose getters read the scene on first use.
+
 `registry.js` holds the ordered list and answers `typeOf(key)`. The five core types get objects too, so `"swing"` stops being a string literal. A type registered by another module and unknown to the registry resolves to a declared fallback that leaves the door to Foundry, which is today's behaviour stated once.
 
 This replaces the 20 lookup tables, the `addType` calls, `doorShapeBase`, and the type tests. A test asserts that every registered type declares every field, so a missing capability fails at startup and names the field.
@@ -426,7 +428,7 @@ Each step leaves the module releasable with all tests passing. The registry come
 | 3a | Done 2026-12-20. `core/flag-schema.js` declares 40 keys in 7 kinds, and `host/flags.js` holds the reader, the per-frame cache and the writers. The 6 path-building sites of `slow-doors.js` go through `writeFlags` and `writeFlagsOfMany`; the other 11 of the 17 sit in `wall-config.js`. `docs/code-health-baseline.md` records the outcome and the two disagreements with `wall-config.js`. | 19 loose limit constants, 54 raw flag sites in `slow-doors.js`, 10 names from `_test` | low |
 | 3b | Done 2026-12-21. `wall-config.js` imports `FLAG_SCHEMA`, `DOOR_EVENTS` and `DOOR_FULL` from `scripts/core/`, and `deps` fell from 30 keys to 14. The arc slider runs to 300°, the seed boxes lost their ceiling of 9999, and the slider steps stay in the window. `docs/code-health-baseline.md` records each decision. The 11 write sites of `wall-config.js` stay until a step is given them. | 16 `deps` keys, the arc-limit disagreement | low |
 | 4a | Done 2026-12-21. `scripts/types/` holds one file per type and `registry.js`, which lists the 13 types in order, answers `typeOf(key)` and declares `FOUNDRY_TYPE`, the fallback for a key it does not know. A type object holds 19 capability fields. The 20 tables, the `addType` calls and the wall window's 16 row lists are registry queries, and `deps` fell from 14 keys to 13. `docs/code-health-baseline.md` records the fields, the decisions and the disagreements found. | 20 tables, `addType`, 46 rule 7 sites in `slow-doors.js` and 15 in `wall-config.js` | low: data only |
-| 4b | Move each branch of `doorShapeBase`, and each type's pass-through shape and timing, into its type file. | `doorShapeBase`, most of the 157 type tests | medium |
+| 4b | Done 2026-12-21. A type object holds 33 fields: its capabilities, `shape(door, openness, env)`, `passShape(door, push, env)`, `timing(door, opening)`, `explodesAt(door)`, and `lightBlockers`, `peek`, `roof` and `touch` where it has them. `doorShapeBase` and `passThroughBase` are one call each, the eight type constants are gone, and `slow-doors.js` fell from 4,528 lines to 3,881. `scripts/core/` gained `lights.js`, `rise.js` and `spray.js` for code two types share. `docs/code-health-baseline.md` records the arguments, the fields, the decisions and the bench. | `doorShapeBase`'s branches, the constants `CURTAINS` to `AIRLOCK`, 16 rule 7 sites in `slow-doors.js`, 1 in `wall-config.js`, 9 in `core/leaves.js`, 8 names from `_test` | medium |
 | 5 | The piece contract. Convert one type at a time to return pieces; `host/panel.js` accepts both forms until the last type converts. Each piece carries its Wall Profile role, and `host/panel.js` registers from the contract. | The 20-field shape object, the `add` closure, id-suffix role tests | high: every door's blocking passes through it |
 | 6 | `host/doors.js`. Fold the 17 maps into the record, one map per commit. `dispose` unregisters the door's edges from Wall Profile, and the record registers again for each scene drawn. | Three cleanup paths, both stale-state defects, 11 maps from `_test` | medium |
 | 7 | The movement runner. Convert the clicked transition first, then pass-through, then peek. | The second driver and the peek loop | high: timing and supersession |

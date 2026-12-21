@@ -340,3 +340,133 @@ Recorded 2026-12-21 with `scripts/types/` in place. No file scores lower than it
 | Moving door, curtains | 19,517 | 19,771 |
 
 The three runs of a moving-door row spread by 12% for scifi, 2% to 12% for swing and 3% to 4% for curtains. No median fell.
+
+## After step 4b
+
+Recorded 2026-12-21 with each type's shape, pass-through shape and timing in its type file. No file scores lower than its baseline.
+
+| File | Lines | Code Health | Before |
+|---|---|---|---|
+| `slow-doors.js` | 3,881 | 1.20 | 4,528 lines, 1.17 |
+| `wall-config.js` | 1,270 | 2.72 | 2.72 |
+| `scripts/core/leaves.js` | 91 | 9.68 | 8.96 |
+| `scripts/core/fragments.js` | 183 | 8.59 | 8.59 |
+| `scripts/core/heights.js` | 64 | 8.95 | 8.95 |
+| `scripts/core/reveal.js` | 253 | 6.97 | 6.97 |
+| `scripts/core/shape.js` | 41 | 9.50 | 9.50 |
+| `scripts/core/swing-timing.js` | 43 | 9.68 | 9.68 |
+| `scripts/core/lights.js` | 21 | 10.00 | new |
+| `scripts/core/rise.js` | 35 | 9.38 | new |
+| `scripts/core/spray.js` | 70 | 10.00 | new |
+| `scripts/types/registry.js` | 93 | 10.00 | 10.00 |
+| `scripts/types/airlock.js` | 96 | 10.00 | new functions |
+| `scripts/types/blast.js` | 92 | 10.00 | new functions |
+| `scripts/types/curtains.js` | 142 | 9.36 | new functions; `curtainFolds` and `curtainBulge` arrived with complexity 12 and 10 |
+| `scripts/types/descend.js` | 49 | 10.00 | new functions |
+| `scripts/types/garage.js` | 92 | 10.00 | new functions |
+| `scripts/types/iris.js` | 91 | 9.68 | new functions |
+| `scripts/types/louvres.js` | 97 | 10.00 | new functions |
+| `scripts/types/revolving.js` | 96 | 10.00 | new functions |
+| `scripts/types/scifi.js` | 65 | 10.00 | new functions |
+| `scripts/types/ascend.js`, `slide.js`, `swing.js`, `swivel.js` | 38 to 40 | no score: one object literal and one-line arrows | |
+
+| Measure | After step 4a | After step 4b |
+|---|---|---|
+| Rule 7 sites | `slow-doors.js` 18, `wall-config.js` 1, `core/leaves.js` 9 | `slow-doors.js` 2, `wall-config.js` 0, `core/leaves.js` 0 |
+| Tests of one door type in `slow-doors.js` | about 66: 8 constants, 8 literals and about 50 uses of the constants | 0; the 2 rule 7 sites name the `"blast"` door event |
+| `typeOf` reads | `slow-doors.js` 20, `wall-config.js` 3 | `slow-doors.js` 37, `wall-config.js` 4 |
+| Fields of a type object | 19 | 33 |
+| Names in the `_test` export of `slow-doors.js` | 80 | 72 |
+| Unit tests | 1,554 | 1,698 |
+
+### Arguments
+
+| Function | Arguments |
+|---|---|
+| `shape(door, openness, env)` | Every type. `openness` runs 0 closed to 1 open. |
+| `passShape(door, push, env)` | Every type. `push` is `{ s, side, at, gap }`: the signed openness, the side the token heads to, the place it crosses the doorway (0 to 1) and the gap it parts, in px. |
+| `timing(door, opening)` | Every type. Answers `{ duration, bashes, blast }` in ms. |
+| `explodesAt(door)` | Every type. The openness at which the door bursts, or `null`. |
+| `lightBlockers(door, openness, env)` | Ascend, Descend, Garage, Iris; `null` elsewhere. |
+| `peek(door, look, env)` | Curtains, Louvres; `null` elsewhere. `look` is `{ amount, at, side, size }`. |
+| `roof(door, env)` | Revolving, Airlock; `null` elsewhere. |
+| `touch(door, env)` | Airlock; `null` elsewhere. |
+
+`door` is `{ id, coords, flags, strength, direction, isDoubleDoor, duration, slam, bars, closing }`. `flags` is the object `doorFlags` returns, passed whole. `settingsOf` in `slow-doors.js` builds it as one literal.
+
+`env` is `{ gridSize, gridDistance, pixelsPerUnit, detail, lightStrips, band, revealLimits, meshCount }`. `SceneEnv` in `slow-doors.js` reads each from the scene on first use, and keeps `band` and `revealLimits` once read. A test of a type passes a plain object.
+
+### Fields added
+
+| Field | Replaces | True or set for |
+|---|---|---|
+| `closedPanel` | `keepsClosedPanel`, `placeRestPanel` | Revolving, Airlock |
+| `proximity` | The Sci-fi test in `isProximityDoor` | Sci-fi |
+| `slams` | `slamsShut` | All but Ascend and Descend |
+| `barred` | The four tests in `doorBarLayout` | All but Louvres, Blast, Sci-fi, Airlock |
+| `slats` | `"louvres"` in `watchRelevance` | Louvres |
+| `sinks` | `"descend"` in `doorPiecesOf` | Descend |
+| `snapsShut` | The Blast tests in `animateDoorEdges` and the `init` hook | Blast |
+| `ease` (`"inOut"`, `"linear"`) | The Blast and Sci-fi test where `animateDoorEdges` chooses its ease | `"linear"` for Blast, Sci-fi |
+| `passThrough.turns` | The Revolving tests in `isPassThroughDoor`, `passThroughDoor`, `placeRestPanel`, `animateDoorEdges` | Revolving |
+| `passThrough.firstMs` | `passFirstMs` | 500 for Curtains, Louvres; `null` reads as half the duration |
+| `shape`, `passShape`, `timing`, `explodesAt` | `doorShapeBase`, `passThroughBase`, `doorTiming`, the Blast test before the burst | Every type |
+| `roof`, `touch` | `doorRoof`, the Airlock tests in `doorTouchSegments` and `doorControlRetest` | Listed above |
+| `lightBlockers`, `peek` | The same two fields held `true`; each now holds the function or `null` | Listed above |
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| `door.flags` is the whole object `doorFlags` returns | The host already holds it cached for the frame. Picking the fields a type reads would cost a loop or a list per type. |
+| `env` is a class with getters | A frame of one type reads two or three scene values. Reading all eight for every frame would add `revealLimits`, a walk over the scene's walls, to types that never reveal. |
+| `door.closing` | A Revolving door turns one wing on with each click, so its shape depends on progress, which the host gives as `1 - openness` when closing. The type turns that back. No other type reads it. |
+| The Blast `animate` override stays in the host as `snapShutAnimate` | It writes to Foundry's mesh objects and replaces a function in `CONFIG`, which `types/` may not touch. The type states the fact, `snapsShut`, and the `init` loop applies it to any type that states it. |
+| The spray default is an argument of `fragmentLayout` | Only the two shape functions read it, each in its own file. A field would have no other reader. |
+| `isRevealDoor` and `movingBarBand` have no field | Their one use sat in the shared shape of Ascend and Descend, now `riseShape` in `core/rise.js`. |
+| `muralPiecesOf` asks `typeOf(type).pieceScale`; `heldCeilings` and `isPassThroughDoor` ask `ring` | Each tested Sci-fi for a flag only Sci-fi reads, and a field for that flag existed. |
+| `lightBlockers` and `peek` changed from `true` to the function | One field then answers both whether and how. |
+| `doorLightBlockers` answers as a rising door for a type with none | The API function did so before for every type but Descend and Iris. |
+| `scripts/core/spray.js` | The layout and the height bands Blast and Sci-fi share arrived in `fragments.js` and took it to 8.07. On their own they score 10 and `fragments.js` keeps 8.59. |
+| `airlockShape`, `curtainFolds`, `curtainBulge`, `fragmentBandsShape` take an options object | Each had six or more positional arguments once piece detail joined them. |
+| `pieceInfo` is set by `pushedOpen` only | As before, a pushed door reports `pieceInfo` only when its type opens partway as a click opens it. |
+| The shape snapshot stays as `test/unit/doors/type-shapes.test.js` | 126 snapshots recorded from the old code cover every type at rest, moving, pushed, lit, touched and peeked. Step 5 changes the shape object and can compare against them. |
+
+### Disagreements found, each kept as it was
+
+- **Bars on a Revolving door.** `barred` is `true` for Revolving: `doorBarLayout` lays bars for a stored `bars` of 2 or more and the shape ignores them, as recorded after step 4a.
+- **Mirror pieces of a rising door.** The old code laid them on `doorDoc.c`; the type lays them on `door.coords`. The two differ only while a wall is dragged during its own animation.
+- **Revolving progress.** The host computes `1 - progress` and the type computes `1 - openness` to get progress back. For a progress that binary floating point does not hold exactly, the result can differ in the last bit. The snapshot values match.
+
+### Rule 7 sites that remain
+
+| File | Sites | Waits for |
+|---|---|---|
+| `slow-doors.js` | 2: `"blast"` as a door event name in `animateDoorEdges` | 10, with the events feature |
+
+### C2 audit of the step
+
+Fixed before recording: `fragmentLayout` repeated `openSide`; four places spelled the 1,500 ms default duration, now `durationMs`; six shape functions spelled the closed doorway's leaf, now `doorwayLeaf`.
+
+- **Copy-and-Paste** `[cross-cutting]`: each of the 13 type files states all 33 fields, and nine state the same `passThrough` object. The field test depends on every type stating every field. A `defineType` that fills defaults would cut the files and weaken that test; decide at step 5.
+- **Once And Only Once** `[cross-cutting]`: `explodesAt(door)` and `timing(door, true).blast` state the same moment, one as a share of the duration and one in rounded ms. The driver needs the unrounded share.
+- **Temporary Field** `[cross-cutting]`: `roof`, `touch` and `lightBlockers` receive a `door` whose `strength`, `direction` and `duration` are unset, because their callers hold no animation settings. Step 6 gives each door a record that always holds them.
+- **Flag Argument** `[local]`: `riseShape(door, openness, env, sinks)` and `barBand(band, openness, sinks)`.
+- **Misleading Name** `[local]`: Sci-fi's `passShape` sets `door.slam` to make the pieces move together; nothing slams.
+- **Once And Only Once** `[cross-cutting]`: the clamp to 0..1 appears 12 times across `core/` and `types/`, and the unit vector and normal of a doorway are derived in eight functions of six files. Step 5's piece constructors are the place for both.
+- **Error Hiding** `[local]`: `snapShutAnimate` keeps the empty `catch` it had in the `init` hook.
+
+### Bench
+
+`npm run bench` ran three times before the first change on a busy machine; the runs spread by up to 50%, so those medians decide nothing. At the end the old tree (`git archive HEAD`) and the new ran in turn, five times each, on a quiet machine. Median in operations a second, with the range of the five runs.
+
+| Case | Before, busy | Old tree | Step 4b |
+|---|---|---|---|
+| Every flag of one door, uncached | 5,782,123 | 7,375,027 | 7,542,054 |
+| Proximity check | 22,593 | 28,120 | 27,571 |
+| Keep images current | 111,113 | 146,732 | 147,398 |
+| Moving door, scifi | 3,843 | 5,934 (5,915 to 6,360) | 6,230 (5,466 to 6,847) |
+| Moving door, swing | 36,483 | 46,849 (45,636 to 47,825) | 45,847 (45,022 to 46,596) |
+| Moving door, curtains | 16,351 | 20,064 (18,361 to 21,235) | 18,340 (17,966 to 20,738) |
+
+Swing fell 2.1% within a 5% spread. Curtains fell 8.6% within a 14% spread, and the ranges overlap from 18,361 to 20,738. Scifi rose 5.0%. No moving-door row fell by more than the spread of its runs.
