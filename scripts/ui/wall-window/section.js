@@ -4,6 +4,7 @@ import { DEFAULT_TYPE, typeOf } from "../../types/registry.js";
 import { kit } from "../panel.js";
 import { attachDoorMenu } from "./door-menu.js";
 import { saveFieldsOnChange } from "./field-saving.js";
+import { detachFields, doorSelect } from "./form-fields.js";
 import { macroListHtml, wireMacroList } from "./macro-list.js";
 import { defaultEcho } from "./relevance.js";
 import { controlsFor, group, row, toggle, typesWith } from "./rows.js";
@@ -123,7 +124,7 @@ function wireDestroyed(app, wallDoc, section) {
     const destroyed = ev.target.checked;
     const current = Number(wallDoc.door);
     const door = destroyed ? SECRET : Number(doorFlags(wallDoc).doorTypeBefore) || DOOR;
-    const select = app.element?.querySelector('select[name="door"]');
+    const select = doorSelect(app.element);
     if (select) select.value = String(door);
     const changes = { destroyed, ...(destroyed && current !== SECRET ? { doorTypeBefore: current } : {}) };
     await writeFlags(wallDoc, changes, { render: false }, { door });
@@ -143,8 +144,7 @@ export function buildSection(app, wallDoc, deps) {
   section.dataset.sdKey = "sd:main";
   section.innerHTML = sectionHtml(wallDoc, deps.isProximityDoor(wallDoc));
   section.querySelector(":scope > legend > .sd-legend-toggle").classList.add("slow-door-enabled-chk");
-  // Each field saves itself, so the sheet's own form must not submit it a second time.
-  for (const el of section.querySelectorAll("input, select")) el.setAttribute("form", "sd-detached");
+  detachFields(section);
   followClosingEcho(section);
   saveFieldsOnChange(app, wallDoc, section, deps);
   wireDestroyed(app, wallDoc, section);

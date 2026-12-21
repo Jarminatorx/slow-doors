@@ -1,6 +1,7 @@
 import { DOOR_EVENTS } from "../../core/flag-schema.js";
 import { writeFlags } from "../../host/flags.js";
 import { kit } from "../panel.js";
+import { detachFields } from "./form-fields.js";
 import { text } from "./text.js";
 
 const { escapeAttr, refit } = kit;
@@ -59,7 +60,7 @@ export function wireMacroList(app, wallDoc, section) {
     await writeFlags(wallDoc, { macroList: entries, macros: null }, { render: false });
   };
   const wireEntry = el => {
-    for (const box of el.querySelectorAll("input")) box.setAttribute("form", "sd-detached");
+    detachFields(el);
     const input = el.querySelector(".slow-door-macro");
     input.addEventListener("dragover", ev => ev.preventDefault());
     input.addEventListener("drop", async ev => {

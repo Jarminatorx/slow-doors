@@ -1,5 +1,6 @@
 import { doorFlags, fieldOfFlag, readFlag, writeFlags } from "../../host/flags.js";
 import { DEFAULT_TYPE } from "../../types/registry.js";
+import { doorSelect, enabledTick } from "./form-fields.js";
 import { pictureOf, showPicture } from "./picture-field.js";
 
 const fieldIn = (app, name) => app.element?.querySelector?.(`[name="${name}"]`) ?? null;
@@ -50,8 +51,8 @@ export function turnOnDefaults(app, wallDoc, { typeTexture, autoDoorName }) {
  * unwritten, so the door keeps following the world's setting.
  */
 export async function turnOnNewDoor(app, wallDoc, section, deps) {
-  const isDoor = Number(app.element?.querySelector?.('select[name="door"]')?.value) > 0;
-  if (!isDoor || !section.querySelector(".slow-door-enabled-chk")?.checked) return;
+  const isDoor = Number(doorSelect(app.element)?.value) > 0;
+  if (!isDoor || !enabledTick(section)?.checked) return;
   if (readFlag(wallDoc, "enabled") !== null) return;
   const { fields, changes } = turnOnDefaults(app, wallDoc, deps);
   await writeFlags(wallDoc, changes, { render: false }, fields);

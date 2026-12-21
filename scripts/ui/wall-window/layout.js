@@ -1,5 +1,6 @@
 import { wallConfigSection } from "../../host/heights.js";
 import { controllerOf } from "./controller.js";
+import { doorSelect } from "./form-fields.js";
 
 const PIN_TOP = ".sd-pin-top"; // the kit's block of pinned rows
 
@@ -49,14 +50,14 @@ export function pruneStalePin(root) {
 
 // What the pinned block holds, in order.
 export function topElements(root, nameBlock) {
-  const doorFieldset = root.querySelector('select[name="door"]')?.closest("fieldset");
+  const doorFieldset = doorSelect(root)?.closest("fieldset");
   const coords = findCoreFieldset(root, ['[name="c"]', '[name="c.0"]', '[name^="c."]', '[name="x0"]'], /coordinat/i, /^(c(\.\d+)?|[xy][01])$/);
   const levels = findCoreFieldset(root, ['[name="levels"]', '[name^="levels."]', '[name="level"]'], /\blevels?\b/i, /^levels?(\.|$)/);
   return [nameBlock, coords, levels].filter(el => el && el !== doorFieldset && !el.contains(doorFieldset));
 }
 
 function doorSections(root, section) {
-  const doorFieldset = root.querySelector('select[name="door"]')?.closest("fieldset");
+  const doorFieldset = doorSelect(root)?.closest("fieldset");
   const anim = root.querySelector('[name^="animation."]')?.closest("fieldset");
   const animationFieldset = anim && anim !== section && anim !== doorFieldset && !anim.contains(doorFieldset) && !doorFieldset?.contains(anim) ? anim : null;
   return { doorFieldset, animationFieldset };

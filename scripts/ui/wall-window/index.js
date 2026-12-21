@@ -3,6 +3,7 @@ import { MODULE_ID, isGloballyDisabled } from "../../host/settings.js";
 import { kit } from "../panel.js";
 import { compactSettingsRows } from "../settings-rows.js";
 import { controllerOf } from "./controller.js";
+import { doorSelect, enabledTick } from "./form-fields.js";
 import { buildHeightSection, showDoorRows } from "./height-section.js";
 import { keepSectionPlaced, placeDoorSections, pruneStalePin, retireWallProfileSection, topElements } from "./layout.js";
 import { watchLiveChanges } from "./live-changes.js";
@@ -36,7 +37,7 @@ function followWall(root, doc, change) {
 }
 
 function addSections(app, root, deps) {
-  const select = root.querySelector('select[name="door"]');
+  const select = doorSelect(root);
   const doorGroup = select?.closest(".form-group");
   if (!doorGroup) return {};
   root.querySelectorAll(".slow-doors-config-fieldset, .sd-name-block, fieldset.sd-height").forEach(el => el.remove());
@@ -63,7 +64,7 @@ function followDoorType(app, root, select, { section, heightSection }, deps) {
   const signal = controllerOf(app).watch("doorType");
   select.addEventListener("change", () => { show(); kit.refit(app); }, { signal });
   select.addEventListener("change", () => turnOnNewDoor(app, app.document, section, deps), { signal });
-  section.querySelector(".slow-door-enabled-chk").addEventListener("change", () => showDoorRows(app.document, root, heightSection));
+  enabledTick(section).addEventListener("change", () => showDoorRows(app.document, root, heightSection));
   show();
 }
 

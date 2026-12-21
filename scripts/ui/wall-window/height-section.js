@@ -2,6 +2,7 @@ import { DOOR_FULL } from "../../core/heights.js";
 import { doorFlags, writeFlags } from "../../host/flags.js";
 import { doorBand, getWallBounds, wallBoundsUpdate } from "../../host/heights.js";
 import { kit } from "../panel.js";
+import { detachFields, doorSelect, enabledTick } from "./form-fields.js";
 import { text, unitsOf } from "./text.js";
 
 const { ui } = kit;
@@ -62,7 +63,7 @@ export function buildHeightSection(app, wallDoc) {
       ${row("DoorTop", "doorTop", true)}
       ${row("DoorBottom", "doorBottom", true)}
     </div>`;
-  for (const el of fieldset.querySelectorAll("input")) el.setAttribute("form", "sd-detached");
+  detachFields(fieldset);
   ui.finish(app, fieldset, fieldset);
   const field = key => fieldset.querySelector(`[name="${fieldName(key)}"]`);
   const handle = key => kit.weightedOf(field(key));
@@ -148,8 +149,8 @@ export function buildHeightSection(app, wallDoc) {
 
 // The door rows show on doors, dimmed while Slow Doors is off for the door.
 export function showDoorRows(wallDoc, root, heightSection) {
-  const isDoor = Number(root.querySelector('select[name="door"]')?.value ?? wallDoc.door) > 0;
-  const tick = root.querySelector(".slow-door-enabled-chk");
+  const isDoor = Number(doorSelect(root)?.value ?? wallDoc.door) > 0;
+  const tick = enabledTick(root);
   const on = tick ? tick.checked : !!doorFlags(wallDoc).enabled;
   for (const el of heightSection.querySelectorAll("[data-sd-door]")) { el.hidden = !isDoor; el.classList.toggle("sd-na", !on); }
 }

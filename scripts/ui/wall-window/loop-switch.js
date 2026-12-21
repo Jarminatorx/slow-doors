@@ -1,5 +1,6 @@
 import { kit } from "../panel.js";
 import { controllerOf } from "./controller.js";
+import { doorSelect } from "./form-fields.js";
 
 const LOOP_PAUSE_MS = 500;
 const LOOP_REBUILD_MS = 400;
@@ -69,7 +70,7 @@ export function addLoopSwitch(app, root) {
     hint: game.i18n.localize("SLOWDOORS.WallConfig.LoopHint"), checked: !!controller.loop?.on,
     onChange: on => (on ? runLoop(app, sw.box) : controller.stopLoop()) });
   if (!sw) return;
-  const select = root.querySelector('select[name="door"]');
+  const select = doorSelect(root);
   const NONE = CONST.WALL_DOOR_TYPES?.NONE ?? 0;
   const sync = () => {
     const isDoor = Number(select?.value ?? app.document.door) !== NONE;

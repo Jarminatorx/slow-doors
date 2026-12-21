@@ -1,5 +1,6 @@
 import { doorFlags, fieldOfFlag, writeFlags } from "../../host/flags.js";
 import { kit } from "../panel.js";
+import { doorSelect, enabledTick } from "./form-fields.js";
 import { text } from "./text.js";
 
 const { escapeAttr, ui } = kit;
@@ -9,8 +10,8 @@ export function buildNameBlock(app, wallDoc, deps) {
   const { autoDoorName } = deps;
   const f = doorFlags(wallDoc);
   const isSlowDoor = () => {
-    const doorType = Number(app.element?.querySelector?.('select[name="door"]')?.value ?? wallDoc.door);
-    const enabled = app.element?.querySelector?.(".slow-door-enabled-chk");
+    const doorType = Number(doorSelect(app.element)?.value ?? wallDoc.door);
+    const enabled = enabledTick(app.element);
     return doorType > 0 && (enabled ? enabled.checked : doorFlags(wallDoc).enabled);
   };
   const placeholderNow = () => (isSlowDoor() ? autoDoorName(wallDoc) : text("NamePlaceholder"));
