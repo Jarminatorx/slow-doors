@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # The geometry snapshots hash raw floats recorded on an arm64 Mac; ubuntu-latest gets different hashes.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      # npm fetches github: dependencies over SSH and the runner has no key; the repos are public, so https works.
+      - name: Fetch git dependencies over https
+        run: |
+          for from in "ssh://git@github.com/" "git@github.com:"; do
+            git config --global --add url."https://github.com/".insteadOf "$from"
+          done
+
+      - run: npm ci
+      - run: npm test
+
+      # The URLs name the repository that ran the release, so a fork's manifest installs and updates from the fork.
+      - name: Stamp version and URLs in module.json
+        run: |
+          jq --arg v "$GITHUB_REF_NAME" --arg repo "https://github.com/$GITHUB_REPOSITORY" \
+            '.version = $v
+              | .manifest = "\($repo)/releases/latest/download/module.json"
+              | .download = "\($repo)/releases/download/\($v)/slow-doors.zip"' \
+            module.json > module.tmp
+          mv module.tmp module.json
+
+      - name: Build zip
+        run: node tools/release.mjs slow-doors.zip
+
+      - name: Release notes from the changelog
+        run: |
+          section() { awk -v h="## $1" '$0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md; }
+          section "$GITHUB_REF_NAME" > notes.md
+          [ -s notes.md ] || section Unreleased > notes.md
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" slow-doors.zip module.json \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

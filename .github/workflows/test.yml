@@ -1,13 +1,17 @@
 name: Tests
 
-on: push
+on:
+  push:
+    branches:
+      - "**"
 
 permissions:
   contents: read
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # The geometry snapshots hash raw floats recorded on an arm64 Mac; ubuntu-latest gets different hashes.
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
 

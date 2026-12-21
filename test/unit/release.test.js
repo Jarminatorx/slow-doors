@@ -25,6 +25,7 @@ describe('release zip', () => {
     execFileSync(process.execPath, ['tools/release.mjs', out], { cwd: fileURLToPath(new URL('../..', import.meta.url)) });
     const entries = execFileSync('unzip', ['-Z1', out], { encoding: 'utf8' }).split('\n').filter(Boolean);
     expect(entries).toContain('module.json');
+    expect(entries).toContain('LICENSE');
     expect(entries).toContain('slow-doors.js');
     expect(entries).toContain('scripts/core/segment.js');
     for (const file of ['doors', 'edges', 'panel']) expect(entries).toContain(`scripts/host/${file}.js`);
