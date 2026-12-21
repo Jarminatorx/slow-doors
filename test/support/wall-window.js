@@ -44,6 +44,7 @@ export async function installWallWindow({ deps, settings, modules = new Map(), s
     WALL_DOOR_TYPES: { NONE: 0, DOOR: 1, SECRET: 2 },
     WALL_DOOR_STATES: { CLOSED: 0, OPEN: 1, LOCKED: 2 },
   };
+  globalThis.CONFIG = { Wall: { animationTypes: {} } };
   globalThis.canvas = { scene };
   globalThis.foundry = { applications: { instances: new Map() } };
   const { installWallConfigUI } = await import('../../wall-config.js');
