@@ -4,6 +4,7 @@ import { seededRandom } from "../core/random.js";
 import { barredLeaves, move, pushedOpen } from "../core/shape.js";
 import { fragmentBlockers, fragmentLayout, liftFragments } from "../core/spray.js";
 import { durationMs } from "../core/swing-timing.js";
+import { defineType } from "./define.js";
 
 const KEY = "blast";
 const BASH_MS = 90;
@@ -55,38 +56,23 @@ function timing(door, opening) {
   };
 }
 
-export const blast = {
+export const blast = defineType({
   key: KEY,
   label: "SLOWDOORS.AnimationTypes.Blast",
   imageFrom: "ascend",
   texture: "samples/blast-hazard.webp",
   drawn: true,
   mural: "pieces",
-  peek: null,
-  reveals: false,
-  lightBlockers: null,
-  ceiling: false,
   overhead: true,
   strength: false,
   bars: true,
-  pieceScale: false,
   fragments: true,
-  ring: false,
-  wings: false,
-  arc: false,
-  passThrough: { allowed: false, default: false, signed: false, amplitude: 0.75, echoes: false, echo: 0, turns: false, firstMs: null },
-  closedPanel: false,
-  proximity: false,
-  slams: true,
+  passThrough: { allowed: false, echoes: false },
   barred: false,
-  slats: false,
-  sinks: false,
   snapsShut: true,
   ease: "linear",
   shape,
   passShape: (door, push, env) => pushedOpen(blast, door, push, env),
   timing,
-  explodesAt: door => blastExplodesAt(door.duration),
-  roof: null,
-  touch: null
-};
+  explodesAt: door => blastExplodesAt(door.duration)
+});

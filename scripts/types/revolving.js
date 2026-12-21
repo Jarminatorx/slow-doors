@@ -1,7 +1,7 @@
 import { FLAG_SCHEMA } from "../core/flag-schema.js";
 import { openSide } from "../core/leaves.js";
 import { drum, leaf, pushOpenness } from "../core/shape.js";
-import { neverExplodes, plainTiming } from "../core/swing-timing.js";
+import { defineType } from "./define.js";
 
 const SEAL = 0.06;           // radians the drum reaches past a resting wing
 const DRUM_STEPS = 6;        // segments per drum wall
@@ -59,38 +59,19 @@ function roof(door, env) {
     top: env.band.top, wallTop: env.band.wallTop, both: true, angle: Math.atan2(y2 - y1, x2 - x1) };
 }
 
-export const revolving = {
+export const revolving = defineType({
   key: "revolving",
   label: "SLOWDOORS.AnimationTypes.Revolving",
   imageFrom: "swivel",
   texture: "samples/revolving-glass.webp",
   drawn: true,
-  mural: null,
-  peek: null,
-  reveals: false,
-  lightBlockers: null,
   ceiling: true,
   overhead: true,
   strength: false,
-  bars: false,
-  pieceScale: false,
-  fragments: false,
-  ring: false,
   wings: true,
-  arc: false,
-  passThrough: { allowed: true, default: true, signed: false, amplitude: 0.75, echoes: false, echo: 0, turns: true, firstMs: null },
+  passThrough: { default: true, echoes: false, turns: true },
   closedPanel: true,
-  proximity: false,
-  slams: true,
-  barred: true,
-  slats: false,
-  sinks: false,
-  snapsShut: false,
-  ease: "inOut",
   shape,
   passShape,
-  timing: plainTiming,
-  explodesAt: neverExplodes,
-  roof,
-  touch: null
-};
+  roof
+});

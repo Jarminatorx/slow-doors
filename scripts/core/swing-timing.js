@@ -1,3 +1,5 @@
+import { clamp01 } from "./segment.js";
+
 const ECHO_DECAY = 0.45;           // each echo swings this much of the last
 const ECHO_QUICKEN = 0.8;          // and takes this much of its time
 const ECHO_FIRST_BOOST = 1.4;      // the first bounce back is this much bigger; the rest shrink from it
@@ -24,7 +26,7 @@ export const durationMs = duration => (Number(duration) > 0 ? Number(duration) :
 // easing in and out (no echo).
 export function revolveTurn(elapsed, duration) {
   const ms = Math.min(Math.max(durationMs(duration), 400), 4000);
-  const p = Math.min(Math.max(elapsed / ms, 0), 1);
+  const p = clamp01(elapsed / ms);
   return { s: p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, done: p >= 1 };
 }
 

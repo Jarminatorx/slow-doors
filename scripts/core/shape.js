@@ -1,4 +1,5 @@
 import { barGaps, barSegments } from "./bars.js";
+import { clamp01 } from "./segment.js";
 
 // Whose value a role takes for a sense it stops: the door's now, the door's before Walk Through opened it, or its wall's.
 export const DOOR = "door", HELD = "held", WALL = "wall";
@@ -96,7 +97,7 @@ export const pushOpenness = push => Math.min(Math.abs(push.s), 1);
 // The side things move to right now: the push's side, and the other on the swing back.
 export const pushToward = push => push.side * (push.s < 0 ? -1 : 1);
 
-export const pieceInfo = (animType, openness, coords) => ({ openness: Math.min(Math.max(openness, 0), 1), animType, coords: [...coords] });
+export const pieceInfo = (animType, openness, coords) => ({ openness: clamp01(openness), animType, coords: [...coords] });
 
 // Pushed, the door opens partway as a click opens it.
 export function pushedOpen(type, door, push, env) {
@@ -108,6 +109,6 @@ export function pushedOpen(type, door, push, env) {
 
 // A peek: { amount, at, side, size }. How far it has opened, eased at both ends.
 export function lookAmount(look) {
-  const a = Math.min(Math.max(look.amount, 0), 1);
+  const a = clamp01(look.amount);
   return a * a * (3 - 2 * a);
 }

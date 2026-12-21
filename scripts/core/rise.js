@@ -1,5 +1,6 @@
 import { doorway, leavesShape, slideLeaves } from "./leaves.js";
 import { MIN_REVEAL_PX, revealEndBlend, revealFlat, revealRadius } from "./reveal.js";
+import { clamp01 } from "./segment.js";
 import { barredLeaves, move } from "./shape.js";
 
 // One piece per Foundry door mesh, copying it: the mesh stays hidden while Foundry keeps animating it.
@@ -12,7 +13,7 @@ export function mirrorPieces(count, segment, alpha = 1) {
 export function barBand(band, openness, sinks) {
   const bottom = Number(band.bottom), top = Number(band.top);
   if (!Number.isFinite(bottom) || !Number.isFinite(top) || !(top > bottom)) return null;
-  const lift = (top - bottom) * Math.min(Math.max(openness, 0), 1);
+  const lift = (top - bottom) * clamp01(openness);
   return sinks ? { bottom, top: top - lift } : { bottom: bottom + lift, top, risen: true };
 }
 

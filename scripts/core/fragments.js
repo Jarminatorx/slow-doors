@@ -1,5 +1,6 @@
 import { seededRandom } from "./random.js";
 import { ringPartInRoom } from "./reveal.js";
+import { clamp01 } from "./segment.js";
 import { ring } from "./shape.js";
 
 // The door breaks into fragments (about one per 12px) that fly out from the
@@ -92,6 +93,14 @@ export function fragmentTargets(coords, seeds, radiusPx, side, omni, chaos, maxS
 
 // Fragments at flight progress `e` (0 in the door .. 1 landed): pieces for
 // placeDoorPanel images, each { segment, window, alpha, thickness, hidden }.
+// The angle from `from` round to `to`, turning the way of `side`.
+function sweep(side, from, to) {
+  let d = to - from;
+  while (side > 0 && d <= 0) d += 2 * Math.PI;
+  while (side < 0 && d >= 0) d -= 2 * Math.PI;
+  return d;
+}
+
 // `grow` (Piece Scale, Sci-fi): each piece ends at this many times its size,
 // growing or shrinking as it flies (Blast pieces always shrink away).
 export function fragmentPieces(seeds, targets, e, blast, maxDelay, slam = false, grow = 1) {
@@ -99,7 +108,7 @@ export function fragmentPieces(seeds, targets, e, blast, maxDelay, slam = false,
   return seeds.map((f, i) => {
     const { home, frag, doorAngle, to, endAngle } = targets[i];
     const delay = f.delay * maxDelay;
-    const t = Math.min(Math.max((e - delay) / (1 - delay), 0), 1);
+    const t = clamp01((e - delay) / (1 - delay));
     const flown = blast ? 1 - Math.pow(1 - t, 3) : slam ? 1 - (1 - t) * (1 - t) : (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
     let cx = home[0] + (to[0] - home[0]) * flown, cy = home[1] + (to[1] - home[1]) * flown;
     const sp = targets[i].spiral;
@@ -107,10 +116,7 @@ export function fragmentPieces(seeds, targets, e, blast, maxDelay, slam = false,
       // Swirling out: round the middle the spiral's way, out to its place.
       const rh = Math.hypot(home[0] - sp.cx, home[1] - sp.cy), ah = Math.atan2(home[1] - sp.cy, home[0] - sp.cx);
       const rt = Math.hypot(to[0] - sp.cx, to[1] - sp.cy), at = Math.atan2(to[1] - sp.cy, to[0] - sp.cx);
-      let d = at - ah;
-      while (sp.side > 0 && d <= 0) d += 2 * Math.PI;
-      while (sp.side < 0 && d >= 0) d -= 2 * Math.PI;
-      const rr = rh + (rt - rh) * flown, aa = ah + d * flown;
+      const rr = rh + (rt - rh) * flown, aa = ah + sweep(sp.side, ah, at) * flown;
       cx = sp.cx + rr * Math.cos(aa); cy = sp.cy + rr * Math.sin(aa);
     }
     // Turn the short way from the door's angle to the landing angle.
@@ -119,7 +125,7 @@ export function fragmentPieces(seeds, targets, e, blast, maxDelay, slam = false,
     const a = doorAngle + turn * flown;
     const size = blast ? 1 - t : 1 + (grow - 1) * flown;
     const half = (frag * size) / 2;
-    const alpha = blast ? Math.min(Math.max(1 - t / f.fade, 0), 1) : 1;
+    const alpha = blast ? clamp01(1 - t / f.fade) : 1;
     return {
       segment: [cx - Math.cos(a) * half, cy - Math.sin(a) * half, cx + Math.cos(a) * half, cy + Math.sin(a) * half],
       window: [i / n, (i + 1) / n], alpha, thickness: size, flown,
@@ -150,30 +156,42 @@ export function blastKnocks(duration) {
 // is joined only between two fragments that have both landed, so the ring closes as they arrive and opens as they
 // leave. Each join stands from the lower fragment's bottom to the higher one's top. `bands`: one per drawn fragment,
 // or null. `walls`: the room's, where a ring piece is cut.
-export function closedRing(out, drawn, coords, bands, walls) {
-  const [x1, y1, x2, y2] = coords;
-  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  const shown = drawn.map((p, i) => ({ p, i })).filter(({ p }) => !p.hidden);
+export function closedRing(out, drawn, coords, { bands, walls }) {
+  const shown = roundTheDoorway(drawn, coords);
   if (shown.length < 3) return out;
-  const angle = ({ p }) => { const [ax, ay, bx, by] = p.segment; return Math.atan2((ay + by) / 2 - my, (ax + bx) / 2 - mx); };
-  shown.sort((a, b) => angle(a) - angle(b));
   let n = 0;
   const lay = (segment, band) => {
-    const at = n++;
     const part = walls ? ringPartInRoom(walls, segment) : segment;
-    if (part) out.push(ring(part, at, band));
+    if (part) out.push(ring(part, n, band));
+    n++;
   };
   shown.forEach((a, k) => {
     const b = shown[(k + 1) % shown.length];
-    const ba = bands?.[a.i] ?? null, bb = bands?.[b.i] ?? null;
-    if (a.p.flown >= 1) lay(a.p.segment, ba);
-    if (!(a.p.flown >= 1 && b.p.flown >= 1)) return;
-    const gap = nearestEnds(a.p.segment, b.p.segment);
-    if (gap.d < 1) return;   // touching already
-    lay(gap.seg, ba && bb ? { bottom: Math.min(ba.bottom, bb.bottom), top: Math.max(ba.top, bb.top) } : null);
+    if (landed(a)) lay(a.piece.segment, bandAt(bands, a));
+    const gap = ringGap(a, b);
+    if (gap) lay(gap, joinBand(bandAt(bands, a), bandAt(bands, b)));
   });
   return out;
 }
+
+const landed = at => at.piece.flown >= 1;
+const bandAt = (bands, at) => (bands ? bands[at.i] : null);
+
+// The gap from one landed fragment to the next, or null where they touch or either still flies.
+function ringGap(a, b) {
+  if (!landed(a) || !landed(b)) return null;
+  const gap = nearestEnds(a.piece.segment, b.piece.segment);
+  return gap.d >= 1 ? gap.seg : null;
+}
+
+// The fragments in view, in order of angle round the doorway's middle: [{ piece, i }], `i` its place among the drawn.
+function roundTheDoorway(drawn, [x1, y1, x2, y2]) {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const angle = ({ piece }) => { const [ax, ay, bx, by] = piece.segment; return Math.atan2((ay + by) / 2 - my, (ax + bx) / 2 - mx); };
+  return drawn.map((piece, i) => ({ piece, i })).filter(({ piece }) => !piece.hidden).sort((a, b) => angle(a) - angle(b));
+}
+
+const joinBand = (a, b) => (a && b ? { bottom: Math.min(a.bottom, b.bottom), top: Math.max(a.top, b.top) } : null);
 
 function nearestEnds([a1x, a1y, a2x, a2y], [b1x, b1y, b2x, b2y]) {
   let best = null;

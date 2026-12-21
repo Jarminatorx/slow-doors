@@ -1,3 +1,5 @@
+export const clamp01 = value => Math.min(Math.max(value, 0), 1);
+
 export function segmentLength([ax, ay, bx, by]) {
   return Math.hypot(bx - ax, by - ay);
 }
@@ -69,7 +71,7 @@ export function unionBox(a, b) {
 
 export function distanceToSegment(p, [x1, y1, x2, y2]) {
   const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
-  const t = len2 ? Math.min(Math.max(((p.x - x1) * dx + (p.y - y1) * dy) / len2, 0), 1) : 0;
+  const t = len2 ? clamp01(((p.x - x1) * dx + (p.y - y1) * dy) / len2) : 0;
   return Math.hypot(p.x - (x1 + t * dx), p.y - (y1 + t * dy));
 }
 

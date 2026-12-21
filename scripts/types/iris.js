@@ -2,9 +2,9 @@ import { irisAperture, irisBlades } from "../core/iris.js";
 import { doorway, openSide } from "../core/leaves.js";
 import { doorwayLights } from "../core/lights.js";
 import { MIN_REVEAL_PX, revealEndBlend, revealIris, revealRadius } from "../core/reveal.js";
-import { segmentLength } from "../core/segment.js";
+import { clamp01, segmentLength } from "../core/segment.js";
 import { barredLeaves, move, pushedOpen } from "../core/shape.js";
-import { neverExplodes, plainTiming } from "../core/swing-timing.js";
+import { defineType } from "./define.js";
 
 const BLADE_PX = 25;   // roughly one blade per this much door
 
@@ -29,7 +29,7 @@ const LIGHT_STRIPS = 12;
 // A circle in the doorway's plane, centred halfway up, reaching the doorway's corners when fully open. Strips the
 // hole does not reach block full height; neighbours that block alike are merged.
 function lightBlockers(door, openness, env) {
-  const o = Math.min(Math.max(openness, 0), 1);
+  const o = clamp01(openness);
   const [x1, y1, x2, y2] = door.coords;
   const width = Math.hypot(x2 - x1, y2 - y1) / ((env.pixelsPerUnit ?? 1) || 1);
   const n = env.lightStrips || LIGHT_STRIPS;
@@ -52,38 +52,18 @@ function lightBlockers(door, openness, env) {
   });
 }
 
-export const iris = {
+export const iris = defineType({
   key: "iris",
   label: "SLOWDOORS.AnimationTypes.Iris",
   imageFrom: "ascend",
   texture: "samples/iris-steel.webp",
   drawn: true,
-  mural: null,
-  peek: null,
   reveals: true,
   lightBlockers,
-  ceiling: false,
   overhead: true,
   strength: false,
   bars: true,
   pieceScale: true,
-  fragments: false,
-  ring: false,
-  wings: false,
-  arc: false,
-  passThrough: { allowed: true, default: false, signed: false, amplitude: 0.75, echoes: true, echo: 0, turns: false, firstMs: null },
-  closedPanel: false,
-  proximity: false,
-  slams: true,
-  barred: true,
-  slats: false,
-  sinks: false,
-  snapsShut: false,
-  ease: "inOut",
   shape,
-  passShape: (door, push, env) => pushedOpen(iris, door, push, env),
-  timing: plainTiming,
-  explodesAt: neverExplodes,
-  roof: null,
-  touch: null
-};
+  passShape: (door, push, env) => pushedOpen(iris, door, push, env)
+});

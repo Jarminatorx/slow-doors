@@ -1,8 +1,9 @@
 import { airlockArcGeometry, airlockRoof } from "../core/airlock.js";
 import { FLAG_SCHEMA } from "../core/flag-schema.js";
 import { openSide } from "../core/leaves.js";
+import { clamp01 } from "../core/segment.js";
 import { leaf, pushedOpen } from "../core/shape.js";
-import { neverExplodes, plainTiming } from "../core/swing-timing.js";
+import { defineType } from "./define.js";
 
 const PIECE_DEG = 10;   // about one piece per this much arc
 const MIN_PIECES = 4;
@@ -17,7 +18,7 @@ export function airlockPieceCount(arcDeg, isDoubleDoor, detail = 1) {
 // blocking. The pieces are short chords of the arc, the same for blocking and the picture.
 // `dir` +1: a single shell turns toward the c[2] end, -1 toward c[0].
 export function airlockShape(coords, openness, { arcDeg, flip, isDoubleDoor, dir = 1, detail = 1 }) {
-  const o = Math.min(Math.max(openness, 0), 1);
+  const o = clamp01(openness);
   const { point } = airlockArcGeometry(coords, arcDeg, flip);
   const n = airlockPieceCount(arcDeg, isDoubleDoor, detail);
   // Stretches of the shell (t: 0 = its c[0] end .. 1 = its c[2] end) still in the doorway, each with its shift along the arc.
@@ -59,38 +60,21 @@ function touch(door, env) {
   return airlockShape(door.coords, 0, { arcDeg, flip, isDoubleDoor: false, dir: 1, detail: env.detail }).pieces.map(p => p.segment);
 }
 
-export const airlock = {
+export const airlock = defineType({
   key: "airlock",
   label: "SLOWDOORS.AnimationTypes.Airlock",
   imageFrom: "slide",
   texture: "samples/airlock-hull.webp",
   drawn: true,
   mural: "pieces",
-  peek: null,
-  reveals: false,
-  lightBlockers: null,
   ceiling: true,
   overhead: true,
   strength: false,
-  bars: false,
-  pieceScale: false,
-  fragments: false,
-  ring: false,
-  wings: false,
   arc: true,
-  passThrough: { allowed: true, default: false, signed: false, amplitude: 0.75, echoes: true, echo: 0, turns: false, firstMs: null },
   closedPanel: true,
-  proximity: false,
-  slams: true,
   barred: false,
-  slats: false,
-  sinks: false,
-  snapsShut: false,
-  ease: "inOut",
   shape,
   passShape: (door, push, env) => pushedOpen(airlock, door, push, env),
-  timing: plainTiming,
-  explodesAt: neverExplodes,
   roof,
   touch
-};
+});

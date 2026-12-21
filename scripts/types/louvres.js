@@ -1,9 +1,9 @@
 import { FLAG_SCHEMA } from "../core/flag-schema.js";
 import { openSide } from "../core/leaves.js";
 import { louvrePart, louvreSlats } from "../core/louvre.js";
-import { segmentLength } from "../core/segment.js";
+import { clamp01, segmentLength } from "../core/segment.js";
 import { lookAmount, pushOpenness, pushToward, slat } from "../core/shape.js";
-import { neverExplodes, plainTiming } from "../core/swing-timing.js";
+import { defineType } from "./define.js";
 
 const SLAT_PX = 20;
 const SLIDE = 1.2;             // the gap slats slide open, x the token's half width
@@ -31,7 +31,7 @@ function passShape(door, push, env) {
   const o = pushOpenness(push);
   // They part where the token hits, each side turning its own way: the slats against the token turn furthest.
   const L = segmentLength(coords) || 1;
-  const hit = Math.min(Math.max(push.at, 0), 1);
+  const hit = clamp01(push.at);
   const part = f => o * louvrePart(Math.abs(f - hit) * L, push.gap, L);
   // And they slide apart: each side squeezes toward its end of the doorway, opening a gap the token's width.
   const gap = Math.min(o * push.gap * SLIDE / L, hit * 0.6, (1 - hit) * 0.6);
@@ -60,7 +60,7 @@ function peek(door, look, env) {
   return { pieces, thickness: 1 };
 }
 
-export const louvres = {
+export const louvres = defineType({
   key: "louvres",
   label: "SLOWDOORS.AnimationTypes.Louvres",
   imageFrom: "swivel",
@@ -68,30 +68,10 @@ export const louvres = {
   drawn: true,
   mural: "pieces",
   peek,
-  reveals: false,
-  lightBlockers: null,
-  ceiling: false,
-  overhead: false,
-  strength: true,
   bars: true,
-  pieceScale: false,
-  fragments: false,
-  ring: false,
-  wings: false,
-  arc: false,
-  passThrough: { allowed: true, default: true, signed: true, amplitude: 1, echoes: true, echo: 0, turns: false, firstMs: 500 },
-  closedPanel: false,
-  proximity: false,
-  slams: true,
+  passThrough: { default: true, signed: true, amplitude: 1, firstMs: 500 },
   barred: false,
   slats: true,
-  sinks: false,
-  snapsShut: false,
-  ease: "inOut",
   shape,
-  passShape,
-  timing: plainTiming,
-  explodesAt: neverExplodes,
-  roof: null,
-  touch: null
-};
+  passShape
+});

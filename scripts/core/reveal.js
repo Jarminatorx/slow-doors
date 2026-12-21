@@ -16,6 +16,7 @@
 // Movement stays blocked on the doorway until the door is fully open. Barred
 // doors skip the reveal (their far side is already partly visible, so a
 // shrinking view would be a step backwards): the bars stay until fully open.
+import { clamp01 } from "./segment.js";
 import { reveal } from "./shape.js";
 
 export const REVEAL_ARC_STEPS = 8; // segments per quarter circle
@@ -36,7 +37,7 @@ const REVEAL_END_ANGLE = Math.PI / 2 - 0.02;   // the sides' angle from straight
 
 // 0 until REVEAL_END_FROM, then easing up to 1 as the door finishes.
 export function revealEndBlend(openness) {
-  const t = Math.min(Math.max((openness - REVEAL_END_FROM) / (1 - REVEAL_END_FROM), 0), 1);
+  const t = clamp01((openness - REVEAL_END_FROM) / (1 - REVEAL_END_FROM));
   return t * t * (3 - 2 * t);
 }
 

@@ -1,38 +1,12 @@
 import { leavesShape, pushedLeaves, swingLeaves } from "../core/leaves.js";
-import { neverExplodes, plainTiming } from "../core/swing-timing.js";
+import { defineType } from "./define.js";
 
-export const swing = {
+export const swing = defineType({
   key: "swing",
-  label: null,
-  imageFrom: null,
-  texture: "door.webp",
   drawn: true,
   mural: "leaves",
-  peek: null,
-  reveals: false,
-  lightBlockers: null,
-  ceiling: false,
-  overhead: false,
-  strength: true,
   bars: true,
-  pieceScale: false,
-  fragments: false,
-  ring: false,
-  wings: false,
-  arc: false,
-  passThrough: { allowed: true, default: false, signed: true, amplitude: 0.9, echoes: true, echo: 0, turns: false, firstMs: null },
-  closedPanel: false,
-  proximity: false,
-  slams: true,
-  barred: true,
-  slats: false,
-  sinks: false,
-  snapsShut: false,
-  ease: "inOut",
+  passThrough: { signed: true, amplitude: 0.9 },
   shape: (door, openness) => leavesShape(swingLeaves(door.coords, openness, door), door),
-  passShape: (door, push) => pushedLeaves(swingLeaves, door, push, true),
-  timing: plainTiming,
-  explodesAt: neverExplodes,
-  roof: null,
-  touch: null
-};
+  passShape: (door, push) => pushedLeaves(swingLeaves, door, push, true)
+});

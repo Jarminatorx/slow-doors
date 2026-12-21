@@ -1,3 +1,4 @@
+import { clamp01 } from "./segment.js";
 import { barredLeaves, leaf, pushOpenness, pushToward } from "./shape.js";
 
 const isReversed = direction => Number(direction) === 2 || Number(direction) === -1;
@@ -57,7 +58,7 @@ export function swivelLeaves(coords, t, { strength, direction = 1, isDoubleDoor 
 export function slideLeaves(coords, t, { strength, direction, isDoubleDoor }) {
   const [x1, y1, x2, y2] = coords;
   const factor = t * strength;
-  const hidden = Math.min(Math.max(factor, 0), 1);
+  const hidden = clamp01(factor);
   if (isDoubleDoor) {
     const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
     return [

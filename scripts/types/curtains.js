@@ -1,9 +1,9 @@
 import { barSegments } from "../core/bars.js";
 import { curtainGather, foldDepth } from "../core/curtain.js";
 import { openSide } from "../core/leaves.js";
-import { segmentLength } from "../core/segment.js";
+import { clamp01, segmentLength } from "../core/segment.js";
 import { fold, lookAmount, move, pushOpenness } from "../core/shape.js";
-import { neverExplodes, plainTiming } from "../core/swing-timing.js";
+import { defineType } from "./define.js";
 
 const PLEAT_PX = 40;         // roughly one fold per this much curtain
 const BULGE_SQUARES = 0.6;   // how far a token pushes the fabric, in grid squares
@@ -24,7 +24,7 @@ export function curtainFolds(coords, openness, { isDoubleDoor, reversed, alwaysP
       ? [[mx, my, -ux, -uy, L / 2, 0.5, -1], [mx, my, ux, uy, L / 2, 0.5, 1]]
       : [[x1, y1, ux, uy, L / 2, 0, 1], [x2, y2, -ux, -uy, L / 2, 1, -1]]
     : reversed ? [[x2, y2, -ux, -uy, L, 1, -1]] : [[x1, y1, ux, uy, L, 0, 1]];
-  const open = Math.min(Math.max(openness, 0), 1);
+  const open = clamp01(openness);
   const folds = [];
   for (const [ax, ay, dx, dy, len, f0, sign] of panels) {
     const span = len * (1 - curtainGather(strength) * open);
@@ -114,7 +114,7 @@ function peek(door, look, env) {
   return { pieces };
 }
 
-export const curtains = {
+export const curtains = defineType({
   key: "curtains",
   label: "SLOWDOORS.AnimationTypes.Curtains",
   imageFrom: "slide",
@@ -122,30 +122,8 @@ export const curtains = {
   drawn: true,
   mural: "pieces",
   peek,
-  reveals: false,
-  lightBlockers: null,
-  ceiling: false,
-  overhead: false,
-  strength: true,
   bars: true,
-  pieceScale: false,
-  fragments: false,
-  ring: false,
-  wings: false,
-  arc: false,
-  passThrough: { allowed: true, default: true, signed: true, amplitude: 1, echoes: true, echo: 1, turns: false, firstMs: 500 },
-  closedPanel: false,
-  proximity: false,
-  slams: true,
-  barred: true,
-  slats: false,
-  sinks: false,
-  snapsShut: false,
-  ease: "inOut",
+  passThrough: { default: true, signed: true, amplitude: 1, echo: 1, firstMs: 500 },
   shape,
-  passShape,
-  timing: plainTiming,
-  explodesAt: neverExplodes,
-  roof: null,
-  touch: null
-};
+  passShape
+});

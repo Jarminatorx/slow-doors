@@ -1,3 +1,4 @@
+import { clamp01 } from "./segment.js";
 import { leaf } from "./shape.js";
 
 // A circular aperture centred on the middle of the doorway. Where the circle
@@ -28,7 +29,7 @@ export function irisBlades(coords, openness, count, swirl, scale = null) {
   const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   const doorAngle = Math.atan2(uy, ux);
-  const o = Math.min(Math.max(openness, 0), 1);
+  const o = clamp01(openness);
   const half = count / 2, w = L / count, R = (L / 2) * IRIS_RING;
   const openLength = ((2 * Math.PI * R) / count) * IRIS_BLADE_OVERLAP;
   const pieces = [];
@@ -38,7 +39,7 @@ export function irisBlades(coords, openness, count, swirl, scale = null) {
     const r0 = Math.abs(s), a0 = s >= 0 ? 0 : Math.PI;
     const a1 = a0 + swirl * Math.PI * ((j + 0.5) / half); // together they fill the ring
     const startsAt = j / half;                   // when the opening reaches its inner edge
-    const u = Math.min(Math.max((o - startsAt) / (1 - startsAt), 0), 1);
+    const u = clamp01((o - startsAt) / (1 - startsAt));
     const e = 1 - Math.pow(1 - u, 3);
     const r = r0 + (R - r0) * e, a = a0 + (a1 - a0) * e;
     const cx = mx + r * Math.cos(doorAngle + a), cy = my + r * Math.sin(doorAngle + a);

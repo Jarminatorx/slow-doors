@@ -2,8 +2,9 @@ import { doorway, openSide } from "../core/leaves.js";
 import { risingLights } from "../core/lights.js";
 import { MIN_REVEAL_PX, revealEndBlend, revealFlat, revealRadius } from "../core/reveal.js";
 import { barBand } from "../core/rise.js";
+import { clamp01 } from "../core/segment.js";
 import { barredLeaves, move, pushedOpen } from "../core/shape.js";
-import { neverExplodes, plainTiming } from "../core/swing-timing.js";
+import { defineType } from "./define.js";
 
 // Through the widening gap the view first reaches only the floor just past the door, then races out as the gap nears
 // eye height, so the reveal starts slow and accelerates.
@@ -20,10 +21,10 @@ function garagePanels(coords, openness, side, pixelsPerUnit) {
   const L = Math.hypot(x2 - x1, y2 - y1) || 1;
   const ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy * side, ny = ux * side;
   const H = REACH_FT * pixelsPerUnit; // the door's height, laid flat
-  const o = Math.min(Math.max(openness, 0), 1);
+  const o = clamp01(openness);
   const n = PANELS, h = H / n, travel = o * H;
   // The door's top edge fades as the bottom panel leaves the doorway.
-  const strip = Math.min(Math.max((1 - o) / STRIP_FADE, 0), 1);
+  const strip = clamp01((1 - o) / STRIP_FADE);
   const pieces = [{ segment: [...coords], window: [0, 1], hidden: strip <= 0, alpha: strip }];
   let deepest = 0;
   for (let k = 0; k < n; k++) {                   // k = 0: the top panel
@@ -54,38 +55,18 @@ function shape(door, openness, env) {
   return { pieces: openness < PASSABLE_AT ? [move([...coords], 0), ...bounds] : bounds, images };
 }
 
-export const garage = {
+export const garage = defineType({
   key: "garage",
   label: "SLOWDOORS.AnimationTypes.Garage",
   imageFrom: "ascend",
   texture: "samples/garage-steel.webp",
   drawn: true,
   mural: "panel",
-  peek: null,
   reveals: true,
   lightBlockers: risingLights,
-  ceiling: false,
   overhead: true,
   strength: false,
   bars: true,
-  pieceScale: false,
-  fragments: false,
-  ring: false,
-  wings: false,
-  arc: false,
-  passThrough: { allowed: true, default: false, signed: false, amplitude: 0.75, echoes: true, echo: 0, turns: false, firstMs: null },
-  closedPanel: false,
-  proximity: false,
-  slams: true,
-  barred: true,
-  slats: false,
-  sinks: false,
-  snapsShut: false,
-  ease: "inOut",
   shape,
-  passShape: (door, push, env) => pushedOpen(garage, door, push, env),
-  timing: plainTiming,
-  explodesAt: neverExplodes,
-  roof: null,
-  touch: null
-};
+  passShape: (door, push, env) => pushedOpen(garage, door, push, env)
+});

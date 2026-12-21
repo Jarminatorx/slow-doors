@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_TYPE, FOUNDRY_TYPE, TYPES, keysWhere, typeOf } from '../../scripts/types/registry.js';
+import { defineType } from '../../scripts/types/define.js';
 
 const FIELDS = {
   key: 'string', label: 'string|null', imageFrom: 'string|null', texture: 'string', drawn: 'boolean', mural: 'string|null',
@@ -39,6 +40,20 @@ describe('the door type registry', () => {
     expect(Object.keys(FOUNDRY_TYPE)).toEqual(Object.keys(FIELDS));
     expect(Object.keys(FOUNDRY_TYPE.passThrough)).toEqual(Object.keys(PASS_FIELDS));
     expect(FOUNDRY_TYPE.key).toBeNull();
+  });
+
+  it('fills the fields a type leaves out from the fallback', () => {
+    const plain = defineType({ key: 'plain', passThrough: { echo: 2 } });
+    const { key, passThrough, ...rest } = plain;
+    const { key: none, passThrough: pass, ...fallback } = FOUNDRY_TYPE;
+    expect(rest).toEqual(fallback);
+    expect(passThrough).toEqual({ ...pass, echo: 2 });
+    expect(Object.isFrozen(plain) && Object.isFrozen(passThrough)).toBe(true);
+  });
+
+  it('refuses a field no type has', () => {
+    expect(() => defineType({ key: 'odd', hinge: 1 })).toThrow('odd: hinge is no field');
+    expect(() => defineType({ key: 'odd', passThrough: { bounce: 1 } })).toThrow('odd.passThrough: bounce is no field');
   });
 
   it('names the missing field of a type that lacks one', () => {

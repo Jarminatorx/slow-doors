@@ -1,4 +1,5 @@
 import { seededRandom } from "./random.js";
+import { clamp01 } from "./segment.js";
 
 // Bars as [start, end] fractions of the doorway. `count` bars with a gap
 // between each pair, bars at both ends so the door still meets its walls.
@@ -40,7 +41,7 @@ export function barLayout(doorId, count, ratio, randomness, seed, lengthPx, spre
   const gaps = bars - 1;
 
   const maxBar = (lengthPx - gaps * minGapPx) / bars;       // widest that keeps every gap open
-  const t = Math.min(Math.max((ratio - 0.05) / 0.9, 0), 1);  // slider position, 0..1
+  const t = clamp01((ratio - 0.05) / 0.9);  // slider position, 0..1
   const barTotalPx = bars * (minBar + t * Math.max(maxBar - minBar, 0));
   const gapTotalPx = lengthPx - barTotalPx;
 

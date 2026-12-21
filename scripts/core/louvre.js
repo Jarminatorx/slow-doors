@@ -1,3 +1,5 @@
+import { clamp01 } from "./segment.js";
+
 // How far a slat `d` px from where a token pushes through turns (0..1):
 // fully within the token's half width, easing down to LOUVRE_PART_FAR at
 // half the doorway away.
@@ -5,7 +7,7 @@ const LOUVRE_PART_FAR = 0.2;
 
 export function louvrePart(d, gapPx, L) {
   const span = Math.max(L * 0.5, 1);
-  const t = Math.min(Math.max((d - gapPx) / span, 0), 1);
+  const t = clamp01((d - gapPx) / span);
   const smooth = t * t * (3 - 2 * t);
   return 1 - (1 - LOUVRE_PART_FAR) * smooth;
 }
@@ -24,7 +26,7 @@ export function louvreSlats(coords, openness, count, reversed, isDoubleDoor, str
   const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
   const width = L / count, half = width / 2;
   const reach = Math.min(Math.max(Number(strength) || 1, 0.1), 4); // above 1 they spin past a quarter turn
-  const turnAt = f => (Math.PI / 2) * reach * Math.min(Math.max(typeof openness === "function" ? openness(f) : openness, 0), 1) * (reversed ? -1 : 1);
+  const turnAt = f => (Math.PI / 2) * reach * clamp01(typeof openness === "function" ? openness(f) : openness) * (reversed ? -1 : 1);
   const split = splitAt ?? (isDoubleDoor ? 0.5 : null);
   const slats = [];
   for (let i = 0; i < count; i++) {
