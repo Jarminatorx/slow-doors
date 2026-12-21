@@ -1016,7 +1016,7 @@ function addLoopSwitch(app, root) {
     sw.label.hidden = !isDoor;
     if (!isDoor && sw.box.checked) { sw.box.checked = false; controller.stopLoop(); }
   };
-  if (select && !select._sdLoopSync) { select._sdLoopSync = true; select.addEventListener("change", sync); }
+  select?.addEventListener("change", sync, { signal: controller.watch("loopSwitch") });
   sync();
 }
 
