@@ -23,7 +23,10 @@ export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMura
   }
   const stub = perceptive ?? quiet.perceptive;
   if (stub !== 'real') vi.doMock(path('compat/perceptive.js'), () => stub);
-  if (wallMurals !== 'real') vi.doMock(path('compat/wall-murals.js'), () => wallMurals);
+  if (wallMurals !== 'real') {
+    const file = path('scripts/host/murals.js');
+    vi.doMock(file, async () => ({ ...(await vi.importActual(file)), ...wallMurals, muralsActive: wallMurals.isActive }));
+  }
   vi.doMock(path('wall-config.js'), () => ({ installWallConfigUI: wallConfig ?? vi.fn() }));
   await installWallProfile();
   const mod = await import('../../slow-doors.js');

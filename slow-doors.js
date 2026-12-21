@@ -1,6 +1,5 @@
 
 import * as perceptiveCompat from "./compat/perceptive.js";
-import * as wallMuralsCompat from "./compat/wall-murals.js";
 import { barLayout } from "./scripts/core/bars.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
 import { onDoorLine, spanThroughDoorway, sweepEye } from "./scripts/core/heights.js";
@@ -17,6 +16,7 @@ import { Doors } from "./scripts/host/doors.js";
 import { LIGHT_TAG, REVEAL_TAG, RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
 import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
 import { blocks, doorBand, doorElevations, doorFrame, doorHeightUnits, doorLintels, doorwayGap, edgeBounds, eyeOf, floorAt, getWallBounds, gridDistance, heightsApply, heightsChanged, managesDoc, managesWall, pushFactor, readsHeightBounds, registerHeightsProvider, sweepSpan, tokenHeight, tokenSpan, wallBelowDoor } from "./scripts/host/heights.js";
+import { doorSightCover, drawsDoorSight, glassParts, hasMural, muralsActive, onMuralChange, tintsLight, touchesMural } from "./scripts/host/murals.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
@@ -462,33 +462,10 @@ function isGlassDoor(doc) {
     // classic bars) whenever Murals isn't drawing its sight for a token, and
     // while Murals is, its pieces leave that token's sweep (dropMuralSightPieces).
     // Nothing is ever more seen than without Murals.
-    return slowDoorOn(doc) && muralGlassBox(doc)
-      && !readFlag(doc, "destroyed") && !muralDrawsSight(doc);
+    return slowDoorOn(doc) && tintsLight(doc)
+      && !readFlag(doc, "destroyed") && !drawsDoorSight(doc);
   } catch { return false; }
 }
-function muralsActive() {
-  return wallMuralsCompat.isActive();
-}
-function muralTouched(change) {
-  return wallMuralsCompat.touchesMural(change);
-}
-// Which parts of a see-through barred door are see-through (from
-// Murals: api.glassParts(wall) -> "bars" | "gaps"): "gaps" = solid bars with
-// see-through gaps; anything else = the bars see-through too.
-function muralGlassParts(doc) {
-  return wallMuralsCompat.glassParts(doc);
-}
-function muralDrawsSight(doc) {
-  return wallMuralsCompat.drawsDoorSight(doc);
-}
-
-// The mural lets light through somewhere (Murals 0.19: tintsLight), so the
-// door is see-through. A mural that draws the door's sight (drawsDoorSight)
-// makes it solid in the flat view instead.
-function muralGlassBox(doc) {
-  return wallMuralsCompat.tintsLight(doc);
-}
-
 // Wall Murals' Glass box (tintsLight) makes a door see-through, so a change
 // to it may change what the door blocks. Murals fire this with the
 // wall (document, placeable or id), or nothing for every wall; a door is
@@ -509,11 +486,8 @@ function onMuralGlassChanged(wall) {
     if (!doors.motions.has(doc.id) && !isGloballyDisabled()) refreshRestPanel(doc);
   }
 }
-Hooks.on("penumbraWallMurals.glassChanged", onMuralGlassChanged);
-
-// Murals' eye shadow started or stopped drawing a door: sweep again, so its
-// pieces come back (or go) the same frame.
-Hooks.on("penumbraWallMurals.doorSightChanged", () => refreshPerception());
+// A door whose sight Murals starts or stops drawing is swept again, so its pieces come back or go on the same frame.
+onMuralChange({ glassChanged: onMuralGlassChanged, doorSightChanged: () => refreshPerception() });
 
 function openSense() {
   const NONE = CONST.EDGE_SENSE_TYPES.NONE;
@@ -1647,7 +1621,7 @@ function fragmentWalls(doorDoc) {
 // is never glass there: isGlassDoor).
 function dropMuralSightPieces(sweep, edges) {
   if ((sweep.config?.type ?? "sight") !== "sight") return;
-  const covers = wallMuralsCompat.doorSightCover();
+  const covers = doorSightCover();
   if (!covers) return;
   const viewer = sweep.config?.source?.object ?? sweep.origin?.object ?? null;
   const asked = new Map();
@@ -1657,7 +1631,7 @@ function dropMuralSightPieces(sweep, edges) {
       // Only types whose pieces Murals can draw (doorPieces maps their u): on
       // Slow Doors' own types (Iris, Curtains…) it casts nothing, so their
       // pieces always stay, whatever it answers.
-      asked.set(wallId, !!doc && wallMuralsCompat.hasMural(doc)
+      asked.set(wallId, !!doc && hasMural(doc)
         && typeOf(doorAnimation(doc).animType).mural !== null && covers(wallId, viewer));
     }
     return asked.get(wallId);
@@ -1979,7 +1953,7 @@ const settingsNow = (doorDoc, coords) => settingsOf(doorDoc, coords, animationOf
 function settingsOf(doorDoc, coords, leafConfig, bars = [], closing = false) {
   return { id: doorDoc.id, coords, flags: doorFlags(doorDoc), strength: leafConfig.strength, direction: leafConfig.direction,
     isDoubleDoor: leafConfig.isDoubleDoor, duration: leafConfig.duration, slam: leafConfig.slam, bars, closing,
-    glassGaps: bars.length > 0 && isGlassDoor(doorDoc) && muralGlassParts(doorDoc) === "gaps" };
+    glassGaps: bars.length > 0 && isGlassDoor(doorDoc) && glassParts(doorDoc) === "gaps" };
 }
 
 function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, closedBars) {
@@ -3140,7 +3114,7 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
     || PANEL_FIELDS.some(k => k in change)
     // The door's mural changed: it may now draw the door's sight (no longer
     // glass in the flat view), or cast its light, or stop.
-    || (!!doc.door && muralTouched(change));
+    || (!!doc.door && touchesMural(change));
   if (!touchesPanel) return;
   if (!doc.door && !doors.get(doc.id)?.pieces) return; // plain wall, nothing of ours on it
   if (doors.motions.has(doc.id)) return; // the running transition keeps its settings until it ends
