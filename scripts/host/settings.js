@@ -17,7 +17,6 @@ export function isGloballyDisabled() {
     : false;
 }
 
-// The wall window registers this setting.
 export function appliesWallChanges() {
   return game.settings.get(MODULE_ID, "liveWallConfig") === true;
 }
@@ -92,5 +91,21 @@ export function registerSettings(worldChanged) {
     config: true,
     type: Boolean,
     default: false
+  });
+  game.settings.register(MODULE_ID, "liveWallConfig", {
+    name: "SLOWDOORS.Settings.LiveWallConfig.Name",
+    hint: "SLOWDOORS.Settings.LiveWallConfig.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+  game.settings.register(MODULE_ID, "compactWallConfig", {
+    name: "SLOWDOORS.Settings.CompactWallConfig.Name",
+    hint: "SLOWDOORS.Settings.CompactWallConfig.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true
   });
 }

@@ -1131,25 +1131,7 @@ function refreshWallTabs() {
 export function installWallConfigUI(deps) {
   const { MODULE_ID, isGloballyDisabled } = deps;
 
-  Hooks.once("init", () => {
-    kit.installStyles();
-    game.settings.register(MODULE_ID, "liveWallConfig", {
-      name: "SLOWDOORS.Settings.LiveWallConfig.Name",
-      hint: "SLOWDOORS.Settings.LiveWallConfig.Hint",
-      scope: "client",
-      config: true,
-      type: Boolean,
-      default: true
-    });
-    game.settings.register(MODULE_ID, "compactWallConfig", {
-      name: "SLOWDOORS.Settings.CompactWallConfig.Name",
-      hint: "SLOWDOORS.Settings.CompactWallConfig.Hint",
-      scope: "client",
-      config: true,
-      type: Boolean,
-      default: true
-    });
-  });
+  Hooks.once("init", () => kit.installStyles());
 
   Hooks.on("closeWallConfig", app => stopLoop(app));
   Hooks.on("renderWallTab", (app, html) => namesInWallTab(html instanceof HTMLElement ? html : html?.[0] ?? app.element, deps.doorDisplayName));
