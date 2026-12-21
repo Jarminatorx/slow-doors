@@ -37,6 +37,8 @@ import { namesInWallTab, refreshWallTabs, showNameInTitle } from "./scripts/ui/w
 import { defaultEcho, watchLockoutLength, watchRelevance } from "./scripts/ui/wall-window/relevance.js";
 import { buildHeightSection } from "./scripts/ui/wall-window/height-section.js";
 import { buildNameBlock } from "./scripts/ui/wall-window/name-block.js";
+import { pictureOf, showPicture } from "./scripts/ui/wall-window/picture-field.js";
+import { turnOnDefaults, turnOnNewDoor } from "./scripts/ui/wall-window/turn-on.js";
 import { text as t, unitsOf } from "./scripts/ui/wall-window/text.js";
 import { kit } from "./scripts/ui/panel.js";
 import { compactSettingsRows } from "./scripts/ui/settings-rows.js";
@@ -63,42 +65,8 @@ function typeNames(forTypes) {
   }).join(", ");
 }
 
-// Fill in Animation Type (Swing) and the door image when empty, on the form
-// too (so Update Wall saves them, and Foundry shows the animation fields).
-// Returns the document changes.
-function applyDoorDefaults(app, wallDoc, texture) {
-  const root = app.element;
-  const field = name => root?.querySelector?.(`[name="${name}"]`);
-  const changes = {};
-  const typeEl = field("animation.type");
-  const type = typeEl ? typeEl.value : wallDoc.animation?.type;
-  if (!type) {
-    changes["animation.type"] = DEFAULT_TYPE;
-    if (typeEl) {
-      typeEl.value = DEFAULT_TYPE;
-      typeEl.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
-  const textureEl = field("animation.texture");
-  const current = textureEl ? (textureEl.value ?? textureEl.getAttribute?.("value")) : wallDoc.animation?.texture;
-  // Empty, or still one of the module's own images (another type's): the
-  // type's own. An image the user picked stays.
-  const ownPrefix = texture ? texture.slice(0, texture.indexOf("/assets/") + 8) : null;
-  const ours = !current || (ownPrefix && String(current).startsWith(ownPrefix));
-  if (ours && texture && current !== texture) {
-    changes["animation.texture"] = texture;
-    if (textureEl) {
-      textureEl.value = texture;
-      textureEl.querySelector?.("input")?.setAttribute?.("value", texture);
-      const inner = textureEl.querySelector?.("input");
-      if (inner) inner.value = texture;
-    }
-  }
-  return changes;
-}
-
 function buildSection(app, wallDoc, deps) {
-  const { isProximityDoor, autoDoorName, typeTexture } = deps;
+  const { isProximityDoor } = deps;
   const ceilingTypes = typesWith(type => type.ceiling), echoTypes = typesWith(type => type.passThrough.echoes), ringTypes = typesWith(type => type.ring);
   const f = doorFlags(wallDoc);
   // The Slow Doors tick: the door's own setting, else the world's "Slow Doors
@@ -207,44 +175,11 @@ function buildSection(app, wallDoc, deps) {
   const setDoorFlag = (key, value) => writeFlags(wallDoc, { [key]: value }, { render: false });
   const $ = sel => fieldset.querySelector(sel);
   const fieldOf = key => $(`[name="${name(key)}"]`);
-  const nameBox = () => app.element?.querySelector?.(`[name="${name("name")}"]`) ?? null;
 
   // Closing Echo: "Off" beside the box at 0.
   const closingUnit = fieldOf("closingEcho")?.closest(".sd-slide")?.querySelector(".sd-unit");
   const syncClosing = () => { if (closingUnit) closingUnit.textContent = Number(fieldOf("closingEcho")?.value) > 0 ? "" : t("Off"); };
   fieldset.addEventListener("input", ev => { if (ev.target === fieldOf("closingEcho")) syncClosing(); });
-
-  // Something to see straight away when Slow Doors comes on for a door: a
-  // door with no animation gets Swing, and one with no image gets the door
-  // type's own image (the plank door for Swing); and a name, if it has none
-  // yet. Fills the form too; returns the wall's fields and the flags to write.
-  const turnOnDefaults = () => {
-    const typeNow = app.element?.querySelector?.('[name="animation.type"]')?.value || wallDoc.animation?.type || DEFAULT_TYPE;
-    const fields = applyDoorDefaults(app, wallDoc, typeTexture(typeNow));
-    const changes = {};
-    if (!doorFlags(wallDoc).name) {
-      const type = fields["animation.type"] ?? app.element?.querySelector?.('[name="animation.type"]')?.value ?? wallDoc.animation?.type;
-      const auto = autoDoorName(wallDoc, type || DEFAULT_TYPE);
-      if (auto) {
-        changes.name = auto;
-        const box = nameBox();
-        if (box) { box.value = auto; box.placeholder = auto; }
-      }
-    }
-    return { fields, changes };
-  };
-  // A wall becoming a door in this window: with the tick on (the
-  // world's Slow Doors for Every Door, no setting of its own) it comes on
-  // as if ticked: undimmed, with an Animation Type and image. The tick
-  // itself still isn't written, so the door keeps following the world.
-  controllerOf(app).becomeDoor = async root => {
-    const select = root?.querySelector?.('select[name="door"]');
-    const chk = fieldset.querySelector(".slow-door-enabled-chk");
-    if (!(Number(select?.value) > 0) || !chk?.checked) return;
-    if (readFlag(wallDoc, "enabled") !== null) return;
-    const { fields, changes } = turnOnDefaults();
-    await writeFlags(wallDoc, changes, { render: false }, fields);
-  };
 
   // Every named field: one flag write per change (sliders: on release, via
   // their linked number box). Numbers are clamped to the field's range; a
@@ -340,7 +275,7 @@ function buildSection(app, wallDoc, deps) {
     }
     if (key === "closingEcho") syncClosing();
     if (key === "enabled") {
-      const { fields, changes } = value ? turnOnDefaults() : {};
+      const { fields, changes } = value ? turnOnDefaults(app, wallDoc, deps) : {};
       await writeFlags(wallDoc, { enabled: value, ...changes }, { render: false }, fields);
       return;
     }
@@ -408,12 +343,7 @@ export function installWallConfigUI(deps) {
       if (newName !== undefined && box && document.activeElement !== box) box.value = newName ?? "";
       if (newName !== undefined && app.element) showNameInTitle(app, app.element, deps.doorDisplayName);
       const picker = app.element?.querySelector?.('[name="animation.texture"]');
-      if (newTexture !== undefined && picker && (picker.value ?? picker.getAttribute?.("value")) !== newTexture) {
-        picker.value = newTexture;
-        picker.querySelector?.("input")?.setAttribute?.("value", newTexture);
-        const inner = picker.querySelector?.("input");
-        if (inner) inner.value = newTexture;
-      }
+      if (newTexture !== undefined && picker && pictureOf(picker) !== newTexture) showPicture(picker, newTexture);
     }
   });
 
@@ -449,7 +379,7 @@ export function installWallConfigUI(deps) {
         const sync = () => { section.hidden = Number(select.value) === NONE; controller.syncDoorRows(root); refit(app); };
         const signal = controller.watch("doorType");
         select.addEventListener("change", sync, { signal });
-        select.addEventListener("change", () => controller.becomeDoor(root), { signal });
+        select.addEventListener("change", () => turnOnNewDoor(app, app.document, section, deps), { signal });
         section.hidden = Number(select.value) === NONE;
         section.querySelector(".slow-door-enabled-chk")?.addEventListener("change", () => controller.syncDoorRows(root));
         controller.syncDoorRows(root);

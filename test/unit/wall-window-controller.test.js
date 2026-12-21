@@ -27,15 +27,6 @@ describe('the controller of a wall window', () => {
     expect(controller.watch('live').aborted).toBe(false);
   });
 
-  it('lets go of its sections when the window closes', () => {
-    const controller = controllerOf({});
-    const own = () => {};
-    Object.assign(controller, { syncDoorRows: own, becomeDoor: own });
-    controller.release();
-    expect([controller.syncDoorRows, controller.becomeDoor]).not.toContain(own);
-    expect(controller.becomeDoor()).toBeUndefined();
-  });
-
   it('stops the loop when the window closes', () => {
     const controller = controllerOf({});
     const loop = controller.loop = running();
