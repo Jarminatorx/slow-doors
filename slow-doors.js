@@ -15,19 +15,19 @@ import { doors } from "./scripts/host/doors.js";
 import { doorEdgeCollections, doorInView, edgeClassOf, edgesGone, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, writeFlags } from "./scripts/host/flags.js";
 import { doorBand, doorHeightUnits, doorwayGap, edgeBounds, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenHeight, tokenSpan } from "./scripts/host/heights.js";
-import { doorMeshesOf, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
+import { doorMeshesOf, removeDoorImages } from "./scripts/host/images.js";
 import { run } from "./scripts/host/movement.js";
 import { touchesMural } from "./scripts/host/murals.js";
 import { RING_TAG } from "./scripts/host/panel.js";
 import { refreshOptions, refreshPerception } from "./scripts/host/perception.js";
 import { placeRestPanel, reapplyEdges, refreshRestPanel, resetAllAnimations, restoreDoorPanels } from "./scripts/host/rest-panels.js";
-import { anyRoof, showRoofs } from "./scripts/host/roofs.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } from "./scripts/host/settings.js";
 import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
 import { tokenCenterAt } from "./scripts/host/tokens.js";
 import { doorUnseen } from "./scripts/host/unseen.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
+import { fadeOverheadDoors, overhead } from "./scripts/features/overhead.js";
 import { typeDefaults } from "./scripts/features/type-defaults.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
@@ -241,19 +241,6 @@ Hooks.on("updateWall", typeDefaults.hooks.updateWall);
 Hooks.once("setup", registerHeightsProvider);
 
 for (const [hook, react] of Object.entries(glass.hooks)) Hooks.on(hook, react);
-
-// The tokens whose view decides what shows overhead: those controlled, or for a player those owned.
-const viewingTokens = () => (canvas.tokens?.controlled?.length ? canvas.tokens.controlled
-  : game.user.isGM ? [] : (canvas.tokens?.placeables ?? []).filter(t => t.isOwner));
-
-// Every frame: the roofs show or hide, and the overhead pieces fade. The tokens are read once, and only when asked for.
-function fadeOverheadDoors() {
-  if (!canvas.ready) return;
-  let tokens = null;
-  const viewers = () => tokens ??= viewingTokens();
-  if (anyRoof(doors)) showRoofs(doors, viewers());
-  fadeDoorImages(doors, viewers);
-}
 
 // ---------------------------------------------------------------------------
 // Peeking (Perceptive)
@@ -804,8 +791,7 @@ Hooks.on("initializeEdges", () => {
   }, undefined, PIXI.UPDATE_PRIORITY.HIGH);
 });
 
-// One cheap check per frame for all overhead doors (a few objects at most).
-Hooks.once("canvasReady", () => canvas.app.ticker.add(fadeOverheadDoors));
+Hooks.on("canvasReady", overhead.hooks.canvasReady);
 
 Hooks.on("canvasReady", () => {
   resetAllAnimations();
