@@ -1,6 +1,6 @@
 import { FLAG_SCHEMA } from "../core/flag-schema.js";
 import { openSide } from "../core/leaves.js";
-import { pushOpenness } from "../core/shape.js";
+import { drum, leaf, pushOpenness } from "../core/shape.js";
 import { neverExplodes, plainTiming } from "../core/swing-timing.js";
 
 const SEAL = 0.06;           // radians the drum reaches past a resting wing
@@ -18,11 +18,11 @@ export function revolvingShape(coords, wings, turn = 0, detail = 1) {
   const n = Math.min(Math.max(Math.round(wings) || limits.default, limits.min), limits.max);
   const step = (2 * Math.PI) / n;
   const at = a => [cx + R * (Math.cos(a) * ux + Math.sin(a) * nx), cy + R * (Math.cos(a) * uy + Math.sin(a) * ny)];
-  const leaves = [], pieces = [];
+  const pieces = [], drawn = [];
   for (let k = 0; k < n; k++) {
     const segment = [cx, cy, ...at(step / 2 + k * step + turn * step)];
-    leaves.push({ segment, window: [0.5, 1] });
-    pieces.push({ segment, window: [0.5, 1] });
+    pieces.push(leaf(segment, [0.5, 1], k));
+    drawn.push({ segment, window: [0.5, 1] });
   }
   const half = step / 2 + SEAL;
   for (const mid of [0, Math.PI]) {             // around the c[2] end, then the c[0] end
@@ -31,11 +31,11 @@ export function revolvingShape(coords, wings, turn = 0, detail = 1) {
       const a0 = mid - half + (2 * half * j) / steps, a1 = mid - half + (2 * half * (j + 1)) / steps;
       const segment = [...at(a0), ...at(a1)];
       const window = [j / steps, (j + 1) / steps];
-      leaves.push({ segment, window, keepMove: true });
-      pieces.push({ segment, window, thickness: DRUM_THICKNESS });
+      pieces.push(drum(segment, window, pieces.length));
+      drawn.push({ segment, window, thickness: DRUM_THICKNESS });
     }
   }
-  return { leaves, bars: [], images: { pieces } };
+  return { pieces, images: { pieces: drawn } };
 }
 
 // Each click turns it one wing on, whichever state it goes to: both look the same.

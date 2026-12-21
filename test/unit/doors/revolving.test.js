@@ -10,13 +10,13 @@ const touches = (p, q, s) => {
   return d1 * d2 <= 0 && d3 * d4 <= 0;
 };
 const door = [0, 0, 200, 0]; // drum: centre (100,0), radius 100
-const pose = (shape) => shape.leaves.map((l) => l.segment.map((v) => v.toFixed(3)).join()).sort();
+const pose = (shape) => shape.pieces.map((l) => l.segment.map((v) => v.toFixed(3)).join()).sort();
 
 describe.each([3, 4, 5, 6])('a revolving door with %i wings', (n) => {
   it('is sealed at every point of the turn', () => {
     let leaks = 0, rays = 0;
     for (let turn = 0; turn <= 1.0001; turn += 0.05) {
-      const segs = revolvingShape(door, n, turn).leaves.map((l) => l.segment);
+      const segs = revolvingShape(door, n, turn).pieces.map((l) => l.segment);
       for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) {
         const p = [-150 + i * 12.5, -160], q = [-150 + j * 12.5, 160];
         // Only lines through the drum: the others hit the real wall beside it, not modelled here.
@@ -31,9 +31,9 @@ describe.each([3, 4, 5, 6])('a revolving door with %i wings', (n) => {
   });
 
   it('has its wings and a 12-piece drum', () => {
-    const { leaves } = revolvingShape(door, n, 0);
-    expect(leaves.filter((l) => !l.keepMove)).toHaveLength(n);
-    expect(leaves.filter((l) => l.keepMove)).toHaveLength(12);
+    const { pieces } = revolvingShape(door, n, 0);
+    expect(pieces.filter((p) => p.role === 'leaf')).toHaveLength(n);
+    expect(pieces.filter((p) => p.role === 'drum')).toHaveLength(12);
   });
 
   it('looks the same one wing on', () => {
@@ -43,7 +43,7 @@ describe.each([3, 4, 5, 6])('a revolving door with %i wings', (n) => {
 
 describe('the drum', () => {
   it("stands on the circle through the wall's ends", () => {
-    const drum = revolvingShape(door, 4, 0).leaves.filter((l) => l.keepMove).map((l) => l.segment);
+    const drum = revolvingShape(door, 4, 0).pieces.filter((p) => p.role === 'drum').map((p) => p.segment);
     const near = (x, y, px, py) => Math.hypot(x - px, y - py) < 1e-6;
     const touchesEnd = drum.some((sg) => near(sg[2], sg[3], 200, 0) || near(sg[0], sg[1], 200, 0));
     const onCircle = drum.some((sg) => Math.abs(Math.hypot(sg[0] - 100, sg[1]) - 100) < 1e-6);

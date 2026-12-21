@@ -32,7 +32,7 @@ describe('Ceiling', () => {
     beforeEach(() => { flags.ceiling = true; });
 
     it('caps the shape', () => {
-      expect(door.shape(0).ceiling).toBe(true);
+      expect(door.shape(0).roof).toBeTruthy();
     });
 
     it("places the capped shell with no Wall object (Wall Profile can't see over it)", () => {

@@ -5,7 +5,7 @@ import { airlockPieceCount, airlockShape as shell } from '../../../scripts/types
 const airlockShape = (coords, openness, arcDeg, flip, isDoubleDoor, dir) => shell(coords, openness, { arcDeg, flip, isDoubleDoor, dir });
 
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-const ends = (shape) => shape.leaves.flatMap((l) => [l.segment.slice(0, 2), l.segment.slice(2)]);
+const ends = (shape) => shape.pieces.flatMap((l) => [l.segment.slice(0, 2), l.segment.slice(2)]);
 
 const cases = [[0, 0, 200, 0], [100, 300, 260, 180]].flatMap((door) =>
   [10, 90, 180, 270, 300].flatMap((arc) => [false, true].map((flip) => ({ door, arc, flip }))));
@@ -32,8 +32,8 @@ describe.each(cases)('airlock on $door, arc $arc, flipped $flip', ({ door, arc, 
     });
 
     it('chains its chords without gaps', () => {
-      for (let i = 1; i < closed.leaves.length; i++) {
-        expect(distance(closed.leaves[i - 1].segment.slice(2), closed.leaves[i].segment.slice(0, 2))).toBeLessThanOrEqual(0.01);
+      for (let i = 1; i < closed.pieces.length; i++) {
+        expect(distance(closed.pieces[i - 1].segment.slice(2), closed.pieces[i].segment.slice(0, 2))).toBeLessThanOrEqual(0.01);
       }
     });
 
@@ -63,7 +63,7 @@ describe.each(cases)('airlock on $door, arc $arc, flipped $flip', ({ door, arc, 
       for (let o = 0; o <= 1.0001; o += 0.1) {
         const s = airlockShape(door, o, arc, flip, double, dir);
         expect(s.images.pieces).toHaveLength(airlockPieceCount(arc, double));
-        expect(s.leaves.every((l) => onCircle(l.segment.slice(0, 2)) && onCircle(l.segment.slice(2)))).toBe(true);
+        expect(s.pieces.every((l) => onCircle(l.segment.slice(0, 2)) && onCircle(l.segment.slice(2)))).toBe(true);
       }
     });
 
@@ -85,7 +85,7 @@ describe.each(cases)('airlock on $door, arc $arc, flipped $flip', ({ door, arc, 
     });
 
     it('leaves nothing in the doorway when fully open', () => {
-      expect(airlockShape(door, 1, arc, flip, double, dir).leaves).toHaveLength(0);
+      expect(airlockShape(door, 1, arc, flip, double, dir).pieces).toHaveLength(0);
     });
   });
 });
@@ -93,8 +93,8 @@ describe.each(cases)('airlock on $door, arc $arc, flipped $flip', ({ door, arc, 
 describe.each([false, true])('airlock at 97%% open, double %s', (double) => {
   it('still blocks the last sliver with pieces of 1px or more', () => {
     const s = airlockShape([0, 0, 200, 0], 0.97, 90, false, double, 1);
-    expect(s.leaves.length).toBeGreaterThan(0);
-    for (const l of s.leaves) {
+    expect(s.pieces.length).toBeGreaterThan(0);
+    for (const l of s.pieces) {
       expect(Math.hypot(l.segment[2] - l.segment[0], l.segment[3] - l.segment[1])).toBeGreaterThanOrEqual(1);
     }
   });

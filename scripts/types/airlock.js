@@ -1,7 +1,7 @@
 import { airlockArcGeometry, airlockRoof } from "../core/airlock.js";
 import { FLAG_SCHEMA } from "../core/flag-schema.js";
 import { openSide } from "../core/leaves.js";
-import { pushedOpen } from "../core/shape.js";
+import { leaf, pushedOpen } from "../core/shape.js";
 import { neverExplodes, plainTiming } from "../core/swing-timing.js";
 
 const PIECE_DEG = 10;   // about one piece per this much arc
@@ -24,19 +24,19 @@ export function airlockShape(coords, openness, { arcDeg, flip, isDoubleDoor, dir
   const parts = isDoubleDoor
     ? [{ from: o / 2, to: 0.5, shift: -o / 2, count: n / 2, full: 0.5 }, { from: 0.5, to: 1 - o / 2, shift: o / 2, count: n / 2, full: 0.5 }]
     : dir >= 0 ? [{ from: 0, to: 1 - o, shift: o, count: n, full: 1 }] : [{ from: o, to: 1, shift: -o, count: n, full: 1 }];
-  const leaves = [], pieces = [];
+  const pieces = [], drawn = [];
   for (const { from, to, shift, count, full } of parts) {
     // What is left keeps pieces of about the same arc; the rest are hidden, so the picture keeps its piece count.
     const used = to - from > 1e-4 ? Math.min(Math.max(Math.ceil(count * (to - from) / full - 1e-9), 1), count) : 0;
     for (let k = 0; k < count; k++) {
-      if (k >= used) { pieces.push({ segment: [...coords], window: [0, 1], hidden: true }); continue; }
+      if (k >= used) { drawn.push({ segment: [...coords], window: [0, 1], hidden: true }); continue; }
       const ta = from + (to - from) * (k / used), tb = from + (to - from) * ((k + 1) / used);
       const segment = [...point(ta + shift), ...point(tb + shift)];
-      leaves.push({ segment, window: [ta, tb] });
-      pieces.push({ segment, window: [ta, tb] });
+      pieces.push(leaf(segment, [ta, tb], pieces.length));
+      drawn.push({ segment, window: [ta, tb] });
     }
   }
-  return { leaves, bars: [], images: { pieces } };
+  return { pieces, images: { pieces: drawn } };
 }
 
 function shape(door, openness, env) {
@@ -56,7 +56,7 @@ function roof(door, env) {
 // A token meets the closed shell, which stands out of the doorway.
 function touch(door, env) {
   const { airlockArc: arcDeg, airlockFlip: flip } = door.flags;
-  return airlockShape(door.coords, 0, { arcDeg, flip, isDoubleDoor: false, dir: 1, detail: env.detail }).leaves.map(l => l.segment);
+  return airlockShape(door.coords, 0, { arcDeg, flip, isDoubleDoor: false, dir: 1, detail: env.detail }).pieces.map(p => p.segment);
 }
 
 export const airlock = {

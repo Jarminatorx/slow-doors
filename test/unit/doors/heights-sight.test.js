@@ -486,7 +486,7 @@ describe('one height model for every door type (1.44.13)', () => {
       const pushed = SD.passThroughShape(wallDoc, coords, 0.4, 1, cfgs.revolving, [], 0.7, 30);
       expect(pushed.roof).toBeTruthy();
       expect(pushed.frame).toBeTruthy();
-      expect(pushed.lintels).toBeTruthy();
+      expect(pushed.pieces.filter((p) => p.role === 'lintel').length).toBeGreaterThan(0);
     });
   });
 
