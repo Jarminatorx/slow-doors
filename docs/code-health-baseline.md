@@ -141,7 +141,7 @@ The schema holds 40 keys: 18 `number`, 12 `bool`, 3 `any`, 2 `choice`, 2 `text`,
 
 ### Disagreements with `wall-config.js`
 
-Step 3b settles these. `wall-config.js` is unchanged.
+Step 3b settled these; see "After step 3b".
 
 | Key | Reader | `wall-config.js` |
 |---|---|---|
@@ -170,3 +170,70 @@ A reader that filled its object in a loop over the schema measured 300,000 reads
 ### Pure functions that stay in `slow-doors.js`
 
 `echoFlag`, `finiteFlag` and `unitFlag` became number rules of the schema, `solidChanges` moved to `host/flags.js`, and `doorMacroList` became the `macros` kind and `legacyMacroList`. `doorAnimation`, `liveLeafConfig` and `keepsClosedPanel` stay: they read the wall's `animation` field or the object `doorFlags` returns.
+
+## After step 3b
+
+Recorded 2026-12-21 with the wall window reading its limits from `scripts/core/flag-schema.js`. No file scores lower than its baseline. The schema, `host/flags.js` and the snapshot of `test/unit/doors/flag-reader.test.js` are unchanged: a door reads the same value from every stored flag.
+
+| File | Lines | Code Health |
+|---|---|---|
+| `slow-doors.js` | 4,554 | 1.17 |
+| `wall-config.js` | 1,281 | 2.72 |
+
+| Measure | After step 3a | After step 3b |
+|---|---|---|
+| Keys in the wall window's `deps` object | 30 | 14 |
+| Rule 6 sites in `wall-config.js` | 16 | 16 |
+| Rule 7 sites in `wall-config.js` | 16 | 16 |
+| Flag write sites in `wall-config.js` | 11 | 11 |
+| `getFlag` calls in `wall-config.js` | 3 | 3 |
+| Unit tests | 1,472 | 1,498 |
+
+The 14 keys that remain are `MODULE_ID` and 13 functions: `doorFlags`, `isGloballyDisabled`, `isProximityDoor`, `doorBand`, `autoDoorName`, `copyDoorSettings`, `pasteDoorSettings`, `copiedDoorSettings`, `selectedDoors`, `typeTexture`, `doorDisplayName`, `doorLightAvailable` and `isPassThroughDefault`. The 16 deleted are the 14 limits, `DOOR_EVENTS` and `DOOR_FULL`.
+
+### Disagreements settled
+
+| Key | Kept | Reason |
+|---|---|---|
+| `airlockArc` maximum | 300 | The geometry holds. Across 5 doorways, both flips and every degree from 180 to 300, the shell ends on the doorway, every point lies at the radius on the bulge side, the apex matches the sagitta, and the roof polygon's area is within 0.7% of the circular segment. At 300° the pod is 2.0 doorways wide and 1.87 deep. The hint in `lang/en.json` already says "up to 300°". The fallback of 180 never applied in the module; it applied only in the tests, which passed no arc limit. |
+| `barSeed`, `fragmentSeed` maximum | none | The seed enters a string key for the hash, so any whole number gives a valid layout. A seed above 9999 set by a macro or pasted from another door already read as stored; a typed one now does too. The reroll button still draws 1 to 9999 (`REROLL_MAX`). |
+| Steps of `blastRadius`, `proximityDistance` (1), `revealDistance`, `airlockArc` (5) | In the window; the schema gains no `step` | A step says how finely a control moves. The reader would ignore the field, and a macro may store 2.5 for a radius. The window still rounds a typed `blastRadius` or `proximityDistance` to a whole number, as before. |
+
+### Changes in the window
+
+- A typed seed above 9999 is kept as a whole number. Before, the box clamped it to 9999.
+- No other control changed its limits, step or placeholder. `test/unit/wall-config.test.js` compares every slider, percentage, seed box, select and default placeholder with the schema.
+- Under test the window now shows the schema's limits. The test support had passed its own: `bars` 12, `revealDistance` 60, `blastRadius` 10, `proximityDistance` 30, an arc of 180 and seven door events. Two tests changed their figures: the `bars` clamp states the schema's maximum, and the seed test clamps a negative seed to 0, with a new test for a seed above 9999.
+
+### Number rules the window cannot tell apart
+
+The window writes `null` or a finite number inside the control's limits. Over those values:
+
+- `finite` and `filled` give the same answer for all 18 keys. They differ only for a stored `""`.
+- `orZero` matches both for 15 keys; it differs for `pieceScale`, `echo` and `doorHeight`, where `null` must stay `null`.
+- `nonzero` matches `finite` for its six keys (`bars`, `barRatio`, `barRandomness`, `barSeed`, `wings`, `airlockArc`): the default is 0, or the minimum keeps 0 out of the control.
+- `positive` on `doorHeight` matches `finite`: the window writes only `null` there.
+
+Proposal for a later step: one rule, `finite`, for all 18 keys. The cost is the reading of values the window never writes (a stored `""`, a word, a zero where the minimum is above zero), so the step needs a decision on each such probe in the reader snapshot.
+
+### C2 audit of the step
+
+- **Once And Only Once** `[local]`: `slider("bars", 1)` and four more calls state a step of 1 for keys the schema marks `round`. A test holds the two together.
+- **Once And Only Once** `[local]`: the options of the `graphic` and `spray` selects are written in the window and in the schema. A test holds the two together; step 9 can build the selects from the schema.
+- **Boat Anchor** `[local]`: `autoDoorHeight` in the test support's `DOOR_DEPS` has no reader.
+
+### Bench
+
+`npm run bench`, median of three runs, in operations a second. The two sets ran some minutes apart; the row for the flag reader was then measured again back to back, the old tree first.
+
+| Case | Before | After |
+|---|---|---|
+| Every flag of one door, uncached | 7,238,594 | 7,145,002 |
+| Every flag of one door, uncached, back to back | 7,282,566 | 7,375,171 |
+| Proximity check | 27,745 | 27,381 |
+| Keep images current | 141,685 | 140,917 |
+| Moving door, scifi | 5,802 | 5,554 |
+| Moving door, swing | 45,656 | 42,941 |
+| Moving door, curtains | 18,845 | 19,540 |
+
+The step changes no line of the reader or of any per-frame path, and single runs of the first row ranged from 3.1 to 7.7 million with the machine busy.
