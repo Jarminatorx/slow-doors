@@ -1,4 +1,4 @@
-import { DOOR_EVENTS } from "./scripts/core/flag-schema.js";
+import { DOOR_EVENT, DOOR_EVENTS } from "./scripts/core/flag-schema.js";
 import { typeOf } from "./scripts/types/registry.js";
 import { markDoorBusy } from "./scripts/host/busy-icon.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
@@ -450,7 +450,7 @@ function animateDoorEdges(doorDoc, targetState, { userId = null, loop = false } 
     onFrame(openness) {
       if (exploded || openness < explodesAt) return;
       exploded = true;
-      doorEvent(doorDoc, "blast", { runHere, userId });
+      doorEvent(doorDoc, DOOR_EVENT.blast, { runHere, userId });
     },
     onEnd(outcome) {
       log(`animateDoorEdges: finishing door=${doorDoc.id} targetState=${targetState} outcome=${outcome}`);

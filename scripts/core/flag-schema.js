@@ -2,6 +2,9 @@ import { fullFlag } from "./heights.js";
 
 export const DOOR_EVENTS = ["opening", "opened", "closing", "closed", "passThrough", "proximity", "blast", "locked"];
 
+/** Each event's name by itself, for the code that fires one. */
+export const DOOR_EVENT = Object.fromEntries(DOOR_EVENTS.map(event => [event, event]));
+
 // A number entry's `accepts` names what a stored value must be to count; anything else reads as `default`.
 //   nonzero   a number other than zero
 //   orZero    anything once set: a value that is no number reads as 0

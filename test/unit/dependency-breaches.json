@@ -5,9 +5,7 @@
   "moduleIds": {},
   "wraps": {},
   "rawFlags": {},
-  "typeKeys": {
-    "slow-doors.js": 1
-  },
+  "typeKeys": {},
   "panelKit": [],
   "cycles": []
 }
