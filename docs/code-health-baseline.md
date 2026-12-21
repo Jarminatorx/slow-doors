@@ -1156,3 +1156,142 @@ Two rows fell by more than the range of the old tree's runs: curtains by 7.7% ag
 Neither fall repeated: curtains rose 1.1% and low with Height Scatter 1.8%, and the other moving-door and Penumbra rows lie between 5.3% down and 7.1% up, each inside the old tree's range. No CPU profile was taken.
 
 Fade overhead doors fell 3.9% and then 3.4%, inside the old tree's range both times and in the same direction: the ticker now calls two services and hands the second a function for the tokens. It costs a fifth of a microsecond a frame. `frame-lookups.test.js` still holds a moving frame to one lookup of its record.
+
+## After step 9
+
+Recorded 2026-12-22 with the wall window in `scripts/ui/wall-window/`. The window builds the same rows, lays them out the same and writes the same updates: the 77 snapshots recorded from the old code pass unchanged, and none was re-recorded. The tests run the window in jsdom; no one has opened it in a live Foundry yet. No file scores lower than its baseline.
+
+| File | Lines | Code Health | Before |
+|---|---|---|---|
+| `wall-config.js` | gone | — | 1,270 lines, 2.72 |
+| `scripts/ui/panel.js` | 11 | 10.00 | `panel.js`, 10.00 |
+| `scripts/ui/settings-rows.js` | 7 | 10.00 | new |
+| `scripts/ui/wall-window/index.js` | 143 | 8.28 | new |
+| `scripts/ui/wall-window/controller.js` | 34 | 10.00 | new |
+| `scripts/ui/wall-window/section.js` | 156 | 10.00 | new |
+| `scripts/ui/wall-window/rows.js` | 60 | 10.00 | new |
+| `scripts/ui/wall-window/field-saving.js` | 103 | 8.67 | new |
+| `scripts/ui/wall-window/turn-on.js` | 59 | 9.68 | new |
+| `scripts/ui/wall-window/macro-list.js` | 97 | 10.00 | new |
+| `scripts/ui/wall-window/door-menu.js` | 36 | 9.63 | new |
+| `scripts/ui/wall-window/name-block.js` | 40 | 9.38 | new |
+| `scripts/ui/wall-window/height-section.js` | 156 | 8.00 | new |
+| `scripts/ui/wall-window/loop-switch.js` | 82 | 8.64 | new |
+| `scripts/ui/wall-window/relevance.js` | 61 | 9.15 | new |
+| `scripts/ui/wall-window/layout.js` | 92 | 8.57 | new |
+| `scripts/ui/wall-window/live-changes.js` | 23 | 9.24 | new |
+| `scripts/ui/wall-window/names.js` | 32 | 8.88 | new |
+| `scripts/ui/wall-window/form-fields.js` | 8 | 10.00 | new |
+| `scripts/ui/wall-window/picture-field.js` | 10 | 10.00 | new |
+| `scripts/ui/wall-window/text.js` | 3 | 10.00 | new |
+| `scripts/host/settings.js` | 111 | 10.00 | 10.00 |
+| `scripts/host/flags.js` | 166 | 9.38 | 9.38 |
+| `slow-doors.js` | 2,198 | 1.56 | 1.56 |
+| `tools/dependency-rules.mjs` | 230 | 7.90 | 7.90 |
+| `tools/release.mjs` | 44 | 9.68 | not recorded |
+
+`height-section.js` loses its points to `sync` (complexity 21), and `loop-switch.js` to `runLoop` (36). Both moved as they were.
+
+| Measure | After step 8 | After step 9 |
+|---|---|---|
+| Expandos | 12 | 0 |
+| Raw-flag sites (rule 6) | 16 | 0 |
+| Keys in `deps` | 13 | 8: `isProximityDoor`, `autoDoorName`, `copyDoorSettings`, `pasteDoorSettings`, `copiedDoorSettings`, `selectedDoors`, `typeTexture`, `doorDisplayName` |
+| Names in the window's `_test` export | 7 | none: the export is gone |
+| Names in the `_test` export of `slow-doors.js` | 38 | 38 |
+| Breach list | `rawFlags` 16, `typeKeys` 1 | `typeKeys` 1 in `slow-doors.js` |
+| Files under `PLANNED` | 3 | 1: `compat/perceptive.js` |
+| Unit tests | 2,075 | 2,166 |
+
+### Census before the step
+
+An AST script found 172 functions in `wall-config.js`, 35 of them at the top level. Within `buildSection` the `input` listener, its timer and the `change` listener shared `liveTimers` and `liveLast`. Within `buildHeightSection`, `write` and `save` shared `pending`, `timer` and `lastWrite`.
+
+| Expando | On | Went to |
+|---|---|---|
+| `_sdLoop` | application | `controller.loop` |
+| `_sdRebuildAt` | application | `controller.rebuiltAt` |
+| `_sdWidened` | application | `controller.widened`, which outlives a close |
+| `_sdLockoutWatch` | window | `controller.watch("lockout")` |
+| `_sdRelevanceWatch` | window | `controller.watch("relevance")` |
+| `_sdLiveWatch` | window | `controller.watch("live")` |
+| `_sdObserver` | section | `controller.watch("placement")` disconnects the observer |
+| `_sdLoopSync` | door select | `controller.watch("loopSwitch")` |
+| `_sdSyncDoor` | Heights fieldset | `showDoorRows` of `height-section.js`, a plain function |
+| `_sdDoorTypeChanged` | section | `turnOnNewDoor` of `turn-on.js`, on `controller.watch("doorType")` |
+| `_sdSync` | Heights fieldset | deleted: nothing read it |
+| `_sdDoorLight` | section | deleted: it dimmed rows marked `data-sd-needs="light"`, and no row carried the mark |
+
+### Parts
+
+| Part | Holds |
+|---|---|
+| `index.js` | `installWallConfigUI(deps)`: the hooks, the build, the layout pass and the reaction to a wall that changes elsewhere |
+| `controller.js` | `controllerOf(app)`: the loop, `rebuiltAt`, `widened`, `watch(name)`, `release()` |
+| `section.js`, `rows.js` | The Slow Doors section, one function per group, and the row and control builders |
+| `field-saving.js` | `saveFieldsOnChange`: the live saves of a drag and the save of each change |
+| `turn-on.js` | `turnOnDefaults`, `turnOnNewDoor`: the type, image and name a door gets when Slow Doors comes on |
+| `macro-list.js` | `macroListHtml`, `wireMacroList` |
+| `door-menu.js` | `attachDoorMenu`: copy and paste |
+| `name-block.js` | `buildNameBlock` |
+| `height-section.js` | `buildHeightSection`, `showDoorRows` |
+| `loop-switch.js` | `addLoopSwitch` |
+| `relevance.js` | `watchRelevance`, `watchLockoutLength`, `defaultEcho` |
+| `layout.js` | `placeDoorSections`, `keepSectionPlaced`, `topElements`, `pruneStalePin`, `retireWallProfileSection` |
+| `live-changes.js` | `watchLiveChanges` |
+| `names.js` | `showNameInTitle`, `namesInWallTab`, `refreshWallTabs` |
+| `form-fields.js`, `picture-field.js`, `text.js` | The fields several parts ask for, Foundry's file picker, and the localized labels |
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| `module.json` names the sheet with `"layer": null` | Foundry puts a sheet with no `layer` key in its `modules` layer, where the kit's unlayered rules outrank it. |
+| The Name row's rule reads `.sd-section.sd-name-block` | The sheet now loads before the kit's styles, and the kit's `.sd-section` padding won the tie. A comparison of 5,616 elements then found no difference. This selector is the one change to the CSS, made before the move. |
+| `widened` survives a close | Foundry reopens a wall's window with the same application and the width the user left it. |
+| One `watch(name)` serves every listener that outlives a render | Each expando of that kind held an `AbortController` and aborted the last one. |
+| `host/flags.js` gained `changedFlags`, `fieldOfFlag` and `flagOfField` | The window names a form field after its flag, and only that file may spell the path. |
+| `buildSection` became one function per group | The closure shared only the flags, the units and the control builders, and `controlsFor(flags)` answers those. |
+| The setting `allDoors` is read without a `try` | `host/settings.js` registers it before any window opens. |
+| The test walls answer `getFlag` | The window reads flags through `host/flags.js`, where the tests used to hand it a reader. |
+
+### Behaviour found and kept
+
+- Foundry 14 draws `animation.type` inside Door Configuration, so `doorSections` never finds the Door Animation fieldset. Slow Doors sits above Door Animation, and a Door Animation that Foundry moves stays where it lands. The older fixtures place the field in its own fieldset and hide this.
+- Loop on a locked door unticks itself without a word. The warning goes to `kit.ui.notifications`, which does not exist; Foundry's `ui.notifications` would show it.
+- Unticking and re-ticking Loop within one update's round trip makes the second loop take the open state as the original, so the door can end open.
+
+### C2 audit of the step
+
+One audit covered the whole step at its end; the prompt asked for one per planned commit. It found nothing critical or major. Fixed before recording: five files spelled the door select's selector, three the tick's and four the detaching of fields from the sheet's form, and `form-fields.js` now holds them; five guards had no test, and `test/unit/wall-window-guards.test.js` pins them.
+
+- **Long Method** `[local]`, carried: `runLoop` (56 lines, complexity 36) and `buildHeightSection` (122 lines).
+- **Hidden Dependency** `[cross-cutting]`: `deps` hands the window eight functions of `slow-doors.js`. Step 10 gives them homes.
+- **Leaky Encapsulation** `[local]`: `loop`, `rebuiltAt` and `widened` are public fields that other parts write.
+- **Misplaced Responsibility** `[local]`: `defaultEcho` sits in `relevance.js`, and `section.js` imports it from there.
+
+### Bench
+
+The old tree (`git archive HEAD`) and the new ran in turn, five times each, then five times each again with the new tree first. Median in operations a second, with the range of the five runs of the first round, and the change of the median in each round.
+
+| Case | Old tree | Step 9 | Round 1 | Round 2 |
+|---|---|---|---|---|
+| keep images current (per frame) | 140,017 (139,747 to 141,997) | 142,421 (138,861 to 145,412) | +1.7% | +1.4% |
+| fade overhead doors (per frame) | 207,496 (199,923 to 210,269) | 205,665 (202,807 to 209,853) | -0.9% | +2.7% |
+| proximity check (every 200 ms) | 37,253 (36,277 to 38,117) | 37,413 (37,042 to 38,304) | +0.4% | -1.3% |
+| every flag of one door, uncached | 7,642,068 (7,373,378 to 7,734,145) | 7,584,383 (7,089,569 to 7,680,650) | -0.8% | +1.1% |
+| Moving door, scifi | 6,517 (6,337 to 6,713) | 6,342 (5,741 to 6,702) | -2.7% | -3.6% |
+| Moving door, scifi, a light nearby | 10,934 (9,835 to 14,751) | 12,688 (10,798 to 14,922) | +16.0% | +14.5% |
+| Moving door, swing | 46,808 (45,209 to 48,122) | 45,473 (42,954 to 48,027) | -2.9% | +2.7% |
+| Moving door, curtains | 20,088 (19,986 to 20,683) | 20,004 (19,001 to 20,567) | -0.4% | +2.8% |
+| Penumbra reading heights, high, plain | 3,785 (3,692 to 3,933) | 3,754 (3,638 to 4,013) | -0.8% | +1.2% |
+| Penumbra reading heights, high, Height Scatter 100% | 4,257 (4,184 to 4,739) | 4,517 (4,098 to 4,576) | +6.1% | +6.5% |
+| Penumbra reading heights, high, Scatter + Piece Scale 50% | 4,705 (4,339 to 4,814) | 4,627 (3,952 to 4,780) | -1.7% | -2.6% |
+| Penumbra reading heights, medium, plain | 9,429 (7,838 to 9,552) | 9,113 (8,149 to 9,535) | -3.4% | +3.7% |
+| Penumbra reading heights, medium, Height Scatter 100% | 8,780 (8,577 to 8,935) | 8,660 (8,466 to 8,917) | -1.4% | +2.9% |
+| Penumbra reading heights, medium, Scatter + Piece Scale 50% | 9,369 (9,298 to 9,497) | 9,169 (8,812 to 9,368) | -2.1% | +4.7% |
+| Penumbra reading heights, low, plain | 49,053 (48,483 to 49,471) | 47,763 (45,892 to 48,845) | -2.6% | -1.8% |
+| Penumbra reading heights, low, Height Scatter 100% | 43,631 (37,927 to 44,225) | 43,406 (38,625 to 44,229) | -0.5% | +0.8% |
+| Penumbra reading heights, low, Scatter + Piece Scale 50% | 44,272 (43,704 to 44,860) | 43,672 (42,722 to 44,253) | -1.4% | -2.7% |
+
+In round 1 the median of four rows fell outside the old tree's range: images +1.7%, medium with Scatter and Piece Scale -2.1%, low plain -2.6%, low with Scatter and Piece Scale -1.4%. In round 2 eight rows did, seven of them upward and the proximity check by -1.3%. Two of the slower rows, low plain and low with Scatter and Piece Scale, were slower in both rounds by 1.4% to 2.7%, with overlapping ranges. The two trees differ only in `slow-doors.js` (the window's import, its call and two comment rules), `host/flags.js` (three added functions), `host/settings.js` (two registrations) and `scripts/ui/`, so no frame path changed.

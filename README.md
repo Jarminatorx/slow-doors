@@ -145,15 +145,10 @@ In Game Settings, Slow Doors' rows are one compact line each: the full descripti
 Data/modules/slow-doors/
   module.json
   slow-doors.js
-  wall-config.js
-  panel.js
-  node_modules/panel-kit/  (panel kit 1.10.2, from npm install: kit.js, preview.js, fx.js, README.md, INSTALL.md; don't edit here)
-  compat/lib-wrapper.js
-  compat/penumbra.js
+  scripts/          (the module's source: core, types, host, features, ui)
+  styles/           (the wall window's style sheet)
   compat/perceptive.js
-  compat/wall-murals.js
-  compat/wall-profile.js
-  compat/wall-profile-adapter.js  (Wall Profile's client adapter, vendored unchanged; don't edit here)
+  node_modules/panel-kit/  (panel kit 1.10.2, from npm install: kit.js, preview.js, fx.js, README.md, INSTALL.md; don't edit here)
   macros/           (the ready-made macros as .js files, README.md, RECIPES.md)
   packs/macros/     (the Slow Doors Macros compendium)
   lang/en.json

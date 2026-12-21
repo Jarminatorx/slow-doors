@@ -2,16 +2,16 @@
 
 ## Resume here
 
-Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5, 6, 7 and 8 are done. The next step is 9: `wall-config.js` splits into `scripts/ui/wall-window/`.
+Recorded 2026-12-22. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5, 6, 7, 8 and 9 are done. The next step is 10: feature objects and the hook table in `slow-doors.js`.
 
-- `docs/step-9-prompt.md` holds the full prompt for step 9. Start a session with it, and delete the file when step 9 lands.
-- Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch. It lives in `scripts/host/perception.js` now.
-- Steps 0 to 7 are pushed. Step 8 is fifteen commits on `main`, from `bfeec78` to `d8b6c2e`, one per unit, with the documents after them. `npm test` passes 2,075 tests.
-- `scripts/host/` holds twelve services: `doors`, `edges`, `flags`, `heights`, `images`, `murals`, `panel`, `perception`, `roofs`, `settings`, `sweep` and `wrap`. `docs/code-health-baseline.md` lists what each holds under "After step 8", with the decisions and the C2 findings left open.
-- `slow-doors.js` is 2,204 lines. What it still holds is bound to a type or a feature, and step 10 moves it. It hands the runner eight functions.
+- `docs/step-10-prompt.md` holds the full prompt for step 10. Start a session with it, and delete the file when step 10 lands.
+- Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch. It lives in `scripts/host/perception.js`.
+- `scripts/ui/wall-window/` holds the wall window in 18 files, and `index.js` installs it. `docs/code-health-baseline.md` lists what each holds under "After step 9", with the decisions and the C2 findings left open. `npm test` passes 2,166 tests.
+- No one has opened the window of step 9 in a live Foundry. The tests run it in jsdom.
+- `slow-doors.js` is 2,198 lines. What it still holds is bound to a type or a feature, and step 10 moves it. It hands the runner eight functions and the wall window eight.
 - `compat/` holds `perceptive.js` alone, until step 10 moves it into the peek feature.
-- `wall-config.js` still registers two of the six settings and holds the 16 raw-flag sites of the breach list. Step 9 moves both.
-- After step 9 the step table in Part 4 gives the order: 10, 11.
+- The breach list holds one entry: the `"blast"` event name in `slow-doors.js`.
+- After step 10 comes step 11.
 
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
 
@@ -347,7 +347,7 @@ Built in step 7. `motion(elapsedMs, frameMs)` returns `{ openness, done }` and a
 | `host/perception.js` | `refreshPerception`, `movingDoorRefresh`, the source-reach tests and the frame clocks |
 | `host/images.js`, `host/roofs.js` | The PIXI code for door pieces and roofs |
 | `host/flags.js` | `readDoorFlags`, `doorFlags`, the per-frame cache, and one `writeFlags(doc, changes)` |
-| `host/settings.js` | Registration and reads of the settings: four today, and the wall window's two from step 9 |
+| `host/settings.js` | Registration and reads of the six settings |
 | `host/wrap.js` | The five libWrapper registrations through one `wrap(target, fn, type)` that reports a missing target once, as Wall Profile's does; `compat/lib-wrapper.js` |
 | `host/heights.js` | `doorBand`, `doorFrame`, `doorElevations`, the provider registration, `readsHeightBounds`, and `eyeOf`, `floorAt`, `tokenHeight` from `compat/wall-profile.js`; the only file that calls Wall Profile's API, asked for at each call because Wall Profile attaches it at `init` |
 | `host/murals.js` | `compat/wall-murals.js` merged with the six `mural*` helpers that wrap it, and the two `penumbraWallMurals.*` listeners |
@@ -395,7 +395,7 @@ Seven kinds cover the 40 keys: `bool`, `any`, `choice`, `text`, `number`, `level
 
 `host/flags.js` builds one parser per key from the schema. `readDoorFlags` names each key in one object literal, because filling the object in a loop over the schema costs about eight times as much per read; a test holds its keys to the schema's. The file also holds `doorFlags` with the per-frame cache, `readFlag` for one key past the cache, `storedFlags`, `changesFlags`, `mayWriteFlags`, `writeFlags(doc, changes, options, fields)` and `writeFlagsOfMany(writes, options)`, which sends one update per scene. A change of `REMOVE` deletes the flag. The module's flag scope is named only there.
 
-The wall window imports the schema and takes each slider's limits and each default placeholder from the key's entry. A slider's step stays in the window: the step says how finely a control moves, and the reader accepts any value between the limits. `deps` holds 13 keys, the module id and 12 functions.
+The wall window imports the schema and takes each slider's limits and each default placeholder from the key's entry. A slider's step stays in the window: the step says how finely a control moves, and the reader accepts any value between the limits. `deps` holds 8 functions, all of which still live in `slow-doors.js`.
 
 ### Feature contract and composition root
 
@@ -453,11 +453,11 @@ Each step leaves the module releasable with all tests passing. The registry come
 | 6 | Done 2026-12-21. `scripts/host/doors.js` owns one record per door and the index of placed edges; 20 maps of `slow-doors.js` folded into it and 2 remain. `scripts/host/panel.js` holds `placeDoorPanel`, `layEdge`, `registerPieceEdge` and `roleSenses`, and `scripts/host/edges.js` the edge collections. `dispose` unregisters a door's edges from Wall Profile, `disposeAll` runs when a scene is torn down and when one is drawn, and the rest panels register again for each scene. The 238 edge snapshots and 126 shape snapshots pass unchanged. `docs/code-health-baseline.md` records the census, the record, the decisions and the bench. | Three cleanup paths, both stale-state defects, 10 maps from `_test` | medium |
 | 7 | Done 2026-12-21. `scripts/features/transition.js` holds one runner, and `animateDoorEdges`, `passThroughDoor` and `updatePeek` each hand it a motion. 58 traces of the three drivers, recorded from the old code, pass unchanged beside the 238 edge snapshots and the 126 shape snapshots. `animateDoorEdges` lost its six positional arguments, the frame path takes the door's record, and a moving frame looks its record up at most once. Three differences between a clicked movement and a push are kept behind `spec.returns`. `docs/code-health-baseline.md` records the census, the contract and the decisions. | The second driver, the peek loop, `endMotion`, `liveLeafConfig`, three lookups by id | high: timing and supersession |
 | 8 | Done 2026-12-21. `scripts/host/` holds twelve services, and `slow-doors.js` fell from 3,423 lines to 2,204. `host/heights.js` alone calls Wall Profile's API; the adapter, its comparison test and four more `compat/` files are deleted. The sweep wrapper is one function per rule in `host/sweep.js`. The runner imports four functions from services and is handed eight. The traces, the edge snapshots and the shape snapshots pass unchanged. `docs/code-health-baseline.md` records the census, the decisions and the bench. Step 10 moves Perceptive into the peek feature and deletes `compat/`. | The complexity-82 wrapper | medium |
-| 9 | Split `wall-config.js` into `ui/wall-window/`. Replace the 12 expandos with one controller per open window held in a `WeakMap`. Move the CSS to a style sheet named in `module.json`. | `buildSection`, the expandos | medium |
+| 9 | Done 2026-12-22. `scripts/ui/wall-window/` holds the window in 18 files, and `wall-config.js` and the root `panel.js` are gone. One controller per window, held in a `WeakMap`, owns the loop, the time of the last picture change, the widening and every listener that outlives a render. `styles/wall-window.css` holds the CSS byte for byte. The window writes flags through `host/flags.js`, `host/settings.js` registers all six settings, and `deps` fell from 13 keys to 8. The 77 window snapshots recorded from the old code pass unchanged. `docs/code-health-baseline.md` records the census, the parts, the decisions and the bench. | `buildSection`, the 12 expandos, 16 rule 6 sites, 5 `deps` keys, the `_test` export of the window | medium |
 | 10 | Feature objects and the hook table in `slow-doors.js`. `api.debug`. | Import-time side effects, scattered listeners | low |
 | 11 | Macro review. Add `api.resolveDoor` (the event's door, else the named door, else the selected door) and a getter for the solid flags. Move the open, close, toggle, lock and unlock rules of `macros/door-control.js` into the API. Cut the preamble from the 18 macros and rebuild the pack. Existing API names keep working, and macro ids stay as they are: doors point at compendium macros by id, and users hold copies in their worlds. | 18 copies of the door and version preamble, the two raw `getFlag` reads in `cage.js` and `closed-ring.js` | low |
 
-`tools/release.mjs` ships a named allowlist. Step 2 creates `scripts/` and names it in `SHIPPED` once, and each file leaves the root as its step moves it. The entry file moves last, at step 10, with the `esmodules` path in `module.json`. `panel.js` moves at step 9 and its import of the panel kit gains one `../`.
+`tools/release.mjs` ships a named allowlist. Step 2 creates `scripts/` and names it in `SHIPPED` once, and each file leaves the root as its step moves it. The entry file moves last, at step 10, with the `esmodules` path in `module.json`. Step 9 added `styles` to the list.
 
 ### Review cadence
 
@@ -506,7 +506,7 @@ Each finding carries a severity and a scope tag. `[local]` findings can land at 
 `slow-doors.js:2876`. Complexity 82; five height rules in one loop with shared mutable locals. Step 8, or earlier as a split into private helpers.
 
 **M5. `buildSection` — Long Method** `[local]`
-`wall-config.js:180`. HTML, wiring, defaults and writes in one 348-line closure. Step 9.
+`wall-config.js:180`. HTML, wiring, defaults and writes in one 348-line closure. Step 9, done.
 
 **M6. The 32-key `deps` object — Long Parameter List, Data Clump** `[cross-cutting]`
 `slow-doors.js:4639`. Seventeen keys are limits that belong to a flag schema; 15 are defaulted again on the receiving side and one default disagrees. Step 3.
@@ -532,7 +532,7 @@ Each finding carries a severity and a scope tag. `[local]` findings can land at 
 Twelve in `slow-doors.js`, seven in `wall-config.js`. Several wrap calls that cannot throw. Each stays only where a comment names the failure it expects.
 
 **m3. Wall window state on foreign objects — Inappropriate Intimacy** `[local]`
-Twelve `_sd*` expandos on DOM nodes and on Foundry's application. Step 9.
+Twelve `_sd*` expandos on DOM nodes and on Foundry's application. Step 9, done.
 
 **m4. `doorPieces` — Middle Man** `[local]`
 `slow-doors.js:1093` only calls `doorPiecesOf`.
