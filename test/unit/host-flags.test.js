@@ -23,6 +23,19 @@ beforeAll(async () => {
   flags = await loadFlags();
 });
 
+describe('a flag as a form field and in a change', () => {
+  it('names the field and reads the flag back from it', () => {
+    expect(flags.fieldOfFlag('bars')).toBe('flags.slow-doors.bars');
+    expect(flags.flagOfField('flags.slow-doors.bars')).toBe('bars');
+    for (const name of ['flags.other.bars', 'door', '', null, undefined]) expect(flags.flagOfField(name)).toBeNull();
+  });
+
+  it('answers the changed flags, none when the change has none', () => {
+    expect(flags.changedFlags({ flags: { 'slow-doors': { name: 'Vault' } } })).toEqual({ name: 'Vault' });
+    expect(flags.changedFlags({ ds: 1 })).toEqual({});
+  });
+});
+
 describe('writeFlags', () => {
   it('writes each flag under the module in one update', async () => {
     const doc = wall();

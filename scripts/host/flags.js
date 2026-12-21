@@ -97,6 +97,19 @@ export function changesFlags(change) {
   return change.flags?.[SCOPE] !== undefined;
 }
 
+/** The flags an update of the wall changes, by name. */
+export function changedFlags(change) {
+  return change.flags?.[SCOPE] ?? {};
+}
+
+const FIELD = `flags.${SCOPE}.`;
+
+/** The name a form field for the flag carries. */
+export const fieldOfFlag = key => FIELD + key;
+
+/** The flag a form field is for, or null when it is for something else. */
+export const flagOfField = name => (name?.startsWith(FIELD) ? name.slice(FIELD.length) : null);
+
 /** In a set of changes, the value that deletes the flag. */
 export const REMOVE = Symbol("remove flag");
 

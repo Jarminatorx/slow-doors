@@ -4,9 +4,7 @@
   "features": [],
   "moduleIds": {},
   "wraps": {},
-  "rawFlags": {
-    "wall-config.js": 16
-  },
+  "rawFlags": {},
   "typeKeys": {
     "slow-doors.js": 1
   },

@@ -26,7 +26,7 @@
 import * as wallProfile from "./scripts/host/heights.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
 import { DOOR_FULL } from "./scripts/core/heights.js";
-import { doorFlags } from "./scripts/host/flags.js";
+import { changedFlags, doorFlags, fieldOfFlag, flagOfField, readFlag, storedFlags, writeFlags } from "./scripts/host/flags.js";
 import { MODULE_ID, isGloballyDisabled } from "./scripts/host/settings.js";
 import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
 import { controllerOf } from "./scripts/ui/wall-window/controller.js";
@@ -125,13 +125,10 @@ function buildSection(app, wallDoc, deps) {
   // The Slow Doors tick: the door's own setting, else the world's "Slow Doors
   // for Every Door". doorFlags answers off for a wall that isn't a door yet,
   // and showing that would save an explicit "off" on a brand-new door.
-  const ownEnabled = wallDoc.getFlag?.(MODULE_ID, "enabled");
-  let enabledShown = ownEnabled === true || ownEnabled === false ? ownEnabled : f.enabled;
-  if (ownEnabled !== true && ownEnabled !== false) { try { enabledShown = game.settings.get(MODULE_ID, "allDoors") !== false; } catch { /* not registered */ } }
+  const enabledShown = readFlag(wallDoc, "enabled") ?? game.settings.get(MODULE_ID, "allDoors") !== false;
   const t = key => game.i18n.localize(`SLOWDOORS.WallConfig.${key}`);
   const units = wallDoc.parent?.grid?.units || canvas.scene?.grid?.units || "";
-  const FLAGS = `flags.${MODULE_ID}.`;
-  const name = key => `${FLAGS}${key}`;
+  const name = fieldOfFlag;
   const shown = key => f[key];
 
   // `types`: the Animation Types the row matters for; the kit dims it on other doors.
@@ -232,8 +229,7 @@ function buildSection(app, wallDoc, deps) {
   fieldset.querySelector(":scope > legend > .sd-legend-toggle")?.classList.add("slow-door-enabled-chk");
   // Our fields save themselves: keep them out of the sheet's own submit.
   for (const el of fieldset.querySelectorAll("input, select")) el.setAttribute("form", "sd-detached");
-  const setDoorFlag = (key, value) =>
-    wallDoc.update({ [`flags.${MODULE_ID}.${key}`]: value }, { render: false });
+  const setDoorFlag = (key, value) => writeFlags(wallDoc, { [key]: value }, { render: false });
   const $ = sel => fieldset.querySelector(sel);
   const fieldOf = key => $(`[name="${name(key)}"]`);
   const nameBox = () => app.element?.querySelector?.(`[name="${name("name")}"]`) ?? null;
@@ -246,20 +242,21 @@ function buildSection(app, wallDoc, deps) {
   // Something to see straight away when Slow Doors comes on for a door: a
   // door with no animation gets Swing, and one with no image gets the door
   // type's own image (the plank door for Swing); and a name, if it has none
-  // yet. Fills the form too; returns the document changes.
+  // yet. Fills the form too; returns the wall's fields and the flags to write.
   const turnOnDefaults = () => {
     const typeNow = app.element?.querySelector?.('[name="animation.type"]')?.value || wallDoc.animation?.type || DEFAULT_TYPE;
-    const defaults = applyDoorDefaults(app, wallDoc, typeTexture(typeNow));
+    const fields = applyDoorDefaults(app, wallDoc, typeTexture(typeNow));
+    const changes = {};
     if (!doorFlags(wallDoc).name) {
-      const type = defaults["animation.type"] ?? app.element?.querySelector?.('[name="animation.type"]')?.value ?? wallDoc.animation?.type;
+      const type = fields["animation.type"] ?? app.element?.querySelector?.('[name="animation.type"]')?.value ?? wallDoc.animation?.type;
       const auto = autoDoorName(wallDoc, type || DEFAULT_TYPE);
       if (auto) {
-        defaults[`${FLAGS}name`] = auto;
+        changes.name = auto;
         const box = nameBox();
         if (box) { box.value = auto; box.placeholder = auto; }
       }
     }
-    return defaults;
+    return { fields, changes };
   };
   // A wall becoming a door in this window: with the tick on (the
   // world's Slow Doors for Every Door, no setting of its own) it comes on
@@ -269,10 +266,9 @@ function buildSection(app, wallDoc, deps) {
     const select = root?.querySelector?.('select[name="door"]');
     const chk = fieldset.querySelector(".slow-door-enabled-chk");
     if (!(Number(select?.value) > 0) || !chk?.checked) return;
-    const own = wallDoc.getFlag?.(MODULE_ID, "enabled");
-    if (own === true || own === false) return;
-    const defaults = turnOnDefaults();
-    if (Object.keys(defaults).length) await wallDoc.update(defaults, { render: false });
+    if (readFlag(wallDoc, "enabled") !== null) return;
+    const { fields, changes } = turnOnDefaults();
+    await writeFlags(wallDoc, changes, { render: false }, fields);
   };
 
   // Every named field: one flag write per change (sliders: on release, via
@@ -289,7 +285,7 @@ function buildSection(app, wallDoc, deps) {
   // value. The box is read when the write runs, so it holds the kit's last value.
   const liveTimers = new Map(), liveLast = new Map();
   const liveNumber = el => {
-    const key = el.name.slice(FLAGS.length);
+    const key = flagOfField(el.name);
     if (el.value === "") return undefined;
     if (el.classList.contains("sd-wvalue")) {
       const v = kit.fieldValue(el);
@@ -313,7 +309,8 @@ function buildSection(app, wallDoc, deps) {
     let el = ev.target;
     if (el?.type === "range" && !el.name && el.dataset?.sdFor) el = fieldset.querySelector(`[name="${el.dataset.sdFor.replace(/["\\]/g, "\\$&")}"]`);
     const field = el?.getAttribute?.("name");
-    if (!field?.startsWith(FLAGS) || !(el.type === "number" || el.type === "range" || el.classList.contains("sd-wvalue"))) return;
+    const key = flagOfField(field);
+    if (key === null || !(el.type === "number" || el.type === "range" || el.classList.contains("sd-wvalue"))) return;
     if (liveTimers.has(field)) return;
     const wait = Math.max(0, LIVE_WRITE_MS - (performance.now() - (liveLast.get(field) ?? 0)));
     liveTimers.set(field, setTimeout(() => {
@@ -321,8 +318,7 @@ function buildSection(app, wallDoc, deps) {
       if (!el.isConnected) return;
       const value = liveNumber(el);
       if (value === undefined) return;
-      const key = field.slice(FLAGS.length);
-      if (wallDoc.getFlag?.(MODULE_ID, key) === value) return;
+      if (storedFlags(wallDoc)[key] === value) return;
       liveLast.set(field, performance.now());
       setDoorFlag(key, value).catch(err => console.warn("slow-doors | live save failed:", err));
     }, wait));
@@ -330,9 +326,9 @@ function buildSection(app, wallDoc, deps) {
   fieldset.addEventListener("change", async ev => {
     const el = ev.target;
     const field = el?.getAttribute?.("name");
-    if (!field?.startsWith(FLAGS)) return;
+    const key = flagOfField(field);
+    if (key === null) return;
     if (liveTimers.has(field)) { clearTimeout(liveTimers.get(field)); liveTimers.delete(field); }
-    const key = field.slice(FLAGS.length);
     let value;
     const numeric = el.type === "number" || el.type === "range";
     if (!numeric) value = kit.fieldValue(el);   // ticks, selects, text, file pickers, colours
@@ -369,8 +365,8 @@ function buildSection(app, wallDoc, deps) {
     }
     if (key === "closingEcho") syncClosing();
     if (key === "enabled") {
-      const defaults = value ? turnOnDefaults() : {};
-      await wallDoc.update({ [field]: value, ...defaults }, { render: false });
+      const { fields, changes } = value ? turnOnDefaults() : {};
+      await writeFlags(wallDoc, { enabled: value, ...changes }, { render: false }, fields);
       return;
     }
     await setDoorFlag(key, value);
@@ -386,11 +382,8 @@ function buildSection(app, wallDoc, deps) {
     const doorType = destroyed ? SECRET : (Number(doorFlags(wallDoc).doorTypeBefore) || DOOR);
     const select = app.element?.querySelector?.('select[name="door"]');
     if (select) select.value = String(doorType);
-    await wallDoc.update({
-      door: doorType,
-      [`flags.${MODULE_ID}.destroyed`]: destroyed,
-      ...(destroyed && current !== SECRET ? { [`flags.${MODULE_ID}.doorTypeBefore`]: current } : {})
-    }, { render: false });
+    const changes = { destroyed, ...(destroyed && current !== SECRET ? { doorTypeBefore: current } : {}) };
+    await writeFlags(wallDoc, changes, { render: false }, { door: doorType });
   });
   // Macros: the whole list is saved whenever any entry changes (drop a macro
   // from the sidebar onto a slot = saved by id; or type a name). Saving the
@@ -403,7 +396,7 @@ function buildSection(app, wallDoc, deps) {
     }));
     const empty = $(".sd-macro-empty");
     if (empty) empty.hidden = entries.length > 0;
-    await wallDoc.update({ [`${FLAGS}macroList`]: entries, [`${FLAGS}macros`]: null }, { render: false });
+    await writeFlags(wallDoc, { macroList: entries, macros: null }, { render: false });
   };
   const wireEntry = el => {
     for (const box of el.querySelectorAll("input")) box.setAttribute("form", "sd-detached");
@@ -470,7 +463,7 @@ function attachDoorMenu(app, wallDoc, fieldset, deps) {
   const shownValue = el => (el.type === "checkbox" ? el.checked : el.value);
   kit.menu.attach(fieldset, {
     enabled: () => !!game.user?.isGM,
-    fields: () => [...fieldset.querySelectorAll(`[name^="flags.${MODULE_ID}."]`)],
+    fields: () => [...fieldset.querySelectorAll(`[name^="${fieldOfFlag("")}"]`)],
     fieldItems: el => [
       kit.menu.copyItem(el, shownValue(el), m("CopyValue")),
       kit.menu.pasteItem(el, { some: v => f("PasteValue", { value: v }), none: m("PasteNone") },
@@ -505,7 +498,6 @@ function attachDoorMenu(app, wallDoc, fieldset, deps) {
 function buildNameBlock(app, wallDoc, deps) {
   const { autoDoorName } = deps;
   const t = key => game.i18n.localize(`SLOWDOORS.WallConfig.${key}`);
-  const field = `flags.${MODULE_ID}.name`;
   const f = doorFlags(wallDoc);
   const isSlowDoor = () => {
     const doorType = Number(app.element?.querySelector?.('select[name="door"]')?.value ?? wallDoc.door);
@@ -517,21 +509,21 @@ function buildNameBlock(app, wallDoc, deps) {
   block.className = "sd-section sd-name-block";
   block.dataset.sdKey = "sd:name";
   block.innerHTML = `<div class="sd-grid">${ui.row(t("Name"), t("NameHint"),
-    `<input type="text" name="${field}" form="sd-detached" value="${escapeAttr(f.name ?? "")}" placeholder="${escapeAttr(f.enabled && wallDoc.door ? autoDoorName(wallDoc) : t("NamePlaceholder"))}">`)}</div>`;
+    `<input type="text" name="${fieldOfFlag("name")}" form="sd-detached" value="${escapeAttr(f.name ?? "")}" placeholder="${escapeAttr(f.enabled && wallDoc.door ? autoDoorName(wallDoc) : t("NamePlaceholder"))}">`)}</div>`;
   const box = block.querySelector("input");
   box.addEventListener("focus", () => { box.placeholder = placeholderNow(); });
   box.addEventListener("change", async () => {
     const typed = box.value.trim();
     const value = typed || (isSlowDoor() ? autoDoorName(wallDoc) || null : null);
     if (box.value !== (value ?? "")) box.value = value ?? "";
-    await wallDoc.update({ [field]: value }, { render: false });
+    await writeFlags(wallDoc, { name: value }, { render: false });
   });
   // A Slow Doors door without a name gets one when its window opens.
   if (f.enabled && wallDoc.door && !f.name) {
     const auto = autoDoorName(wallDoc);
     if (auto) {
       box.value = auto;
-      wallDoc.update({ [field]: auto }, { render: false });
+      writeFlags(wallDoc, { name: auto }, { render: false });
     }
   }
   ui.finish(app, block, block);
@@ -661,19 +653,19 @@ function buildHeightSection(app, wallDoc) {
     lastWrite = performance.now();
     const keys = [...pending]; pending.clear();
     if (!keys.length) return;
-    const data = {};
+    let bounds = {};
     if (keys.some(k => k.startsWith("wall"))) {
       const w = wallNow();
-      Object.assign(data, wallProfile.wallBoundsUpdate(Math.min(w.bottom, w.top), Math.max(w.bottom, w.top)));
+      bounds = wallProfile.wallBoundsUpdate(Math.min(w.bottom, w.top), Math.max(w.bottom, w.top));
     }
+    const changes = {};
     for (const key of keys.filter(k => k.startsWith("door"))) {
       const v = num(key);
-      data[`flags.${MODULE_ID}.${key}`] = Number.isFinite(v) ? v : null;
+      changes[key] = Number.isFinite(v) ? v : null;
       const old = doorFlags(wallDoc).doorHeight;
-      if (old !== null && old !== undefined) data[`flags.${MODULE_ID}.doorHeight`] = null; // the old single height retires
+      if (old !== null && old !== undefined) changes.doorHeight = null; // the old single height retires
     }
-    if (!Object.keys(data).length) return;
-    try { await wallDoc.update(data, { render: false }); }
+    try { await writeFlags(wallDoc, changes, { render: false }, bounds); }
     catch (err) { console.warn("slow-doors | height update failed:", err); }
   };
   const save = (key, now = false) => {
@@ -814,8 +806,8 @@ function watchLockoutLength(app, root, section, wallDoc) {
 // Walk-through Echo's default (its placeholder) follows the type too.
 function watchRelevance(app, root, section) {
   const wallDoc = app.document;
-  const field = key => section.querySelector(`[name="flags.${MODULE_ID}.${key}"]`);
-  const BARS = `flags.${MODULE_ID}.bars`;
+  const field = key => section.querySelector(`[name="${fieldOfFlag(key)}"]`);
+  const BARS = fieldOfFlag("bars");
   const shownType = () => root.querySelector('[name="animation.type"]')?.value ?? wallDoc.animation?.type ?? "";
   const barsOf = () => Number(field("bars")?.value) || 0;
   const update = () => {
@@ -1068,15 +1060,15 @@ export function installWallConfigUI(deps) {
   // doesn't put the old state back.
   // Its Slow Doors name follows too (a type change renames an automatic name).
   Hooks.on("updateWall", (doc, change) => {
-    const newName = change.flags?.[MODULE_ID]?.name;
+    const { name: newName, enabled: newEnabled } = changedFlags(change);
     const newTexture = change.animation?.texture;
-    if (newName !== undefined || change.flags?.[MODULE_ID]?.enabled !== undefined) refreshWallTabs();
+    if (newName !== undefined || newEnabled !== undefined) refreshWallTabs();
     if (change.ds === undefined && newName === undefined && newTexture === undefined) return;
     for (const app of foundry.applications?.instances?.values?.() ?? []) {
       if (app.document !== doc) continue;
       const el = app.element?.querySelector?.('[name="ds"]');
       if (change.ds !== undefined && el && String(el.value) !== String(doc.ds)) el.value = String(doc.ds);
-      const box = app.element?.querySelector?.(`[name="flags.${MODULE_ID}.name"]`);
+      const box = app.element?.querySelector?.(`[name="${fieldOfFlag("name")}"]`);
       if (newName !== undefined && box && document.activeElement !== box) box.value = newName ?? "";
       if (newName !== undefined && app.element) showNameInTitle(app, app.element, deps.doorDisplayName);
       const picker = app.element?.querySelector?.('[name="animation.texture"]');
