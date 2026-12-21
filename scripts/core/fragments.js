@@ -1,4 +1,6 @@
 import { seededRandom } from "./random.js";
+import { ringPartInRoom } from "./reveal.js";
+import { ring } from "./shape.js";
 
 // The door breaks into fragments (about one per 12px) that fly out from the
 // doorway to within Blast Radius. Each fragment's direction, distance, spin
@@ -143,41 +145,41 @@ export function blastKnocks(duration) {
   return Array.from({ length: n }, (_, k) => ({ at: (pre * (k + 1)) / (n + 1), strength: 0.15 + 0.45 * ((k + 1) / n) }));
 }
 
-// Closed Ring: a landed Sci-fi ring tokens can't slip through.
-// Movement-only edges along each landed piece and across each
-// gap to its neighbour round the doorway's middle; sight, light and sound
-// still pass between the pieces. A gap is joined only between two
-// pieces that have both landed, so the ring closes as they arrive and opens
-// as they leave. Each join stands from the lower piece's bottom to the
-// higher one's top. Not when the pieces float overhead (Piece Scale over 100%).
-// -> { ringGaps: [segment], ringGapBounds: [band | null] } or null.
-export function closedRing(pieces, coords, bands) {
+// Closed Ring: a landed Sci-fi ring tokens can't slip through. Onto `out`, a ring piece along each landed fragment and
+// across each gap to its neighbour round the doorway's middle; sight, light and sound still pass between them. A gap
+// is joined only between two fragments that have both landed, so the ring closes as they arrive and opens as they
+// leave. Each join stands from the lower fragment's bottom to the higher one's top. `bands`: one per drawn fragment,
+// or null. `walls`: the room's, where a ring piece is cut.
+export function closedRing(out, drawn, coords, bands, walls) {
   const [x1, y1, x2, y2] = coords;
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  const boundsOf = new Map();
-  if (bands.particleBounds) {
-    let j = 0;
-    pieces.forEach((p, i) => { if (!p.hidden) boundsOf.set(i, bands.particleBounds[j++]); });
-  }
-  const shown = pieces.map((p, i) => ({ p, i })).filter(({ p }) => !p.hidden);
-  if (shown.length < 3) return null;
+  const shown = drawn.map((p, i) => ({ p, i })).filter(({ p }) => !p.hidden);
+  if (shown.length < 3) return out;
   const angle = ({ p }) => { const [ax, ay, bx, by] = p.segment; return Math.atan2((ay + by) / 2 - my, (ax + bx) / 2 - mx); };
   shown.sort((a, b) => angle(a) - angle(b));
-  const ringGaps = [], ringGapBounds = [];
+  let n = 0;
+  const lay = (segment, band) => {
+    const at = n++;
+    const part = walls ? ringPartInRoom(walls, segment) : segment;
+    if (part) out.push(ring(part, at, band));
+  };
   shown.forEach((a, k) => {
     const b = shown[(k + 1) % shown.length];
-    if (a.p.flown >= 1) { ringGaps.push([...a.p.segment]); ringGapBounds.push(boundsOf.get(a.i) ?? null); }   // the piece itself
+    const ba = bands?.[a.i] ?? null, bb = bands?.[b.i] ?? null;
+    if (a.p.flown >= 1) lay(a.p.segment, ba);
     if (!(a.p.flown >= 1 && b.p.flown >= 1)) return;
-    const [a1x, a1y, a2x, a2y] = a.p.segment, [b1x, b1y, b2x, b2y] = b.p.segment;
-    let best = null;
-    for (const [px, py] of [[a1x, a1y], [a2x, a2y]]) for (const [qx, qy] of [[b1x, b1y], [b2x, b2y]]) {
-      const d = Math.hypot(qx - px, qy - py);
-      if (!best || d < best.d) best = { d, seg: [px, py, qx, qy] };
-    }
-    if (best.d < 1) return;   // touching already
-    ringGaps.push(best.seg);
-    const ba = boundsOf.get(a.i), bb = boundsOf.get(b.i);
-    ringGapBounds.push(ba && bb ? { bottom: Math.min(ba.bottom, bb.bottom), top: Math.max(ba.top, bb.top), frame: ba.frame ?? bb.frame } : null);
+    const gap = nearestEnds(a.p.segment, b.p.segment);
+    if (gap.d < 1) return;   // touching already
+    lay(gap.seg, ba && bb ? { bottom: Math.min(ba.bottom, bb.bottom), top: Math.max(ba.top, bb.top) } : null);
   });
-  return ringGaps.length ? { ringGaps, ringGapBounds } : null;
+  return out;
+}
+
+function nearestEnds([a1x, a1y, a2x, a2y], [b1x, b1y, b2x, b2y]) {
+  let best = null;
+  for (const [px, py] of [[a1x, a1y], [a2x, a2y]]) for (const [qx, qy] of [[b1x, b1y], [b2x, b2y]]) {
+    const d = Math.hypot(qx - px, qy - py);
+    if (!best || d < best.d) best = { d, seg: [px, py, qx, qy] };
+  }
+  return best;
 }

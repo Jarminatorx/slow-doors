@@ -154,6 +154,7 @@ export function revealFlat(coords, depth, end = 0, limits = null) {
   const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   const out = [];
+  const funnel = (sideA, far, sideB, sideTag, farTag) => out.push(reveal(sideA, out.length, sideTag), reveal(far, out.length + 1, farTag), reveal(sideB, out.length + 2, sideTag));
   for (const side of [1, -1]) {
     const nx = -uy * side, ny = ux * side;
     const tag = { ax: x1, ay: y1, bx: x2, by: y2, side };
@@ -173,10 +174,10 @@ export function revealFlat(coords, depth, end = 0, limits = null) {
       // The far line stops at walls too, out from its middle.
       const fm = [mx + nx * d, my + ny * d];
       const farA = clipAtWall(fm, a2, walls) ?? a2, farB = clipAtWall(fm, b2, walls) ?? b2;
-      out.push({ segment: [...a, ...endA], tag: sideTag }, { segment: [...farA, ...farB], tag: farTag }, { segment: [...endB, ...b], tag: sideTag });
+      funnel([...a, ...endA], [...farA, ...farB], [...endB, ...b], sideTag, farTag);
       continue;
     }
-    out.push({ segment: [...a, ...a2], tag: sideTag }, { segment: [...a2, ...b2], tag: farTag }, { segment: [...b2, ...b], tag: sideTag });
+    funnel([...a, ...a2], [...a2, ...b2], [...b2, ...b], sideTag, farTag);
   }
   return out;
 }

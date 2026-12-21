@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Edge } from '../../support/foundry.js';
+import { piecesOf } from '../../support/geometry.js';
 import { cfgs, coords, loadHeights, token } from '../../support/heights.js';
 import { lightBounds } from '../../support/wall-profile.js';
 import { ringPartInRoom } from '../../../scripts/core/reveal.js';
@@ -17,6 +18,8 @@ beforeEach(() => door.reset());
 const size = (p) => Math.hypot(p.segment[2] - p.segment[0], p.segment[3] - p.segment[1]);
 const scifi = (openness = 1) => SD.doorShapeBase(wallDoc, coords, openness, 1, cfgs.scifi, []);
 const pieceCount = () => scifi().images.pieces.length;
+const bandsOf = (shape) => piecesOf(shape, 'fragment').map((p) => p.band);
+const segmentsOf = (shape) => piecesOf(shape, 'fragment').map((p) => p.segment);
 
 describe('Piece Scale: Iris', () => {
   const blade = (openness, scale) => irisBlades(coords, openness, 8, 1, scale).pieces[0];
@@ -58,8 +61,8 @@ describe('Sci-fi', () => {
     it("makes scaled pieces half the doorway's height too", () => {
       flags.pieceScale = 0.5;
       const shape = scifi();
-      expect(shape.particleBounds).toHaveLength(shape.particles.length);
-      for (const b of shape.particleBounds) {
+      expect(bandsOf(shape).length).toBeGreaterThan(0);
+      for (const b of bandsOf(shape)) {
         expect(b.bottom).toBe(0);
         expect(b.top).toBeCloseTo(4, 6);
       }
@@ -71,22 +74,21 @@ describe('Sci-fi', () => {
     });
 
     it('at Auto with no scatter keeps full-height pieces', () => {
-      expect(scifi().particleBounds).toBeUndefined();
+      expect(bandsOf(scifi()).filter(Boolean)).toHaveLength(0);
     });
 
     it('grown past its size (1.47.3), places each piece by its own height, blocking sight within its band', () => {
       flags.pieceScale = 3;
       const shape = scifi(0.8);
-      expect(shape.overheadPieces).toBeFalsy();
       expect(shape.images.byHeight).toBeTruthy();
-      expect(shape.particleBounds?.length).toBeGreaterThan(0);
+      expect(bandsOf(shape).filter(Boolean).length).toBeGreaterThan(0);
       door.place(shape);
       expect(door.edges((e) => e.id?.includes('door1-bit') && e.sight === 20).length).toBeGreaterThan(0);
     });
 
     it('keeps shrunk pieces on the floor, blocking as before', () => {
       flags.pieceScale = 0.5;
-      expect(scifi(0.8).overheadPieces).toBeFalsy();
+      expect(bandsOf(scifi(0.8)).every((b) => b.bottom === 0)).toBe(true);
     });
   });
 
@@ -117,7 +119,7 @@ describe('Sci-fi', () => {
 
   describe('Closed Ring (1.47.31)', () => {
     it('off leaves no ring gaps', () => {
-      expect(scifi().ringGaps).toBeUndefined();
+      expect(piecesOf(scifi(), 'ring')).toHaveLength(0);
     });
 
     describe('on', () => {
@@ -125,14 +127,14 @@ describe('Sci-fi', () => {
 
       it('joins each landed piece and each gap to its neighbour, all round', () => {
         const r = scifi();
-        expect(r.ringGaps).toHaveLength(2 * r.images.pieces.filter((p) => !p.hidden).length);
+        expect(piecesOf(r, 'ring')).toHaveLength(2 * r.images.pieces.filter((p) => !p.hidden).length);
       });
 
       it("runs each ring edge between pieces' ends", () => {
         const r = scifi();
         const ends = r.images.pieces.flatMap((p) => [[p.segment[0], p.segment[1]], [p.segment[2], p.segment[3]]]);
         const atEnd = (x, y) => ends.some(([ex, ey]) => Math.hypot(ex - x, ey - y) < 1e-6);
-        expect(r.ringGaps.filter((g) => !(atEnd(g[0], g[1]) && atEnd(g[2], g[3])))).toEqual([]);
+        expect(piecesOf(r, 'ring').map((p) => p.segment).filter((g) => !(atEnd(g[0], g[1]) && atEnd(g[2], g[3])))).toEqual([]);
       });
 
       it('placed, stops movement only: sight, light and sound pass (1.47.33)', () => {
@@ -143,19 +145,20 @@ describe('Sci-fi', () => {
       });
 
       it('leaves no ring while pieces are still flying', () => {
-        expect(scifi(0.6).ringGaps).toBeUndefined();
+        expect(piecesOf(scifi(0.6), 'ring')).toHaveLength(0);
       });
 
       it('leaves no ring for pieces floating overhead (Piece Scale 200%)', () => {
         flags.pieceScale = 2;
-        expect(scifi().ringGaps).toBeUndefined();
+        expect(piecesOf(scifi(), 'ring')).toHaveLength(0);
       });
 
       it("with Height Scatter, stands each gap from the lower piece's bottom to the higher one's top", () => {
         flags.fragmentLift = 1;
         const lifted = scifi();
-        expect(lifted.ringGapBounds).toHaveLength(lifted.ringGaps.length);
-        for (const b of lifted.ringGapBounds) expect(b.top).toBeGreaterThan(b.bottom);
+        const ring = piecesOf(lifted, 'ring');
+        expect(ring.length).toBeGreaterThan(0);
+        for (const p of ring) expect(p.band.top).toBeGreaterThan(p.band.bottom);
       });
     });
 
@@ -240,7 +243,7 @@ describe('Sci-fi', () => {
     beforeEach(() => {
       flags.fragmentLift = 1;
       shape = scifi();
-      bands = shape.particleBounds;
+      bands = bandsOf(shape);
     });
 
     it('leaves some pieces on the floor and floats others', () => {
@@ -269,28 +272,28 @@ describe('Sci-fi', () => {
     it('at Piece Scale 300% places each piece by its own elevation, blocking within its band (1.47.3, no By size)', () => {
       flags.pieceScale = 3;
       const bh = scifi();
-      expect(bh.overheadPieces).toBeFalsy();
       expect(bh.images.byHeight).toBeTruthy();
-      expect(bh.particleBounds).toHaveLength(bh.particles.length);
+      expect(bandsOf(bh).length).toBeGreaterThan(0);
+      expect(bandsOf(bh).every(Boolean)).toBe(true);
     });
 
     it('is the same on every call (seeded)', () => {
-      expect(scifi().particleBounds).toEqual(bands);
+      expect(bandsOf(scifi())).toEqual(bands);
     });
 
     it('does not move pieces sideways', () => {
       delete flags.fragmentLift;
-      expect(JSON.stringify(scifi().particles)).toBe(JSON.stringify(shape.particles));
+      expect(JSON.stringify(segmentsOf(scifi()))).toBe(JSON.stringify(segmentsOf(shape)));
     });
 
     it('raises pieces as they fly out', () => {
-      const half = scifi(0.25).particleBounds;
+      const half = bandsOf(scifi(0.25));
       expect(Math.max(...half.map((b) => b.bottom))).toBeLessThan(Math.max(...bands.map((b) => b.bottom)));
     });
 
     it("never lifts a piece through the wall's top", () => {
       door.setWall(0, 10);
-      for (const b of scifi().particleBounds) expect(b.top).toBeLessThanOrEqual(10 + 1e-6);
+      for (const b of bandsOf(scifi())) expect(b.top).toBeLessThanOrEqual(10 + 1e-6);
     });
 
     // 1.47.6: in a low room the picture still grows by the throw (looks only).
@@ -318,7 +321,8 @@ describe('Sci-fi', () => {
 
     it('scatters blast fragments in height too', () => {
       const blast = SD.doorShapeBase(wallDoc, coords, 0.9, 1, cfgs.blast, []);
-      expect(blast.particleBounds).toHaveLength(blast.particles.length);
+      expect(bandsOf(blast).length).toBeGreaterThan(0);
+      expect(bandsOf(blast).every(Boolean)).toBe(true);
     });
 
     describe('placed', () => {
@@ -335,7 +339,7 @@ describe('Sci-fi', () => {
       it('gives the door light and the bands through doorPanelShape with Penumbra', () => {
         const panel = door.shape(1);
         expect(panel.doorLight).toBeTruthy();
-        expect(panel.particleBounds).toBeTruthy();
+        expect(bandsOf(panel).some(Boolean)).toBe(true);
       });
 
       it('gives fragment edges their height band', () => {

@@ -1,8 +1,8 @@
-import { doorwayLeaf, openSide } from "../core/leaves.js";
+import { doorway, openSide } from "../core/leaves.js";
 import { risingLights } from "../core/lights.js";
 import { MIN_REVEAL_PX, revealEndBlend, revealFlat, revealRadius } from "../core/reveal.js";
 import { barBand } from "../core/rise.js";
-import { pushedOpen } from "../core/shape.js";
+import { barredLeaves, move, pushedOpen } from "../core/shape.js";
 import { neverExplodes, plainTiming } from "../core/swing-timing.js";
 
 // Through the widening gap the view first reaches only the floor just past the door, then races out as the gap nears
@@ -44,15 +44,14 @@ function garagePanels(coords, openness, side, pixelsPerUnit) {
 
 function shape(door, openness, env) {
   const { coords, bars } = door;
-  const doorway = doorwayLeaf(coords);
   const images = garagePanels(coords, openness, openSide(door.direction), env.pixelsPerUnit ?? 20);
-  if (openness >= 1) return { leaves: [], bars: [], images }; // stays up on its tracks
+  if (openness >= 1) return { pieces: [], images }; // stays up on its tracks
   const radius = revealRadius(door, env) * Math.pow(openness, REVEAL_POWER);
-  if (openness <= 0) return { leaves: [doorway], bars, images };
-  if (bars.length) return { leaves: [doorway], bars, barBand: barBand(env.band, openness, false), images };
-  if (radius < MIN_REVEAL_PX) return { leaves: [doorway], bars, images };
-  const leaves = openness < PASSABLE_AT ? [{ ...doorway, moveOnly: true }] : [];
-  return { leaves, bars: [], reveal: revealFlat(coords, radius, revealEndBlend(openness), env.revealLimits), images };
+  if (openness <= 0) return { pieces: barredLeaves([doorway(coords)], door), images };
+  if (bars.length) return { pieces: barredLeaves([doorway(coords)], door, barBand(env.band, openness, false)), images };
+  if (radius < MIN_REVEAL_PX) return { pieces: [doorway(coords)], images };
+  const bounds = revealFlat(coords, radius, revealEndBlend(openness), env.revealLimits);
+  return { pieces: openness < PASSABLE_AT ? [move([...coords], 0), ...bounds] : bounds, images };
 }
 
 export const garage = {

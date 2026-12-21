@@ -1,6 +1,6 @@
 import { doorway, leavesShape, slideLeaves } from "./leaves.js";
 import { MIN_REVEAL_PX, revealEndBlend, revealFlat, revealRadius } from "./reveal.js";
-import { barredLeaves, move, reveal } from "./shape.js";
+import { barredLeaves, move } from "./shape.js";
 
 // One piece per Foundry door mesh, copying it: the mesh stays hidden while Foundry keeps animating it.
 export function mirrorPieces(count, segment, alpha = 1) {
@@ -24,8 +24,7 @@ export function riseShape(door, openness, env, sinks) {
   const radius = revealRadius(door, env) * openness;
   if (openness > 0 && bars.length) return { pieces: barredLeaves([doorway(coords)], door, barBand(env.band, openness, sinks)), images };
   if (openness <= 0 || radius < MIN_REVEAL_PX) return { pieces: barredLeaves([doorway(coords)], door), images };
-  const bounds = revealFlat(coords, radius, revealEndBlend(openness), env.revealLimits);
-  return { pieces: [move([...coords], 0), ...bounds.map((b, n) => reveal(b.segment, n, b.tag))], images };
+  return { pieces: [move([...coords], 0), ...revealFlat(coords, radius, revealEndBlend(openness), env.revealLimits)], images };
 }
 
 // Pushed through, it slides aside and its image fades as it goes.

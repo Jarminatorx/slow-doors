@@ -32,6 +32,7 @@ beforeAll(async () => {
     const a0 = (k / 8) * 2 * Math.PI, a1 = ((k + 0.7) / 8) * 2 * Math.PI;
     const e = {
       id: `slow-doors-d1-ring${k}`,
+      slowDoorsRing: true,
       a: { x: 100 + 150 * Math.cos(a0), y: 150 * Math.sin(a0) },
       b: { x: 100 + 150 * Math.cos(a1), y: 150 * Math.sin(a1) },
     };

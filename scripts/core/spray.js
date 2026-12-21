@@ -3,7 +3,9 @@ import { fragmentSeeds, fragmentTargets } from "./fragments.js";
 import { heightUnits } from "./heights.js";
 import { openSide } from "./leaves.js";
 import { seededRandom } from "./random.js";
+import { beyondWall } from "./reveal.js";
 import { segmentLength } from "./segment.js";
+import { fragment } from "./shape.js";
 
 const FRAGMENT_PX = 12;
 
@@ -48,23 +50,32 @@ function fragmentBands(door, env, pieces, { kind, scales = false }) {
   });
 }
 
-// The pieces' blocking segments and their height bands (none: full height). Each piece's image learns its lift, its
-// elevation and its band. `seeding`: { kind, scales }, where `scales` says Piece Scale changes a piece's height.
-export function fragmentBandsShape(door, env, pieces, seeding) {
-  const bands = fragmentBands(door, env, pieces, seeding);
-  if (bands) {
-    const floor = env.band.bottom;
-    const H = heightUnits(env.band, door.flags.doorHeight, env.gridDistance) || 1;
-    pieces.forEach((p, i) => {
-      p.liftUnits = Math.max(bands[i].bottom - floor, 0);
-      // Drawn as big as Height Scatter threw it, even where the wall's top holds it lower: blocking keeps its real band.
-      p.liftShare = Math.max(bands[i].thrown ?? p.liftUnits, p.liftUnits) / H;
-      // Drawn at its top: seen from above a piece covers whatever is lower than its top.
-      p.elevation = bands[i].top;
-      p.muralBand = { bottom: bands[i].bottom, top: bands[i].top };
-    });
-  }
-  const particles = [], particleBounds = [];
-  pieces.forEach((p, i) => { if (!p.hidden) { particles.push(p.segment); particleBounds.push(bands ? bands[i] : null); } });
-  return bands ? { particles, particleBounds } : { particles };
+// Each drawn fragment learns its lift, its elevation and its band. Answers the bands, one per drawn fragment, or null
+// when they all stand the doorway's height. `seeding`: { kind, scales }, where `scales` says Piece Scale changes a height.
+export function liftFragments(door, env, drawn, seeding) {
+  const bands = fragmentBands(door, env, drawn, seeding);
+  if (!bands) return null;
+  const floor = env.band.bottom;
+  const H = heightUnits(env.band, door.flags.doorHeight, env.gridDistance) || 1;
+  drawn.forEach((p, i) => {
+    p.liftUnits = Math.max(bands[i].bottom - floor, 0);
+    // Drawn as big as Height Scatter threw it, even where the wall's top holds it lower: blocking keeps its real band.
+    p.liftShare = Math.max(bands[i].thrown ?? p.liftUnits, p.liftUnits) / H;
+    // Drawn at its top: seen from above a piece covers whatever is lower than its top.
+    p.elevation = bands[i].top;
+    p.muralBand = { bottom: bands[i].bottom, top: bands[i].top };
+  });
+  return bands;
+}
+
+// Onto `out`, the fragments that block: each one drawn, but for those past a wall as seen from the doorway's middle. Such a piece
+// is in another room, where it would cut sight at a Blast Radius bigger than its own room.
+export function fragmentBlockers(out, drawn, bands, walls) {
+  let n = 0;
+  drawn.forEach((p, i) => {
+    if (p.hidden) return;
+    const at = n++;
+    if (!walls || !beyondWall(walls, p.segment)) out.push(fragment(p.segment, at, bands ? bands[i] : null));
+  });
+  return out;
 }

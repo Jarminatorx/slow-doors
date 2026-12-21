@@ -75,7 +75,7 @@ describe('a door part-way open', () => {
     });
 
     it('rise from 5 on a Garage door half open', () => {
-      expect(shape(0.5, 1, { animType: 'garage' }, bars).barBand.bottom).toBe(5);
+      expect(piecesOf(shape(0.5, 1, { animType: 'garage' }, bars), 'bar')[0].band.bottom).toBe(5);
     });
 
     it('stand full height when shut, as before', () => {

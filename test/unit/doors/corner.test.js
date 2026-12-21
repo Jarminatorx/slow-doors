@@ -65,7 +65,7 @@ describe('a garage door on a convex corner', () => {
     for (let p = 0; p <= 1.0001; p += 0.01) {
       const shape = SD.doorShapeBase(doc, g.c, p, 1, garage, []);
       let n = 0, ex = null;
-      for (const r of (shape.reveal ?? []).filter(facing(T))) {
+      for (const r of shape.pieces.filter((piece) => piece.role === 'reveal').filter(facing(T))) {
         let s = r.segment;
         const near = (q) => Math.hypot(q[0] - 575, q[1] - 525);
         if (near([s[2], s[3]]) < near([s[0], s[1]])) s = [s[2], s[3], s[0], s[1]];
@@ -86,7 +86,7 @@ describe('a garage door on a convex corner', () => {
     for (const viewer of [T, [600, 800], [300, 600], [900, 700]]) {
       for (let p = 0.05; p < 0.999; p += 0.01) {
         const shape = SD.doorShapeBase(doc, g.c, p, 1, garage, []);
-        const segs = (shape.reveal ?? []).filter(facing(viewer)).map((r) => r.segment);
+        const segs = shape.pieces.filter((piece) => piece.role === 'reveal').filter(facing(viewer)).map((r) => r.segment);
         if (!segs.length) continue;
         revealed++;
         for (let k = 1; k < 40; k++) {

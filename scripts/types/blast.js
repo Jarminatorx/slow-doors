@@ -1,8 +1,8 @@
 import { blastExplodesAt, blastKnocks, fragmentPieces } from "../core/fragments.js";
-import { doorwayLeaf } from "../core/leaves.js";
+import { doorway } from "../core/leaves.js";
 import { seededRandom } from "../core/random.js";
-import { pushedOpen } from "../core/shape.js";
-import { fragmentBandsShape, fragmentLayout } from "../core/spray.js";
+import { barredLeaves, move, pushedOpen } from "../core/shape.js";
+import { fragmentBlockers, fragmentLayout, liftFragments } from "../core/spray.js";
 import { durationMs } from "../core/swing-timing.js";
 
 const KEY = "blast";
@@ -27,21 +27,21 @@ function knockedOut(door, openness, duration, count) {
 }
 
 function shape(door, openness, env) {
-  const { coords, bars } = door;
-  const doorway = doorwayLeaf(coords);
+  const { coords } = door;
   const { seeds, targets, maxDelay } = layout(door, env);
   // Blown open: nothing is left to draw, and Foundry's image stays hidden.
-  if (openness >= 1) return { leaves: [], bars: [], images: { pieces: fragmentPieces(seeds, targets, 1, true, maxDelay) } };
-  if (openness <= 0) return { leaves: [doorway], bars, images: { pieces: fragmentPieces(seeds, targets, 0, true, maxDelay) } };
+  if (openness >= 1) return { pieces: [], images: { pieces: fragmentPieces(seeds, targets, 1, true, maxDelay) } };
+  if (openness <= 0) return { pieces: barredLeaves([doorway(coords)], door), images: { pieces: fragmentPieces(seeds, targets, 0, true, maxDelay) } };
+  const blockers = (out, drawn) => fragmentBlockers(out, drawn, liftFragments(door, env, drawn, { kind: KEY }), env.roomWalls);
   const duration = durationMs(door.duration);
   const pre = blastExplodesAt(duration);
   if (openness < pre) {
     const knocked = knockedOut(door, openness, duration, seeds.length);
-    const pieces = fragmentPieces(seeds, targets, 0, true, maxDelay).map((p, i) => ({ ...p, hidden: knocked?.has(i) ?? false }));
-    return { leaves: [{ ...doorway, moveOnly: true }], bars: [], ...fragmentBandsShape(door, env, pieces, { kind: KEY }), images: { pieces } };
+    const drawn = fragmentPieces(seeds, targets, 0, true, maxDelay).map((p, i) => ({ ...p, hidden: knocked?.has(i) ?? false }));
+    return { pieces: blockers([move([...coords], 0)], drawn), images: { pieces: drawn } };
   }
-  const pieces = fragmentPieces(seeds, targets, (openness - pre) / (1 - pre), true, maxDelay);
-  return { leaves: [], bars: [], ...fragmentBandsShape(door, env, pieces, { kind: KEY }), images: { pieces, byHeight: true } };
+  const drawn = fragmentPieces(seeds, targets, (openness - pre) / (1 - pre), true, maxDelay);
+  return { pieces: blockers([], drawn), images: { pieces: drawn, byHeight: true } };
 }
 
 // Blast doors do not reassemble: closing takes no time.

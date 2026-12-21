@@ -2675,7 +2675,7 @@ function heldCeilings(scene = canvas?.scene) {
     const type = doorAnimation(doc).animType;
     if (typeOf(type).ring && f.fragmentRing && f.ringRoof) {
       const ids = placedEdges.get(doc.id) ?? [];
-      const ring = ids.filter(id => /-ring\d+$/.test(id)).map(id => canvas.edges?.get?.(id)).filter(Boolean);
+      const ring = ids.map(id => canvas.edges?.get?.(id)).filter(e => e?.[RING_TAG]);
       const fp = ringFootprint(doc, ring);
       if (fp) out.push({ doorId: doc.id, ...fp });
     } else if (typeOf(type).ceiling && f.ceiling && f.ceilingHolds) {

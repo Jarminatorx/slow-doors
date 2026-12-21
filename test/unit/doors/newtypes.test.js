@@ -70,11 +70,11 @@ describe('louvres', () => {
 
 describe('a garage door', () => {
   const garage = (o) => doorPanelShape(door, c, o, 1, { animType: 'garage' }, []);
-  const reach = (shape) => (shape.reveal ? Math.max(...shape.reveal.map((e) => Math.max(Math.abs(e.segment[1]), Math.abs(e.segment[3])))) : 0);
+  const reach = (shape) => Math.max(0, ...piecesOf(shape, 'reveal').map((e) => Math.max(Math.abs(e.segment[1]), Math.abs(e.segment[3]))));
 
   it('lets tokens duck under from 70%', () => {
-    expect(garage(0.69).leaves).toHaveLength(1);
-    expect(garage(0.71).leaves).toHaveLength(0);
+    expect(piecesOf(garage(0.69), 'move')).toHaveLength(1);
+    expect(piecesOf(garage(0.71), 'move')).toHaveLength(0);
   });
 
   it('opens its view slowly, then faster', () => {
@@ -82,8 +82,8 @@ describe('a garage door', () => {
   });
 
   it('is solid when closed and nothing when open', () => {
-    expect(garage(0).leaves).toHaveLength(1);
-    expect(garage(0).leaves[0].moveOnly).toBeFalsy();
-    expect(garage(1).leaves).toHaveLength(0);
+    expect(leavesOf(garage(0))).toHaveLength(1);
+    expect(piecesOf(garage(0), 'move')).toHaveLength(0);
+    expect(garage(1).pieces.filter((p) => p.role !== 'lintel')).toHaveLength(0);
   });
 });
