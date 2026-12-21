@@ -1,6 +1,6 @@
-import { heldOpenSense, setRealEdgeSense } from "../host/edges.js";
-import { edgesDue, movingRefresh, refreshPerception } from "../host/perception.js";
-import { MODULE_ID } from "../host/settings.js";
+import { heldOpenSense, setRealEdgeSense } from "./edges.js";
+import { edgesDue, movingRefresh, refreshPerception } from "./perception.js";
+import { MODULE_ID } from "./settings.js";
 
 const USUAL_FRAME_MS = 16.7;
 
@@ -168,7 +168,7 @@ function move(host, door, spec) {
  *   waitFor(waitedMs)   the first frame waits for a tick on which this answers true; without it, it runs at once
  *   picture    the movement draws the door at rest and lays nothing: no motion on the record, no edges, no perception
  *   alive(), onStart(door), onFrame(openness), onEnd(reason)
- * `host` is what the runner asks of the entry file, each call taking the door's record: shape, lay, draw, drawRest,
+ * `host` is what the runner asks of its caller, each call taking the door's record: shape, lay, draw, drawRest,
  * unseen, busy, shut, backToRest.
  */
 export function movementRunner(host) {

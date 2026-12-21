@@ -25,7 +25,7 @@ import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } fr
 import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
 import { tokenCenterAt } from "./scripts/host/tokens.js";
 import { wrap } from "./scripts/host/wrap.js";
-import { movementRunner } from "./scripts/features/transition.js";
+import { movementRunner } from "./scripts/host/movement-runner.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
 // Terms used throughout (shared with heightmap-elevation and penumbra-sun):
