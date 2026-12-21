@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { segmentLength } from '../../../scripts/core/segment.js';
 import { barLayout, barSegments } from '../../../scripts/core/bars.js';
-import { doorLeaves } from '../../../scripts/core/leaves.js';
+import { doorLeaves } from '../../support/geometry.js';
 
 const px = (layout, L) => {
   const bars = [], gaps = [];

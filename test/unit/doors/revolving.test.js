@@ -1,14 +1,6 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { describe, expect, it } from 'vitest';
 import { cross } from '../../support/geometry.js';
-
-let revolvingShape;
-
-beforeAll(async () => {
-  installFoundry();
-  ({ revolvingShape } = await loadSlowDoors());
-});
+import { revolvingShape } from '../../../scripts/types/revolving.js';
 
 // Inclusive: a sight line through a wing's end point counts as stopped.
 const touches = (p, q, s) => {

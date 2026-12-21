@@ -15,7 +15,7 @@ beforeAll(async () => {
 beforeEach(() => door.reset());
 
 const size = (p) => Math.hypot(p.segment[2] - p.segment[0], p.segment[3] - p.segment[1]);
-const scifi = (openness = 1) => SD.scifiShape(wallDoc, coords, openness, cfgs.scifi, []);
+const scifi = (openness = 1) => SD.doorShapeBase(wallDoc, coords, openness, 1, cfgs.scifi, []);
 const pieceCount = () => scifi().images.pieces.length;
 
 describe('Piece Scale: Iris', () => {
@@ -317,7 +317,7 @@ describe('Sci-fi', () => {
     });
 
     it('scatters blast fragments in height too', () => {
-      const blast = SD.blastShape(wallDoc, coords, 0.9, cfgs.blast, []);
+      const blast = SD.doorShapeBase(wallDoc, coords, 0.9, 1, cfgs.blast, []);
       expect(blast.particleBounds).toHaveLength(blast.particles.length);
     });
 

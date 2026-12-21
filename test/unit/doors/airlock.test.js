@@ -1,14 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
 import { airlockArcGeometry } from '../../../scripts/core/airlock.js';
+import { airlockPieceCount, airlockShape as shell } from '../../../scripts/types/airlock.js';
 
-let airlockShape, airlockPieceCount;
-
-beforeAll(async () => {
-  installFoundry();
-  ({ airlockShape, airlockPieceCount } = await loadSlowDoors());
-});
+const airlockShape = (coords, openness, arcDeg, flip, isDoubleDoor, dir) => shell(coords, openness, { arcDeg, flip, isDoubleDoor, dir });
 
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const ends = (shape) => shape.leaves.flatMap((l) => [l.segment.slice(0, 2), l.segment.slice(2)]);

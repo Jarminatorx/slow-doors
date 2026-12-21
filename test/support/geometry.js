@@ -1,3 +1,6 @@
+import { curtainFolds as folds } from '../../scripts/types/curtains.js';
+import { typeOf } from '../../scripts/types/registry.js';
+
 export const cross = (ax, ay, bx, by, px, py) => (bx - ax) * (py - ay) - (by - ay) * (px - ax);
 
 // Whether the sight line p→q strictly crosses segment s ([x1, y1, x2, y2]).
@@ -27,4 +30,13 @@ export function seenReveal(revealEdgeInclusion, REVEAL_TAG, bound, o) {
   return bound
     .filter(({ tag }) => revealEdgeInclusion.call({ origin: { x: o[0], y: o[1] } }, () => true, { [REVEAL_TAG]: tag }))
     .map((e) => e.segment);
+}
+
+// A curtain's folds, with the settings in order.
+export const curtainFolds = (coords, openness, isDoubleDoor, reversed, alwaysPleated, strength) =>
+  folds(coords, openness, { isDoubleDoor, reversed, alwaysPleated, strength });
+
+// A type's leaves at `progress` toward `targetState` (1 open, 0 closed): [{ segment, window }].
+export function doorLeaves(coords, progress, targetState, { animType, ...settings }) {
+  return typeOf(animType).shape({ coords, bars: [], ...settings }, targetState === 1 ? progress : 1 - progress, {}).leaves;
 }

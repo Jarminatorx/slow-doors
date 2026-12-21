@@ -12,9 +12,9 @@ describe('blast door image', () => {
       { parent: mesh, attribute: 'alpha', to: open ? 0 : 1 },
       { parent: mesh.position, attribute: 'y', to: open ? -50 : 0 },
     ];
-    const { BLAST } = await loadSlowDoors();
+    await loadSlowDoors();
     env.run('init');
-    blast = CONFIG.Wall.animationTypes[BLAST];
+    blast = CONFIG.Wall.animationTypes.blast;
   });
 
   it('animates opening like ascend', () => {

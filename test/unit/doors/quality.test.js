@@ -72,9 +72,11 @@ describe('levels', () => {
 
 describe('piece counts', () => {
   const door = [0, 0, 400, 0];
+  const doc = { id: 'd', door: 1, c: door, getFlag: (_, k) => ({ airlockArc: 180 })[k] };
+  const shape = (animType) => SD.doorShapeBase(doc, door, 0.5, 1, { animType, strength: 1, direction: 1, isDoubleDoor: false }, []);
   const count = (level) => {
     settings.quality = level;
-    return { iris: SD.irisBladeCount(door), air: SD.airlockPieceCount(180, false), pleats: SD.curtainFolds(door, 0.5, false, false, false, 1).length };
+    return { iris: shape('iris').images.pieces.length, air: shape('airlock').images.pieces.length, pleats: shape('curtains').curtain.length };
   };
 
   it('Low draws about half the pieces of Medium', () => {

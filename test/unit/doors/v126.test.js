@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
+import { curtainFolds } from '../../support/geometry.js';
 import { loadFlags, loadSlowDoors } from '../../support/slow-doors.js';
 import { louvrePart, louvreSlats } from '../../../scripts/core/louvre.js';
 
-let doorFlags, curtainFolds, allDoors;
+let doorFlags, allDoors;
 const doc = (fl, door) => ({ door, getFlag: (_, k) => fl[k] });
 const c = [0, 0, 200, 0];
 const ang = (s) => Math.atan2(s[3] - s[1], s[2] - s[0]);
@@ -12,7 +13,7 @@ beforeAll(async () => {
   const env = installFoundry({ settings: { allDoors: true } });
   const registered = {};
   game.settings.register = (_, key, config) => { registered[key] = config; };
-  ({ curtainFolds } = await loadSlowDoors());
+  await loadSlowDoors();
   ({ doorFlags } = await loadFlags());
   env.run('init');
   allDoors = registered.allDoors;

@@ -1,8 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
-import { doorDoc } from '../../support/geometry.js';
-import { doorLeaves } from '../../../scripts/core/leaves.js';
+import { curtainFolds, doorDoc, doorLeaves } from '../../support/geometry.js';
 import { DOOR_FULL } from '../../../scripts/core/heights.js';
 
 const c = [0, 0, 100, 0];
@@ -97,7 +96,7 @@ describe('a door part-way open', () => {
     });
 
     it('give the Curtains animation type fold geometry', () => {
-      expect(shape(0.5, 1, { animType: 'curtains' }, []).curtain).toEqual(SD.curtainFolds(c, 0.5, undefined, false, false, undefined));
+      expect(shape(0.5, 1, { animType: 'curtains' }, []).curtain).toEqual(curtainFolds(c, 0.5, undefined, false, false, undefined));
     });
   });
 });

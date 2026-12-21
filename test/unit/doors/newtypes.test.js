@@ -3,8 +3,9 @@ import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
 import { doorDoc, segLength } from '../../support/geometry.js';
 import { louvreSlats } from '../../../scripts/core/louvre.js';
+import { louvreSlatCount } from '../../../scripts/types/louvres.js';
 
-let louvreSlatCount, doorPanelShape;
+let doorPanelShape;
 const c = [0, 0, 200, 0];
 const flags = {};
 const door = doorDoc(flags);
@@ -12,7 +13,7 @@ const angleOf = (s) => Math.round(Math.atan2(s[3] - s[1], s[2] - s[0]) * 180 / M
 
 beforeAll(async () => {
   const env = installFoundry();
-  ({ louvreSlatCount, doorPanelShape } = await loadSlowDoors());
+  ({ doorPanelShape } = await loadSlowDoors());
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5 };
 });
@@ -24,12 +25,13 @@ beforeEach(() => {
 
 describe('louvres', () => {
   it('have 10 slats by default on 200px', () => {
-    expect(louvreSlatCount(door, c)).toBe(10);
+    expect(louvreSlatCount(0, c)).toBe(10);
   });
 
   it('take their slat count from Bars', () => {
+    expect(louvreSlatCount(6, c)).toBe(6);
     flags.bars = 6;
-    expect(louvreSlatCount(door, c)).toBe(6);
+    expect(doorPanelShape(door, c, 0, 1, { animType: 'louvres', direction: 1 }, []).slats).toHaveLength(6);
   });
 
   it('lie flush along the doorway when closed', () => {
