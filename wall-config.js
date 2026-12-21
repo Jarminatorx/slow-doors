@@ -809,11 +809,10 @@ function watchLockoutLength(app, root, section, wallDoc) {
   lockout?.addEventListener("change", update);
   // The duration field may be redrawn by Foundry; listen on the window instead,
   // replacing the previous render's listeners rather than stacking them.
-  root._sdLockoutWatch?.abort();
-  const watch = root._sdLockoutWatch = new AbortController();
+  const signal = controllerOf(app).watch("lockout");
   const onDuration = ev => { if (ev.target?.name === "animation.duration") update(); };
-  root.addEventListener("input", onDuration, { signal: watch.signal });
-  root.addEventListener("change", onDuration, { signal: watch.signal });
+  root.addEventListener("input", onDuration, { signal });
+  root.addEventListener("change", onDuration, { signal });
   update();
 }
 

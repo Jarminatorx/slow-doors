@@ -10,6 +10,15 @@ class WindowController {
   rebuiltAt = -Infinity;
   // Outlives a close: Foundry reopens a wall's window with the same application and the width the user left it.
   widened = false;
+  #watches = new Map();
+
+  /** A signal for listeners that outlive a render: it aborts when `name` is watched again, or when the window closes. */
+  watch(name) {
+    this.#watches.get(name)?.abort();
+    const watch = new AbortController();
+    this.#watches.set(name, watch);
+    return watch.signal;
+  }
 
   stopLoop() {
     if (!this.loop) return;
@@ -19,5 +28,7 @@ class WindowController {
 
   release() {
     this.stopLoop();
+    for (const watch of this.#watches.values()) watch.abort();
+    this.#watches.clear();
   }
 }
