@@ -7,8 +7,7 @@ Carry out step 4b of the Slow Doors restructuring: move each branch of `doorShap
 - `tools/dependency-rules.mjs`: rule 1 (imports run downward), rule 2 (no host global in `core/` and `types/`) and rule 7.
 
 ## State
-- Check `git status` and `git log origin/main..main` before you start. Step 3b and step 4a may be unpushed, and 4a may be uncommitted.
-- `packs/macros/` carries database changes that belong to no step, and `docs/banner.png` is untracked. Leave both alone and keep them out of every commit.
+- Steps 0 to 4a are committed and pushed: `main` and `origin/main` matched at `20e7cae` with a clean working tree. Check `git status` and `git log origin/main..main` before you start, and report anything that is there.
 - `slow-doors.js` is 4,528 lines at Code Health 1.17. `wall-config.js` is 1,270 lines at 2.72. `scripts/types/registry.js` scores 10.
 - `scripts/types/` holds 13 type files of 21 lines, data only, and `registry.js` with `TYPES`, `typeOf`, `keysWhere`, `DEFAULT_TYPE` and `FOUNDRY_TYPE`.
 - `doorShapeBase` (`slow-doors.js:2415`) holds eight tests of `animType` and falls through to `doorLeaves`. `passThroughBase` (`:4172`) branches on Revolving, Curtains and Louvres, then on `imageFrom`, then on `passThrough.signed`. Timing sits in `doorTiming` (`:3915`), `passFirstMs` (`:4127`), the `ease` choice in `animateDoorEdges` and the Blast `animate` override in the `init` hook.

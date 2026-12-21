@@ -6,8 +6,7 @@ Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b and 4a are done. The next step is 4b:
 
 - `docs/step-4b-prompt.md` holds the full prompt for 4b. Start a session with it, and delete the file when 4b lands.
 - Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch.
-- Steps 0 to 3a are pushed: `main` and `origin/main` matched at `c101c03` when 3b began. Step 3b is committed on `main` and not pushed. Step 4a sits in the working tree until it is committed. `npm test` passes 1,554 tests.
-- `packs/macros/` carries database changes that belong to no step. Keep them out of every commit.
+- Steps 0 to 4a are pushed: `main` and `origin/main` matched at `20e7cae` with a clean working tree. `npm test` passes 1,554 tests.
 - After 4b the step table in Part 4 gives the order: 5, 6, 7, 8, 9, 10, 11.
 
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
