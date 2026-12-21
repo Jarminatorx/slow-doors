@@ -8,20 +8,18 @@ import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeText
 import { applyDestroyedLook, drawRestImages, peekImages } from "./scripts/host/door-pictures.js";
 import { deleteDoorEdgesOnly, doorPieces, placeShape } from "./scripts/host/door-pieces.js";
 import { closeEcho, rattleDoor, slamsShut, wantsCloseEcho } from "./scripts/host/door-pushes.js";
-import { doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
+import { doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
 import { animationOf, closedSense, doorAnimation, isOpen, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
 import { doorEdgeCollections, doorInView, edgeClassOf, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, solidChanges, writeFlags } from "./scripts/host/flags.js";
-import { doorHeightUnits, getWallBounds, heightsChanged, managesWall, registerHeightsProvider } from "./scripts/host/heights.js";
+import { doorHeightUnits, getWallBounds, heightsChanged, managesWall } from "./scripts/host/heights.js";
 import { run } from "./scripts/host/movement.js";
 import { touchesMural } from "./scripts/host/murals.js";
 import { refreshOptions, refreshPerception } from "./scripts/host/perception.js";
 import { placeRestPanel, reapplyEdges, refreshRestPanel, resetAllAnimations, restoreDoorPanels } from "./scripts/host/rest-panels.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } from "./scripts/host/settings.js";
-import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
 import { doorUnseen } from "./scripts/host/unseen.js";
-import { wrap } from "./scripts/host/wrap.js";
 import { animationTypes } from "./scripts/features/animation-types.js";
 import { ceilingStop, ceilings, heldCeilings, movesUnconstrained, onPreMoveToken, ringFootprint } from "./scripts/features/ceilings.js";
 import { doorClicks } from "./scripts/features/door-clicks.js";
@@ -33,6 +31,7 @@ import { firstDoorContact, movementPath, passThrough } from "./scripts/features/
 import { firstPeek } from "./scripts/features/peek/first-peek.js";
 import { updatePeek } from "./scripts/features/peek/look.js";
 import { checkProximityDoors, proximity } from "./scripts/features/proximity.js";
+import { revealIdentifyEdges, sight } from "./scripts/features/sight.js";
 import { typeDefaults } from "./scripts/features/type-defaults.js";
 import { wallsTab } from "./scripts/features/walls-tab.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
@@ -240,11 +239,7 @@ Hooks.once("ready", () => {
 
 Hooks.on("updateWall", typeDefaults.hooks.updateWall);
 
-// ---------------------------------------------------------------------------
-// See-through doors
-// ---------------------------------------------------------------------------
-
-Hooks.once("setup", registerHeightsProvider);
+Hooks.once("setup", sight.hooks.setup);
 
 for (const [hook, react] of Object.entries(glass.hooks)) Hooks.on(hook, react);
 
@@ -275,9 +270,7 @@ Hooks.on("canvasReady", doorIcon.hooks.canvasReady);
 // (a door opening or closing included) clears it.
 const REVEAL_WALL_MARGIN = 0.03;     // radians the funnel side stays inside the wall
 
-for (const hook of ["createWall", "updateWall", "deleteWall"]) Hooks.on(hook, forgetNearbyWalls);
-
-const revealIdentifyEdges = identifyEdgesWith(doc => typeOf(doorAnimation(doc).animType).mural !== null);   // stop this share of a grid square under a ceiling (0.1 ft on a 5 ft grid)
+for (const hook of ["createWall", "updateWall", "deleteWall"]) Hooks.on(hook, sight.hooks[hook]);   // stop this share of a grid square under a ceiling (0.1 ft on a 5 ft grid)
 
 Hooks.on("preMoveToken", ceilings.hooks.preMoveToken);
 
@@ -312,8 +305,7 @@ Hooks.once("init", () => {
   wallsTab.init();
 
   // MIXED: it answers "not included" without asking the next wrapper, and libWrapper unregisters a WRAPPER that does.
-  wrap("foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._testEdgeInclusion", revealEdgeInclusion, "MIXED", { perf_mode: "FAST" });
-  wrap("foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._identifyEdges", revealIdentifyEdges, "WRAPPER", { perf_mode: "FAST" });
+  sight.init();
 
   log("init complete");
 });
