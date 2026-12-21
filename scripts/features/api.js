@@ -22,24 +22,8 @@ function doorStateValue(state) {
   return { open: S.OPEN, closed: S.CLOSED, locked: S.LOCKED }[state] ?? null;
 }
 
-export const api = {
+const debug = {
   activeAnimations: doors.motions,
-  // Wall Murals 0.13.1 handshake: Slow Doors draws no view through its doors
-  // (no tint, no Frost) on any door, so Murals may draw it.
-  leavesGlassViewToMurals: true,
-  // Wall Profile handshake: true for every wall whose see-under /
-  // look-down Slow Doors applies itself, in any state (its doors); Wall
-  // Profile then skips its own see-under there.
-  managesWall: wallId => managesWall(wallId),
-  doorPieces: (...a) => doorPieces(...a),
-  // Doors by name: api.findDoor("Slide door 01") -> its WallDocument (this scene unless given), or null.
-  findDoor: (name, scene) => findDoorByName(name, scene ?? canvas.scene),
-  findWall: (name, scene) => findDoorByName(name, scene ?? canvas.scene), // any named wall; findDoor finds them too
-  // Door settings: copyDoorSettings(door) -> what was copied; pasteDoorSettings(doors?) -> how many changed (default: the selected doors).
-  copyDoorSettings: door => copyDoorSettings(door),
-  pasteDoorSettings: (doors, settings) => pasteDoorSettings(doors ?? null, settings ?? copiedDoorSettings()),
-  copiedDoorSettings,
-  doorName: doorId => { const doc = canvas.walls.get(doorId)?.document; return doc ? doorFlags(doc).name : null; },
   refreshOptions,
   setRefreshOption(name, value) {
     if (!(name in refreshOptions)) return `Unknown option "${name}". Known: ${Object.keys(refreshOptions).join(", ")}`;
@@ -48,9 +32,7 @@ export const api = {
   },
   syntheticEdges: () => syntheticEdgeIds(),
   getWallBounds: wall => getWallBounds(wall),
-  // Foundry's own visibility test for a point — bypasses the rendered vision
-  // mask, so it shows whether the underlying data is correct even when the
-  // screen hasn't caught up.
+  // Foundry's own test of a point. It passes over the vision mask on screen, so it shows whether the data is right.
   canSeeThrough(x, y) {
     return canvas.visibility.testVisibility({ x, y }, { tolerance: 0 });
   },
@@ -78,8 +60,36 @@ export const api = {
     };
   },
   reapplyEdges: () => reapplyEdges(),
-  // How open a door is on this client right now: 0 closed .. 1 open, live
-  // while it moves (for macros that follow a door, like a turning gear).
+  // The light blockers a door would have at `openness` (0..1).
+  doorLightBlockers(doorId, openness = 0.5) {
+    const doc = canvas.walls.get(doorId)?.document;
+    if (!doc) return `No wall found with id ${doorId}`;
+    return { wanted: doorLightsWanted(doc, doorAnimation(doc).animType, doorBarLayout(doc)), doorHeight: doorHeightUnits(doc),
+      blockers: doorLightBlockers(doc, [...doc.c], animationOf(doc), openness) };
+  }
+};
+
+// What other modules ask.
+const handshake = {
+  // Murals may draw the view through a door, for this module draws none.
+  leavesGlassViewToMurals: true,
+  // True for every wall whose see-under this module applies itself, in any state.
+  managesWall: wallId => managesWall(wallId),
+  doorPieces: (...a) => doorPieces(...a)
+};
+
+// The diagnostics keep their old names beside `debug` for one release line.
+export const api = {
+  // A named door's WallDocument, in this scene unless one is given, or null. findWall finds any named wall, and so does
+  // this.
+  findDoor: (name, scene) => findDoorByName(name, scene ?? canvas.scene),
+  findWall: (name, scene) => findDoorByName(name, scene ?? canvas.scene),
+  doorName: doorId => { const doc = canvas.walls.get(doorId)?.document; return doc ? doorFlags(doc).name : null; },
+  copyDoorSettings: door => copyDoorSettings(door),
+  // Answers how many doors changed. Without `doors`, the selected ones.
+  pasteDoorSettings: (doors, settings) => pasteDoorSettings(doors ?? null, settings ?? copiedDoorSettings()),
+  copiedDoorSettings,
+  // How open a door is on this client now: 0 closed .. 1 open, live while it moves.
   doorOpenness(doorId) {
     const anim = doors.motions.get(doorId);
     if (anim && Number.isFinite(anim.openness)) return anim.openness;
@@ -87,32 +97,20 @@ export const api = {
     return doc && isOpen(doc) ? 1 : 0;
   },
   isDoorMoving: doorId => doors.motions.has(doorId),
-  // When things happen in a door's animation (ms from its start): see doorTiming.
   doorTiming(doorId, opening = true) {
     const doc = canvas.walls.get(doorId)?.document;
     return doc ? doorTiming(doc, opening) : `No wall found with id ${doorId}`;
   },
-  // The light blockers a door would have at `openness` (0..1), for checking.
-  doorLightBlockers(doorId, openness = 0.5) {
-    const doc = canvas.walls.get(doorId)?.document;
-    if (!doc) return `No wall found with id ${doorId}`;
-    return { wanted: doorLightsWanted(doc, doorAnimation(doc).animType, doorBarLayout(doc)), doorHeight: doorHeightUnits(doc),
-      blockers: doorLightBlockers(doc, [...doc.c], animationOf(doc), openness) };
-  },
   get doorEvents() { return DOOR_EVENTS; },
-  // Run a door's macro for an event by hand (testing): api.runDoorMacro(doorId, "opened")
+  // Runs the macros a door lists for an event.
   runDoorMacro(doorId, event) {
     const doc = canvas.walls.get(doorId)?.document;
     if (!doc) return `No wall found with id ${doorId}`;
     doorEvent(doc, event, { runHere: true, userId: game.user.id });
     return `Fired ${event} on ${doorId}`;
   },
-  resetAllAnimations: () => resetAllAnimations(),
-  // Shake a door in its frame: the closing echo's rattle, for
-  // everyone on the scene, without opening it (a locked door tried, a
-  // door hit by something). times: bounces (1-6, default 2); strength:
-  // how far it moves (0.05-1, default 0.25).
-  // api.rattle(doorId, { times, strength })
+  // Shakes a shut door in its frame for everyone on the scene. `times`: bounces, 1 to 6, default 2. `strength`: how far
+  // it moves, 0.05 to 1, default 0.25.
   rattle(doorId, options = {}) {
     const doc = canvas.walls?.get?.(doorId)?.document;
     if (!doc?.door) return `No door found with id ${doorId}`;
@@ -121,11 +119,8 @@ export const api = {
     game.socket?.emit?.(SOCKET, { action: "rattle", sceneId: canvas.scene?.id, doorId, options: opts });
     return `Rattled ${doorId}`;
   },
-  // Make a door's bars solid (tokens can't pass between them) or not, from a
-  // macro: api.setSolid(doorId, { bars: false }). { ring: true / false }
-  // switches a Sci-fi door's Closed Ring: the landed ring no token
-  // can slip through, gaps included. { fragments } is ignored.
-  // The GM's change applies at once; a player's goes to the connected GM.
+  // Makes a door's bars, or a Sci-fi door's Closed Ring, solid or not. The GM's change applies at once; a player's goes
+  // to the connected GM.
   async setSolid(doorId, { bars, fragments, ring } = {}, sceneId = canvas.scene?.id) {
     const changes = solidChanges({ bars, ring });
     if (!changes) return typeof fragments === "boolean"
@@ -144,10 +139,8 @@ export const api = {
     game.socket.emit(SOCKET, { action: "setSolid", sceneId, doorId, bars, ring });
     return `Asked the GM to change door ${doorId}`;
   },
-  // Open, close or lock a door from a macro: api.setDoorState(doorId, "open" | "closed" | "locked").
-  // Like setSolid: a change the user may make (the GM's; a player opening or
-  // closing an unlocked door) applies at once, anything else goes to the
-  // connected GM. Any player could call it from the console, as with setSolid.
+  // `state` is "open", "closed" or "locked". A change the user may make applies at once; any other goes to the
+  // connected GM.
   async setDoorState(doorId, state, sceneId = canvas.scene?.id) {
     const ds = doorStateValue(state);
     if (ds === null) return `Unknown state "${state}": use "open", "closed" or "locked"`;
@@ -164,7 +157,11 @@ export const api = {
     }
     game.socket.emit(SOCKET, { action: "setDoorState", sceneId, doorId, state });
     return `Asked the GM to make door ${doorId} ${state}`;
-  }
+  },
+  resetAllAnimations: () => resetAllAnimations(),
+  ...handshake,
+  ...debug,
+  debug
 };
 
 // Every client shows a rattle. The active GM applies a player's requests: setSolid's two flags, and setDoorState's `ds` on a door.

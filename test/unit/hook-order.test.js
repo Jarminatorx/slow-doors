@@ -16,6 +16,13 @@ beforeAll(async () => {
 const user = 'me';
 const update = (doc, change, options = {}, by = user) => fire('updateWall', doc, change, options, by);
 
+const API_NAMES = [
+  'activeAnimations', 'leavesGlassViewToMurals', 'managesWall', 'doorPieces', 'findDoor', 'findWall', 'copyDoorSettings', 'pasteDoorSettings',
+  'copiedDoorSettings', 'doorName', 'refreshOptions', 'setRefreshOption', 'syntheticEdges', 'getWallBounds', 'canSeeThrough',
+  'forceVisibilityRefresh', 'wallState', 'reapplyEdges', 'doorOpenness', 'isDoorMoving', 'doorTiming', 'doorLightBlockers', 'doorEvents',
+  'runDoorMacro', 'resetAllAnimations', 'rattle', 'setSolid', 'setDoorState',
+];
+
 describe('startup', () => {
   it('writes nothing on import and listens to these hooks', () => {
     expect(imported).toEqual([]);
@@ -38,7 +45,9 @@ describe('startup', () => {
     trace.secondScene = await fire('canvasReady');
     expect(trace).toMatchSnapshot();
     const { api } = game.modules.get('slow-doors');
-    expect(Object.entries(Object.getOwnPropertyDescriptors(api)).map(([name, { get, value }]) => `${name} ${get ? 'getter' : typeof value}`)).toMatchSnapshot();
+    const members = Object.getOwnPropertyDescriptors(api);
+    expect(API_NAMES.map((name) => `${name} ${members[name].get ? 'getter' : typeof members[name].value}`)).toMatchSnapshot();
+    expect(Object.keys(members).filter((name) => !API_NAMES.includes(name))).toEqual(['debug']);
   });
 
   it('keeps the order of the three calls of the banner, the settings and the style sheet', async () => {
