@@ -1,3 +1,5 @@
+import { heldOpenSense, setRealEdgeSense } from "../host/edges.js";
+import { edgesDue, movingRefresh, refreshPerception } from "../host/perception.js";
 import { MODULE_ID } from "../host/settings.js";
 
 const USUAL_FRAME_MS = 16.7;
@@ -5,6 +7,7 @@ const USUAL_FRAME_MS = 16.7;
 const frameMs = () => canvas.app.ticker.deltaMS ?? USUAL_FRAME_MS;
 const onCanvas = doc => canvas.ready && !!doc.parent?.walls?.has?.(doc.id);
 const always = () => true;
+const holdOpen = door => setRealEdgeSense(door.doc, heldOpenSense());
 
 // Calls `frame(now)` on every tick, and `gone()` in its place once the door has left the canvas or `alive()` answers
 // false. Answers the function that stops it.
@@ -65,19 +68,19 @@ function move(host, door, spec) {
     const must = first || to.done;
     // Nobody here sees it and no light carries it into view.
     if (!must && host.unseen(door)) return skip(to);
-    const edges = must || skipped || host.edgesDue(door, now);
+    const edges = must || skipped || edgesDue(door, now);
     skipped = false;
     paint(to, edges);
     if (!edges) return;
     // The full refresh runs at the start and the end only: every frame, it queues more work than the renderer keeps up with.
-    if (first) host.refresh(door);
-    else host.refreshMoving(door);
+    if (first) refreshPerception(door.doc);
+    else movingRefresh(door);
   };
 
   const begin = () => {
     onStart?.(door);
     if (holds) {
-      try { host.holdOpen(door); }
+      try { holdOpen(door); }
       catch (err) { console.error(`${MODULE_ID} | failed to hold the real edge open:`, err); }
     }
     shut = at(0, 0);
@@ -89,7 +92,7 @@ function move(host, door, spec) {
     if (returns && !canvas.ready) return;
     if (returns) host.backToRest(door);
     else if (motion.targetState === 0) host.shut(door);
-    if (canvas.ready) host.refresh(door);
+    if (canvas.ready) refreshPerception(door.doc);
   };
 
   // `restore`: the door is still on the canvas and nobody else owns its cleanup.
@@ -127,7 +130,7 @@ function move(host, door, spec) {
     cancel: reason => end(reason, false),
     reapply() {
       if (begunAt === null) return [];
-      if (holds) host.holdOpen(door);
+      if (holds) holdOpen(door);
       // Kept as it was: a push laid again lies shut until its next frame.
       if (returns) last = shut;
       return host.lay(door, host.shape(door, motion, last));
@@ -165,7 +168,8 @@ function move(host, door, spec) {
  *   waitFor(waitedMs)   the first frame waits for a tick on which this answers true; without it, it runs at once
  *   picture    the movement draws the door at rest and lays nothing: no motion on the record, no edges, no perception
  *   alive(), onStart(door), onFrame(openness), onEnd(reason)
- * `host` is what the runner asks of the canvas, each call taking the door's record.
+ * `host` is what the runner asks of the entry file, each call taking the door's record: shape, lay, draw, drawRest,
+ * unseen, busy, shut, backToRest.
  */
 export function movementRunner(host) {
   return { run: (door, spec) => (spec.picture ? easePicture(host, door, spec) : move(host, door, spec)) };

@@ -2,6 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { movementRunner } from '../../scripts/features/transition.js';
 
 vi.mock('../../scripts/host/settings.js', () => ({ MODULE_ID: 'slow-doors' }));
+vi.mock('../../scripts/host/edges.js', () => ({ heldOpenSense: () => 'held', setRealEdgeSense: () => { calls.push(['holdOpen']); } }));
+vi.mock('../../scripts/host/perception.js', () => ({
+  edgesDue: () => due,
+  refreshPerception: () => { calls.push(['refresh']); },
+  movingRefresh: () => { calls.push(['refreshMoving']); },
+}));
 
 let clock, ticks, calls, seen, due, door, run;
 
@@ -28,11 +34,7 @@ beforeEach(() => {
     draw: (_, shape) => { calls.push(['draw', shape.at]); },
     drawRest: say('drawRest'),
     unseen: () => !seen,
-    edgesDue: () => due,
-    holdOpen: say('holdOpen'),
     busy: say('busy'),
-    refresh: say('refresh'),
-    refreshMoving: say('refreshMoving'),
     shut: say('shut'),
     backToRest: say('backToRest'),
   }));
@@ -222,7 +224,7 @@ describe('a movement that returns the door to rest', () => {
 
   it('hands the motion\'s shapeArgs to the host', () => {
     const shapes = [];
-    ({ run } = movementRunner({ shape: (_, __, frame) => shapes.push(frame.shapeArgs), lay() {}, refresh() {}, refreshMoving() {}, unseen: () => false, edgesDue: () => true, busy() {} }));
+    ({ run } = movementRunner({ shape: (_, __, frame) => shapes.push(frame.shapeArgs), lay() {}, unseen: () => false, busy() {} }));
     run(door, { motion: push, returns: true, waitFor: () => true });
     step(10);
     step(30);

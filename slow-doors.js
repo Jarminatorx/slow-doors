@@ -6,7 +6,7 @@ import { onDoorLine, spanThroughDoorway, sweepEye } from "./scripts/core/heights
 import { openSide } from "./scripts/core/leaves.js";
 import { risingLights } from "./scripts/core/lights.js";
 import { REVEAL_WALL_SNAP_PX } from "./scripts/core/reveal.js";
-import { clipHalfPlane, crossingPoint, distanceToSegment, onRoofSide, pointInPolygon, segmentLength, segmentMeetsRect, segmentsCross, stepHitsSegment, unionBox } from "./scripts/core/segment.js";
+import { clipHalfPlane, crossingPoint, distanceToSegment, onRoofSide, pointInPolygon, segmentLength, segmentMeetsRect, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
 import { ROLES, light, lintel, pieceInfo } from "./scripts/core/shape.js";
 import { blastRadius } from "./scripts/core/spray.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
@@ -18,6 +18,7 @@ import { REMOVE, changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDo
 import { blocks, doorBand, doorElevations, doorFrame, doorHeightUnits, doorLintels, doorwayGap, edgeBounds, eyeOf, floorAt, getWallBounds, gridDistance, heightsApply, heightsChanged, managesDoc, managesWall, pushFactor, readsHeightBounds, registerHeightsProvider, sweepSpan, tokenHeight, tokenSpan, wallBelowDoor } from "./scripts/host/heights.js";
 import { doorMeshesOf, drawDoorPieces, drawShapeImages, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
 import { doorSightCover, glassParts, hasMural, muralsActive, onMuralChange, touchesMural } from "./scripts/host/murals.js";
+import { edgesDue, lightSourcesNow, movingDoorRefresh, refreshOptions, refreshPerception, sourcesReach } from "./scripts/host/perception.js";
 import { anyRoof, showRoofs, syncRoof } from "./scripts/host/roofs.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
 import { wrap } from "./scripts/host/wrap.js";
@@ -50,24 +51,6 @@ function pieceBand(edge) {
   const own = doors.edge(edge?.id)?.band;
   return own && { ...own, ...edgeBounds(edge) };
 }
-
-// Step-2 test switches for refreshPerception() and the per-frame path.
-// All true = the pre-refactor behaviour. Turn them off one at a time (with
-// Waves disabled) and keep only what's needed, e.g.
-//   game.modules.get("slow-doors").api.setRefreshOption("tokenVisionInit", false)
-// These reset on reload; once the minimum is known, the losing branches get
-// deleted and this object goes away.
-const refreshOptions = {
-  perceptionInitialize: true,   // canvas.perception.initialize() — probably duplicates the initialize* flags
-  visibilityCalls: true,        // canvas.visibility.refreshVisibility() + restrictVisibility() on start/end frames
-  tokenVisionInit: true,        // per-token initializeVisionSource()
-  tokenVisibilityFlags: true,   // per-token refreshVisibility render flag + applyRenderFlags()
-  onEdgeChange: true,           // private WallDocument#_onEdgeChange on the real door
-  // canvas.visibility.restrictVisibility() on every animation frame. Off:
-  // the door's tick runs before Foundry's render pass in the same frame, and
-  // that pass hides tokens with the fresh polygons.
-  tickRestrictVisibility: false
-};
 
 // ---------------------------------------------------------------------------
 // Public API — game.modules.get("slow-doors").api
@@ -976,46 +959,6 @@ function sightLineBlocked3D(doc, ox, oy, eye, px, py, target) {
 // Perception refresh
 // ---------------------------------------------------------------------------
 
-// Heavy, scene-wide recompute — transition start/end only. Every call beyond
-// perception.update() is under test via refreshOptions (see above).
-function refreshPerception(doorDoc = null) {
-  if (refreshOptions.perceptionInitialize) canvas.perception.initialize();
-  // Required: re-run every source's polygon against the changed edges.
-  canvas.perception.update({
-    initializeVision: true, refreshVision: true, refreshVisionSources: true,
-    initializeLighting: true, refreshLighting: true, initializeLightSources: true, refreshLightSources: true,
-    initializeSounds: true, refreshSounds: true,
-    refreshOcclusion: true
-  });
-  // Apply the queued flags now rather than next frame, so the start/end state
-  // shows immediately.
-  canvas.perception.applyRenderFlags?.();
-  if (refreshOptions.visibilityCalls) {
-    // CanvasVisibility is separate from PerceptionManager: refreshVisibility()
-    // updates vision/fog, restrictVisibility() shows/hides Tokens from the
-    // (already-correct) visibility polygon.
-    canvas.visibility?.refreshVisibility?.();
-    canvas.visibility?.restrictVisibility?.();
-  }
-  if (refreshOptions.tokenVisionInit || refreshOptions.tokenVisibilityFlags) {
-    for (const token of canvas.tokens.placeables) {
-      if (refreshOptions.tokenVisionInit) token.initializeVisionSource?.();
-      if (refreshOptions.tokenVisibilityFlags) {
-        // Same render-flag path token movement uses (Token#_refreshVisibility).
-        token.renderFlags?.set?.({ refreshVisibility: true });
-        token.applyRenderFlags?.();
-      }
-    }
-  }
-  if (doorDoc && refreshOptions.onEdgeChange) {
-    // Synthetic edges have no owning Wall, so they never trigger
-    // WallDocument#_onEdgeChange (added in v14.365 for "visibility not
-    // refreshed when a movement-blocking wall changes", #14491). Borrow the
-    // real door's to reach that refresh path. Private API — best-effort.
-    try { doorDoc._onEdgeChange?.(); } catch (err) { /* best-effort */ }
-  }
-}
-
 // Cancel every running transition without its end-of-transition handoff and
 // remove all synthetic edges. Safe at any time: the only state is in-memory
 // canvas.edges entries and ticker callbacks.
@@ -1857,100 +1800,6 @@ Hooks.on("initializeEdges", () => {
   }, undefined, PIXI.UPDATE_PRIORITY.HIGH);
 });
 
-// One frame of a moving door: queue flags; Foundry applies them once on its
-// own next render. Lights and sounds follow at the rate the Quality setting
-// allows; the door's last frame always refreshes everything.
-let lastLightFrame = 0, lastSoundFrame = -Infinity;
-
-// Lights and sounds are rebuilt only when one reaches what the door moves
-// (this frame or the last: an edge leaving a light's reach must clear its
-// shadow too). In a big scene most lights and sounds are nowhere near the
-// door, and Foundry rebuilds every one of them when asked. Occlusion
-// (overhead tiles fading for tokens) doesn't depend on doors, so it isn't
-// asked for while one moves. The door's last frame refreshes everything.
-function movingDoorRefresh(door = null) {
-  const now = performance.now();
-  let wantLights = true, wantSounds = true;
-  if (door) {
-    const box = { light: placedBox(door, "light"), sound: placedBox(door, "sound") };
-    const { caches } = door;
-    const prev = caches.reach;
-    caches.reach = box;
-    wantLights = sourcesReach(lightSourcesNow(), unionBox(box.light, prev?.light));
-    wantSounds = sourcesReach(soundSourcesNow(), unionBox(box.sound, prev?.sound));
-  }
-  const q = quality();
-  const cap = q.lightMs;
-  const lights = wantLights && (cap <= 0 || now - lastLightFrame >= cap);
-  const soundCap = Number(q.soundMs) || 0;
-  if (wantSounds && soundCap > 0) {
-    if (now - lastSoundFrame >= soundCap) lastSoundFrame = now; else wantSounds = false;
-  }
-  if (lights) lastLightFrame = now;
-  canvas.perception.update({
-    initializeVision: true, refreshVision: true, refreshVisionSources: true,
-    ...(lights ? { initializeLighting: true, refreshLighting: true, initializeLightSources: true, refreshLightSources: true } : {}),
-    ...(wantSounds ? { initializeSounds: true, refreshSounds: true } : {})
-  });
-}
-
-// The box around a door's own segment and the edges it has placed that
-// block `sense` ("light" / "sound"), or null if none do.
-function placedBox(door, sense) {
-  const doorDoc = door.doc;
-  const NONE = CONST.EDGE_SENSE_TYPES.NONE;
-  let box = null;
-  const grow = (x, y) => {
-    if (!box) box = { minX: x, minY: y, maxX: x, maxY: y };
-    else { box.minX = Math.min(box.minX, x); box.minY = Math.min(box.minY, y); box.maxX = Math.max(box.maxX, x); box.maxY = Math.max(box.maxY, y); }
-  };
-  const [x1, y1, x2, y2] = doorDoc.c;
-  grow(x1, y1); grow(x2, y2);                       // its own edge changes sense at the start and end
-  const collection = doorEdgeCollections(doorDoc)[0];
-  for (const id of door.edges) {
-    const e = collection?.get?.(id);
-    if (!e?.a || (e[sense] ?? NONE) === NONE) continue;
-    grow(e.a.x, e.a.y); grow(e.b.x, e.b.y);
-  }
-  return box;
-}
-
-// Light (and darkness) sources and sound sources on the canvas now, or null
-// when this Foundry doesn't expose them (then: always refresh).
-function lightSourcesNow() {
-  const fx = canvas.effects;
-  if (!fx?.lightSources) return null;
-  return [...(fx.lightSources.values?.() ?? fx.lightSources), ...(fx.darknessSources?.values?.() ?? fx.darknessSources ?? [])];
-}
-function soundSourcesNow() {
-  const sounds = canvas.sounds?.placeables;
-  if (!Array.isArray(sounds)) return null;
-  return sounds.map(s => s.source).filter(Boolean);
-}
-
-// Whether any source's radius reaches the box. Unknown sources or radii count
-// as reaching (better a refresh too many than a stale shadow).
-function sourcesReach(sources, box) {
-  if (!sources) return true;
-  if (!box) return false;
-  for (const src of sources) {
-    if (src?.active === false) continue;
-    const d = src?.data ?? src;
-    const x = Number(d?.x), y = Number(d?.y), r = Number(d?.radius ?? src?.radius);
-    if (!Number.isFinite(x) || !Number.isFinite(y) || !(r >= 0)) return true;
-    const dx = Math.max(box.minX - x, 0, x - box.maxX), dy = Math.max(box.minY - y, 0, y - box.maxY);
-    if (dx * dx + dy * dy <= r * r) return true;
-  }
-  return false;
-}
-
-// A moving door's edges move at most as often as the quality level says
-// (doors with many edges, Sci-fi, Blast, Curtains, Louvres..., less often);
-// their pictures still move every frame. Each move makes Foundry recompute
-// sight (and nearby lights) with all those edges; at ~30 a second nobody
-// sees the difference.
-const MANY_EDGES = 12;
-
 // Whether a moving door can be skipped this frame on this computer: token
 // vision is on, this client has vision sources, none of them can see any of
 // the area the door sweeps, and no light reaches that area (a light shining
@@ -1983,15 +1832,6 @@ function doorUnseen(doorDoc) {
     }
     return true;
   } catch { return false; }
-}
-
-function edgesDue(door, now) {
-  const q = quality();
-  const ms = door.edges.length >= MANY_EDGES ? q.manyEdgeMs : q.edgeMs;
-  if (!(ms > 0)) return true;
-  if (now - (door.caches.edgeFrame ?? -Infinity) < ms) return false;
-  door.caches.edgeFrame = now;
-  return true;
 }
 
 // One cheap check per frame for all overhead doors (a few objects at most).
@@ -2044,23 +1884,13 @@ function backToRest(door) {
   else drawRestImages(doorDoc);
 }
 
-function movingRefresh(door) {
-  movingDoorRefresh(door);
-  // Applies already-computed polygons to token show/hide — not a recompute.
-  if (refreshOptions.tickRestrictVisibility) canvas.visibility?.restrictVisibility?.();
-}
-
 const { run } = movementRunner({
   shape: movingShape,
   lay: (door, shape) => placeShape(door, shape, senseOf(door.doc)),
   draw: (door, shape) => drawImages(door, shape.images),
   drawRest: door => drawRestImages(door.doc),
   unseen: door => doorUnseen(door.doc),
-  edgesDue,
-  holdOpen: door => setRealEdgeSense(door.doc, heldOpenSense()),
   busy: (door, on) => markDoorBusy(door.doc, on),
-  refresh: door => refreshPerception(door.doc),
-  refreshMoving: movingRefresh,
   shut: shutPanel,
   backToRest
 });
