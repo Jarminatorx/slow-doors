@@ -2,6 +2,7 @@ import { DEFAULT_TYPE, typeOf } from "../types/registry.js";
 import { doors } from "./doors.js";
 import { openSense, senseOf } from "./edges.js";
 import { doorFlags, isDestroyedDoor } from "./flags.js";
+
 export function isOpen(doorDoc) {
   return doorDoc.ds === CONST.WALL_DOOR_STATES.OPEN;
 }
