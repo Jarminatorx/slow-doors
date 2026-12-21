@@ -1114,6 +1114,7 @@ export function installWallConfigUI(deps) {
   Hooks.on("renderWallConfig", (app, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0] ?? html?.element;
     if (!root) return;
+    const controller = controllerOf(app);
     showNameInTitle(app, root, deps.doorDisplayName);
 
     // Slow Doors section — GM only, since its controls write flags.
@@ -1177,8 +1178,8 @@ export function installWallConfigUI(deps) {
         kit.compact.pinFooter(root);   // Loop and Update Wall always in view
         // Wider, like Foundry's light window, so sliders get room.
         // Once per window: a width the user drags to stays theirs.
-        if (!app._sdWidened) {
-          app._sdWidened = true;
+        if (!controller.widened) {
+          controller.widened = true;
           const w = Number(app.position?.width);
           if (!(w >= WALL_WINDOW_WIDTH)) { try { app.setPosition({ width: WALL_WINDOW_WIDTH }); } catch { /* closing */ } }
         }

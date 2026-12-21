@@ -10,6 +10,13 @@ describe('the controller of a wall window', () => {
     expect(controllerOf({})).not.toBe(controllerOf(app));
   });
 
+  it('remembers over a close that the window was widened', () => {
+    const controller = controllerOf({});
+    controller.widened = true;
+    controller.release();
+    expect(controller.widened).toBe(true);
+  });
+
   it('stops the loop when the window closes', () => {
     const controller = controllerOf({});
     const loop = controller.loop = running();
