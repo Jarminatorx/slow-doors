@@ -1,8 +1,8 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, flags, rest;
+let env, wallDoc, flags, rest;
 const peekers = new Set();
 let peekAt, peekSize;
 
@@ -15,7 +15,7 @@ beforeAll(async () => {
     LockPeekingPosition: () => peekAt,
     LockPeekingSize: () => peekSize,
   } } });
-  SD = await loadSlowDoors({ perceptive: 'real' });
+  await loadSlowDoors({ perceptive: 'real' });
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   canvas.scene.grid = { distance: 5 };
@@ -33,8 +33,8 @@ const frames = (n) => { for (let i = 0; i < n; i++) env.step(16.7); };
 const restAs = (type) => {
   wallDoc.animation = { type, duration: 500, strength: 1, direction: 1, double: false };
   wallDoc.ds = 0;
-  SD.api.resetAllAnimations();
-  SD.restoreDoorPanels();
+  features.api.resetAllAnimations();
+  host.restoreDoorPanels();
   env.step(16);
   rest = spritePos();
 };
@@ -99,7 +99,7 @@ describe('a curtain door peeked at 30%', () => {
     });
 
     it('keeps the peek through a rest redraw from elsewhere', () => {
-      SD.drawRestImages(wallDoc);
+      host.drawRestImages(wallDoc);
       expect(spritePos()).toEqual(peeked);
     });
 

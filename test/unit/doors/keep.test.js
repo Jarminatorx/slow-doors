@@ -1,13 +1,13 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Container, Edge, doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
-let SD, A, B, flagsA;
+let A, B, flagsA;
 const walls = new Map();
 
 beforeAll(async () => {
   installFoundry();
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
   canvas.scene = { levels: [], walls };
   canvas.walls = { placeables: [], get: (id) => walls.get(id), get doors() { return [...walls.values()]; } };
 });
@@ -42,7 +42,7 @@ const STALE = Symbol('stale');
 function check() {
   const before = host.doors.get('A')?.images;
   if (before) before.fade = STALE;
-  for (let i = 0; i < 20; i++) SD.keepDoorImagesCurrent();
+  for (let i = 0; i < 20; i++) features.keepDoorImagesCurrent();
   const now = host.doors.get('A')?.images;
   return { drawn: !!now && (now !== before || now.fade !== STALE), has: !!now };
 }
@@ -122,7 +122,7 @@ describe('a drag preview', () => {
   it('never touches our images', () => {
     const { wallDoc: C, mesh } = doorScene({ id: 'C' });
     C.object.isPreview = true;
-    SD.syncRestImages(C.object);
+    features.syncRestImages(C.object);
     expect(!!host.doors.get('C')?.images).toBe(false);
     expect(mesh.renderable).toBe(true);
   });

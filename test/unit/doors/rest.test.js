@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Container, doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, mesh, flags;
+let env, wallDoc, mesh, flags;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const louvres = { type: 'louvres', duration: 1000, strength: 1, direction: 1 };
 
@@ -10,7 +10,7 @@ beforeAll(async () => {
   env = installFoundry();
   ({ wallDoc, mesh, flags } = doorScene());
   canvas.scene = Object.assign(wallDoc.parent, { levels: [] });
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
   env.run('init');
   canvas.walls = { placeables: [{ isDoor: true, id: 'door1', document: wallDoc }], get: (id) => (id === 'door1' ? { document: wallDoc } : null) };
   wallDoc.object.isDoor = true;
@@ -25,7 +25,7 @@ const snap = () => {
 const run = async (ms) => { for (let t = 0; t < ms; t += 100) env.step(100); await flush(); };
 
 beforeEach(() => {
-  SD.api.resetAllAnimations();
+  features.api.resetAllAnimations();
   for (const k of Object.keys(flags)) delete flags[k];
   Object.assign(flags, { enabled: true, lockout: true });
   wallDoc.ds = 0;
@@ -40,25 +40,25 @@ const cases = ['louvres', 'curtains', 'iris', 'garage', 'blast', 'scifi']
 it.each(cases)('$type door as $graphic draws one picture from rest through opening and closing', async ({ type, graphic }) => {
   flags.graphic = graphic;
   wallDoc.animation = { type, duration: 1000, strength: 1, direction: 1 };
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
   const rest = snap();
   expect(rest, 'pieces drawn while closed at rest').not.toBe('none');
   expect(mesh.renderable, "Foundry's image hidden at rest").toBe(false);
 
   wallDoc.ds = 1;
-  SD.animateDoorEdges(wallDoc, 1);
+  features.animateDoorEdges(wallDoc, 1);
   expect(snap(), 'first frame of opening looks exactly like the resting door').toBe(rest);
   await run(1200);
   expect(!!host.doors.get('door1')?.images, 'still ours when open').toBe(true);
   expect(mesh.renderable, 'no Foundry ghost when open').toBe(false);
 
   const openRest = snap();
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
   expect(snap(), 'open at rest redraws the same').toBe(openRest);
   if (type === 'blast') return;
 
   wallDoc.ds = 0;
-  SD.animateDoorEdges(wallDoc, 0);
+  features.animateDoorEdges(wallDoc, 0);
   expect(snap(), 'closing starts from the open picture').toBe(openRest);
   await run(1200);
   expect(snap(), 'closed again looks like it started').toBe(rest);
@@ -66,7 +66,7 @@ it.each(cases)('$type door as $graphic draws one picture from rest through openi
 
 it("shows Foundry's image at rest in Foundry mode", () => {
   flags.graphic = 'core';
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
   expect(!!host.doors.get('door1')?.images).toBe(false);
   expect(mesh.renderable).toBe(true);
 });
@@ -75,7 +75,7 @@ describe('a door Foundry redraws with a new image', () => {
   let before, mesh3;
 
   beforeEach(() => {
-    SD.restoreDoorPanels();
+    host.restoreDoorPanels();
     before = host.doors.get('door1')?.images;
     mesh3 = new Container();
     mesh3.texture = mesh.texture; mesh3.scale = mesh.scale; mesh3.renderable = true;
@@ -99,8 +99,8 @@ describe('a door Foundry redraws with a new image', () => {
   it("shows Foundry's image once Slow Doors is off for the door", () => {
     flags.enabled = false;
     env.run('refreshWall', wallDoc.object);
-    SD.api.resetAllAnimations();
-    SD.restoreDoorPanels();
+    features.api.resetAllAnimations();
+    host.restoreDoorPanels();
     expect(!!host.doors.get('door1')?.images).toBe(false);
     expect(mesh3.renderable).toBe(true);
   });
@@ -108,13 +108,13 @@ describe('a door Foundry redraws with a new image', () => {
 
 it('reports openness mid-way and at rest open', async () => {
   wallDoc.ds = 1;
-  SD.animateDoorEdges(wallDoc, 1);
+  features.animateDoorEdges(wallDoc, 1);
   env.step(500);
-  const o = SD.api.doorOpenness('door1');
+  const o = features.api.doorOpenness('door1');
   expect(o).toBeGreaterThan(0.3);
   expect(o).toBeLessThan(0.7);
-  expect(SD.api.isDoorMoving('door1')).toBe(true);
+  expect(features.api.isDoorMoving('door1')).toBe(true);
   await run(600);
-  expect(SD.api.doorOpenness('door1')).toBe(1);
-  expect(SD.api.isDoorMoving('door1')).toBe(false);
+  expect(features.api.doorOpenness('door1')).toBe(1);
+  expect(features.api.isDoorMoving('door1')).toBe(false);
 });

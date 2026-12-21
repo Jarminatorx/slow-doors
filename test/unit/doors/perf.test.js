@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, flags;
+let env, wallDoc, flags;
 const calls = [];
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const far = { active: true, data: { x: 5000, y: 5000, radius: 300 } };
@@ -15,7 +15,7 @@ const frames = (n) => { for (let i = 0; i < n; i++) env.step(16.7); };
 beforeAll(async () => {
   env = installFoundry();
   ({ wallDoc, flags } = doorScene());
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   canvas.scene.grid = { distance: 5 };
@@ -34,17 +34,17 @@ beforeAll(async () => {
 const lightsAt = (...sources) => { canvas.effects.lightSources = new Map(sources.map((s, i) => [i, s])); };
 
 const restAt = (ds, type, c = [0, 0, 400, 0]) => {
-  SD.api.resetAllAnimations();
+  features.api.resetAllAnimations();
   wallDoc.animation = { type, duration: 500, strength: 1, direction: 1 };
   wallDoc.c = c;
   wallDoc.ds = ds;
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
 };
 
 const startMoving = (ds, type) => {
   wallDoc.ds = ds;
   Object.assign(wallDoc.animation, { type, duration: 500 });
-  SD.animateDoorEdges(wallDoc, ds);
+  features.animateDoorEdges(wallDoc, ds);
   env.step(16);
   calls.length = 0;
 };
@@ -94,8 +94,8 @@ describe('a sci-fi door opening with no light near', () => {
     await flush();
     finished = !host.doors.motions.has('door1');
     landed = edgeGeo();
-    SD.api.resetAllAnimations();
-    SD.restoreDoorPanels();
+    features.api.resetAllAnimations();
+    host.restoreDoorPanels();
     rest = edgeGeo();
   });
 

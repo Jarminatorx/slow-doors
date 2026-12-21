@@ -1,24 +1,24 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 import { lightBounds } from '../../support/wall-profile.js';
 
 // Door Height for every type (1.32): with Penumbra, a Swing door's leaf stops light only up to Door Height,
 // and the wall above the doorway (Door Height .. the wall's top) keeps stopping it, moving or open at rest.
 // The wall here has no height (floor 0, top = as tall as the wall: Infinity) unless a test gives it one.
-let env, SD, wallDoc, flags;
+let env, wallDoc, flags;
 const settings = { quality: 'high' };
 const penumbra = { active: true, api: {} };
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const lit = () => [...canvas.edges.values()].filter((e) => lightBounds(e));
 const others = () => [...canvas.edges.entries()].filter(([id, e]) => id !== 'door1' && !lightBounds(e)).map(([, e]) => e);
-const swing = (ds) => { wallDoc.ds = ds; SD.animateDoorEdges(wallDoc, ds); };
+const swing = (ds) => { wallDoc.ds = ds; features.animateDoorEdges(wallDoc, ds); };
 const finish = async () => { for (let i = 0; i < 8; i++) env.step(100); await flush(); };
 
 beforeAll(async () => {
   env = installFoundry({ settings, modules: [['penumbra', penumbra]] });
   ({ wallDoc, flags } = doorScene({ animation: { type: 'swing' } }));
-  SD = await loadSlowDoors({ penumbra: 'real' });
+  await loadSlowDoors({ penumbra: 'real' });
   env.run('init');
   canvas.walls = { placeables: [{ isDoor: true, id: 'door1', document: wallDoc }], get: (id) => (id === 'door1' ? { document: wallDoc } : null) };
   canvas.scene = Object.assign(wallDoc.parent, { levels: [], grid: { distance: 5 } });
@@ -26,13 +26,13 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  SD.api.resetAllAnimations();
+  features.api.resetAllAnimations();
   await flush();
   settings.quality = 'high';
   penumbra.active = true;
   flags.doorHeight = 8;
   wallDoc.ds = 0;
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
 });
 
 describe('a swing door with Door Height 8, moving', () => {
@@ -63,7 +63,7 @@ it('stops light with the wall above the doorway while open at rest', async () =>
   swing(1);
   env.step(500);
   await finish();
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
   expect(lit().some((e) => lightBounds(e).bottom === 8)).toBe(true);
 });
 
@@ -72,7 +72,7 @@ it('places nothing above a doorway as tall as the wall', () => {
   try {
     flags.doorHeight = 40;
     wallDoc.ds = 1;
-    SD.restoreDoorPanels();
+    host.restoreDoorPanels();
     swing(0);
     env.step(500);
     expect(lit().filter((e) => lightBounds(e).bottom >= 40)).toEqual([]);
@@ -92,7 +92,7 @@ it('places no light edges with heights at Low quality', () => {
 it('places no light edges with heights without Penumbra', () => {
   penumbra.active = false;
   wallDoc.ds = 1;
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
   swing(0);
   env.step(500);
   expect(lit()).toEqual([]);

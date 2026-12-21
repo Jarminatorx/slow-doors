@@ -1,5 +1,5 @@
 import { doorScene, Edge, installFoundry } from './foundry.js';
-import { loadSlowDoors } from './slow-doors.js';
+import { features, loadSlowDoors } from './slow-doors.js';
 
 export const flush = () => new Promise((r) => setTimeout(r, 0));
 
@@ -21,7 +21,7 @@ export async function animatedDoor({ settings, modules, user, penumbra } = {}) {
   const scene = doorScene();
   scene.wallDoc.parent.levels = [];
   canvas.scene = scene.wallDoc.parent;
-  const SD = await loadSlowDoors({ penumbra });
+  await loadSlowDoors({ penumbra });
   env.run('init');
   const { wallDoc, mesh, flags } = scene;
   const meshKeys = new Set(Object.keys(mesh));
@@ -30,7 +30,7 @@ export async function animatedDoor({ settings, modules, user, penumbra } = {}) {
   const flagsAsLoaded = { ...flags };
 
   const reset = ({ animation = {}, flags: set = {}, dimensions } = {}) => {
-    SD.api.resetAllAnimations();
+    features.api.resetAllAnimations();
     for (const k of Object.keys(flags)) delete flags[k];
     Object.assign(flags, flagsAsLoaded, set);
     Object.assign(wallDoc, { ds: 0, door: 1, flags: {} });
@@ -43,7 +43,7 @@ export async function animatedDoor({ settings, modules, user, penumbra } = {}) {
     canvas.tokens.placeables = [];
     if (dimensions) canvas.dimensions = { ...dimensions };
   };
-  return { env, SD, ...scene, reset };
+  return { env, ...scene, reset };
 }
 
 export function listDoor(wallDoc) {
@@ -65,6 +65,6 @@ export async function bareDoor(type) {
   canvas.scene = wallDoc.parent;
   canvas.edges.level = { id: 'L1' };
   canvas.edges.set('door1', wallDoc.object.edge);
-  const SD = await loadSlowDoors();
-  return { env, SD, wallDoc };
+  await loadSlowDoors();
+  return { env, wallDoc };
 }

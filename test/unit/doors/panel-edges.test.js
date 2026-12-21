@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Container, Edge, doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 import { registered } from '../../support/wall-profile.js';
 import { barLayout } from '../../../scripts/core/bars.js';
 
@@ -64,7 +64,7 @@ const wallMurals = {
   touchesMural: () => false,
   doorSightCover: () => null,
 };
-let SD, doc, flags;
+let doc, flags;
 const dump = {};
 
 class Graphics extends Container {
@@ -102,7 +102,7 @@ function bandOf(edge) {
 }
 
 function placed(shape, sense) {
-  const ids = SD.placeShape(host.doors.ensure(doc), shape, { ...sense });
+  const ids = host.placeShape(host.doors.ensure(doc), shape, { ...sense });
   const edges = ids.map((id) => {
     const e = canvas.edges.get(id);
     return {
@@ -113,7 +113,7 @@ function placed(shape, sense) {
   });
   const stray = [...canvas.edges.keys()].filter((id) => id.startsWith(PREFIX) && !ids.includes(id));
   const roof = host.doors.get('door1')?.roof?.roof ?? null;
-  return { edges, stray, same: host.doors.get('door1').edges === ids, doorPieces: SD.api.doorPieces('door1'), roof, images: shape.images ?? null };
+  return { edges, stray, same: host.doors.get('door1').edges === ids, doorPieces: features.api.doorPieces('door1'), roof, images: shape.images ?? null };
 }
 
 function digest(records) {
@@ -135,7 +135,7 @@ beforeAll(async () => {
   PIXI.Graphics = Graphics;
   ({ wallDoc: doc, flags } = doorScene({ c }));
   for (const k of Object.keys(flags)) delete flags[k];
-  SD = await loadSlowDoors({ penumbra: { MODULE: 'penumbra', isActive: () => true, readsHeightBounds: () => heights.read }, wallMurals });
+  await loadSlowDoors({ penumbra: { MODULE: 'penumbra', isActive: () => true, readsHeightBounds: () => heights.read }, wallMurals });
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   canvas.scene = Object.assign(doc.parent, { levels: [], grid: { distance: 5 } });
@@ -165,7 +165,7 @@ describe.each(KEYS)('the edges of the %s type', (key) => {
       doc.ds = target;
       const records = OPENNESS.map((openness) => {
         const progress = target === 1 ? openness : 1 - openness;
-        const shape = SD.doorPanelShape(doc, [...c], progress, target, leafOf(variant, key, double), bars);
+        const shape = host.doorPanelShape(doc, [...c], progress, target, leafOf(variant, key, double), bars);
         if (passable) shape.passable = true;
         return placed(shape, sense);
       });
@@ -184,7 +184,7 @@ describe.each(KEYS)('the edges of the %s type', (key) => {
       flags.barsSolid = barsSolid;
       doc.animation.double = double;
       const records = [0, 0.3, -0.3, 0.8, 1, -1].flatMap((s) => [true, false].map((passable) => {
-        const shape = SD.passThroughShape(doc, [...c], s, side, leafOf(variant, key, double), bars, at, 35);
+        const shape = host.passThroughShape(doc, [...c], s, side, leafOf(variant, key, double), bars, at, 35);
         if (passable) shape.passable = true;
         return placed(shape, sense);
       }));
@@ -200,7 +200,7 @@ describe.each(KEYS)('the edges of the %s type', (key) => {
     for (const double of [false, true]) for (const [barName, bars, barsSolid] of BAR_CASES) {
       flags.barsSolid = barsSolid;
       doc.animation.double = double;
-      const records = OPENNESS.map((openness) => placed(SD.doorShapeBase(doc, [...c], openness, 1, leafOf(variant, key, double), bars), SENSE));
+      const records = OPENNESS.map((openness) => placed(host.doorShapeBase(doc, [...c], openness, 1, leafOf(variant, key, double), bars), SENSE));
       const id = `${double ? 'double' : 'single'} ${barName}`;
       out[id] = keep(key, 'unframed', id, records);
     }

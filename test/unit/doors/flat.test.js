@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { host, loadSlowDoors } from '../../support/slow-doors.js';
 import { cross, hits, lcg, seenReveal } from '../../support/geometry.js';
 import { revealFlat } from '../../../scripts/core/reveal.js';
 
@@ -8,7 +8,7 @@ let seen;
 
 beforeAll(async () => {
   installFoundry();
-  const SD = await loadSlowDoors();
+  await loadSlowDoors();
   seen = (bound, o) => seenReveal(host.revealEdgeInclusion, host.REVEAL_TAG, bound, o);
 });
 

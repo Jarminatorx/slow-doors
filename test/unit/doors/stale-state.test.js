@@ -1,20 +1,21 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { animatedDoor, listDoor, play } from '../../support/animation.js';
+import { features } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, reset;
+let env, wallDoc, reset;
 
 beforeAll(async () => {
-  ({ env, SD, wallDoc, reset } = await animatedDoor({ settings: { quality: 'high' } }));
+  ({ env, wallDoc, reset } = await animatedDoor({ settings: { quality: 'high' } }));
   listDoor(wallDoc);
 });
 
-const move = (type, open) => { wallDoc.ds = open; wallDoc.animation.type = type; SD.animateDoorEdges(wallDoc, open); };
+const move = (type, open) => { wallDoc.ds = open; wallDoc.animation.type = type; features.animateDoorEdges(wallDoc, open); };
 
 describe("the sweep wrapper's early exit", () => {
   const sweep = () => {
     const edges = new Set();
     const walked = vi.spyOn(edges, Symbol.iterator);
-    SD.revealIdentifyEdges.call({ origin: { x: 100, y: 300 }, edges }, () => null);
+    features.revealIdentifyEdges.call({ origin: { x: 100, y: 300 }, edges }, () => null);
     return walked.mock.calls.length;
   };
   let before, during, after;
@@ -52,9 +53,9 @@ describe('api.doorPieces after api.resetAllAnimations', () => {
     reset({ animation: { type: 'swing' } });
     move('swing', 1);
     env.step(400);
-    moving = SD.api.doorPieces('door1');
-    SD.api.resetAllAnimations();
-    after = SD.api.doorPieces('door1');
+    moving = features.api.doorPieces('door1');
+    features.api.resetAllAnimations();
+    after = features.api.doorPieces('door1');
   });
 
   it('reported the door as moving before the reset', () => {
@@ -66,6 +67,6 @@ describe('api.doorPieces after api.resetAllAnimations', () => {
   });
 
   it('reports no moving door', () => {
-    expect(SD.api.isDoorMoving('door1')).toBe(false);
+    expect(features.api.isDoorMoving('door1')).toBe(false);
   });
 });

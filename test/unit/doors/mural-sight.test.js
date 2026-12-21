@@ -1,9 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
 import { token } from '../../support/wall-profile.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, flags, viewer;
+let env, wallDoc, flags, viewer;
 const settings = {};
 const murals = {};
 const wallMurals = {
@@ -21,7 +21,7 @@ beforeAll(async () => {
   env = installFoundry({ settings, user: { id: 'me', isGM: true } });
   ({ wallDoc, flags } = doorScene());
   canvas.scene = Object.assign(wallDoc.parent, { levels: [] });
-  SD = await loadSlowDoors({ wallMurals });
+  await loadSlowDoors({ wallMurals });
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   for (const f of env.hooks.canvasReady ?? []) { try { f(); } catch { /* hooks that need a fuller canvas */ } }
@@ -44,7 +44,7 @@ const sweep = (type, covers) => {
   murals.covers = covers;
   const set = new Set(canvas.edges.values());
   const before = set.size;
-  SD.revealIdentifyEdges.call({ origin: { x: 100, y: 200 }, config: { type, source: { object: viewer } }, edges: set }, () => null);
+  features.revealIdentifyEdges.call({ origin: { x: 100, y: 200 }, config: { type, source: { object: viewer } }, edges: set }, () => null);
   return { before, after: set.size, ids: [...set].map((e) => e.id), set };
 };
 
@@ -56,7 +56,7 @@ describe('a barred door', () => {
 
   beforeEach(() => {
     Object.assign(flags, { bars: 3, barRatio: 0.5 });
-    ids = SD.placeRestPanel(wallDoc);
+    ids = host.placeRestPanel(wallDoc);
     pieces = ids.filter((id) => host.doors.edge(id)?.piece);
   });
 
@@ -98,7 +98,7 @@ describe('a barred door', () => {
   // Murals can't draw the pieces of Slow Doors' own types, so they always stay.
   it("keeps an Iris door's pieces without asking Murals", () => {
     wallDoc.animation.type = 'iris';
-    SD.placeRestPanel(wallDoc);
+    host.placeRestPanel(wallDoc);
     const asked = [];
     const r = sweep('sight', (id) => { asked.push(id); return true; });
     expect(r.after).toBe(r.before);
@@ -109,7 +109,7 @@ describe('a barred door', () => {
   describe('as Louvres', () => {
     beforeEach(() => {
       wallDoc.animation.type = 'louvres';
-      SD.placeRestPanel(wallDoc);
+      host.placeRestPanel(wallDoc);
     });
 
     it('drops its pieces when Murals covers it', () => {
@@ -129,7 +129,7 @@ describe('a barred door', () => {
 describe('a plain shut door with no pieces', () => {
   beforeEach(() => {
     flags.bars = 0;
-    SD.placeRestPanel(wallDoc);
+    host.placeRestPanel(wallDoc);
   });
 
   it('drops its own wall edge from the covered sweep', () => {
@@ -161,7 +161,7 @@ describe('flat view of a door whose mural lets light through', () => {
 
   it("re-places a shut glass door's own edge on a mural change, without a Slow Doors flag change", () => {
     murals.touches = (change) => change?.flags?.['penumbra-wall-murals'] !== undefined;
-    SD.placeRestPanel(wallDoc);
+    host.placeRestPanel(wallDoc);
     expect(wallDoc.object.edge.sight, 'shut glass door: its own edge lets sight through').toBe(0);
     murals.draws = true;
     env.run('updateWall', wallDoc, { flags: { 'penumbra-wall-murals': { mural: { sight: true } } } }, {}, 'me');

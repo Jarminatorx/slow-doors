@@ -1,16 +1,16 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
 import { setEye } from '../../support/wall-profile.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 import { passSwing } from '../../../scripts/core/swing-timing.js';
 
-let env, SD, wallDoc, mesh, flags, real, token;
+let env, wallDoc, mesh, flags, real, token;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 beforeAll(async () => {
   env = installFoundry();
   ({ wallDoc, mesh, flags } = doorScene());
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
   env.run('init');
   canvas.walls = { placeables: [{ isDoor: true, id: 'door1', document: wallDoc }], get: (id) => (id === 'door1' ? { document: wallDoc } : null) };
   canvas.scene.grid = { distance: 5 };
@@ -28,12 +28,12 @@ const leafEndY = () => {
   const e = synth().find((x) => x.id.includes('leafA'));
   return e ? Math.max(Math.abs(e.a.y), Math.abs(e.b.y)) * Math.sign(e.a.y + e.b.y) : 0;
 };
-const rest = (ds = wallDoc.ds) => { wallDoc.ds = ds; SD.api.resetAllAnimations(); SD.restoreDoorPanels(); };
+const rest = (ds = wallDoc.ds) => { wallDoc.ds = ds; features.api.resetAllAnimations(); host.restoreDoorPanels(); };
 const click = (ds, options = {}) => { wallDoc.ds = ds; env.run('updateWall', wallDoc, { ds }, options, 'u1'); };
 const animate = (type, duration, more = {}) => { wallDoc.animation = { type, duration, strength: 1, direction: 1, double: false, ...more }; };
 
 beforeEach(() => {
-  SD.api.resetAllAnimations();
+  features.api.resetAllAnimations();
   for (const k of Object.keys(flags)) delete flags[k];
   Object.assign(flags, { enabled: true, lockout: true });
   wallDoc.ds = 0;
@@ -338,7 +338,7 @@ describe('with Walk through off', () => {
   beforeEach(() => {
     flags.passThrough = false;
     animate('swing', 1000, { double: true });
-    SD.restoreDoorPanels();
+    host.restoreDoorPanels();
     rest(0);
   });
 

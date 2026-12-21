@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { vi } from 'vitest';
 import { installWallProfile } from './wall-profile.js';
 
@@ -10,7 +11,7 @@ const quiet = {
   perceptive: { isActive: () => false, touches: () => false, peek: () => null },
 };
 
-// Imports slow-doors.js once per test file and returns its _test internals.
+// Imports slow-doors.js once per test file, then fills `host` and `features`.
 // Call installFoundry() first: the module registers hooks at import.
 // `libWrapper` stands for the global. `penumbra` is { readsHeightBounds() }, which the module in game.modules then
 // answers with, or 'real' to leave game.modules as the test set it. `perceptive` and `wallMurals` replace the file
@@ -29,15 +30,16 @@ export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMura
   }
   vi.doMock(path('scripts/ui/wall-window/index.js'), () => ({ wallWindow: { id: 'wall-window', hooks: {} } }));
   await installWallProfile();
-  const mod = await import('../../slow-doors.js');
-  Object.assign(host, ...await Promise.all(services.map((name) => import(`../../scripts/host/${name}.js`))));
-  return mod._test;
+  await import('../../slow-doors.js');
+  Object.assign(host, ...await exportsUnder('host'));
+  Object.assign(features, ...await exportsUnder('features'));
 }
 
-const services = ['doors', 'edges', 'heights', 'images', 'panel', 'perception', 'roofs', 'settings', 'sweep'];
+const filesUnder = (layer) => readdirSync(new URL(`scripts/${layer}/`, root), { recursive: true }).filter((name) => name.endsWith('.js'));
+const exportsUnder = (layer) => Promise.all(filesUnder(layer).map((name) => import(path(`scripts/${layer}/${name}`))));
 
-// The exports of the host services, filled by loadSlowDoors(): each loads after installFoundry().
+// What the files of scripts/host/ and of scripts/features/ export, filled by loadSlowDoors().
 export const host = {};
+export const features = {};
 
-// host/flags.js registers a hook at import, so it loads after installFoundry().
 export const loadFlags = () => import('../../scripts/host/flags.js');

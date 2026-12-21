@@ -1,9 +1,9 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
 import { token } from '../../support/wall-profile.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, flags, icon, ctrl;
+let env, wallDoc, flags, icon, ctrl;
 const wrappers = {};
 const other = { other: true };
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -17,7 +17,7 @@ beforeAll(async () => {
   canvas.primary.removeChild(mesh);
   delete wallDoc.object.doorMeshes;
   canvas.scene = Object.assign(wallDoc.parent, { levels: [] });
-  SD = await loadSlowDoors({ libWrapper: {
+  await loadSlowDoors({ libWrapper: {
     register: (id, target, fn) => { wrappers[target.split('.').pop()] = fn; return true; },
   } });
   env.run('init');
@@ -49,7 +49,7 @@ afterEach(async () => {
 describe('busy look', () => {
   beforeEach(() => {
     icon.filters = [other];
-    SD.animateDoorEdges(wallDoc, 1);
+    features.animateDoorEdges(wallDoc, 1);
     env.step(100);
   });
 
@@ -77,7 +77,7 @@ describe('busy look', () => {
 
 it('does not darken the icon when lockout is off', () => {
   flags.lockout = false;
-  SD.animateDoorEdges(wallDoc, 0);
+  features.animateDoorEdges(wallDoc, 0);
   env.step(100);
   expect(busy()).toBe(false);
 });
@@ -85,7 +85,7 @@ it('does not darken the icon when lockout is off', () => {
 describe('icon of an open door with a swivelled panel in place', () => {
   beforeEach(async () => {
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1);
+    features.animateDoorEdges(wallDoc, 1);
     await finish();
   });
 

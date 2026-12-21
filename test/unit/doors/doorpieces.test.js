@@ -1,19 +1,19 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { animatedDoor, listDoor, play } from '../../support/animation.js';
-import { host } from '../../support/slow-doors.js';
+import { features, host } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, flags, reset;
+let env, wallDoc, flags, reset;
 
 beforeAll(async () => {
-  ({ env, SD, wallDoc, flags, reset } = await animatedDoor({
+  ({ env, wallDoc, flags, reset } = await animatedDoor({
     settings: { quality: 'high' }, modules: [['penumbra', { active: true }]], penumbra: 'real',
   }));
   listDoor(wallDoc);
   game.modules.get('penumbra').active = false;
 });
 
-const dp = () => SD.api.doorPieces(wallDoc);
-const animate = (type, open) => { wallDoc.ds = open; wallDoc.animation.type = type; SD.animateDoorEdges(wallDoc, open); };
+const dp = () => features.api.doorPieces(wallDoc);
+const animate = (type, open) => { wallDoc.ds = open; wallDoc.animation.type = type; features.animateDoorEdges(wallDoc, open); };
 const mapped = (pieces) => pieces.filter((p) => !Array.isArray(p.u));
 
 describe('api.doorPieces with nothing placed yet (louvres)', () => {
@@ -27,7 +27,7 @@ describe('api.doorPieces with nothing placed yet (louvres)', () => {
   });
 
   it('gives null for a wall that is not a door', () => {
-    expect(SD.api.doorPieces({ door: 0, c: [0, 0, 1, 1] })).toBeNull();
+    expect(features.api.doorPieces({ door: 0, c: [0, 0, 1, 1] })).toBeNull();
   });
 
   it('gives the Auto doorway at rest, 0–8', () => {
@@ -91,7 +91,7 @@ describe('a double swing door', () => {
   it("keeps a placed panel live after Slow Doors stops running the door, until it's rebuilt", () => {
     flags.enabled = false;
     const r = dp();
-    SD.api.reapplyEdges?.();
+    features.api.reapplyEdges?.();
     flags.enabled = true;
     expect(r.live).toBe(true);
   });
@@ -239,11 +239,11 @@ describe('mural glass', () => {
   });
 
   it('offers the handshake api.leavesGlassViewToMurals, for every door now', () => {
-    expect(SD.api.leavesGlassViewToMurals).toBe(true);
+    expect(features.api.leavesGlassViewToMurals).toBe(true);
   });
 
   it('has dropped the old glass test switch', () => {
-    expect(SD.api.glassTest).toBeUndefined();
+    expect(features.api.glassTest).toBeUndefined();
   });
 
   it('listens to penumbraWallMurals.glassChanged', () => {
@@ -267,13 +267,13 @@ describe('mural glass', () => {
   it('re-places a door on glassChanged only when its see-through answer changed', () => {
     tints = false;
     host.doors.ensure(wallDoc).caches.seeThrough = undefined;
-    SD.onMuralGlassChanged(wallDoc);
+    features.onMuralGlassChanged(wallDoc);
     expect(host.doors.get('door1').caches.seeThrough).toBe(false);
     tints = true;
-    SD.onMuralGlassChanged('door1');
+    features.onMuralGlassChanged('door1');
     expect(host.doors.get('door1').caches.seeThrough).toBe(true);
     tints = false;
-    SD.onMuralGlassChanged();
+    features.onMuralGlassChanged();
     expect(host.doors.get('door1').caches.seeThrough).toBe(false);
   });
 
@@ -301,7 +301,7 @@ describe('a core door that Slow Doors does not run', () => {
   const core = () => ({ id: 'core1', door: 1, ds: 1, c: [0, 0, 200, 0], animation: { type: 'swing', strength: 1, direction: 1, double: false }, getFlag: () => undefined, flags: {} });
 
   it('swings its leaf 90° when open', () => {
-    const c = SD.api.doorPieces(core());
+    const c = features.api.doorPieces(core());
     expect(c).toMatchObject({ live: false, state: 'open' });
     expect(c.pieces).toHaveLength(1);
     expect(Math.abs(c.pieces[0].segment[3] - 200)).toBeLessThan(1e-6);
@@ -310,7 +310,7 @@ describe('a core door that Slow Doors does not run', () => {
   it('tucks a sliding door into the wall when open (empty u)', () => {
     const door = core();
     door.animation.type = 'slide';
-    const c = SD.api.doorPieces(door);
+    const c = features.api.doorPieces(door);
     expect(c.pieces.filter((p) => !(p.u[1] - p.u[0] < 1e-6))).toEqual([]);
   });
 
@@ -318,7 +318,7 @@ describe('a core door that Slow Doors does not run', () => {
     const door = core();
     door.ds = 0;
     door.animation.double = true;
-    const c = SD.api.doorPieces(door);
+    const c = features.api.doorPieces(door);
     expect(c.state).toBe('closed');
     expect(c.pieces).toHaveLength(2);
     expect(c.pieces[0].u[1]).toBe(0.5);
@@ -327,6 +327,6 @@ describe('a core door that Slow Doors does not run', () => {
   it('sinks a descending double door below the floor when open', () => {
     const door = core();
     Object.assign(door.animation, { type: 'descend', double: true });
-    expect(SD.api.doorPieces(door).pieces[0].bottom).toBeLessThan(0);
+    expect(features.api.doorPieces(door).pieces[0].bottom).toBeLessThan(0);
   });
 });

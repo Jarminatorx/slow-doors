@@ -1,16 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Edge, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 import { REVEAL_FUNNEL, revealFlat } from '../../../scripts/core/reveal.js';
 
 // 1.44.4/1.44.5: a viewer looking through a rising door at a slant sees the view cut
 // only by the far line, never by a funnel side (the line Jarminator spotted
 // halfway through an Ascend door's movement).
-let SD;
 
 beforeAll(async () => {
   installFoundry();
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
 });
 
 // The Ascend door from the screenshot: tilted.
@@ -26,7 +25,7 @@ function remaining(viewer) {
   const record = host.doors.ensure({ id: 'ascend' });
   for (const [id, tag] of tags) record.addEdge(id, tag);
   const edges = new Set(placed.map((p, i) => new Edge({ x: p.segment[0], y: p.segment[1] }, { x: p.segment[2], y: p.segment[3] }, { id: `r${i}`, [host.REVEAL_TAG]: p.tag })));
-  SD.revealIdentifyEdges.call({ origin: viewer, edges }, () => null);
+  features.revealIdentifyEdges.call({ origin: viewer, edges }, () => null);
   const counts = (e) => {
     const t = tags.get(e.id);
     return Math.sign((t.bx - t.ax) * (viewer.y - t.ay) - (t.by - t.ay) * (viewer.x - t.ax)) === -t.side;

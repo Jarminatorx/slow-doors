@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { host, loadSlowDoors } from '../../support/slow-doors.js';
 import { barLayout } from '../../../scripts/core/bars.js';
 
 const KEYS = ['swing', 'swivel', 'slide', 'ascend', 'descend', 'curtains', 'iris', 'louvres', 'garage', 'blast', 'scifi', 'revolving', 'airlock', 'portal'];
@@ -29,7 +29,6 @@ const VARIANTS = {
 const settings = { quality: 'medium' };
 const flags = {};
 const doc = { id: 'door1', door: 1, ds: 0, c, animation: {}, getFlag: (_, k) => flags[k] };
-let SD;
 
 const plain = (_key, value) => {
   if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
@@ -59,7 +58,7 @@ const leafOf = (variant, key, isDoubleDoor) => ({ ...variant.leaf, animType: key
 
 beforeAll(async () => {
   const env = installFoundry({ settings });
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   canvas.scene.grid = { distance: 5 };
@@ -81,7 +80,7 @@ describe.each(KEYS)('the %s type', (key) => {
       for (const target of [1, 0]) for (const double of [false, true]) for (const bars of [[], BARS]) for (const openness of OPENNESS) {
         const id = `${quality} ${target ? 'opening' : 'closing'} ${double ? 'double' : 'single'} ${bars.length ? 'barred' : 'solid'} ${openness}`;
         const progress = target === 1 ? openness : 1 - openness;
-        out[id] = digest(SD.doorShapeBase(doc, [...c], progress, target, leafOf(variant, key, double), bars));
+        out[id] = digest(host.doorShapeBase(doc, [...c], progress, target, leafOf(variant, key, double), bars));
       }
     }
     settings.quality = 'medium';
@@ -93,7 +92,7 @@ describe.each(KEYS)('the %s type', (key) => {
     const out = {};
     for (const double of [false, true]) for (const bars of [[], BARS]) for (const side of [1, -1]) for (const at of [0.3, 0.7]) for (const s of [0, 0.3, -0.3, 0.8, 1, -1]) {
       const id = `${double ? 'double' : 'single'} ${bars.length ? 'barred' : 'solid'} side ${side} at ${at} push ${s}`;
-      out[id] = digest(SD.passThroughShape(doc, [...c], s, side, leafOf(variant, key, double), bars, at, 35));
+      out[id] = digest(host.passThroughShape(doc, [...c], s, side, leafOf(variant, key, double), bars, at, 35));
     }
     expect(out).toMatchSnapshot();
   });
@@ -103,23 +102,23 @@ describe.each(KEYS)('the %s type', (key) => {
     const out = {};
     for (const quality of ['medium', 'high', 'low']) {
       settings.quality = quality;
-      for (const openness of [-0.2, ...OPENNESS, 1.3]) out[`lights ${quality} ${openness}`] = digest(SD.doorLightBlockers(doc, [...c], { animType: key }, openness));
+      for (const openness of [-0.2, ...OPENNESS, 1.3]) out[`lights ${quality} ${openness}`] = digest(host.doorLightBlockers(doc, [...c], { animType: key }, openness));
     }
     settings.quality = 'medium';
     for (const enabled of [true, false]) {
       flags.enabled = enabled;
-      out[`touch enabled=${enabled}`] = digest(SD.doorTouchSegments(doc));
+      out[`touch enabled=${enabled}`] = digest(host.doorTouchSegments(doc));
     }
     flags.enabled = true;
     for (const duration of [undefined, 600, 1000, 2400, 6000]) {
       doc.animation.duration = duration;
-      for (const opening of [true, false]) out[`timing ${duration} ${opening}`] = JSON.stringify(SD.doorTiming(doc, opening));
+      for (const opening of [true, false]) out[`timing ${duration} ${opening}`] = JSON.stringify(host.doorTiming(doc, opening));
     }
     for (const double of [false, true]) {
       doc.animation.double = double;
       for (const side of [1, -1]) for (const amount of [0, 0.5, 1]) {
         const id = `peek ${double ? 'double' : 'single'} side ${side} amount ${amount}`;
-        out[id] = digest(SD.peekImages(doc, { amount, at: 0.3, side, size: 0.2 }));
+        out[id] = digest(host.peekImages(doc, { amount, at: 0.3, side, size: 0.2 }));
       }
     }
     expect(out).toMatchSnapshot();

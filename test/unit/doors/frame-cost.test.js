@@ -1,14 +1,14 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadFlags, loadSlowDoors, host } from '../../support/slow-doors.js';
+import { host, loadFlags, loadSlowDoors } from '../../support/slow-doors.js';
 
 // 1.47.16 Per-frame cost: door flags kept for the frame (and dropped on updateWall),
 // door icon answers kept while tokens stand still, no extra token hiding per frame.
-let env, SD, doorFlags;
+let env, doorFlags;
 
 beforeAll(async () => {
   env = installFoundry({ user: { id: 'me', isGM: true } });
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
   ({ doorFlags } = await loadFlags());
 });
 

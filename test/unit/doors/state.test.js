@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, flags;
+let env, wallDoc, flags;
 const executed = [];
 const me = { id: 'me', isGM: true };
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -20,7 +20,7 @@ beforeAll(async () => {
     get: () => { wallDoc.parent.levels ??= []; return wallDoc.parent; },
     configurable: true,
   });
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   for (const f of env.hooks.canvasReady ?? []) { try { f(); } catch { /* hooks that need a fuller canvas */ } }
@@ -104,27 +104,27 @@ describe('api.setDoorState', () => {
   });
 
   it('refuses an unknown state', async () => {
-    expect(await SD.api.setDoorState('door1', 'ajar')).toMatch(/Unknown state/);
+    expect(await features.api.setDoorState('door1', 'ajar')).toMatch(/Unknown state/);
   });
 
   it('refuses an unknown door', async () => {
-    expect(await SD.api.setDoorState('nope', 'open')).toMatch(/No door/);
+    expect(await features.api.setDoorState('nope', 'open')).toMatch(/No door/);
   });
 
   it('writes nothing when nothing changes', async () => {
-    expect(await SD.api.setDoorState('door1', 'closed')).toMatch(/already/);
+    expect(await features.api.setDoorState('door1', 'closed')).toMatch(/already/);
     expect(updates).toHaveLength(0);
   });
 
   it("applies the GM's change at once", async () => {
-    expect(await SD.api.setDoorState('door1', 'locked')).toMatch(/locked/);
+    expect(await features.api.setDoorState('door1', 'locked')).toMatch(/locked/);
     expect(updates[0]?.ds).toBe(2);
   });
 
   it("sends a player's change to the GM", async () => {
     wallDoc.ds = 2;
     mayUpdate = false;
-    expect(await SD.api.setDoorState('door1', 'closed')).toMatch(/Asked the GM/);
+    expect(await features.api.setDoorState('door1', 'closed')).toMatch(/Asked the GM/);
     expect(emitted[0]).toMatchObject({ action: 'setDoorState', state: 'closed', doorId: 'door1' });
     expect(updates).toHaveLength(0);
   });
@@ -133,7 +133,7 @@ describe('api.setDoorState', () => {
     wallDoc.ds = 2;
     mayUpdate = false;
     game.users.activeGM = null;
-    expect(await SD.api.setDoorState('door1', 'closed')).toMatch(/No GM/);
+    expect(await features.api.setDoorState('door1', 'closed')).toMatch(/No GM/);
     expect(warned[0]).toBe('SLOWDOORS.NeedsGM');
     expect(emitted).toHaveLength(0);
   });
@@ -159,7 +159,7 @@ describe("door macros a player can't run themselves", () => {
   });
 
   it('runs a listed Script macro for a player who cannot run it, with the variables core gives', async () => {
-    const result = await SD.runListedMacro(scriptMacro, { door: wallDoc, wall: null, event: 'locked', token: null, user: game.user });
+    const result = await host.runListedMacro(scriptMacro, { door: wallDoc, wall: null, event: 'locked', token: null, user: game.user });
     expect(result).toBe('done');
     expect(ran).toHaveLength(0);
     expect(globalThis.ranWith).toMatchObject({ door: wallDoc, event: 'locked', me: 'Knock', character: { name: 'Brisa' }, scope: { event: 'locked' } });
@@ -167,19 +167,19 @@ describe("door macros a player can't run themselves", () => {
 
   it('passes a pass-through token and its actor as given', async () => {
     const passer = { id: 't1', actor: { name: 'Brisa' } };
-    await SD.runListedMacro(scriptMacro, { door: wallDoc, event: 'passThrough', token: passer });
+    await host.runListedMacro(scriptMacro, { door: wallDoc, event: 'passThrough', token: passer });
     expect(globalThis.ranWith.token).toBe(passer);
     expect(globalThis.ranWith.actor).toBe(passer.actor);
   });
 
   it('sends a macro the user may run through core', async () => {
     scriptMacro.canUserExecute = () => true;
-    await SD.runListedMacro(scriptMacro, { door: wallDoc, event: 'locked' });
+    await host.runListedMacro(scriptMacro, { door: wallDoc, event: 'locked' });
     expect(ran).toEqual(['core']);
   });
 
   it('sends chat macros through core', async () => {
-    await SD.runListedMacro({ name: 'Say', type: 'chat', canUserExecute: () => false, command: 'hi', execute: () => ran.push('chat') }, { door: wallDoc });
+    await host.runListedMacro({ name: 'Say', type: 'chat', canUserExecute: () => false, command: 'hi', execute: () => ran.push('chat') }, { door: wallDoc });
     expect(ran).toEqual(['chat']);
   });
 });
@@ -214,13 +214,13 @@ describe('api.setSolid', () => {
   });
 
   it('says { fragments } was removed (1.47.35) and changes nothing', async () => {
-    expect(await SD.api.setSolid('door1', { fragments: true })).toMatch(/removed/);
+    expect(await features.api.setSolid('door1', { fragments: true })).toMatch(/removed/);
     expect(emitted).toHaveLength(0);
     expect(updates).toHaveLength(0);
   });
 
   it('asks permission with the flag change itself, and sends a player to the GM', async () => {
-    expect(await SD.api.setSolid('door1', { bars: true })).toMatch(/Asked the GM/);
+    expect(await features.api.setSolid('door1', { bars: true })).toMatch(/Asked the GM/);
     expect(asked[0]?.flags?.['slow-doors']?.barsSolid).toBe(true);
     expect(asked[0]._id).toBe('door1');
     expect(updates).toHaveLength(0);
@@ -229,14 +229,14 @@ describe('api.setSolid', () => {
   });
 
   it('switches Closed Ring through the GM for a player (1.47.34)', async () => {
-    await SD.api.setSolid('door1', { ring: true });
+    await features.api.setSolid('door1', { ring: true });
     expect(emitted.at(-1)).toMatchObject({ action: 'setSolid', ring: true });
     expect(asked.at(-1)?.flags?.['slow-doors']?.fragmentRing).toBe(true);
   });
 
   it('applies at once for a user who may write it', async () => {
     wallDoc.canUserModify = () => true;
-    await SD.api.setSolid('door1', { bars: false });
+    await features.api.setSolid('door1', { bars: false });
     expect(updates).toHaveLength(1);
     expect(updates[0]['flags.slow-doors.barsSolid']).toBe(false);
   });

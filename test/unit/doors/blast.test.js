@@ -1,12 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { animatedDoor, play } from '../../support/animation.js';
 import { fragmentTargets } from '../../../scripts/core/fragments.js';
-import { host } from '../../support/slow-doors.js';
+import { features, host } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, mesh, flags, reset;
+let env, wallDoc, mesh, flags, reset;
 
 beforeAll(async () => {
-  ({ env, SD, wallDoc, mesh, flags, reset } = await animatedDoor());
+  ({ env, wallDoc, mesh, flags, reset } = await animatedDoor());
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 }; // 10ft = 200px
 });
 
@@ -16,7 +16,7 @@ const sprites = () => host.doors.get('door1').images.sprites;
 const animate = (type, open, duration, direction = 1) => {
   wallDoc.ds = open;
   Object.assign(wallDoc.animation, { type, duration, direction });
-  SD.animateDoorEdges(wallDoc, open);
+  features.animateDoorEdges(wallDoc, open);
 };
 
 describe('blast, 3s', () => {
@@ -255,7 +255,7 @@ it('sprays a Blast both ways with All directions', async () => {
 describe('a destroyed door', () => {
   beforeEach(() => {
     reset({ flags: { destroyed: true } });
-    SD.applyDestroyedLook(wallDoc.object);
+    host.applyDestroyedLook(wallDoc.object);
   });
 
   it('hides the image', () => {
@@ -264,7 +264,7 @@ describe('a destroyed door', () => {
 
   it('is restored when unticked', () => {
     flags.destroyed = false;
-    SD.applyDestroyedLook(wallDoc.object);
+    host.applyDestroyedLook(wallDoc.object);
     expect(mesh.renderable === true || !!host.doors.get('door1')?.images).toBe(true);
   });
 });

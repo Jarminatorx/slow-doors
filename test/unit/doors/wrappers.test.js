@@ -1,16 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { host, loadSlowDoors } from '../../support/slow-doors.js';
 
 // libWrapper unregisters a WRAPPER that returns without calling the wrapped
 // function, so one that can answer early must be MIXED. Regression for 1.32.1
 // (_testEdgeInclusion was WRAPPER and skipped).
 const registered = [];
-let SD;
 
 beforeAll(async () => {
   const env = installFoundry({ user: { id: 'me', isGM: true } });
-  SD = await loadSlowDoors({
+  await loadSlowDoors({
     libWrapper: {
       register: (id, target, fn, type) => { registered.push({ target, fn, type }); return true; },
     },

@@ -1,6 +1,6 @@
 import { bench, describe } from 'vitest';
 import { Container, Edge, doorScene, installFoundry } from '../../support/foundry.js';
-import { loadFlags, loadSlowDoors } from '../../support/slow-doors.js';
+import { features, host, loadFlags, loadSlowDoors } from '../../support/slow-doors.js';
 
 // Frame cost on a big scene: 3000 walls, 150 doors, 30 tokens, 40 far lights, 10 sounds.
 const N_WALLS = 3000, N_DOORS = 150, FRAME_MS = 16;
@@ -20,7 +20,7 @@ const env = installFoundry({ settings, user: { id: 'gm', isGM: true } });
 performance.now = () => env.clock.now;
 Hooks.callAll = () => {};
 const { wallDoc, mesh, flags } = doorScene();
-const SD = await loadSlowDoors({
+await loadSlowDoors({
   penumbra: { isActive: () => false, readsHeightBounds: () => heights.read },
 });
 env.run('init');
@@ -67,7 +67,7 @@ canvas.effects = { lightSources: new Map(farLights.map((l, i) => [i, l])), darkn
 canvas.sounds = { placeables: Array.from({ length: 10 }, (_, i) => ({ source: { active: true, data: { x: 7000, y: 7000 + i, radius: 400 } } })) };
 game.users = { activeGM: game.user };
 
-SD.restoreDoorPanels();
+host.restoreDoorPanels();
 for (let i = 0; i < 20; i++) env.step(FRAME_MS);
 
 // Each run starts door1 opening over 2000 ms and measures 60 frames of it
@@ -84,11 +84,11 @@ const moving = (type, { nearLight = false } = {}) => ({
     flags.blastRadius = 10;
     wallDoc.animation = { type, duration: 2000, strength: 1, direction: 1 };
     wallDoc.c = [0, 0, 400, 0];
-    SD.api.resetAllAnimations();
+    features.api.resetAllAnimations();
     wallDoc.ds = 0;
-    SD.restoreDoorPanels();
+    host.restoreDoorPanels();
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1);
+    features.animateDoorEdges(wallDoc, 1);
     env.step(FRAME_MS);
     perceptionCalls.length = 0;
     anim = [...env.tickers].pop();
@@ -105,9 +105,9 @@ const frame = () => { env.clock.now += FRAME_MS; anim({ deltaMS: FRAME_MS }); };
 
 describe('idle', () => {
   const idle = { now: realNow, teardown: () => { perceptionCalls.length = 0; } };
-  bench('keep images current (per frame)', () => { SD.keepDoorImagesCurrent(); }, idle);
-  bench('fade overhead doors (per frame)', () => { SD.fadeOverheadDoors(); }, idle);
-  bench('proximity check (every 200 ms)', () => { SD.checkProximityDoors({ deltaMS: 250 }); }, idle);
+  bench('keep images current (per frame)', () => { features.keepDoorImagesCurrent(); }, idle);
+  bench('fade overhead doors (per frame)', () => { features.fadeOverheadDoors(); }, idle);
+  bench('proximity check (every 200 ms)', () => { features.checkProximityDoors({ deltaMS: 250 }); }, idle);
 });
 
 // The stub ticker has no lastTime, so every call reads the flags afresh.

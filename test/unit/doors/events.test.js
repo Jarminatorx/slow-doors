@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadFlags, loadSlowDoors } from '../../support/slow-doors.js';
+import { features, host, loadFlags, loadSlowDoors } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, flags;
+let env, wallDoc, flags;
 const executed = [];
 const me = { id: 'me', isGM: true };
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -19,7 +19,7 @@ beforeAll(async () => {
   Object.assign(game, { users: { activeGM: me, get: (id) => ({ id }) }, macros: { getName: (n) => macros[n] ?? null } });
   ({ wallDoc, flags } = doorScene());
   canvas.scene = Object.assign(wallDoc.parent, { levels: [] });
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   sceneReady();
@@ -35,7 +35,7 @@ const sceneReady = () => { for (const f of env.hooks.canvasReady ?? []) { try { 
 
 beforeEach(async () => {
   game.user = me;
-  SD.api.resetAllAnimations();
+  features.api.resetAllAnimations();
   for (const k of Object.keys(flags)) delete flags[k];
   Object.assign(flags, { enabled: true, lockout: true });
   wallDoc.animation = { type: 'swing', duration: 500, strength: 1, direction: 1 };
@@ -221,7 +221,7 @@ describe('macro lists', () => {
   });
 
   it('runs the quick macros on Opening in order without waiting for the slow one, skips an empty slot, and lets the slow one finish', async () => {
-    SD.doorEvent(wallDoc, 'opening', { runHere: true, userId: 'me' });
+    host.doorEvent(wallDoc, 'opening', { runHere: true, userId: 'me' });
     await flush();
     expect(executed.map((e) => [e.event, e.by])).toEqual([['opening', undefined], ['opening', 'Creak']]);
     await wait(250);
@@ -229,7 +229,7 @@ describe('macro lists', () => {
   });
 
   it('runs only the macro ticked for Closed', async () => {
-    SD.doorEvent(wallDoc, 'closed', { runHere: true, userId: 'me' });
+    host.doorEvent(wallDoc, 'closed', { runHere: true, userId: 'me' });
     await flush();
     expect(executed.map((e) => [e.event, e.by])).toEqual([['closed', undefined]]);
   });

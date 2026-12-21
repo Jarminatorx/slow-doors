@@ -1,13 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { host, loadSlowDoors } from '../../support/slow-doors.js';
 import { piecesBox } from '../../../scripts/core/shape.js';
 
-let SD;
 
 beforeAll(async () => {
   installFoundry();
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
 });
 
 const meet = (p, q) => {

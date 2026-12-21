@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { bareDoor, flush } from '../../support/animation.js';
-import { host } from '../../support/slow-doors.js';
+import { features, host } from '../../support/slow-doors.js';
 
 describe('a swing door clicked shut while opening', () => {
-  let env, SD, wallDoc;
+  let env, wallDoc;
   let opennessBefore, opennessAfter, angleBefore, angleAfter;
   const closing = [];
   const angle = () => {
@@ -12,12 +12,12 @@ describe('a swing door clicked shut while opening', () => {
   };
 
   beforeAll(async () => {
-    ({ env, SD, wallDoc } = await bareDoor('swing'));
-    SD.animateDoorEdges(wallDoc, 1);
+    ({ env, wallDoc } = await bareDoor('swing'));
+    features.animateDoorEdges(wallDoc, 1);
     for (let i = 0; i < 4; i++) env.step(100);
     opennessBefore = host.doors.motions.get('door1').openness;
     angleBefore = angle();
-    SD.animateDoorEdges(wallDoc, 0);
+    features.animateDoorEdges(wallDoc, 0);
     angleAfter = angle();
     opennessAfter = host.doors.motions.get('door1').openness;
     for (let i = 0; i < 10; i++) { env.step(100); closing.push(angle()); }

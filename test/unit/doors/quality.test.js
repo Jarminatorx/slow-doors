@@ -1,13 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { host, loadSlowDoors } from '../../support/slow-doors.js';
 
-let SD, env;
+let env;
 const settings = {};
 
 beforeAll(async () => {
   env = installFoundry({ settings, user: { id: 'me', isGM: true } });
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
 });
 
 const atLevel = (level) => { settings.quality = level; return host.quality(); };
@@ -75,7 +75,7 @@ describe('levels', () => {
 describe('piece counts', () => {
   const door = [0, 0, 400, 0];
   const doc = { id: 'd', door: 1, c: door, getFlag: (_, k) => ({ airlockArc: 180 })[k] };
-  const shape = (animType) => SD.doorShapeBase(doc, door, 0.5, 1, { animType, strength: 1, direction: 1, isDoubleDoor: false }, []);
+  const shape = (animType) => host.doorShapeBase(doc, door, 0.5, 1, { animType, strength: 1, direction: 1, isDoubleDoor: false }, []);
   const count = (level) => {
     settings.quality = level;
     return { iris: shape('iris').images.pieces.length, air: shape('airlock').images.pieces.length, pleats: shape('curtains').pieces.length };

@@ -3,11 +3,11 @@ import { loadHeights } from '../../support/heights.js';
 import { providers, registered, lightBounds } from '../../support/wall-profile.js';
 import { host } from '../../support/slow-doors.js';
 
-let door, SD, flags;
+let door, flags;
 
 beforeAll(async () => {
   door = await loadHeights();
-  ({ SD, flags } = door);
+  ({ flags } = door);
 });
 
 beforeEach(() => {

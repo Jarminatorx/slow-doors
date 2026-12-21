@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { animatedDoor, listDoor } from '../../support/animation.js';
-import { host } from '../../support/slow-doors.js';
+import { features, host } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, reset;
+let env, wallDoc, reset;
 let lookups = 0;
 
 beforeAll(async () => {
-  ({ env, SD, wallDoc, reset } = await animatedDoor({ settings: { quality: 'high' } }));
+  ({ env, wallDoc, reset } = await animatedDoor({ settings: { quality: 'high' } }));
   listDoor(wallDoc);
   for (const name of ['get', 'ensure']) {
     const real = host.doors[name].bind(host.doors);
@@ -20,7 +20,7 @@ describe("a frame's lookups of its door's record", () => {
   it.each(TYPES)('are at most one for a %s door that opens', (type) => {
     reset({ animation: { type } });
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1);
+    features.animateDoorEdges(wallDoc, 1);
     env.step(16);
     lookups = 0;
     env.step(16);
@@ -29,12 +29,12 @@ describe("a frame's lookups of its door's record", () => {
 
   it.each(['swing', 'curtains', 'louvres', 'revolving'])('are at most one for a %s door pushed aside', (type) => {
     reset({ animation: { type }, flags: { passThrough: true } });
-    SD.restoreDoorPanels();
+    host.restoreDoorPanels();
     const token = { name: 'T', width: 1, parent: canvas.scene, getCenterPoint: (p) => ({ x: p.x + 50, y: p.y + 50 }), object: { center: { x: 100, y: 0 } } };
     env.run('moveToken', token, { origin: { x: 50, y: -150 }, destination: { x: 50, y: 50 }, passed: { waypoints: [{ x: 50, y: 50 }] } }, {}, { id: 'me' });
     env.step(16);
     env.step(16);
-    expect(SD.api.isDoorMoving('door1')).toBe(true);
+    expect(features.api.isDoorMoving('door1')).toBe(true);
     lookups = 0;
     env.step(16);
     expect(lookups).toBeLessThanOrEqual(1);

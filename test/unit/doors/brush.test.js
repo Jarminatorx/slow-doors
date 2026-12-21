@@ -1,13 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { features, loadSlowDoors } from '../../support/slow-doors.js';
 import { crossingPoint, segmentsCross } from '../../../scripts/core/segment.js';
 
 let movementPath;
 
 beforeAll(async () => {
   installFoundry();
-  ({ movementPath } = await loadSlowDoors());
+  await loadSlowDoors();
+  ({ movementPath } = features);
 });
 
 const door = [500, 400, 500, 600];

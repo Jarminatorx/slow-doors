@@ -1,15 +1,15 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadHeights, token } from '../../support/heights.js';
-import { loadFlags, host } from '../../support/slow-doors.js';
+import { features, host, loadFlags } from '../../support/slow-doors.js';
 import { lightBounds } from '../../support/wall-profile.js';
 
-let door, SD, flags, wallDoc;
+let door, flags, wallDoc;
 const FULL = 99999;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 beforeAll(async () => {
   door = await loadHeights();
-  ({ SD, flags, wallDoc } = door);
+  ({ flags, wallDoc } = door);
 });
 
 beforeEach(() => {
@@ -57,7 +57,7 @@ describe('Ceiling', () => {
       door.place(door.shape(0));
       door.animate('swing');
       wallDoc.ds = 0;
-      SD.refreshRestPanel(wallDoc);
+      host.refreshRestPanel(wallDoc);
       expect(door.edges((e) => e.id === 'slow-doors-door1-leafA')).toHaveLength(0);
       expect(wallDoc.object.edge.sight).toBe(20);
     });
@@ -266,7 +266,7 @@ describe("from the pod's side of a roofed Airlock (1.44.11)", () => {
   const room = { x: 100, y: -150 };
   const sweepFrom = (viewer, eye) => {
     const set = new Set([lin]);
-    SD.revealIdentifyEdges.call({ ...fromEye(viewer, eye), edges: set }, () => null);
+    features.revealIdentifyEdges.call({ ...fromEye(viewer, eye), edges: set }, () => null);
     return [...set][0];
   };
   const blocks = (viewer, eye) => host.revealEdgeInclusion.call(fromEye(viewer, eye), () => true, shell()[0]);

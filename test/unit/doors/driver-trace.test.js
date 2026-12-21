@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 import { registered } from '../../support/wall-profile.js';
 import { DOOR_EVENTS } from '../../../scripts/core/flag-schema.js';
 
@@ -10,7 +10,7 @@ import { DOOR_EVENTS } from '../../../scripts/core/flag-schema.js';
 const FRAME = 16;
 const settings = { quality: 'medium' };
 const peek = { now: null };
-let env, SD, wallDoc, mesh, flags, token;
+let env, wallDoc, mesh, flags, token;
 let did = [];
 
 const hash = (text) => {
@@ -37,7 +37,7 @@ const PERCEPTION = { initializeVision: 'V', initializeLighting: 'L', initializeS
 beforeAll(async () => {
   env = installFoundry({ settings, user: { id: 'me', isGM: true } });
   ({ wallDoc, mesh, flags } = doorScene());
-  SD = await loadSlowDoors({ perceptive: { isActive: () => true, touches: (change) => 'peeked' in change, peek: () => peek.now } });
+  await loadSlowDoors({ perceptive: { isActive: () => true, touches: (change) => 'peeked' in change, peek: () => peek.now } });
   env.run('init');
 
   canvas.scene.grid = { distance: 5 };
@@ -83,7 +83,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  SD.api.resetAllAnimations();
+  features.api.resetAllAnimations();
   for (const k of Object.keys(flags)) delete flags[k];
   Object.assign(flags, { enabled: true, lockout: true, macroList: [{ macro: 'Any', events: [...DOOR_EVENTS] }] });
   Object.assign(wallDoc, { ds: 0, door: 1 });
@@ -93,15 +93,15 @@ beforeEach(() => {
   delete canvas.effects;
   canvas.scene.walls.set('door1', wallDoc);
   token.object.center = { x: 100, y: 0 };
-  SD.forgetDoor('door1');
-  SD.restoreDoorPanels();
+  features.forgetDoor('door1');
+  host.restoreDoorPanels();
 });
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 function state() {
   const door = host.doors.get('door1');
-  const motion = SD.api.activeAnimations.get('door1');
+  const motion = features.api.activeAnimations.get('door1');
   const img = door?.images;
   const picture = img
     ? hash(JSON.stringify([img.mode, mesh.renderable, img.sprites.map((s) => [s.visible, r2(s.x), r2(s.y), r2(s.rotation), r2(s.width), r2(s.height), r2(s.alpha), Math.sign(s.scale.x)])]))
@@ -109,7 +109,7 @@ function state() {
   const real = wallDoc.object.edge;
   const synthetic = [...canvas.edges.keys()].filter((id) => id !== 'door1').length;
   return [
-    `open=${r2(Math.round(SD.api.doorOpenness('door1') * 1e4) / 100)}%`,
+    `open=${r2(Math.round(features.api.doorOpenness('door1') * 1e4) / 100)}%`,
     motion ? `motion=${motion.targetState}/${motion.duration}/${motion.slam ? 'slam' : '-'}/${motion.graphic ?? '-'}` : 'rest',
     `busy=${wallDoc.object.doorControl.icon.tint === 0x404040 ? 1 : 0}`,
     `real=${sense(real)}`,
@@ -138,7 +138,7 @@ async function play(lines, frames) {
 
 const click = (ds, options = {}) => () => { wallDoc.ds = ds; env.run('updateWall', wallDoc, { ds }, options, 'me'); };
 const animate = (type, more = {}) => { wallDoc.animation = { type, duration: 500, strength: 1, direction: 1, double: false, ...more }; };
-const rest = (ds = 0) => { wallDoc.ds = ds; SD.api.resetAllAnimations(); SD.restoreDoorPanels(); };
+const rest = (ds = 0) => { wallDoc.ds = ds; features.api.resetAllAnimations(); host.restoreDoorPanels(); };
 const cross = (x = 100) => () => env.run('moveToken', token,
   { origin: { x: x - 50, y: -150 }, destination: { x: x - 50, y: 50 }, passed: { waypoints: [{ x: x - 50, y: 50 }] } }, {}, { id: 'me' });
 const rect = (x, y, w, h) => ({
@@ -182,12 +182,12 @@ describe('the clicked transition, frame by frame', () => {
   });
 
   it('stops at a reset', async () => {
-    expect(await trace([['open', click(1)], 12, ['reset', () => SD.api.resetAllAnimations()], 4])).toMatchSnapshot();
+    expect(await trace([['open', click(1)], 12, ['reset', () => features.api.resetAllAnimations()], 4])).toMatchSnapshot();
   });
 
   it('lays its edges again when asked to', async () => {
     rest(1);
-    expect(await trace([['close', click(0)], 12, ['reapply', () => SD.api.reapplyEdges()], 4])).toMatchSnapshot();
+    expect(await trace([['close', click(0)], 12, ['reapply', () => features.api.reapplyEdges()], 4])).toMatchSnapshot();
   });
 
   it('ends when its wall is deleted', async () => {
@@ -320,7 +320,7 @@ describe('the pass-through, frame by frame', () => {
   });
 
   it('rattles a shut door', async () => {
-    expect(await trace([['rattle', () => SD.api.rattle('door1', { times: 2, strength: 0.25 })], 24])).toMatchSnapshot();
+    expect(await trace([['rattle', () => features.api.rattle('door1', { times: 2, strength: 0.25 })], 24])).toMatchSnapshot();
   });
 
   it('skips the frames nobody here sees', async () => {
@@ -342,14 +342,14 @@ describe('the pass-through, frame by frame', () => {
 
   it('stops at a reset', async () => {
     walkThrough('swing');
-    expect(await trace([['cross', cross()], 10, ['reset', () => SD.api.resetAllAnimations()], 4])).toMatchSnapshot();
+    expect(await trace([['cross', cross()], 10, ['reset', () => features.api.resetAllAnimations()], 4])).toMatchSnapshot();
   });
 
   it('lays its edges again when asked to, waiting and pushed', async () => {
     walkThrough('swing');
     token.object.center = { x: 100, y: -400 };
     const arrive = () => { token.object.center = { x: 100, y: 0 }; };
-    const again = () => SD.api.reapplyEdges();
+    const again = () => features.api.reapplyEdges();
     expect(await trace([['cross', cross()], 2, ['reapply', again], 2, ['arrive', arrive], 10, ['reapply', again], 4])).toMatchSnapshot();
   });
 });

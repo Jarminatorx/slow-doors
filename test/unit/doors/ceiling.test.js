@@ -1,13 +1,12 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 import { giveBand } from '../../support/heights.js';
 import { setEye } from '../../support/wall-profile.js';
 import { pointInPolygon } from '../../../scripts/core/segment.js';
 import { DOOR_FULL } from '../../../scripts/core/heights.js';
 
 // 1.47.40: ceilings that hold tokens (Ring Roof, Ceiling Holds Tokens).
-let SD;
 const flags = {};
 const door = { id: 'd1', door: 1, c: [0, 0, 200, 0], animation: { type: 'scifi' }, getFlag: (_, k) => flags[k] };
 const scene = { walls: [door] };
@@ -23,12 +22,12 @@ const setDoor = (type, f) => {
 const ringBand = { bottom: -Infinity, top: 10 };
 // The ring's edges stand on the canvas with their bands, under a spare record until the door lands them.
 const spare = { id: 'spare' };
-const standRing = (doc) => { for (const e of ringEdges) { canvas.edges.set(e.id, e); giveBand(SD, doc, e, ringBand); } };
+const standRing = (doc) => { for (const e of ringEdges) { canvas.edges.set(e.id, e); giveBand(doc, e, ringBand); } };
 const landedRing = () => standRing(door);
 
 beforeAll(async () => {
   installFoundry();
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
   globalThis.ui = { notifications: { warn: (m) => warnings.push(m) }, controls: { controls: { tokens: { tools: { unconstrainedMovement: ghost } } } } };
   game.i18n.format = (k, d) => `${k}:${d.name}`;
   canvas.grid = { distance: 5, size: 100 };
@@ -58,20 +57,20 @@ beforeEach(() => {
 
 describe('ringFootprint', () => {
   it("is the ring's inside, at its top", () => {
-    const fp = SD.ringFootprint(door, ringEdges);
+    const fp = features.ringFootprint(door, ringEdges);
     expect(fp.top).toBe(10);
     expect(pointInPolygon(fp.polygon, 100, 0)).toBe(true);
     expect(pointInPolygon(fp.polygon, 100, 300)).toBe(false);
   });
 
   it('is null with no ring standing', () => {
-    expect(SD.ringFootprint(door, [])).toBeNull();
+    expect(features.ringFootprint(door, [])).toBeNull();
   });
 
   it('is null for a ring with no finite top (its sides reach any height)', () => {
     const open = ringEdges.map((e, k) => ({ ...e, id: `slow-doors-d1-open${k}` }));
-    for (const e of open) giveBand(SD, door, e, { bottom: 0, top: Infinity });
-    expect(SD.ringFootprint(door, open)).toBeNull();
+    for (const e of open) giveBand(door, e, { bottom: 0, top: Infinity });
+    expect(features.ringFootprint(door, open)).toBeNull();
   });
 });
 
@@ -79,35 +78,35 @@ describe('heldCeilings', () => {
   it('has none with Ring Roof off', () => {
     setDoor('scifi', { fragmentRing: true, ringRoof: false });
     landedRing();
-    expect(SD.heldCeilings(scene)).toHaveLength(0);
+    expect(features.heldCeilings(scene)).toHaveLength(0);
   });
 
   it('has none with Ring Roof on but the ring not landed (no ring edges placed)', () => {
-    expect(SD.heldCeilings(scene)).toHaveLength(0);
+    expect(features.heldCeilings(scene)).toHaveLength(0);
   });
 
   it("has one ceiling at the ring's top for a landed ring with Ring Roof", () => {
     landedRing();
-    const held = SD.heldCeilings(scene);
+    const held = features.heldCeilings(scene);
     expect(held).toHaveLength(1);
     expect(held[0].top).toBe(10);
   });
 
   it('has one ceiling at Door Top for an Airlock with Ceiling and Ceiling Holds Tokens', () => {
     setDoor('airlock', { ceiling: true, ceilingHolds: true });
-    const held = SD.heldCeilings(scene);
+    const held = features.heldCeilings(scene);
     expect(held).toHaveLength(1);
     expect(held[0].top).toBe(10);
   });
 
   it('has none for Ceiling without Ceiling Holds Tokens', () => {
     setDoor('airlock', { ceiling: true, ceilingHolds: false });
-    expect(SD.heldCeilings(scene)).toHaveLength(0);
+    expect(features.heldCeilings(scene)).toHaveLength(0);
   });
 
   it('has none with no finite Door Top', () => {
     setDoor('airlock', { ceiling: true, ceilingHolds: true, doorTop: DOOR_FULL });
-    expect(SD.heldCeilings(scene)).toHaveLength(0);
+    expect(features.heldCeilings(scene)).toHaveLength(0);
   });
 });
 
@@ -117,11 +116,11 @@ describe('ceilingStop', () => {
   const at = (cx, cy, elevation) => ({ x: cx - 50, y: cy - 50, elevation });
   const gap = 0.1;
   let ceilings;
-  const stop = (path, height) => SD.ceilingStop(tok, path, ceilings, gap, height);
+  const stop = (path, height) => features.ceilingStop(tok, path, ceilings, gap, height);
 
   beforeEach(() => {
     landedRing();
-    ceilings = SD.heldCeilings(scene);
+    ceilings = features.heldCeilings(scene);
   });
 
   it('stops a token rising out of the ring just under the roof, in place', () => {
@@ -202,7 +201,7 @@ describe('onPreMoveToken', () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it('refuses a player rising out with a warning, then moves the token until its head (eye at 5 ft) meets the 10 ft roof', () => {
-    expect(SD.onPreMoveToken(tokenDoc, movement)).toBe(false);
+    expect(features.onPreMoveToken(tokenDoc, movement)).toBe(false);
     expect(warnings).toEqual(['SLOWDOORS.CeilingStop:Ogre']);
     vi.runAllTimers();
     expect(moves).toHaveLength(1);
@@ -212,26 +211,26 @@ describe('onPreMoveToken', () => {
 
   it('holds the GM too', () => {
     game.user.isGM = true;
-    expect(SD.onPreMoveToken(tokenDoc, movement)).toBe(false);
+    expect(features.onPreMoveToken(tokenDoc, movement)).toBe(false);
   });
 
   it('lets the GM with unconstrained movement (ghost) pass', () => {
     game.user.isGM = true;
     ghost.active = true;
-    expect(SD.onPreMoveToken(tokenDoc, movement)).toBeUndefined();
+    expect(features.onPreMoveToken(tokenDoc, movement)).toBeUndefined();
   });
 
   it('lets an unconstrained movement pass', () => {
-    expect(SD.movesUnconstrained({ constrainOptions: { ignoreWalls: true } })).toBe(true);
+    expect(features.movesUnconstrained({ constrainOptions: { ignoreWalls: true } })).toBe(true);
   });
 
   it("ignores a player's tool state", () => {
     ghost.active = true;
-    expect(SD.movesUnconstrained({})).toBe(false);
+    expect(features.movesUnconstrained({})).toBe(false);
   });
 
   it('refuses a token already at the roof, with nothing to move', () => {
-    const result = SD.onPreMoveToken({ ...tokenDoc, depth: undefined, elevation: 9.9 }, { origin: at(100, 0, 9.9), passed: { waypoints: [at(100, 0, 15)] } });
+    const result = features.onPreMoveToken({ ...tokenDoc, depth: undefined, elevation: 9.9 }, { origin: at(100, 0, 9.9), passed: { waypoints: [at(100, 0, 15)] } });
     vi.runAllTimers();
     expect(result).toBe(false);
     expect(moves).toHaveLength(0);
@@ -239,6 +238,6 @@ describe('onPreMoveToken', () => {
   });
 
   it('allows a 5 ft token rising to 4 ft under a 10 ft roof', () => {
-    expect(SD.onPreMoveToken(tokenDoc, { origin: at(100, 0, 0), passed: { waypoints: [at(100, 0, 4)] } })).toBeUndefined();
+    expect(features.onPreMoveToken(tokenDoc, { origin: at(100, 0, 0), passed: { waypoints: [at(100, 0, 4)] } })).toBeUndefined();
   });
 });

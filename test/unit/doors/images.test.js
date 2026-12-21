@@ -1,19 +1,19 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Container } from '../../support/foundry.js';
 import { animatedDoor, play } from '../../support/animation.js';
-import { host } from '../../support/slow-doors.js';
+import { features, host } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, mesh, flags, reset;
+let env, wallDoc, mesh, flags, reset;
 
 beforeAll(async () => {
-  ({ env, SD, wallDoc, mesh, flags, reset } = await animatedDoor());
+  ({ env, wallDoc, mesh, flags, reset } = await animatedDoor());
 });
 
 const deg = (r) => Math.round(r * 180 / Math.PI);
 const image = () => host.doors.get('door1')?.images;
 const animate = (type, open, direction = 1) => {
   Object.assign(wallDoc.animation, { type, direction });
-  SD.animateDoorEdges(wallDoc, open);
+  features.animateDoorEdges(wallDoc, open);
 };
 const near = (a, b, tol) => Math.abs(a - b) < tol;
 const SMALL = { size: 100 };
@@ -272,7 +272,7 @@ describe('garage', () => {
 
 describe('a token under a raised garage door', () => {
   let img;
-  const fade = () => { for (let i = 0; i < 40; i++) SD.fadeOverheadDoors(); };
+  const fade = () => { for (let i = 0; i < 40; i++) features.fadeOverheadDoors(); };
 
   const tokenAt = (y, isOwner = true) => { canvas.tokens.placeables = [{ isOwner, center: { x: 100, y } }]; };
 

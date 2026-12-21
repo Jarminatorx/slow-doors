@@ -1,19 +1,19 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors, host } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 import { lightBounds } from '../../support/wall-profile.js';
 
-let env, SD, wallDoc, flags;
+let env, wallDoc, flags;
 const settings = { quality: 'high' };
 const penumbra = { active: true, api: {} };
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const lights = () => [...canvas.edges.values()].filter((e) => e.slowDoorsLight);
-const blockers = (type, openness) => SD.doorLightBlockers(wallDoc, [0, 0, 200, 0], { animType: type }, openness);
+const blockers = (type, openness) => host.doorLightBlockers(wallDoc, [0, 0, 200, 0], { animType: type }, openness);
 
 beforeAll(async () => {
   env = installFoundry({ settings, modules: [['penumbra', penumbra]] });
   ({ wallDoc, flags } = doorScene());
-  SD = await loadSlowDoors({ penumbra: 'real' });
+  await loadSlowDoors({ penumbra: 'real' });
   env.run('init');
   canvas.walls = { placeables: [{ isDoor: true, id: 'door1', document: wallDoc }], get: (id) => (id === 'door1' ? { document: wallDoc } : null) };
   canvas.scene = Object.assign(wallDoc.parent, { levels: [], grid: { distance: 5 } });
@@ -23,14 +23,14 @@ beforeAll(async () => {
 const animate = (type, ds) => {
   wallDoc.animation.type = type;
   wallDoc.ds = ds;
-  SD.animateDoorEdges(wallDoc, ds);
+  features.animateDoorEdges(wallDoc, ds);
 };
 const finish = async () => { for (let i = 0; i < 12; i++) env.step(100); await flush(); };
 
 beforeEach(async () => {
-  SD.api.resetAllAnimations();
+  features.api.resetAllAnimations();
   wallDoc.ds = 0;
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
   await flush();
   settings.quality = 'high';
   penumbra.active = true;

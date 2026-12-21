@@ -1,10 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { animatedDoor, listDoor, play } from '../../support/animation.js';
+import { features, host } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, reset;
+let env, wallDoc, reset;
 
 beforeAll(async () => {
-  ({ env, SD, wallDoc, reset } = await animatedDoor({
+  ({ env, wallDoc, reset } = await animatedDoor({
     settings: { quality: 'high' }, modules: [['penumbra', { active: true }]], penumbra: 'real',
   }));
   listDoor(wallDoc);
@@ -23,17 +24,17 @@ describe.each([{ double: false, tag: 'single' }, { double: true, tag: 'double' }
 
   beforeAll(async () => {
     reset({ animation: { type: 'airlock', double }, flags: { airlockArc: 90 } });
-    SD.restoreDoorPanels();
+    host.restoreDoorPanels();
     seen.closed = leaves();
     seen.closedSight = doorSight();
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1);
+    features.animateDoorEdges(wallDoc, 1);
     env.step(500);
     seen.mid = leaves();
     await play(env, 8);
     seen.open = leaves();
     wallDoc.ds = 0;
-    SD.animateDoorEdges(wallDoc, 0);
+    features.animateDoorEdges(wallDoc, 0);
     await play(env, 12);
     seen.closedAgain = leaves();
     seen.closedAgainSight = doorSight();
@@ -83,7 +84,7 @@ describe.each([{ double: false, tag: 'single' }, { double: true, tag: 'double' }
 
 it('curves shallowly to the other side at 10°, flipped', () => {
   reset({ animation: { type: 'airlock', double: false }, flags: { airlockArc: 10, airlockFlip: true } });
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
   const ys = leaves().flatMap((e) => [e.a.y, e.b.y]);
   expect(Math.min(...ys)).toBeLessThan(-bulge(10) + 1);
   expect(Math.max(...ys)).toBeLessThanOrEqual(0.01);

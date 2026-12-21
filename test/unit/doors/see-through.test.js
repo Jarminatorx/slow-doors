@@ -1,12 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
 // 1.47.32: Slow Doors has no See-through tick: a door is see-through only
 // while Wall Murals says its mural lets light through (tintsLight), and which
 // parts while barred, Murals says too (glassParts: "bars" | "gaps"). No light
 // filter anywhere (1.47.29). slowDoors.edgesChanged still fires.
-let env, SD, wallDoc, flags;
+let env, wallDoc, flags;
 const murals = { tints: false, parts: undefined };
 const wallMurals = {
   isActive: () => true,
@@ -25,7 +25,7 @@ beforeAll(async () => {
   env = installFoundry({ settings: { quality: 'high' }, modules: [['penumbra', { active: false }]] });
   // Old flags: ignored now.
   ({ wallDoc, flags } = doorScene({ animation: { type: 'swing' }, flags: { glass: true, glassBars: 'gaps', glassColor: '#ff0000' } }));
-  SD = await loadSlowDoors({ penumbra: 'real', wallMurals });
+  await loadSlowDoors({ penumbra: 'real', wallMurals });
   env.run('init');
   canvas.walls = { placeables: [{ isDoor: true, id: 'door1', document: wallDoc }], get: (id) => (id === 'door1' ? { document: wallDoc } : null) };
   canvas.scene = Object.assign(wallDoc.parent, { levels: [], grid: { distance: 5 } });
@@ -33,19 +33,19 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  SD.api.resetAllAnimations();
+  features.api.resetAllAnimations();
   await flush();
   Object.assign(murals, { tints: false, parts: undefined });
   delete flags.bars;
   wallDoc.ds = 0;
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
   Hooks.callAll.mockClear();
 });
 
 describe('a swing door opening with the old glass tick and no Murals', () => {
   beforeEach(() => {
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1);
+    features.animateDoorEdges(wallDoc, 1);
     env.step(300);
   });
 
@@ -71,21 +71,21 @@ describe('a barred door, shut', () => {
   beforeEach(() => { flags.bars = 3; });
 
   it('keeps the bars solid without Murals, whatever the old flags say', () => {
-    SD.restoreDoorPanels();
+    host.restoreDoorPanels();
     expect(bars()).toHaveLength(3);
     for (const e of bars()) expect(e.sight).toBe(20);
   });
 
   it('makes the bars see-through for Murals\' glass with parts Bars (the default)', () => {
     murals.tints = true;
-    SD.restoreDoorPanels();
+    host.restoreDoorPanels();
     expect(bars()).toHaveLength(3);
     for (const e of bars()) expect(e).toMatchObject({ sight: 0, light: 0 });
   });
 
   it('keeps the bars solid for Murals\' glass with parts Gaps, as the wall says, and places nothing in the gaps', () => {
     Object.assign(murals, { tints: true, parts: 'gaps' });
-    SD.restoreDoorPanels();
+    host.restoreDoorPanels();
     expect(bars()).toHaveLength(3);
     for (const e of bars()) expect(e).toMatchObject({ sight: 20, light: 20 });
     expect([...canvas.edges.keys()].filter((id) => /-pane\d/.test(id))).toEqual([]);

@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
-let SD, env, scene;
+let env, scene;
 
 const labels = {
   'WALL.Swing': 'Swing',
@@ -24,7 +24,7 @@ beforeAll(async () => {
   scene = { walls: [] };
   Object.defineProperty(canvas, 'scene', { get: () => scene, configurable: true });
   canvas.walls = { get: (id) => ({ document: scene.walls.find((w) => w.id === id) }) };
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
 });
 
 beforeEach(() => { scene.walls.length = 0; });
@@ -52,22 +52,22 @@ const changeType = (w, type, userId = 'me') => {
 
 describe('automatic names', () => {
   it('names the first slide door Slide door 01', () => {
-    expect(SD.autoDoorName(wall('a', 'slide'))).toBe('Slide door 01');
+    expect(host.autoDoorName(wall('a', 'slide'))).toBe('Slide door 01');
   });
 
   it('keeps a label that already says door', () => {
-    expect(SD.autoDoorName(wall('g', 'garage'))).toBe('Garage Door 01');
+    expect(host.autoDoorName(wall('g', 'garage'))).toBe('Garage Door 01');
   });
 
   it('names a Sci-fi door', () => {
-    expect(SD.autoDoorName(wall('s', 'scifi'))).toBe('Sci-fi door 01');
+    expect(host.autoDoorName(wall('s', 'scifi'))).toBe('Sci-fi door 01');
   });
 
   it('recognises automatic names', () => {
-    expect(SD.isAutoDoorName('Slide door 01')).toBe(true);
-    expect(SD.isAutoDoorName('garage door 12')).toBe(true);
-    expect(SD.isAutoDoorName('Vault')).toBe(false);
-    expect(SD.isAutoDoorName(null)).toBe(true);
+    expect(host.isAutoDoorName('Slide door 01')).toBe(true);
+    expect(host.isAutoDoorName('garage door 12')).toBe(true);
+    expect(host.isAutoDoorName('Vault')).toBe(false);
+    expect(host.isAutoDoorName(null)).toBe(true);
   });
 
   describe('in a scene with Slide door 01 and Slide door 07', () => {
@@ -79,17 +79,17 @@ describe('automatic names', () => {
     });
 
     it('numbers the next door after the highest in the scene', () => {
-      expect(SD.autoDoorName(wall('c', 'slide'))).toBe('Slide door 08');
+      expect(host.autoDoorName(wall('c', 'slide'))).toBe('Slide door 08');
     });
 
     it('finds a door by name in any case', () => {
-      expect(SD.findDoorByName('slide DOOR 07', scene)).toBe(b);
-      expect(SD.findDoorByName('nope', scene)).toBeNull();
+      expect(host.findDoorByName('slide DOOR 07', scene)).toBe(b);
+      expect(host.findDoorByName('nope', scene)).toBeNull();
     });
 
     it('finds doors and names through the API', () => {
-      expect(SD.api.findDoor('Slide door 01')).toBe(a);
-      expect(SD.api.doorName('b')).toBe('Slide door 07');
+      expect(features.api.findDoor('Slide door 01')).toBe(a);
+      expect(features.api.doorName('b')).toBe('Slide door 07');
     });
 
     it('renames a door with an automatic name when its type changes', () => {
@@ -145,7 +145,7 @@ describe('type images (1.33)', () => {
 
   const types = ['swing', 'swivel', 'slide', 'ascend', 'descend', 'curtains', 'louvres', 'iris', 'garage', 'blast', 'scifi', 'revolving', 'airlock'];
   it.each(types)('%s: its image exists', (type) => {
-    const file = new URL(`../../../${SD.typeTexture(type).replace('modules/slow-doors/', '')}`, import.meta.url);
+    const file = new URL(`../../../${host.typeTexture(type).replace('modules/slow-doors/', '')}`, import.meta.url);
     expect(fs.existsSync(file)).toBe(true);
   });
 });

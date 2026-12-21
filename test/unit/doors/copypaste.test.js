@@ -1,9 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { features, loadSlowDoors } from '../../support/slow-doors.js';
 
 // 1.44.3: copy one door's settings and paste them onto others.
-let env, SD;
+let env;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 const mk = (id, type, f = {}, extra = {}) => {
@@ -30,7 +30,7 @@ for (const d of scene.walls) d.parent = scene;
 
 beforeAll(async () => {
   env = installFoundry();
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
   env.run('init');
   const lookup = new Map(scene.walls.map((d) => [d.id, { document: d }]));
   canvas.walls = { placeables: [], get: (id) => lookup.get(id) ?? null, controlled: [] };
@@ -44,7 +44,7 @@ beforeEach(() => {
 
 describe('copyDoorSettings', () => {
   let copied;
-  beforeEach(() => { copied = SD.api.copyDoorSettings(origin); });
+  beforeEach(() => { copied = features.api.copyDoorSettings(origin); });
 
   it('names the copy by the door\'s name', () => {
     expect(copied.from).toBe('Vault Gate');
@@ -78,14 +78,14 @@ describe('pasteDoorSettings', () => {
   let n, byId;
 
   beforeEach(async () => {
-    SD.api.copyDoorSettings(origin);
+    features.api.copyDoorSettings(origin);
     canvas.walls.controlled = [{ document: a }, { document: b }, { document: c }, { document: plain }];
-    n = await SD.api.pasteDoorSettings();
+    n = await features.api.pasteDoorSettings();
     byId = Object.fromEntries((updates[0]?.list ?? []).map((u) => [u._id, u]));
   });
 
   it('pastes onto nothing and returns 0 for an empty list', async () => {
-    expect(await SD.api.pasteDoorSettings([])).toBe(0);
+    expect(await features.api.pasteDoorSettings([])).toBe(0);
   });
 
   it('writes one batch per scene, skipping a plain wall in the selection', () => {
@@ -135,6 +135,6 @@ describe('pasteDoorSettings', () => {
 
   it('pastes nothing for a player', async () => {
     game.user = { isGM: false, id: 'pl' };
-    expect(await SD.api.pasteDoorSettings([a])).toBe(0);
+    expect(await features.api.pasteDoorSettings([a])).toBe(0);
   });
 });

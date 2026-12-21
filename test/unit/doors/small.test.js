@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { host, loadSlowDoors } from '../../support/slow-doors.js';
 import { doorDoc, leavesOf, piecesOf, segLength } from '../../support/geometry.js';
 import { oldReveal } from '../../fixtures/old-reveal.js';
 import { barLayout } from '../../../scripts/core/bars.js';
@@ -11,10 +11,10 @@ const c = [0, 0, 200, 0];
 
 beforeAll(async () => {
   const env = installFoundry();
-  const SD = await loadSlowDoors();
+  await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5 };
-  ({ doorPanelShape } = SD);
+  ({ doorPanelShape } = host);
   ({ revealBoundary } = oldReveal({ REVEAL_ARC_STEPS, MIN_REVEAL_PX }));
 });
 

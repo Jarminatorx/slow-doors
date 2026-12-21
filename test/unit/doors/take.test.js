@@ -1,12 +1,12 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { animatedDoor, flush, listDoor } from '../../support/animation.js';
 import { setEye } from '../../support/wall-profile.js';
-import { host } from '../../support/slow-doors.js';
+import { features, host } from '../../support/slow-doors.js';
 
-let env, SD, wallDoc, mesh, flags, reset, real;
+let env, wallDoc, mesh, flags, reset, real;
 
 beforeAll(async () => {
-  ({ env, SD, wallDoc, mesh, flags, reset } = await animatedDoor());
+  ({ env, wallDoc, mesh, flags, reset } = await animatedDoor());
   listDoor(wallDoc);
   real = wallDoc.object.edge;
 });
@@ -14,10 +14,10 @@ beforeAll(async () => {
 const run = async (ms) => { for (let t = 0; t < ms; t += 50) env.step(50); await flush(); };
 const sp = () => host.doors.get('door1')?.images?.sprites[0];
 const deg = (r) => Math.round(r * 180 / Math.PI);
-const rebuild = () => { SD.api.resetAllAnimations(); SD.restoreDoorPanels(); };
+const rebuild = () => { features.api.resetAllAnimations(); host.restoreDoorPanels(); };
 const atRest = (type = 'swing', setFlags = {}) => {
   reset({ animation: { type }, flags: setFlags });
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
 };
 
 describe('a swing door drawn by Slow Doors', () => {
@@ -28,13 +28,13 @@ describe('a swing door drawn by Slow Doors', () => {
     const look = () => sp() && { rotation: deg(sp().rotation), x: sp().x, renderable: mesh.renderable };
     seen.closed = look();
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1);
+    features.animateDoorEdges(wallDoc, 1);
     await run(500);
     seen.half = look();
     await run(700);
     seen.open = look();
     wallDoc.ds = 0;
-    SD.animateDoorEdges(wallDoc, 0);
+    features.animateDoorEdges(wallDoc, 0);
     await run(1200);
     seen.closedAgain = look();
   });
@@ -60,7 +60,7 @@ describe('a swing door drawn by Slow Doors', () => {
 it("copies Foundry's own hidden image exactly for ascend", () => {
   reset({ animation: { type: 'ascend' } });
   Object.assign(mesh, { position: { x: 100, y: 0 }, anchor: { x: 0.5, y: 0.5 }, alpha: 0.4, rotation: 0, scale: { x: 0.6, y: 0.12 } });
-  SD.restoreDoorPanels();
+  host.restoreDoorPanels();
   expect(sp()).toMatchObject({ alpha: 0.4, scale: { x: 0.6, y: 0.12 }, x: 100 });
 });
 
@@ -79,7 +79,7 @@ describe('opting out', () => {
 });
 
 describe('levels', () => {
-  const fade = () => { for (let k = 0; k < 6; k++) SD.fadeOverheadDoors(); };
+  const fade = () => { for (let k = 0; k < 6; k++) features.fadeOverheadDoors(); };
   const shown = () => host.doors.get('door1').images.container.visible;
 
   beforeEach(() => {
@@ -148,7 +148,7 @@ describe('Walk through', () => {
 describe('proximity', () => {
   const updates = [];
   const tok = { center: { x: 500, y: 500 }, document: { hidden: true } };
-  const look = () => SD.checkProximityDoors({ deltaMS: 300 });
+  const look = () => features.checkProximityDoors({ deltaMS: 300 });
   const near = (elev, eye) => {
     updates.length = 0;
     tok.center = { x: 500, y: 500 };
@@ -249,10 +249,10 @@ describe('a closing echo', () => {
   beforeAll(async () => {
     atRest('swing', { closingEcho: 2 }); // 1.47.42: was the old closeEcho + echo pair
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1);
+    features.animateDoorEdges(wallDoc, 1);
     await run(1200);
     wallDoc.ds = 0;
-    SD.animateDoorEdges(wallDoc, 0);
+    features.animateDoorEdges(wallDoc, 0);
     await run(1050);
     seen.echoing = host.doors.motions.has('door1');
     seen.min = 0;
@@ -289,7 +289,7 @@ describe('api.rattle', () => {
   beforeAll(async () => {
     atRest('swing', { echo: 0 });
     wallDoc.ds = 2;
-    seen.said = SD.api.rattle('door1', { times: 2, strength: 0.25 });
+    seen.said = features.api.rattle('door1', { times: 2, strength: 0.25 });
     seen.running = host.doors.motions.has('door1');
     seen.max = 0;
     for (let i = 0; i < 20; i++) { env.step(25); seen.max = Math.max(seen.max, Math.abs(deg(sp()?.rotation ?? 0))); }
@@ -314,10 +314,10 @@ describe('api.rattle', () => {
   it('leaves an open door alone', () => {
     atRest('swing', { echo: 0 });
     wallDoc.ds = 1;
-    expect(SD.api.rattle('door1')).toContain('open');
+    expect(features.api.rattle('door1')).toContain('open');
   });
 
   it('offers a Locked event for macros', () => {
-    expect(SD.api.doorEvents).toContain('locked');
+    expect(features.api.doorEvents).toContain('locked');
   });
 });

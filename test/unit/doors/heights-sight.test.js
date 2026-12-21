@@ -1,12 +1,12 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { coords, cfgs, giveBand, loadHeights, token, wallProfileApi } from '../../support/heights.js';
-import { host } from '../../support/slow-doors.js';
+import { features, host } from '../../support/slow-doors.js';
 
-let door, SD, flags, wallDoc;
+let door, flags, wallDoc;
 
 beforeAll(async () => {
   door = await loadHeights();
-  ({ SD, flags, wallDoc } = door);
+  ({ flags, wallDoc } = door);
 });
 
 beforeEach(() => door.reset());
@@ -18,7 +18,7 @@ const blocks = (sweep, edge) => host.revealEdgeInclusion.call(sweep, () => true,
 // Runs the _identifyEdges wrapper over one edge and returns what the sweep keeps in its place.
 const identify = (sweep, edge) => {
   const set = new Set([edge]);
-  SD.revealIdentifyEdges.call({ ...sweep, edges: set }, () => null);
+  features.revealIdentifyEdges.call({ ...sweep, edges: set }, () => null);
   return [...set][0];
 };
 
@@ -177,7 +177,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
     const ny = (f.bx - f.ax) / len;
     const toward = Math.sign((viewer.x - f.ax) * nx + (viewer.y - f.ay) * ny) || 1;
     const nudged = new leaf.constructor(new PIXI.Point(f.ax, f.ay), new PIXI.Point(f.bx + nx * 1.5 * toward, f.by + ny * 1.5 * toward), { id: 'slow-doors-door1-nudge', object: leaf.object });
-    giveBand(SD, wallDoc, nudged, host.pieceBand(leaf));
+    giveBand(wallDoc, nudged, host.pieceBand(leaf));
     const moved = sweep(nudged, 40);
     const want = { x: viewer.x + (f.bx - viewer.x) * kUnder, y: viewer.y + (f.by - viewer.y) * kUnder };
     expect(moved).not.toBe(nudged);
@@ -187,13 +187,13 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
   // 1.47.23: a barred Ascend door's bar, on the door's line and risen off the floor (bottom 15).
   it("pushes a risen bar by its own bottom, not the wall's (1.47.23)", () => {
     const bar = onLine('slow-doors-door1-leafA-bar0');
-    giveBand(SD, wallDoc, bar, { bottom: 15, top: 19.5, frame: f, risen: true });
+    giveBand(wallDoc, bar, { bottom: 15, top: 19.5, frame: f, risen: true });
     expect(reach(sweep(bar, 40))).toBeCloseTo(40 / (40 - Math.max(15, f.wallBottom)), 6);
   });
 
   it("keeps the wall's bottom for a piece standing in the doorway (not risen), as before", () => {
     const flat = onLine('slow-doors-door1-leafA-bar1');
-    giveBand(SD, wallDoc, flat, { bottom: 15, top: 19.5, frame: f });
+    giveBand(wallDoc, flat, { bottom: 15, top: 19.5, frame: f });
     expect(reach(sweep(flat, 40))).toBeCloseTo(40 / (40 - f.wallBottom), 6);
   });
 
@@ -236,7 +236,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
       wallProfileApi.floorAt = ({ poly }) => { asked.push(poly); return 3; };
       const set = new Set([leaf]);
       const sweep = { ...sweepThis(), edges: set };
-      SD.revealIdentifyEdges.call(sweep, () => null);
+      features.revealIdentifyEdges.call(sweep, () => null);
       expect(pushedBy([...set][0], leaf)).toBeCloseTo((30.3 - 3) / (30.3 - 7.5), 6);
       expect(asked[0]).toBe(sweep);
     });
@@ -247,7 +247,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
     const sightSweep = () => ({ origin: viewer, config: { type: 'sight', externalRadius: 7, source: { object: token(30.3) } } });
     const piece = (sight, pass) => {
       const p = new leaf.constructor(leaf.a, leaf.b, { id: leaf.id, object: leaf.object, sight, threshold: { sight: 10 } });
-      giveBand(SD, wallDoc, p, host.pieceBand(leaf));
+      giveBand(wallDoc, p, host.pieceBand(leaf));
       p.applyThreshold = (type, o, r) => { p.asked = [type, o, r]; return pass; };
       return p;
     };
@@ -273,7 +273,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
   // 1.47.2: a token whose feet are below Door Top but eye above it: a piece beyond the doorway blocks.
   it('blocks with a piece beyond the doorway for feet 25, eye 30.3, Door Top 29: it is reached through the doorway (1.47.2)', () => {
     const beyond = { id: 'bx', a: { x: 20, y: 60 }, b: { x: 80, y: 60 } };
-    giveBand(SD, wallDoc, beyond, host.pieceBand(leaf));
+    giveBand(wallDoc, beyond, host.pieceBand(leaf));
     expect(blocks({ origin: viewer, config: { source: { object: token(30.3, 25) } } }, beyond)).toBe(true);
   });
 
@@ -282,7 +282,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
     const offPiece = (id, bottom) => {
       const at = { x: (f.ax + f.bx) / 2 - 40, y: (f.ay + f.by) / 2 + 60 };
       const e = new leaf.constructor(new PIXI.Point(at.x - 30, at.y), new PIXI.Point(at.x + 30, at.y), { id });
-      giveBand(SD, wallDoc, e, { bottom, top: 19.5, frame: f });
+      giveBand(wallDoc, e, { bottom, top: 19.5, frame: f });
       return e;
     };
 
@@ -302,8 +302,8 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
   // 1.47.9: the shut door's own wall is seen under by Wall Bottom too; api.managesWall says so.
   describe("the shut door's own wall (1.47.9)", () => {
     it("api.managesWall is true for Slow Doors' door, false otherwise", () => {
-      expect(SD.api.managesWall('door1')).toBe(true);
-      expect(SD.api.managesWall('nope')).toBe(false);
+      expect(features.api.managesWall('door1')).toBe(true);
+      expect(features.api.managesWall('nope')).toBe(false);
     });
 
     it(`is seen under like its pieces (${kUnder.toFixed(3)}x) from an eye at 40, so the swing's end matches`, () => {
@@ -339,7 +339,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
       const real = onLine(wallDoc.object.edge.id, { document: wallDoc });
       const set = new Set([real]);
       const box = { x: viewer.x - 5, y: viewer.y - 5, width: 10, height: 10 };
-      SD.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: token(40) }, boundingBox: box }, edges: set }, () => null);
+      features.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: token(40) }, boundingBox: box }, edges: set }, () => null);
       expect(set.size).toBe(0);
     });
   });
@@ -484,7 +484,7 @@ describe('one height model for every door type (1.44.13)', () => {
 
     // 1.47.0: a Revolving door pushed round by a walking token keeps its roof.
     it('frames and roofs a walk-through Revolving like a clicked one (1.47.0)', () => {
-      const pushed = SD.passThroughShape(wallDoc, coords, 0.4, 1, cfgs.revolving, [], 0.7, 30);
+      const pushed = host.passThroughShape(wallDoc, coords, 0.4, 1, cfgs.revolving, [], 0.7, 30);
       expect(pushed.roof).toBeTruthy();
       expect(pushed.frame).toBeTruthy();
       expect(pushed.pieces.filter((p) => p.role === 'lintel').length).toBeGreaterThan(0);
@@ -530,7 +530,7 @@ describe('one height model for every door type (1.44.13)', () => {
       const pb = host.pieceBand(piecesOf().find((e) => host.pieceBand(e)));
       expect(pb).toBeDefined();
       const above = { id: 'x', a: { x: 10, y: 1e-9 }, b: { x: 90, y: 1e-9 } };
-      giveBand(SD, wallDoc, above, pb);
+      giveBand(wallDoc, above, pb);
       const below = { ...above, a: { x: 10, y: -1e-9 }, b: { x: 90, y: -1e-9 } };
       for (const e of [above, below]) {
         expect(blocksFrom(e, room, 20.3)).toBe(true);

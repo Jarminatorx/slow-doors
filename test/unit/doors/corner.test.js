@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { host, loadSlowDoors } from '../../support/slow-doors.js';
 
 // The 'glitchydoor' scene (1.30.1 bug report): a garage on a convex corner, the wall bending 45° at its end.
 const sceneWalls = [
@@ -46,14 +46,13 @@ const hitT = (P, Q, s) => {
 };
 const facing = (viewer) => ({ tag }) => Math.sign(cr(tag.ax, tag.ay, tag.bx, tag.by, ...viewer)) === -tag.side;
 
-let SD;
 
 beforeAll(async () => {
   const env = installFoundry({ user: { id: 'me', isGM: true } });
   canvas.edges.level = { id: 'L1' };
   const { wallDoc } = doorScene({ c: [0, 0, 100, 0], animation: { type: 'swing' } });
   canvas.scene = Object.assign(wallDoc.parent, { levels: [] });
-  SD = await loadSlowDoors({ libWrapper: { register: (id, target) => target.endsWith('._testEdgeInclusion') } });
+  await loadSlowDoors({ libWrapper: { register: (id, target) => target.endsWith('._testEdgeInclusion') } });
   env.run('init');
   canvas.walls.placeables = sceneWalls.map((w) => ({ document: { ...w, id: w._id } }));
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
@@ -63,7 +62,7 @@ describe('a garage door on a convex corner', () => {
   it('shows no blocker in the token\'s room', () => {
     const res = [];
     for (let p = 0; p <= 1.0001; p += 0.01) {
-      const shape = SD.doorShapeBase(doc, g.c, p, 1, garage, []);
+      const shape = host.doorShapeBase(doc, g.c, p, 1, garage, []);
       let n = 0, ex = null;
       for (const r of shape.pieces.filter((piece) => piece.role === 'reveal').filter(facing(T))) {
         let s = r.segment;
@@ -85,7 +84,7 @@ describe('a garage door on a convex corner', () => {
     let revealed = 0;
     for (const viewer of [T, [600, 800], [300, 600], [900, 700]]) {
       for (let p = 0.05; p < 0.999; p += 0.01) {
-        const shape = SD.doorShapeBase(doc, g.c, p, 1, garage, []);
+        const shape = host.doorShapeBase(doc, g.c, p, 1, garage, []);
         const segs = shape.pieces.filter((piece) => piece.role === 'reveal').filter(facing(viewer)).map((r) => r.segment);
         if (!segs.length) continue;
         revealed++;

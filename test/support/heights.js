@@ -1,12 +1,12 @@
 import { Container, doorScene, Edge, installFoundry } from './foundry.js';
-import { loadSlowDoors, host } from './slow-doors.js';
+import { host, loadSlowDoors } from './slow-doors.js';
 
 import { api as wallProfileApi } from './wall-profile.js';
 
 export { token, api as wallProfileApi } from './wall-profile.js';
 
 // Gives a hand-made edge the band a door's panel would give it: on the door's record, and in Wall Profile's registry.
-export function giveBand(SD, doorDoc, edge, band) {
+export function giveBand(doorDoc, edge, band) {
   host.doors.ensure(doorDoc).addEdge(edge.id, null, band);
   wallProfileApi.registerEdge(edge.id, { bottom: band.bottom, top: band.top, role: band.lintel ? 'lintel' : 'piece', wallId: doorDoc.id });
 }
@@ -49,14 +49,14 @@ export async function loadHeights() {
     get: () => { wallDoc.parent.levels ??= []; return wallDoc.parent; },
     configurable: true,
   });
-  const SD = await loadSlowDoors({ penumbra: 'real' });
+  await loadSlowDoors({ penumbra: 'real' });
   env.run('init');
   canvas.walls = { placeables: [{ isDoor: true, id: 'door1', document: wallDoc }], get: (id) => (id === 'door1' ? { document: wallDoc } : null) };
   canvas.scene.grid = { distance: 5 };
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
 
   return {
-    SD, env, wallDoc, flags,
+    env, wallDoc, flags,
     reset() {
       for (const k of Object.keys(flags)) delete flags[k];
       Object.assign(flags, { enabled: true, lockout: true });
@@ -66,8 +66,8 @@ export async function loadHeights() {
     },
     setWall(bottom, top) { globalThis.WALL_BOUNDS = { door1: { bottom, top } }; },
     animate(type) { wallDoc.animation = { type, duration: 1000, strength: 1, direction: 1 }; },
-    shape(openness, type = wallDoc.animation.type) { return SD.doorPanelShape(wallDoc, coords, openness, 1, cfgs[type], []); },
-    place(shape) { SD.placeShape(host.doors.ensure(wallDoc), shape, { ...sense }); },
+    shape(openness, type = wallDoc.animation.type) { return host.doorPanelShape(wallDoc, coords, openness, 1, cfgs[type], []); },
+    place(shape) { host.placeShape(host.doors.ensure(wallDoc), shape, { ...sense }); },
     edges(pred = () => true) { return [...canvas.edges.values()].filter(pred); },
   };
 }

@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { host, loadSlowDoors } from '../../support/slow-doors.js';
 import { curtainFolds, doorDoc, doorLeaves, leavesOf, piecesOf } from '../../support/geometry.js';
 import { DOOR_FULL } from '../../../scripts/core/heights.js';
 
@@ -13,10 +13,9 @@ const door = doorDoc(flags, { c });
 async function load() {
   vi.resetModules();
   const env = installFoundry();
-  const SD = await loadSlowDoors();
+  await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5 };
-  return SD;
 }
 
 const expectSolid = (shape) => {
@@ -31,11 +30,11 @@ beforeEach(() => {
 });
 
 describe('a door part-way open', () => {
-  let SD, shape;
+  let shape;
 
   beforeAll(async () => {
-    SD = await load();
-    shape = (p, target, cfg, closedBars) => SD.doorPanelShape(door, c, p, target, cfg, closedBars);
+    await load();
+    shape = (p, target, cfg, closedBars) => host.doorPanelShape(door, c, p, target, cfg, closedBars);
   });
 
   describe('an Ascend door', () => {

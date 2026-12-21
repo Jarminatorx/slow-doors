@@ -1,12 +1,11 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { host, loadSlowDoors } from '../../support/slow-doors.js';
 
-let SD;
 
 beforeAll(async () => {
   installFoundry({ user: { id: 'me', isGM: true } });
-  SD = await loadSlowDoors();
+  await loadSlowDoors();
 });
 
 const rect = (x, y, w, h) => ({
@@ -26,30 +25,30 @@ describe('a moving door nobody here can see (1.34)', () => {
   });
 
   it("is skipped when far from the token's view with no lights", () => {
-    expect(SD.doorUnseen(door('swing'))).toBe(true);
+    expect(host.doorUnseen(door('swing'))).toBe(true);
   });
 
   it('is animated when the view reaches the swept area', () => {
     token.los = rect(0, 0, 1050, 1050);
-    expect(SD.doorUnseen(door('swing'))).toBe(false);
+    expect(host.doorUnseen(door('swing'))).toBe(false);
   });
 
   it('is animated when a light reaches it (its shadow may show in view)', () => {
     canvas.effects.lightSources.set('l', { active: true, data: { x: 1200, y: 1000, radius: 300 } });
-    expect(SD.doorUnseen(door('swing'))).toBe(false);
+    expect(host.doorUnseen(door('swing'))).toBe(false);
   });
 
   it('never skips reveal doors', () => {
-    expect(SD.doorUnseen(door('garage'))).toBe(false);
+    expect(host.doorUnseen(door('garage'))).toBe(false);
   });
 
   it('is animated without token vision', () => {
     canvas.visibility.tokenVision = false;
-    expect(SD.doorUnseen(door('swing'))).toBe(false);
+    expect(host.doorUnseen(door('swing'))).toBe(false);
   });
 
   it('is animated for a GM with no token', () => {
     canvas.effects.visionSources.clear();
-    expect(SD.doorUnseen(door('swing'))).toBe(false);
+    expect(host.doorUnseen(door('swing'))).toBe(false);
   });
 });

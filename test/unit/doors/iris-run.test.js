@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { bareDoor, flush } from '../../support/animation.js';
-import { host } from '../../support/slow-doors.js';
+import { features, host } from '../../support/slow-doors.js';
 
 describe('an iris clicked shut while opening', () => {
-  let env, SD, wallDoc;
+  let env, wallDoc;
   let opennessBefore, opennessAfter, coverageBefore, coverageAfter;
   const closing = [];
   // How much of the 100px doorway the blades cover: the leafB/leafC halves'
@@ -16,12 +16,12 @@ describe('an iris clicked shut while opening', () => {
   };
 
   beforeAll(async () => {
-    ({ env, SD, wallDoc } = await bareDoor('iris'));
-    SD.animateDoorEdges(wallDoc, 1);
+    ({ env, wallDoc } = await bareDoor('iris'));
+    features.animateDoorEdges(wallDoc, 1);
     for (let i = 0; i < 4; i++) env.step(100);
     opennessBefore = host.doors.motions.get('door1').openness;
     coverageBefore = coverage();
-    SD.animateDoorEdges(wallDoc, 0);
+    features.animateDoorEdges(wallDoc, 0);
     coverageAfter = coverage();
     opennessAfter = host.doors.motions.get('door1').openness;
     for (let i = 0; i < 10; i++) { env.step(100); closing.push(coverage()); }
