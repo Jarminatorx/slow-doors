@@ -26,6 +26,8 @@
 import * as wallProfile from "./scripts/host/heights.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
 import { DOOR_FULL } from "./scripts/core/heights.js";
+import { doorFlags } from "./scripts/host/flags.js";
+import { MODULE_ID, isGloballyDisabled } from "./scripts/host/settings.js";
 import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
 import { controllerOf } from "./scripts/ui/wall-window/controller.js";
 import { kit } from "./panel.js";
@@ -117,10 +119,8 @@ function applyDoorDefaults(app, wallDoc, texture) {
 }
 
 function buildSection(app, wallDoc, deps) {
-  const { MODULE_ID, doorFlags, isProximityDoor,
-    autoDoorName = () => "", typeTexture = null } = deps;
+  const { isProximityDoor, autoDoorName, typeTexture } = deps;
   const ceilingTypes = typesWith(type => type.ceiling), echoTypes = typesWith(type => type.passThrough.echoes), ringTypes = typesWith(type => type.ring);
-  const DEFAULT_DOOR_TEXTURE = `modules/${MODULE_ID}/assets/door.webp`;
   const f = doorFlags(wallDoc);
   // The Slow Doors tick: the door's own setting, else the world's "Slow Doors
   // for Every Door". doorFlags answers off for a wall that isn't a door yet,
@@ -249,7 +249,7 @@ function buildSection(app, wallDoc, deps) {
   // yet. Fills the form too; returns the document changes.
   const turnOnDefaults = () => {
     const typeNow = app.element?.querySelector?.('[name="animation.type"]')?.value || wallDoc.animation?.type || DEFAULT_TYPE;
-    const defaults = applyDoorDefaults(app, wallDoc, typeTexture ? typeTexture(typeNow) : DEFAULT_DOOR_TEXTURE);
+    const defaults = applyDoorDefaults(app, wallDoc, typeTexture(typeNow));
     if (!doorFlags(wallDoc).name) {
       const type = defaults["animation.type"] ?? app.element?.querySelector?.('[name="animation.type"]')?.value ?? wallDoc.animation?.type;
       const auto = autoDoorName(wallDoc, type || DEFAULT_TYPE);
@@ -464,7 +464,7 @@ function buildSection(app, wallDoc, deps) {
 /* ---------- Right-click menu: copy and paste ---------- */
 
 function attachDoorMenu(app, wallDoc, fieldset, deps) {
-  const { MODULE_ID, copyDoorSettings, pasteDoorSettings, copiedDoorSettings = () => null, selectedDoors = () => [] } = deps;
+  const { copyDoorSettings, pasteDoorSettings, copiedDoorSettings, selectedDoors } = deps;
   const m = key => game.i18n.localize(`SLOWDOORS.Menu.${key}`);
   const f = (key, data) => game.i18n.format(`SLOWDOORS.Menu.${key}`, data);
   const shownValue = el => (el.type === "checkbox" ? el.checked : el.value);
@@ -477,15 +477,15 @@ function attachDoorMenu(app, wallDoc, fieldset, deps) {
         v => (typeof v === "boolean" ? (v ? "✓" : "✗") : String(v === "" ? "-" : v)))
     ],
     sectionItems: () => {
-      const copied = copiedDoorSettings?.();
+      const copied = copiedDoorSettings();
       const selected = selectedDoors();
       return [
         { info: true, label: m("DoorSettings") },
-        { label: m("CopyDoor"), icon: "fa-solid fa-copy", disabled: !copyDoorSettings,
-          action: () => { copyDoorSettings(wallDoc); globalThis.ui?.notifications?.info?.(f("Copied", { name: copiedDoorSettings?.()?.from ?? "" })); } },
-        { label: copied ? f("PasteDoor", { name: copied.from }) : m("PasteDoorNone"), icon: "fa-solid fa-paste", disabled: !copied || !pasteDoorSettings,
+        { label: m("CopyDoor"), icon: "fa-solid fa-copy",
+          action: () => { copyDoorSettings(wallDoc); globalThis.ui?.notifications?.info?.(f("Copied", { name: copiedDoorSettings()?.from ?? "" })); } },
+        { label: copied ? f("PasteDoor", { name: copied.from }) : m("PasteDoorNone"), icon: "fa-solid fa-paste", disabled: !copied,
           action: async () => { await pasteDoorSettings([wallDoc]); app.render?.(); } },
-        { label: f("PasteSelected", { count: selected.length }), icon: "fa-solid fa-clone", disabled: !copied || !selected.length || !pasteDoorSettings,
+        { label: f("PasteSelected", { count: selected.length }), icon: "fa-solid fa-clone", disabled: !copied || !selected.length,
           action: async () => {
             const n = await pasteDoorSettings(selected);
             globalThis.ui?.notifications?.info?.(f("Pasted", { count: n }));
@@ -503,7 +503,7 @@ function attachDoorMenu(app, wallDoc, fieldset, deps) {
 // automatic one ("Slide door 01") when it has none; clearing the box gives it
 // a new automatic one. Other walls: cleared = no name.
 function buildNameBlock(app, wallDoc, deps) {
-  const { MODULE_ID, doorFlags, autoDoorName = () => "" } = deps;
+  const { autoDoorName } = deps;
   const t = key => game.i18n.localize(`SLOWDOORS.WallConfig.${key}`);
   const field = `flags.${MODULE_ID}.name`;
   const f = doorFlags(wallDoc);
@@ -571,8 +571,7 @@ const heightSnap = grid => v => {
   return Math.round(Math.round(v / st) * st * 1e6) / 1e6;
 };
 
-function buildHeightSection(app, wallDoc, deps) {
-  const { MODULE_ID, doorFlags, doorBand = null } = deps;
+function buildHeightSection(app, wallDoc) {
   const t = key => game.i18n.localize(`SLOWDOORS.WallConfig.${key}`);
   const units = wallDoc.parent?.grid?.units || canvas.scene?.grid?.units || "";
   const grid = Number(wallDoc.parent?.grid?.distance ?? canvas.scene?.grid?.distance) || 5;
@@ -627,11 +626,7 @@ function buildHeightSection(app, wallDoc, deps) {
   const bandNow = () => {
     const w = wallNow();
     const over = { wallBottom: w.bottom, wallTop: w.top, doorBottom: num("doorBottom"), doorTop: num("doorTop") };
-    if (doorBand) return doorBand(wallDoc, over);
-    const floor = Number.isFinite(w.bottom) ? w.bottom : 0;
-    const bottom = over.doorBottom ?? floor;
-    const autoTop = Math.min(floor + 1.6 * grid, w.top);
-    return { wallBottom: w.bottom, wallTop: w.top, bottom, top: over.doorTop ?? autoTop, autoBottom: floor, autoTop };
+    return wallProfile.doorBand(wallDoc, over);
   };
   // Live ranges, the door's Auto values, and set door values kept within the
   // wall (shown as they apply; saved only when the door row itself changes).
@@ -817,7 +812,7 @@ function watchLockoutLength(app, root, section, wallDoc) {
 // current Animation Type, following the form as it changes. Bar randomness
 // only matters with bars (not slats); Animation Strength not on every type.
 // Walk-through Echo's default (its placeholder) follows the type too.
-function watchRelevance(app, root, section, MODULE_ID) {
+function watchRelevance(app, root, section) {
   const wallDoc = app.document;
   const field = key => section.querySelector(`[name="flags.${MODULE_ID}.${key}"]`);
   const BARS = `flags.${MODULE_ID}.bars`;
@@ -1063,8 +1058,6 @@ function refreshWallTabs() {
 /* ---------- Hook ---------- */
 
 export function installWallConfigUI(deps) {
-  const { MODULE_ID, isGloballyDisabled } = deps;
-
   Hooks.once("init", () => kit.installStyles());
 
   Hooks.on("closeWallConfig", app => controllerOf(app).release());
@@ -1117,7 +1110,7 @@ export function installWallConfigUI(deps) {
         root.querySelectorAll(".slow-doors-config-fieldset, .sd-name-block, fieldset.sd-height").forEach(el => el.remove());
         // Name (any wall) and Heights (any wall; door top and bottom on doors).
         nameBlock = buildNameBlock(app, app.document, deps);
-        heightSection = buildHeightSection(app, app.document, deps);
+        heightSection = buildHeightSection(app, app.document);
         const doorFs = select.closest("fieldset");
         (doorFs ?? doorGroup).insertAdjacentElement(doorFs ? "afterend" : "beforebegin", heightSection);
         (doorFs ?? doorGroup).insertAdjacentElement("beforebegin", nameBlock);
@@ -1160,7 +1153,7 @@ export function installWallConfigUI(deps) {
       if (section) {
         watchLockoutLength(app, root, section, app.document);
         kit.followSelect(root, section, '[name="animation.type"]');
-        watchRelevance(app, root, section, MODULE_ID);
+        watchRelevance(app, root, section);
       }
       root.classList.toggle("sd-compact", !!compact);
       if (compact) {

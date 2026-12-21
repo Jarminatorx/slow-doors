@@ -41,7 +41,7 @@ const setBars = async (n) => {
 beforeAll(async () => {
   env = await installWallWindow({
     settings,
-    deps: { ...DOOR_DEPS, doorFlags: () => flags },
+    deps: DOOR_DEPS,
   });
   globalThis.ui = { notifications: { warn() {} } };
   globalThis.fromUuidSync = (uuid) => (uuid === 'Macro.abc' ? { name: 'Trap' } : null);
@@ -56,7 +56,7 @@ beforeEach(async () => {
     doorTypeBefore: null,
   };
   writes = [];
-  wallDoc = { id: 'w1', door: 1, ds: 0, animation: { type: '', duration: 10 }, parent: { grid: { units: 'ft' }, walls: { has: () => true } } };
+  wallDoc = { id: 'w1', door: 1, ds: 0, animation: { type: '', duration: 10 }, parent: { grid: { units: 'ft' }, walls: { has: () => true } }, getFlag: (_, key) => flags[key] };
   wallDoc.update = async (d, o) => {
     writes.push([d, o]);
     if ('ds' in d) wallDoc.ds = d.ds;

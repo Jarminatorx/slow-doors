@@ -31,7 +31,7 @@ const render = async () => {
 beforeAll(async () => {
   env = await installWallWindow({
     settings,
-    deps: { ...DOOR_DEPS, doorFlags: () => flags, autoDoorName: (doc, type = doc.animation.type) => `${type} door 01` },
+    deps: { ...DOOR_DEPS, autoDoorName: (doc, type = doc.animation.type) => `${type} door 01` },
   });
 });
 
@@ -46,6 +46,7 @@ beforeEach(async () => {
   writes = [];
   wallDoc = {
     door: 1, ds: 0, animation: { type: 'ascend', duration: 500 }, parent: { grid: { units: 'ft' } },
+    getFlag: (_, key) => flags[key],
     update: async (d, o) => { writes.push([d, o]); },
   };
   app = mountWindow(PAGE);

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
+import { DOOR_DEPS, fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
 
 const page = (door) => `<header class="window-header"><h1 class="window-title">Wall Configuration: w1</h1></header>
   <div class="window-content"><form>
@@ -24,16 +24,6 @@ const page = (door) => `<header class="window-header"><h1 class="window-title">W
 const settings = {};
 const bounds = { top: 12, bottom: 0 };
 let env, kit, flags, wallDoc, writes, app, sheet, copied, pastes, selected;
-
-// The real doorBand rule, enough of it: clamp to the wall, Auto = floor .. floor + 8.
-const doorBand = (doc, over = {}) => {
-  const wb = over.wallBottom ?? bounds.bottom, wt = over.wallTop ?? bounds.top;
-  const lo = Number.isFinite(wb) ? wb : -Infinity, floor = Number.isFinite(wb) ? wb : 0;
-  const c = (v, a, b) => Math.min(Math.max(v, a), b);
-  const bottom = c(over.doorBottom ?? flags.doorBottom ?? floor, lo, wt);
-  const autoTop = c(bottom + 8, bottom, wt);
-  return { wallBottom: wb, wallTop: wt, bottom, top: c(over.doorTop ?? flags.doorTop ?? autoTop, bottom, wt), autoBottom: floor, autoTop };
-};
 
 const wallProfile = {
   active: true,
@@ -91,8 +81,7 @@ beforeAll(async () => {
     modules: new Map([['wall-profile', wallProfile]]),
     scene: { grid: { units: 'ft', distance: 5 } },
     deps: {
-      MODULE_ID: 'slow-doors', isGloballyDisabled: () => false, doorFlags: () => flags,
-      isProximityDoor: () => false, doorBand,
+      ...DOOR_DEPS,
       autoDoorName: (doc, type = doc.animation.type) => `${type} door 01`,
       doorDisplayName: () => flags.name,
       copyDoorSettings: (doc) => (copied = { from: 'Sci-fi door 01', doc }),
@@ -107,11 +96,11 @@ beforeAll(async () => {
 beforeEach(() => {
   for (const key of Object.keys(settings)) delete settings[key];
   Object.assign(settings, { liveWallConfig: true, compactWallConfig: true });
-  flags = { enabled: true, lockout: false, name: null, doorTop: null, doorBottom: null, doorHeight: 9, bars: 0, barRatio: 0.5 };
+  flags = { enabled: true, lockout: false, name: null, doorTop: null, doorBottom: null, doorHeight: 8, bars: 0, barRatio: 0.5 };
   writes = [];
   wallDoc = {
     id: 'w1', door: 1, ds: 0, animation: { type: 'scifi', duration: 500 }, parent: { grid: { units: 'ft', distance: 5 } },
-    flags: {},
+    flags: {}, getFlag: (_, key) => flags[key],
     update: async (d, o) => { writes.push([d, o]); },
   };
   copied = null;

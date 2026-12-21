@@ -8,9 +8,14 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 export const lang = JSON.parse(readFileSync(join(root, 'lang/en.json'), 'utf8'));
 
 export const DOOR_DEPS = {
-  MODULE_ID: 'slow-doors',
-  isGloballyDisabled: () => false,
   isProximityDoor: () => false,
+  autoDoorName: () => '',
+  typeTexture: () => 'modules/slow-doors/assets/door.webp',
+  doorDisplayName: () => null,
+  copyDoorSettings() {},
+  pasteDoorSettings() {},
+  copiedDoorSettings: () => null,
+  selectedDoors: () => [],
 };
 
 export const wallProfile = { active: true, api };
@@ -33,7 +38,7 @@ export async function installWallWindow({ deps, settings, modules = new Map(), s
     user: { isGM: true },
     modules,
     i18n: { localize, format: (k, d) => localize(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) },
-    settings: { register() {}, get: (m, k) => settings[k] },
+    settings: { settings: new Map(), register() {}, get: (m, k) => settings[k] },
   };
   globalThis.CONST = {
     WALL_DOOR_TYPES: { NONE: 0, DOOR: 1, SECRET: 2 },

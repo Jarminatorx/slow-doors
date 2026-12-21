@@ -32,7 +32,6 @@ beforeAll(async () => {
     settings,
     deps: {
       ...DOOR_DEPS,
-      doorFlags: () => flags,
       autoDoorName: (doc, type = doc.animation.type) => `${type} door 01`,
       doorDisplayName: (doc) => (doc?.door ? flags.name : null),
     },
@@ -42,6 +41,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   wallDoc = {
     id: ID, door: 1, ds: 0, animation: { type: 'ascend', duration: 500 }, parent: { grid: { units: 'ft' } },
+    getFlag: (_, key) => flags[key],
     update: async () => {},
   };
   app = mountWindow(PAGE);
