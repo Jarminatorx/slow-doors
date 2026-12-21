@@ -2,13 +2,13 @@
 
 ## Resume here
 
-Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b, 4a, 4b and 5 are done. The next step is 6: `host/doors.js`, one record per door in place of the per-door maps.
+Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5 and 6 are done. The next step is 7: the movement runner, one driver for the clicked transition, the pass-through swing and the peek.
 
-- `docs/step-6-prompt.md` holds the full prompt for step 6. Start a session with it, and delete the file when step 6 lands.
+- `docs/step-7-prompt.md` holds the full prompt for step 7. Start a session with it, and delete the file when step 7 lands.
 - Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch.
-- Steps 0 to 5 are pushed. Step 5 is nine commits on `main`, from `dc8b7a5` (the edge snapshot) to the docs commit after `2bdfebf`. `npm test` passes 1,938 tests.
-- The panel code (`placeDoorPanel`, `layEdge`, `registerPieceEdge`) stays in `slow-doors.js` and moves to `scripts/host/panel.js` in step 6, once the maps it writes belong to the door record.
-- After step 6 the step table in Part 4 gives the order: 7, 8, 9, 10, 11.
+- Steps 0 to 5 are pushed. Step 6 sits in the working tree of `main`, uncommitted, in eleven units that `docs/code-health-baseline.md` lists under "After step 6". `npm test` passes 1,972 tests.
+- `scripts/host/` holds `doors.js` (the registry and the record), `edges.js` (the edge collections) and `panel.js` (the panel). `host/edges.js` and `host/panel.js` import `compat/wall-profile.js` from the root until step 8 gives it a home.
+- After step 7 the step table in Part 4 gives the order: 8, 9, 10, 11.
 
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
 
@@ -112,6 +112,8 @@ The constants disagree in one place already. `wall-config.js:184` defaults `MAX_
 Three cleanup paths exist, and each clears a different subset. `deleteDoorEdgesOnly` clears five maps. `forgetDoor` clears a further four. `resetAllAnimations` clears `placedEdges` and `doorImages` and leaves `pieceGeometry`, `muralPieces`, `doorPieceInfo`, `pieceDoorById` and `roofs` filled, so `api.doorPieces` reports a door as moving after a reset. The test conversion found this.
 
 `revealTagById` is written at line 1360 and never cleared. The sweep wrapper's early exit at line 2882 tests `revealTagById.size`, so the exit stops applying after the first reveal door moves in a session.
+
+Step 6 replaced all of this. `scripts/host/doors.js` owns one record per door, the registry keeps one index of placed edges, and `dispose` is the one cleanup. Two maps remain in `slow-doors.js`: `iconTokenAt`, keyed by token, and `shutPushLogged`, a debug throttle keyed by any wall.
 
 ### Shape contract
 
@@ -300,12 +302,12 @@ A type returns `{ pieces, images }`, and the host adds `pieceInfo`, `frame`, `ro
 `host/doors.js` owns one record per door:
 
 ```js
-{ id, doc, motion, edges, pieces, images, roof, caches }
+{ id, doc, motion, edges, pieces, images, roof, peek, caches }
 ```
 
-`motion` is the running movement or null. `edges` holds the placed ids with their tags and bands, which replaces the three id-keyed side tables. `caches` holds what today's per-door maps hold for throttling and change detection.
+`motion` is the running movement or null, and holds the `duration` and `slam` it started with. `edges` lists the placed ids in the order laid; the registry keeps one index from edge id to `{ door, tag, band, piece }`, which replaces the three id-keyed side tables and answers a sweep that holds a copy of an edge. `pieces` is what the panel last laid, for `api.doorPieces`. `peek` is the door's look through a Perceptive gap. `caches` holds what the per-door maps held for throttling and change detection.
 
-The registry exposes `get(id)`, `ensure(doc)`, `dispose(id)` and `disposeAll()`. `dispose` removes edges, images, roof and caches in one place. `forgetDoor`, `deleteDoorEdges`, `resetAllAnimations` and the `canvasTearDown` listeners all call it, which removes the two stale-state defects by construction.
+The registry exposes `get(id)`, `ensure(doc)`, `edge(id)`, `edgeCount`, `motions`, `dispose(id)` and `disposeAll()`. Cleanup has three depths, each built on the one before. `clearPanel()` removes the door's edges, with their Wall Profile registrations and index entries, and its piece report. `strip()` adds the images and the roof. `dispose(id)` ends the motion first, strips, and drops the record with its peek and caches. `deleteDoorEdges` and `resetAllAnimations` strip, because a reset that dropped the caches would forget which doors were shut, near a token or see-through. `forgetDoor` disposes, and `canvasTearDown` and `canvasReady` call `disposeAll()`. This removed the two stale-state defects by construction.
 
 ### Movement runner
 
@@ -321,7 +323,7 @@ run(door, { motion, onStart, onEnd })
 
 | Service | Replaces |
 |---|---|
-| `host/doors.js` | The 17 maps and three cleanup paths |
+| `host/doors.js` | The per-door and per-edge maps and three cleanup paths |
 | `host/edges.js` | `allEdgeCollections`, `realEdgeOf`, `setRealEdgeSense`, `deleteEdgeEverywhere`, `linkEdgeCrossings`, `nearEdges`: the functions filed today under "See-through doors" |
 | `host/panel.js` | `placeDoorPanel` and its `add` closure |
 | `host/sweep.js` | `revealEdgeInclusion` and `revealIdentifyEdges`, with the 136-line wrapper split into one step per rule: mural pieces, shut door walls, lintels, see-under, reveal stretch |
@@ -431,7 +433,7 @@ Each step leaves the module releasable with all tests passing. The registry come
 | 4a | Done 2026-12-21. `scripts/types/` holds one file per type and `registry.js`, which lists the 13 types in order, answers `typeOf(key)` and declares `FOUNDRY_TYPE`, the fallback for a key it does not know. A type object holds 19 capability fields. The 20 tables, the `addType` calls and the wall window's 16 row lists are registry queries, and `deps` fell from 14 keys to 13. `docs/code-health-baseline.md` records the fields, the decisions and the disagreements found. | 20 tables, `addType`, 46 rule 7 sites in `slow-doors.js` and 15 in `wall-config.js` | low: data only |
 | 4b | Done 2026-12-21. A type object holds 33 fields: its capabilities, `shape(door, openness, env)`, `passShape(door, push, env)`, `timing(door, opening)`, `explodesAt(door)`, and `lightBlockers`, `peek`, `roof` and `touch` where it has them. `doorShapeBase` and `passThroughBase` are one call each, the eight type constants are gone, and `slow-doors.js` fell from 4,528 lines to 3,881. `scripts/core/` gained `lights.js`, `rise.js` and `spray.js` for code two types share. `docs/code-health-baseline.md` records the arguments, the fields, the decisions and the bench. | `doorShapeBase`'s branches, the constants `CURTAINS` to `AIRLOCK`, 16 rule 7 sites in `slow-doors.js`, 1 in `wall-config.js`, 9 in `core/leaves.js`, 8 names from `_test` | medium |
 | 5 | Done 2026-12-21. Every type's `shape` and `passShape` return `{ pieces, images }`, each piece with one of 13 roles, and `placeDoorPanel` lays edges and registers them with Wall Profile from the role table in `core/shape.js`. No edge id, blocked sense or Wall Profile registration changed: 238 edge snapshots recorded from the old code pass. `defineType` fills a type's defaults and `clamp01` replaces 22 spelled clamps. The panel code stays in `slow-doors.js` until step 6. `docs/code-health-baseline.md` records the census, the role table, the decisions and the bench. | The 20-field shape object, the `add` closure, id-suffix role tests | high: every door's blocking passes through it |
-| 6 | `host/doors.js`. Fold the 17 maps into the record, one map per commit. Move the panel code to `host/panel.js` once the maps it writes are in the record. `dispose` unregisters the door's edges from Wall Profile, and the record registers again for each scene drawn. | Three cleanup paths, both stale-state defects, 11 maps from `_test` | medium |
+| 6 | Done 2026-12-21. `scripts/host/doors.js` owns one record per door and the index of placed edges; 20 maps of `slow-doors.js` folded into it and 2 remain. `scripts/host/panel.js` holds `placeDoorPanel`, `layEdge`, `registerPieceEdge` and `roleSenses`, and `scripts/host/edges.js` the edge collections. `dispose` unregisters a door's edges from Wall Profile, `disposeAll` runs when a scene is torn down and when one is drawn, and the rest panels register again for each scene. The 238 edge snapshots and 126 shape snapshots pass unchanged. `docs/code-health-baseline.md` records the census, the record, the decisions and the bench. | Three cleanup paths, both stale-state defects, 10 maps from `_test` | medium |
 | 7 | The movement runner. Convert the clicked transition first, then pass-through, then peek. | The second driver and the peek loop | high: timing and supersession |
 | 8 | Split the remaining host code into the services listed in Part 3, `host/sweep.js` last. Each service takes its `compat/` file, `host/heights.js` calls Wall Profile's API directly, and the vendored adapter and its comparison test go. Step 10 moves Perceptive into the peek feature and deletes `compat/`. | The complexity-82 wrapper | medium |
 | 9 | Split `wall-config.js` into `ui/wall-window/`. Replace the 12 expandos with one controller per open window held in a `WeakMap`. Move the CSS to a style sheet named in `module.json`. | `buildSection`, the expandos | medium |
@@ -466,7 +468,7 @@ Each finding carries a severity and a scope tag. `[local]` findings can land at 
 `slow-doors.js:3225`, the tables listed in Part 1. Adding or changing a type edits two files in over 30 places with no check that all were found. Step 4.
 
 **C2. Per-door state in 17 unowned maps — Mutable Global State, Broken Invariants** `[cross-cutting]`
-`slow-doors.js:44` to `5786`. Three cleanup paths clear different subsets; `resetAllAnimations:2225` leaves five maps filled and `revealTagById:59` is never cleared. Step 6.
+`slow-doors.js:44` to `5786`. Three cleanup paths clear different subsets; `resetAllAnimations:2225` leaves five maps filled and `revealTagById:59` is never cleared. Step 6, done: `host/doors.js` owns the record and `dispose` is the one cleanup.
 
 **C3. `slow-doors.js` as the whole module — God Class, Divergent Change** `[cross-cutting]`
 248 functions and 33 sections in one scope; every feature and every fix edits this file. Steps 2 to 10.

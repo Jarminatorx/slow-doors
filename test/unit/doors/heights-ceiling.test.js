@@ -101,7 +101,7 @@ describe('roofed Airlock (1.44.7)', () => {
     door.setWall(0, Infinity);
     flags.doorTop = 13.5; flags.ceiling = true;
     door.place(door.shape(0));
-    roof = SD.roofs.get('door1');
+    roof = SD.doors.get('door1')?.roof;
   });
 
   it('gets a roof over its pod at Door Top', () => {
@@ -251,7 +251,7 @@ describe('roofed Airlock (1.44.7)', () => {
 
     it('has no roof (the shell goes all the way up)', () => {
       expect(shape.roof).toBeFalsy();
-      expect(SD.roofs.has('door1')).toBe(false);
+      expect(!!SD.doors.get('door1')?.roof).toBe(false);
     });
 
     it('blocks at every height, as before', () => {

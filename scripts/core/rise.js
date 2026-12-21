@@ -4,7 +4,7 @@ import { clamp01 } from "./segment.js";
 import { barredLeaves, move } from "./shape.js";
 
 // One piece per Foundry door mesh, copying it: the mesh stays hidden while Foundry keeps animating it.
-export function mirrorPieces(count, segment, alpha = 1) {
+function mirrorPieces(count, segment, alpha = 1) {
   return Array.from({ length: Math.max(count, 1) }, (_, i) => ({ mirror: i, alpha, segment: [...segment], window: [0, 1] }));
 }
 

@@ -8,7 +8,7 @@ import { defineType } from "./define.js";
 
 const BLADE_PX = 25;   // roughly one blade per this much door
 
-export function irisBladeCount(coords, detail = 1) {
+function irisBladeCount(coords, detail = 1) {
   const n = 2 * Math.round(segmentLength(coords) / (BLADE_PX * detail) / 2);
   return Math.min(Math.max(n, 4), 16);
 }

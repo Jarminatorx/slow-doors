@@ -64,30 +64,30 @@ describe('door icon answers', () => {
   beforeEach(() => {
     tok = { id: 't', x: 100, y: 100, document: { elevation: 0 } };
     refresh(tok);
-    SD.iconAnswers.set('d', { at: 0, v: true });
+    SD.doors.ensure({ id: 'd' }).caches.icon = { at: 0, v: true };
   });
 
   it('stay while a token refreshes in place', () => {
     refresh(tok);
     refresh(tok);
-    expect(SD.iconAnswers.has('d')).toBe(true);
+    expect(SD.doors.get('d').caches.icon).toEqual({ at: 0, v: true });
   });
 
   it('drop when a token moves', () => {
     tok.x = 150;
     refresh(tok);
-    expect(SD.iconAnswers.has('d')).toBe(false);
+    expect(SD.doors.get('d').caches.icon).toBeNull();
   });
 
   it('drop when a token rises', () => {
     tok.document.elevation = 10;
     refresh(tok);
-    expect(SD.iconAnswers.has('d')).toBe(false);
+    expect(SD.doors.get('d').caches.icon).toBeNull();
   });
 
   it('drop on an unknown refresh', () => {
     refresh(undefined);
-    expect(SD.iconAnswers.has('d')).toBe(false);
+    expect(SD.doors.get('d').caches.icon).toBeNull();
   });
 });
 

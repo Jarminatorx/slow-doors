@@ -102,18 +102,18 @@ function bandOf(edge) {
 }
 
 function placed(shape, sense) {
-  const ids = SD.placeDoorPanel(Edge, doc, shape, { ...sense });
+  const ids = SD.placeShape(Edge, doc, shape, { ...sense });
   const edges = ids.map((id) => {
     const e = canvas.edges.get(id);
     return {
       id: id.slice(PREFIX.length), segment: [e.a.x, e.a.y, e.b.x, e.b.y], senses: [e.move, e.sight, e.light, e.sound],
-      wall: e.object ? 1 : 0, direction: e.direction, reveal: e[SD.REVEAL_TAG] ?? null, revealById: SD.revealTagById.get(id) === e[SD.REVEAL_TAG],
-      light: e[SD.LIGHT_TAG] === true, band: bandOf(e), profile: registered.get(id) ?? null, murals: SD.pieceDoorById.get(id) ?? null,
+      wall: e.object ? 1 : 0, direction: e.direction, reveal: e[SD.REVEAL_TAG] ?? null, revealById: (SD.doors.edge(id).tag ?? undefined) === e[SD.REVEAL_TAG],
+      light: e[SD.LIGHT_TAG] === true, band: bandOf(e), profile: registered.get(id) ?? null, murals: SD.doors.edge(id).piece ? SD.doors.edge(id).door.id : null,
     };
   });
   const stray = [...canvas.edges.keys()].filter((id) => id.startsWith(PREFIX) && !ids.includes(id));
-  const roof = SD.roofs.get('door1')?.roof ?? null;
-  return { edges, stray, same: SD.placedEdges.get('door1') === ids, doorPieces: SD.api.doorPieces('door1'), roof, images: shape.images ?? null };
+  const roof = SD.doors.get('door1')?.roof?.roof ?? null;
+  return { edges, stray, same: SD.doors.get('door1').edges === ids, doorPieces: SD.api.doorPieces('door1'), roof, images: shape.images ?? null };
 }
 
 function digest(records) {

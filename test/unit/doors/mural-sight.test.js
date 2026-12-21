@@ -57,7 +57,7 @@ describe('a barred door', () => {
   beforeEach(() => {
     Object.assign(flags, { bars: 3, barRatio: 0.5 });
     ids = SD.placeRestPanel(wallDoc);
-    pieces = ids.filter((id) => SD.pieceDoorById.get(id) === 'door1');
+    pieces = ids.filter((id) => SD.doors.edge(id)?.piece);
   });
 
   it("tags every piece of the door, and not the lintels", () => {

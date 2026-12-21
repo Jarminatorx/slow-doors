@@ -18,11 +18,11 @@ describe('an iris clicked shut while opening', () => {
     ({ env, SD, wallDoc } = await bareDoor('iris'));
     SD.animateDoorEdges(wallDoc, 1, 1000, 1, 'iris', 1);
     for (let i = 0; i < 4; i++) env.step(100);
-    opennessBefore = SD.activeAnimations.get('door1').openness;
+    opennessBefore = SD.doors.motions.get('door1').openness;
     coverageBefore = coverage();
     SD.animateDoorEdges(wallDoc, 0, 1000, 1, 'iris', 1);
     coverageAfter = coverage();
-    opennessAfter = SD.activeAnimations.get('door1').openness;
+    opennessAfter = SD.doors.motions.get('door1').openness;
     for (let i = 0; i < 10; i++) { env.step(100); closing.push(coverage()); }
     await flush();
   });
@@ -45,7 +45,7 @@ describe('an iris clicked shut while opening', () => {
   });
 
   it('ends closed after the full duration, with the real edge blocking again', () => {
-    expect(SD.activeAnimations.has('door1')).toBe(false);
+    expect(SD.doors.motions.has('door1')).toBe(false);
     expect(canvas.edges.get('door1').sight).toBe(20);
   });
 });

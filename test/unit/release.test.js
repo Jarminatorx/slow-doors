@@ -27,6 +27,7 @@ describe('release zip', () => {
     expect(entries).toContain('module.json');
     expect(entries).toContain('slow-doors.js');
     expect(entries).toContain('scripts/core/segment.js');
+    for (const file of ['doors', 'edges', 'panel']) expect(entries).toContain(`scripts/host/${file}.js`);
     expect(entries).toContain('scripts/types/registry.js');
     expect(entries).toContain('scripts/types/garage.js');
     expect(entries).toContain('packs/macros/CURRENT');

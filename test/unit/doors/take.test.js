@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 
 const run = async (ms) => { for (let t = 0; t < ms; t += 50) env.step(50); await flush(); };
-const sp = () => SD.doorImages.get('door1')?.sprites[0];
+const sp = () => SD.doors.get('door1')?.images?.sprites[0];
 const deg = (r) => Math.round(r * 180 / Math.PI);
 const rebuild = () => { SD.api.resetAllAnimations(); SD.restoreDoorPanels(); };
 const atRest = (type = 'swing', setFlags = {}) => {
@@ -66,20 +66,20 @@ it("copies Foundry's own hidden image exactly for ascend", () => {
 describe('opting out', () => {
   it('leaves the door to Foundry with Door Image set to Foundry', () => {
     atRest('swing', { graphic: 'core' });
-    expect(SD.doorImages.has('door1')).toBe(false);
+    expect(!!SD.doors.get('door1')?.images).toBe(false);
     expect(mesh.renderable).toBe(true);
   });
 
   it("leaves another module's animation type to Foundry", () => {
     atRest('spin');
-    expect(SD.doorImages.has('door1')).toBe(false);
+    expect(!!SD.doors.get('door1')?.images).toBe(false);
     expect(mesh.renderable).toBe(true);
   });
 });
 
 describe('levels', () => {
   const fade = () => { for (let k = 0; k < 6; k++) SD.fadeOverheadDoors(); };
-  const shown = () => SD.doorImages.get('door1').container.visible;
+  const shown = () => SD.doors.get('door1').images.container.visible;
 
   beforeEach(() => {
     atRest();
@@ -110,14 +110,14 @@ describe('a destroyed door', () => {
 
   it('blocks nothing and draws no image', () => {
     expect(real).toMatchObject({ move: 0, sight: 0, light: 0 });
-    expect(SD.doorImages.has('door1')).toBe(false);
+    expect(!!SD.doors.get('door1')?.images).toBe(false);
   });
 
   it('animates nothing when opened, and still blocks nothing once shut', () => {
     wallDoc.ds = 1;
     update({ ds: 1 });
     env.step(50);
-    expect(SD.activeAnimations.has('door1')).toBe(false);
+    expect(SD.doors.motions.has('door1')).toBe(false);
     wallDoc.ds = 0;
     update({ ds: 0 });
     expect(real).toMatchObject({ sight: 0, move: 0 });
@@ -189,6 +189,22 @@ describe('proximity', () => {
     expect(updates[0].ds).toBe(1);
   });
 
+  it('starts afresh for a door that was no proximity door at the check before', () => {
+    tok.center = { x: 500, y: 500 };
+    look();
+    flags.proximity = false;
+    tok.center = { x: 100, y: 20 };
+    look();
+    flags.proximity = true;
+    look();
+    expect(updates).toHaveLength(0);
+    tok.center = { x: 500, y: 500 };
+    look();
+    tok.center = { x: 100, y: 20 };
+    look();
+    expect(updates.map((u) => u.ds)).toEqual([1]);
+  });
+
   // 1.47.0: Use Elevation (on by default) with Wall Profile's heights: 3D reach.
   describe('with Wall Profile heights and an 8 ft door', () => {
     beforeEach(() => {
@@ -237,7 +253,7 @@ describe('a closing echo', () => {
     wallDoc.ds = 0;
     SD.animateDoorEdges(wallDoc, 0, 1000, 1, 'swing', 1);
     await run(1050);
-    seen.echoing = SD.activeAnimations.has('door1');
+    seen.echoing = SD.doors.motions.has('door1');
     seen.min = 0;
     seen.max = 0;
     for (let i = 0; i < 40; i++) {
@@ -247,7 +263,7 @@ describe('a closing echo', () => {
       seen.max = Math.max(seen.max, r);
     }
     await run(1500);
-    seen.settled = { running: SD.activeAnimations.has('door1'), sight: real.sight, rotation: deg(sp().rotation) };
+    seen.settled = { running: SD.doors.motions.has('door1'), sight: real.sight, rotation: deg(sp().rotation) };
   });
 
   it('starts once the door has closed', () => {
@@ -273,11 +289,11 @@ describe('api.rattle', () => {
     atRest('swing', { echo: 0 });
     wallDoc.ds = 2;
     seen.said = SD.api.rattle('door1', { times: 2, strength: 0.25 });
-    seen.running = SD.activeAnimations.has('door1');
+    seen.running = SD.doors.motions.has('door1');
     seen.max = 0;
     for (let i = 0; i < 20; i++) { env.step(25); seen.max = Math.max(seen.max, Math.abs(deg(sp()?.rotation ?? 0))); }
     await run(1500);
-    seen.settled = { running: SD.activeAnimations.has('door1'), sight: real.sight, ds: wallDoc.ds };
+    seen.settled = { running: SD.doors.motions.has('door1'), sight: real.sight, ds: wallDoc.ds };
   });
 
   it('starts a rattle', () => {

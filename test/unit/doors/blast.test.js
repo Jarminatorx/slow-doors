@@ -11,7 +11,7 @@ beforeAll(async () => {
 
 const bits = () => [...canvas.edges.keys()].filter((k) => k.includes('-bit')).length;
 const moveBlocked = () => canvas.edges.has('slow-doors-door1-leafA-move');
-const sprites = () => SD.doorImages.get('door1').sprites;
+const sprites = () => SD.doors.get('door1').images.sprites;
 const animate = (type, open, duration, direction = 1) => {
   wallDoc.ds = open;
   SD.animateDoorEdges(wallDoc, open, duration, 1, type, direction);
@@ -25,7 +25,7 @@ describe('blast, 3s', () => {
     animate('blast', 1, 3000);
     for (let t = 50; t <= 3000; t += 50) {
       env.step(50);
-      const img = SD.doorImages.get('door1');
+      const img = SD.doors.get('door1')?.images;
       const shown = img ? img.sprites.filter((s) => s.visible) : [];
       if (t < 2500 && shown.length < (img?.sprites.length ?? 0)) seen.bashes++;
       if (img && t >= 2500) seen.furthest = Math.max(seen.furthest, ...shown.map((s) => Math.abs(s.y)));
@@ -36,7 +36,7 @@ describe('blast, 3s', () => {
     seen.openBits = bits();
     seen.openMoveBlocked = moveBlocked();
     animate('blast', 0, 3000);
-    seen.closed = { running: SD.activeAnimations.has('door1'), sight: canvas.edges.get('door1').sight, bits: bits() };
+    seen.closed = { running: SD.doors.motions.has('door1'), sight: canvas.edges.get('door1').sight, bits: bits() };
   });
 
   it('bashes chunks out before the explosion', () => {
@@ -263,6 +263,6 @@ describe('a destroyed door', () => {
   it('is restored when unticked', () => {
     flags.destroyed = false;
     SD.applyDestroyedLook(wallDoc.object);
-    expect(mesh.renderable === true || SD.doorImages.has('door1')).toBe(true);
+    expect(mesh.renderable === true || !!SD.doors.get('door1')?.images).toBe(true);
   });
 });

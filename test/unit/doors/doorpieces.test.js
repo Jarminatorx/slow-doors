@@ -262,15 +262,15 @@ describe('mural glass', () => {
 
   it('re-places a door on glassChanged only when its see-through answer changed', () => {
     tints = false;
-    SD.seeThroughSeen.clear();
+    SD.doors.ensure(wallDoc).caches.seeThrough = undefined;
     SD.onMuralGlassChanged(wallDoc);
-    expect(SD.seeThroughSeen.get('door1')).toBe(false);
+    expect(SD.doors.get('door1').caches.seeThrough).toBe(false);
     tints = true;
     SD.onMuralGlassChanged('door1');
-    expect(SD.seeThroughSeen.get('door1')).toBe(true);
+    expect(SD.doors.get('door1').caches.seeThrough).toBe(true);
     tints = false;
     SD.onMuralGlassChanged();
-    expect(SD.seeThroughSeen.get('door1')).toBe(false);
+    expect(SD.doors.get('door1').caches.seeThrough).toBe(false);
   });
 
   // 1.47.27: a mural that draws the door's sight makes it solid in the flat view, even ticked.

@@ -10,7 +10,7 @@ import { fragment } from "./shape.js";
 const FRAGMENT_PX = 12;
 
 // One fragment per FRAGMENT_PX, 6 to 40, fewer at a lower piece detail, times the door's Density; never fewer than 2.
-export function fragmentCount(coords, density = 1, detail = 1) {
+function fragmentCount(coords, density = 1, detail = 1) {
   const limits = FLAG_SCHEMA.fragmentDensity;
   const d = Math.min(Math.max(Number(density) || 1, limits.min), limits.max);
   const base = Math.min(Math.max(Math.round(segmentLength(coords) / (FRAGMENT_PX * detail)), 6), 40);

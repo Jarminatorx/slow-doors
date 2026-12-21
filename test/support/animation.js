@@ -30,8 +30,6 @@ export async function animatedDoor({ settings, modules, user, penumbra } = {}) {
   const flagsAsLoaded = { ...flags };
 
   const reset = ({ animation = {}, flags: set = {}, dimensions } = {}) => {
-    // resetAllAnimations alone keeps the door's last pieces for api.doorPieces.
-    SD.forgetDoor(wallDoc.id);
     SD.api.resetAllAnimations();
     for (const k of Object.keys(flags)) delete flags[k];
     Object.assign(flags, flagsAsLoaded, set);

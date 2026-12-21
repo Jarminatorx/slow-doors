@@ -23,7 +23,8 @@ const bound = () => revealFlat(door, depth, 0, { 1: { a: null, b: null }, [-1]: 
 function remaining(viewer) {
   const placed = bound();
   const tags = new Map(placed.map((p, i) => [`r${i}`, p.tag]));
-  for (const [id, tag] of tags) SD.revealTagById.set(id, tag);
+  const record = SD.doors.ensure({ id: 'ascend' });
+  for (const [id, tag] of tags) record.addEdge(id, tag);
   const edges = new Set(placed.map((p, i) => new Edge({ x: p.segment[0], y: p.segment[1] }, { x: p.segment[2], y: p.segment[3] }, { id: `r${i}`, [SD.REVEAL_TAG]: p.tag })));
   SD.revealIdentifyEdges.call({ origin: viewer, edges }, () => null);
   const counts = (e) => {

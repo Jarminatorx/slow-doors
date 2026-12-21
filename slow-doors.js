@@ -12,9 +12,12 @@ import { openSide } from "./scripts/core/leaves.js";
 import { risingLights } from "./scripts/core/lights.js";
 import { REVEAL_WALL_SNAP_PX } from "./scripts/core/reveal.js";
 import { clipHalfPlane, crossingPoint, distanceToSegment, onRoofSide, pointInPolygon, pointInRoof, segmentLength, segmentMeetsRect, segmentsCross, stepHitsSegment, underArea, unionBox } from "./scripts/core/segment.js";
-import { ROLES, light, lintel, pieceInfo, piecesBox } from "./scripts/core/shape.js";
+import { ROLES, light, lintel, pieceInfo } from "./scripts/core/shape.js";
 import { blastRadius } from "./scripts/core/spray.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
+import { SYNTHETIC_EDGE_PREFIX, allEdgeCollections, deleteEdgeEverywhere, doorEdgeCollections, edgesChanged, isSyntheticEdgeId, leafThreshold, linkEdgeCrossings, makeLeafEdge, nearEdges, realEdgeId, realEdgeOf, syntheticEdgeIds } from "./scripts/host/edges.js";
+import { Doors } from "./scripts/host/doors.js";
+import { LIGHT_TAG, REVEAL_TAG, RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
 import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, setEveryDoor, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
 import { installWallConfigUI } from "./wall-config.js";
@@ -29,8 +32,6 @@ import { installWallConfigUI } from "./wall-config.js";
 // Nothing in this module writes documents except the Wall Config controls
 // (explicit GM action). All live state is client-local and derived from the
 // replicated Wall `ds` value plus this client's own clock.
-
-const SYNTHETIC_EDGE_PREFIX = `${MODULE_ID}-`;
 
 // ---------------------------------------------------------------------------
 // Logging
@@ -50,41 +51,19 @@ function log(message) {
 // State
 // ---------------------------------------------------------------------------
 
-// Per-door running transition (client-local only — nothing here is persisted).
-// doorId -> { targetState, openness (0 closed .. 1 open, live), cancel(reason),
-//             reapply() -> edge ids placed }
-const activeAnimations = new Map();
+// One record per door, client-local: nothing here is persisted.
 
-// doorId -> ids of the synthetic edges currently placed for that door.
-const placedEdges = new Map();
+const doors = new Doors({ edge: deleteEdgeEverywhere, images: dropImages, roof: dropRoof });
+// Ticker callbacks outlive the scene: every motion ends before the canvas it draws into goes away.
+// A scene starts with no record. This canvasReady listener comes before every other of this file.
+for (const hook of ["canvasTearDown", "canvasReady"]) Hooks.on(hook, () => doors.disposeAll());
 
-
-// Property on a reveal Edge holding { ax, ay, bx, by, side }: the door line and
-// which side of it (sign of the cross product) this piece of boundary is on.
-const REVEAL_TAG = "slowDoorsReveal";
 const REVEAL_FAR_REACH = 1e5; // px a far line is stretched each way in a viewer's own sweep (the wedge trims it)
-const revealTagById = new Map(); // edge id -> reveal tag (Foundry's sweep works on copies of edges)
-// Property on a light-only door Edge with heights (see doorLightBlockers):
-// never part of Foundry's sweeps. Its heights are in Wall Profile's registry
-// (role "light"), where Penumbra's Soft Shadows reads them.
-const LIGHT_TAG = "slowDoorsLight";
-// Property on a Closed Ring's edges, for the ceiling that holds tokens.
-const RING_TAG = "slowDoorsRing";
-// A piece's or lintel's band { bottom, top, frame?, lintel?, risen? } by edge
-// id (Height Scatter / Piece Scale): sight and light pass under or over it.
-const pieceBoundsById = new Map();
-
-// A piece's or lintel's band: its frame, lintel and risen marks from here, its
-// bottom and top as Wall Profile holds them. undefined for any other edge.
+// A piece's or lintel's band { bottom, top, frame?, lintel?, risen? }: its frame, lintel and risen marks from its
+// door's record, its bottom and top as Wall Profile holds them. undefined for any other edge.
 function pieceBand(edge) {
-  const own = pieceBoundsById.size ? pieceBoundsById.get(edge?.id) : undefined;
+  const own = doors.edge(edge?.id)?.band;
   return own && { ...own, ...wallProfile.edgeBounds(edge) };
-}
-
-// Gives a piece or lintel its band: here by id, and in Wall Profile's registry.
-function setPieceBand(edge, band, wallId) {
-  pieceBoundsById.set(edge.id, band);
-  wallProfile.registerEdge(edge.id, { bottom: band.bottom, top: band.top, role: band.lintel ? "lintel" : "piece", wallId });
 }
 
 // Step-2 test switches for refreshPerception() and the per-frame path.
@@ -110,7 +89,7 @@ const refreshOptions = {
 // ---------------------------------------------------------------------------
 
 const api = {
-  activeAnimations,
+  activeAnimations: doors.motions,
   // Wall Murals 0.13.1 handshake: Slow Doors draws no view through its doors
   // (no tint, no Frost) on any door, so Murals may draw it.
   leavesGlassViewToMurals: true,
@@ -168,12 +147,12 @@ const api = {
   // How open a door is on this client right now: 0 closed .. 1 open, live
   // while it moves (for macros that follow a door, like a turning gear).
   doorOpenness(doorId) {
-    const anim = activeAnimations.get(doorId);
+    const anim = doors.motions.get(doorId);
     if (anim && Number.isFinite(anim.openness)) return anim.openness;
     const doc = canvas.walls.get(doorId)?.document;
     return doc && isOpen(doc) ? 1 : 0;
   },
-  isDoorMoving: doorId => activeAnimations.has(doorId),
+  isDoorMoving: doorId => doors.motions.has(doorId),
   // When things happen in a door's animation (ms from its start): see doorTiming.
   doorTiming(doorId, opening = true) {
     const doc = canvas.walls.get(doorId)?.document;
@@ -295,10 +274,6 @@ function isGloballyDisabled() {
   return game.settings.settings.has(`${MODULE_ID}.globalDisable`)
     ? game.settings.get(MODULE_ID, "globalDisable") === true
     : false;
-}
-
-function isSyntheticEdgeId(key) {
-  return typeof key === "string" && key.startsWith(SYNTHETIC_EDGE_PREFIX);
 }
 
 // ---------------------------------------------------------------------------
@@ -555,29 +530,15 @@ function muralGlassBox(doc) {
   return wallMuralsCompat.tintsLight(doc);
 }
 
-// slowDoors.edgesChanged (shared conventions rev. 1, section 4): a door's
-// edges changed. At most once per door per tick: every frame while it moves,
-// once when it stops.
-const edgesChangedQueue = new Set();
-function edgesChanged(doorDoc) {
-  if (!doorDoc) return;
-  if (!edgesChangedQueue.size) queueMicrotask(() => {
-    const docs = [...edgesChangedQueue];
-    edgesChangedQueue.clear();
-    for (const d of docs) { try { Hooks.callAll("slowDoors.edgesChanged", d); } catch (err) { console.error(`${MODULE_ID} | a slowDoors.edgesChanged hook failed:`, err); } }
-  });
-  edgesChangedQueue.add(doorDoc);
-}
-
 // Wall Murals' Glass box (tintsLight) makes a door see-through, so a change
 // to it may change what the door blocks. Murals fire this with the
 // wall (document, placeable or id), or nothing for every wall; a door is
-// placed again only when its see-through answer changed (doorId -> last).
-const seeThroughSeen = new Map();
+// placed again only when its see-through answer changed.
 function seeThroughChanged(doc) {
   const now = isGlassDoor(doc);
-  const was = seeThroughSeen.get(doc.id);
-  seeThroughSeen.set(doc.id, now);
+  const { caches } = doors.ensure(doc);
+  const was = caches.seeThrough;
+  caches.seeThrough = now;
   return was !== undefined && was !== now;
 }
 function onMuralGlassChanged(wall) {
@@ -586,7 +547,7 @@ function onMuralGlassChanged(wall) {
   const docs = named ? [named] : (canvas.walls?.placeables ?? []).map(w => w.document);
   for (const doc of docs) {
     if (!doc?.door || !seeThroughChanged(doc)) continue;
-    if (!activeAnimations.has(doc.id) && !isGloballyDisabled()) refreshRestPanel(doc);
+    if (!doors.motions.has(doc.id) && !isGloballyDisabled()) refreshRestPanel(doc);
   }
 }
 Hooks.on("penumbraWallMurals.glassChanged", onMuralGlassChanged);
@@ -594,7 +555,6 @@ Hooks.on("penumbraWallMurals.glassChanged", onMuralGlassChanged);
 // Murals' eye shadow started or stopped drawing a door: sweep again, so its
 // pieces come back (or go) the same frame.
 Hooks.on("penumbraWallMurals.doorSightChanged", () => refreshPerception());
-Hooks.on("canvasTearDown", () => { seeThroughSeen.clear(); for (const id of [...roofs.keys()]) removeRoof(id); });
 
 function openSense() {
   const NONE = CONST.EDGE_SENSE_TYPES.NONE;
@@ -608,123 +568,10 @@ function heldOpenSense() {
   return Object.defineProperty(openSense(), "heldOpen", { value: true });
 }
 
-// A door's light blocker (with its own heights) stops light only.
-function lightOnlySense(sense) {
-  return { ...openSense(), light: sense.light };
-}
-
-// A leaf whose light is left to the light blockers.
-function noLightSense(sense) {
-  return { ...sense, light: CONST.EDGE_SENSE_TYPES.NONE };
-}
-
-// V14 keeps one CanvasEdges collection per Level; canvas.edges is only the
-// currently viewed one. Every collection on the scene, viewed one included.
-function allEdgeCollections() {
-  const collections = new Set();
-  for (const level of canvas.scene?.levels ?? []) {
-    if (level?.edges) collections.add(level.edges);
-  }
-  if (canvas.edges) collections.add(canvas.edges);
-  return [...collections];
-}
-
-// The key a door's real Edge is stored under comes from the Edge itself. It
-// can differ from the Wall's document id.
 // Whether this door is on the scene and level this client is looking at.
 function doorInView(doorDoc) {
   if (!canvas.ready || doorDoc?.parent !== canvas.scene) return false;
   return !!canvas.edges?.has?.(realEdgeId(doorDoc));
-}
-
-function realEdgeId(doorDoc) {
-  return doorDoc.object?.edge?.id ?? doorDoc.id;
-}
-
-// The collections that hold this door's real Edge. Synthetic edges go into
-// exactly these, so they inherit the door's level assignment rather than the
-// level the user happens to be viewing.
-function doorEdgeCollections(doorDoc) {
-  const id = realEdgeId(doorDoc);
-  const found = allEdgeCollections().filter(c => c.has(id));
-  if (found.length) return found;
-  return canvas.edges ? [canvas.edges] : [];
-}
-
-function syntheticEdgeIds() {
-  const ids = new Set();
-  for (const c of allEdgeCollections()) {
-    for (const key of c.keys()) if (isSyntheticEdgeId(key)) ids.add(key);
-  }
-  return [...ids];
-}
-
-function deleteEdgeEverywhere(id) {
-  let unlinked = false;
-  for (const c of allEdgeCollections()) {
-    const edge = c.get(id);
-    if (!edge) continue;
-    // Drop its crossings from the walls it crossed, or they'd keep pointing
-    // at an edge that's gone (one Edge instance is shared across levels).
-    if (!unlinked) { unlinked = true; try { edge.removeIntersections?.(); } catch { /* best-effort */ } }
-    c.delete(id);
-  }
-  wallProfile.unregisterEdge(id);
-}
-
-// Foundry's sight sweep only splits walls where it knows they cross, and it
-// learns that when walls are drawn (CanvasEdges refresh), never for edges
-// added later. A door leaf swinging across a neighbouring wall (a door in a
-// concave corner) then gets a wrong polygon on some frames: the shadow
-// flickers out past that wall. Record the crossings for each edge we place,
-// against the walls near it.
-// Never through canvas.edges.getEdges(): in V14 it first redoes the crossings
-// of every edge in the scene, 10–23 ms a frame when asked once per piece.
-// `near` (from nearEdges) holds the edges around the whole door, gathered
-// once per placement; pieces placed in the same pass are added as they go.
-function linkEdgeCrossings(edge, collections, near = null) {
-  if (typeof edge?.recordIntersections !== "function") return;
-  const minX = Math.min(edge.a.x, edge.b.x) - 1, maxX = Math.max(edge.a.x, edge.b.x) + 1;
-  const minY = Math.min(edge.a.y, edge.b.y) - 1, maxY = Math.max(edge.a.y, edge.b.y) + 1;
-  const seen = new Set([edge]);
-  for (const c of collections) {
-    const list = near ? near.get(c) : null;
-    for (const other of list ?? c.values()) {
-      if (seen.has(other) || !other?.a || !other?.b) continue;
-      seen.add(other);
-      if (Math.max(other.a.x, other.b.x) < minX || Math.min(other.a.x, other.b.x) > maxX
-        || Math.max(other.a.y, other.b.y) < minY || Math.min(other.a.y, other.b.y) > maxY) continue;
-      try { edge.recordIntersections(other); } catch { /* best-effort */ }
-    }
-    if (list) list.push(edge);
-  }
-}
-
-// Per collection, the edges inside `box` (one pass over the collection).
-function nearEdges(collections, box) {
-  const near = new Map();
-  for (const c of collections) {
-    const list = [];
-    if (box) for (const e of c.values()) {
-      if (!e?.a || !e?.b) continue;
-      if (Math.max(e.a.x, e.b.x) < box.minX || Math.min(e.a.x, e.b.x) > box.maxX
-        || Math.max(e.a.y, e.b.y) < box.minY || Math.min(e.a.y, e.b.y) > box.maxY) continue;
-      list.push(e);
-    }
-    near.set(c, list);
-  }
-  return near;
-}
-
-// Prefer the collections' entry over the placeable's own reference: the
-// collections are what perception queries, and they can diverge after a rebuild.
-function realEdgeOf(doorDoc) {
-  const id = realEdgeId(doorDoc);
-  for (const c of allEdgeCollections()) {
-    const edge = c.get(id);
-    if (edge) return edge;
-  }
-  return doorDoc.object?.edge ?? null;
 }
 
 // Set the sense on every copy of the real Edge perception might read: the
@@ -747,57 +594,11 @@ function setRealEdgeSense(doorDoc, sense) {
   edgesChanged(doorDoc);
 }
 
-// V14 Edges carry no height of their own. Height-aware code (Wall Profile's
-// _testEdgeInclusion, our getWallBounds) resolves an Edge's bounds from
-// edge.object, the Wall that produced it — so pointing a leaf at its door's
-// Wall gives it the door's bounds.
-// `own` (a door piece): no Wall behind it. Its heights are its own
-// (the doorway's band, in Wall Profile's registry), not its wall's, which Wall Profile
-// would otherwise give it through edge.object.
-function makeLeafEdge(EdgeClass, doorDoc, id, segment, sense, own = false) {
-  return new EdgeClass(
-    new PIXI.Point(segment[0], segment[1]),
-    new PIXI.Point(segment[2], segment[3]),
-    {
-      id, type: "wall", object: own ? null : doorDoc.object ?? null,
-      direction: doorDoc.dir, threshold: leafThreshold(doorDoc), ...sense
-    }
-  );
-}
-
-// A door piece's Proximity / Reverse Proximity distances: the same as the
-// wall's own Edge carries, which is what core's applyThreshold reads. The
-// WallDocument stores them in scene units (feet), the wall's Edge in pixels.
-// Without a real Edge (tests), the document's values convert to pixels.
-function leafThreshold(doorDoc) {
-  const real = realEdgeOf(doorDoc);
-  if (real?.threshold) return real.threshold;
-  const t = doorDoc.threshold;
-  if (!t) return t;
-  const px = canvas?.dimensions?.distancePixels ?? 1;
-  const out = { ...(typeof t.toObject === "function" ? t.toObject() : t) };
-  for (const k of ["light", "sight", "sound"]) if (Number.isFinite(out[k])) out[k] *= px;
-  return out;
-}
+const edgesGone = doorId => edgesChanged(canvas.walls?.get?.(doorId)?.document ?? null);
 
 function deleteDoorEdgesOnly(doorId) {
-  if (placedEdges.get(doorId)?.length) edgesChanged(canvas.walls?.get?.(doorId)?.document ?? null);
-  for (const id of placedEdges.get(doorId) ?? []) { deleteEdgeEverywhere(id); pieceDoorById.delete(id); }
-  placedEdges.delete(doorId);
-  pieceGeometry.delete(doorId);
-  muralPieces.delete(doorId);
-  doorPieceInfo.delete(doorId);
+  if (doors.get(doorId)?.clearPanel()) edgesGone(doorId);
 }
-
-// Edge id -> wall id for every door piece Slow Doors places (leaves, bars,
-// panes, fragments; not lintels, reveal funnels or light-only copies), looked
-// up by id since a sweep may hold a copy of the edge. While Wall Murals draws a
-// door's sight for a token, that door's pieces leave the token's sight sweep.
-const pieceDoorById = new Map();
-
-// doorId -> { openness, animType, coords, leaves }: the door's state when its
-// pieces were last placed. Read by api.doorPieces (Wall Murals).
-const doorPieceInfo = new Map();
 
 // api.doorPieces: where a door's pieces are right now, for Wall Murals.
 // { state, open, live, doorway: { bottom, top }, pieces: [{ segment, u: [u0, u1] | null, bottom?, top? }] }
@@ -820,10 +621,9 @@ const doorPieceInfo = new Map();
 // door picture (the `window` it is drawn with), a fragment with its own height
 // band. Garage reports one rising panel, as Ascend does. Iris (blades
 // overhead) and Revolving (each wing shows half the picture) have no mapping.
-// doorId -> [{ segment, u, bottom?, top? }] | null: what placeDoorPanel last
-// drew for a type whose `mural` is "pieces" (null: no clean mapping, e.g. the Foundry
+// [{ segment, u, bottom?, top? }] | null: what a shape draws for a type whose
+// `mural` is "pieces" (null: no clean mapping, e.g. the Foundry
 // door image, or Sci-fi pieces grown to float overhead).
-const muralPieces = new Map();
 function muralPiecesOf(doorDoc, shape) {
   const type = doorAnimation(doorDoc).animType;
   if (typeOf(type).mural !== "pieces") return null;
@@ -841,7 +641,8 @@ function doorPieces(docOrId) {
 function doorPiecesOf(docOrId) {
   const doc = typeof docOrId === "string" ? canvas.walls?.get?.(docOrId)?.document : docOrId;
   if (!doc?.door) return null;
-  const info = doorPieceInfo.get(doc.id);
+  const placed = doors.get(doc.id)?.pieces ?? null;
+  const info = placed?.info;
   const r = v => Math.round(v * 100) / 100;
   const rest = !info;
   const animation = doorAnimation(doc);
@@ -873,29 +674,25 @@ function doorPiecesOf(docOrId) {
   // slice. Closed and resting with no panel: the whole picture in the doorway;
   // open and resting with none: nothing.
   if (mural === "pieces") {
-    const drawn = muralPieces.get(doc.id);
+    const drawn = placed?.drawn;
     if (drawn) return { state, open, live, doorway, pieces: drawn.map(p => ({ ...p, segment: [...p.segment], u: [...p.u] })) };
-    if (rest && !muralPieces.has(doc.id)) return { state, open, live, doorway, pieces: state === "closed" ? [{ segment: [...coords], u: [0, 1] }] : [] };
+    if (rest && !placed) return { state, open, live, doorway, pieces: state === "closed" ? [{ segment: [...coords], u: [0, 1] }] : [] };
   }
   // The rest (Iris, Revolving, and pieces that don't map): what it laid down,
   // u null. Closed and resting with no panel: the doorway itself.
-  const laid = (pieceGeometry.get(doc.id) ?? []).filter(g => !g.moveOnly);
+  const laid = (placed?.laid ?? []).filter(g => !g.moveOnly);
   const pieces = laid.length || !rest || state !== "closed" ? laid.map(g => ({ segment: [...g.segment], u: null }))
     : [{ segment: [...coords], u: null }];
   return { state, open, live, doorway, pieces };
 }
 
-// doorId -> [{ segment, moveOnly }]: every piece placeDoorPanel last laid
-// down for the door (leaves, bars, slats, folds, fragments), whatever it
-// blocks (a see-through curtain blocks nothing and is still there). Read by
-// api.doorPieces.
-const pieceGeometry = new Map();
-
 // Edges and images both (Foundry's door image comes back).
 function deleteDoorEdges(doorId) {
-  deleteDoorEdgesOnly(doorId);
-  removeDoorImages(doorId);
-  removeRoof(doorId);
+  const door = doors.get(doorId);
+  if (!door) return;
+  const had = door.edges.length > 0;
+  door.strip();
+  if (had) edgesGone(doorId);
 }
 
 // ---------------------------------------------------------------------------
@@ -907,11 +704,11 @@ function deleteDoorEdges(doorId) {
 // drawn over the pod for this computer while one of its viewing tokens has
 // its eye above the roof. Hidden otherwise (from below you're under it).
 const ROOF_FILL = 0x3b3f46, ROOF_EDGE = 0x1f2125;
-const roofs = new Map(); // doorId -> { g, top, key }
 
 function syncRoof(doorDoc, roof) {
   if (!roof || typeof PIXI?.Graphics !== "function") return removeRoof(doorDoc.id);
-  let entry = roofs.get(doorDoc.id);
+  const door = doors.ensure(doorDoc);
+  let entry = door.roof;
   if (!entry || entry.g.destroyed) {
     const g = new PIXI.Graphics();
     const mesh = doorMeshesOf(doorDoc)[0];
@@ -924,7 +721,7 @@ function syncRoof(doorDoc, roof) {
     if (g.parent) g.parent.sortDirty = true;
     g.visible = false;
     entry = { g, roof, key: "", doorId: doorDoc.id };
-    roofs.set(doorDoc.id, entry);
+    door.roof = entry;
   }
   entry.roof = roof;
   entry.overhead = doorFlags(doorDoc).roofOverhead;
@@ -985,9 +782,13 @@ function placeRoofImage(entry, roof) {
 }
 
 function removeRoof(doorId) {
-  const entry = roofs.get(doorId);
-  if (!entry) return;
-  roofs.delete(doorId);
+  const door = doors.get(doorId);
+  if (door?.roof) dropRoof(door);
+}
+
+function dropRoof(door) {
+  const entry = door.roof;
+  door.roof = null;
   if (!entry.g.destroyed) { entry.g.parent?.removeChild(entry.g); entry.g.destroy?.({ children: true, texture: false }); }
 }
 
@@ -998,10 +799,17 @@ function removeRoof(doorId) {
 // it on its side of the wall, or above the whole wall. Your own token always
 // draws above it (its eye clears it, even when its feet don't): the roof sits
 // just under the lowest such token. Tokens lower down, inside, stay under it.
+function anyRoof() {
+  for (const door of doors) if (door.roof) return true;
+  return false;
+}
+
 function showRoofs(tokens) {
   const heights = wallProfile.heightsApply();
-  for (const [id, entry] of roofs) {
-    if (entry.g.destroyed) { roofs.delete(id); continue; }
+  for (const door of doors) {
+    const entry = door.roof;
+    if (!entry) continue;
+    if (entry.g.destroyed) { door.roof = null; continue; }
     const roof = entry.roof;
     const sees = t => {
       const eye = wallProfile.eyeOf(t) ?? -Infinity;
@@ -1038,82 +846,15 @@ function showRoofs(tokens) {
   }
 }
 
-const blocksNothing = s => [s.move, s.sight, s.light, s.sound].every(v => (v ?? CONST.EDGE_SENSE_TYPES.NONE) === CONST.EDGE_SENSE_TYPES.NONE);
-
-// What a role stops on this door: `stops` as its row says, `lit` the light it hands to a copy with heights, `kept` what
-// its own edge keeps. `from`: { door, held, wall } senses. `lights`: "copy" where the shape gives a light band, "own"
-// where it brings its own light pieces, else null.
-function roleSenses(rule, from, lights) {
-  const NONE = CONST.EDGE_SENSE_TYPES.NONE;
-  const of = (who, key) => (who ? from[who][key] : NONE);
-  const stops = { move: of(rule.move, "move"), sight: of(rule.sight, "sight"), light: of(rule.light, "light"), sound: of(rule.sound, "sound") };
-  const hands = lights && rule.profile !== "light" && (stops.light ?? NONE) !== NONE;
-  const kept = hands ? noLightSense(stops) : stops;
-  return { stops, lit: hands && lights === "copy" ? lightOnlySense(stops) : null, kept: blocksNothing(kept) ? null : kept };
-}
-
-// Tells Wall Profile an edge's heights and its role, and keeps a piece's or lintel's band here.
-function registerPieceEdge(edge, profile, band, frame, wallId) {
-  if (profile === "lintel") return setPieceBand(edge, { bottom: band.bottom, top: band.top, lintel: true, frame }, wallId);
-  if (profile === "piece" && frame) {
-    const bottom = band ? band.bottom : frame.pieceBottom, top = band ? band.top : frame.doorTop;
-    if (Number.isFinite(top) || Number.isFinite(bottom)) return setPieceBand(edge, band?.risen ? { bottom, top, frame, risen: true } : { bottom, top, frame }, wallId);
-  }
-  pieceBoundsById.delete(edge.id);
-  wallProfile.registerEdge(edge.id, profile === "light" ? { bottom: band.bottom, top: band.top, role: "light", wallId } : { role: "other", wallId });
-}
-
-// `lay`: { EdgeClass, doorDoc, collections, frame, pieces, ids, near } for one placement.
-function layEdge(lay, id, segment, sense, profile, band, tag = null) {
-  const { doorDoc, frame, collections } = lay;
-  // A piece of a framed door has no Wall behind it: its heights are its own.
-  const edge = makeLeafEdge(lay.EdgeClass, doorDoc, id, segment, sense, profile === "piece" && !!frame);
-  if (tag) { edge[REVEAL_TAG] = tag; revealTagById.set(id, tag); }
-  registerPieceEdge(edge, profile, band, frame, doorDoc.id);
-  if (profile === "light") edge[LIGHT_TAG] = true;
-  for (const c of collections) c.set(id, edge);
-  linkEdgeCrossings(edge, collections, lay.near ??= nearEdges(collections, piecesBox(lay.pieces)));
-  lay.ids.push(id);
-  if (profile === "piece") pieceDoorById.set(id, doorDoc.id);   // a door piece, for Murals' sight
-  return edge;
-}
-
-// Lays a door's panel, the edges that stand in for the door, in place of what it had: one edge for each piece of
-// `shape.pieces` that its role (ROLES) makes block, and a light copy with heights where `shape.doorLight` says so.
-// Always fresh Edges: the quadtree needs a genuine remove and re-add to follow a moving edge. Each Edge instance is
-// shared across the door's level collections, as core does for the Wall's own Edge. Answers the edge ids laid.
-function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
-  const NONE = CONST.EDGE_SENSE_TYPES.NONE;
-  deleteDoorEdgesOnly(doorDoc.id); // the images are reused, not remade
-  const from = {
-    door: shape.passable ? { ...sense, move: NONE } : sense,
-    held: sense,
-    wall: { move: doorDoc.move ?? CONST.EDGE_SENSE_TYPES.NORMAL, sight: doorDoc.sight, light: doorDoc.light }
-  };
-  const lightBand = shape.doorLight ?? null;
-  const lights = lightBand ? "copy" : shape.ownLights ? "own" : null;
-  const lay = { EdgeClass, doorDoc, collections: doorEdgeCollections(doorDoc), frame: shape.frame ?? null, pieces: shape.pieces, ids: [], near: null };
-  const base = `${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-`;
-  const senses = {}, laid = [];
-  for (const piece of shape.pieces) {
-    if (segmentLength(piece.segment) < 1) continue; // zero-length edges crash some vision modules
-    const rule = ROLES[piece.role];
-    const { stops, lit, kept } = senses[piece.role] ??= roleSenses(rule, from, lights);
-    if (rule.laid) laid.push({ segment: piece.segment, moveOnly: rule.moveOnly && (stops.move ?? NONE) !== NONE });
-    if (lit) layEdge(lay, `${base}${piece.id}-lit`, piece.segment, lit, "light", piece.band ?? lightBand);
-    if (!kept) continue;
-    const edge = layEdge(lay, base + piece.id, piece.segment, kept, rule.profile, piece.band, piece.tag);
-    if (rule.ring) edge[RING_TAG] = true;
-  }
-  placedEdges.set(doorDoc.id, lay.ids);
+// Lays the shape's panel on the door's record, then its roof and its images. Answers the edge ids laid.
+function placeShape(EdgeClass, doorDoc, shape, sense) {
+  const door = doors.ensure(doorDoc);
+  if (door.edges.length) edgesGone(doorDoc.id);
+  const ids = placeDoorPanel(door, EdgeClass, shape, sense); // the images are reused, not remade
   syncRoof(doorDoc, shape.roof ?? null);
-  pieceGeometry.set(doorDoc.id, laid);
-  muralPieces.set(doorDoc.id, muralPiecesOf(doorDoc, shape));
-  if (shape.pieceInfo) doorPieceInfo.set(doorDoc.id, { ...shape.pieceInfo, pieces: shape.pieces });
-  else doorPieceInfo.delete(doorDoc.id);
-  edgesChanged(doorDoc);
+  door.pieces.drawn = muralPiecesOf(doorDoc, shape);
   drawShapeImages(doorDoc, shape.images);
-  return lay.ids;
+  return ids;
 }
 
 // ---------------------------------------------------------------------------
@@ -1126,8 +867,7 @@ function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
 // door never switches between Foundry's image and ours (no jump when it
 // starts moving; no ghost of Foundry's open image when it stops). Foundry's
 // own door image is hidden meanwhile. Client-local PIXI objects only.
-// doorId -> { container, sprites, textures, meshes, mode, count, base, overhead, fade, ... }
-const doorImages = new Map();
+// A record's images: { container, sprites, textures, meshes, mode, count, base, overhead, fade, ... }
 
 // A destroyed door keeps no image at all (and is a secret door, so players
 // don't get its icon either).
@@ -1137,7 +877,7 @@ function isDestroyedDoor(doorDoc) {
 
 function applyDestroyedLook(wall) {
   const doc = wall?.document;
-  if (!doc?.door || doorImages.has(doc.id)) return; // our pieces manage the meshes meanwhile
+  if (!doc?.door || doors.get(doc.id)?.images) return; // our pieces manage the meshes meanwhile
   const hide = isDestroyedDoor(doc);
   for (const m of doorMeshesOf(doc)) if (m.renderable === hide) m.renderable = !hide;
 }
@@ -1148,14 +888,11 @@ function applyDestroyedLook(wall) {
 // exactly as Foundry animates them. Animation types added by other modules
 // are left to Foundry.
 
-// doorId -> image mode used for now whatever the setting (a Foundry-type
-// door being pushed: Foundry can't animate it, so this module draws it).
-const forcedGraphic = new Map();
-
 // "core": Foundry's own door animation. "slice": the door texture cut into one piece per slat.
 // "tile": the whole texture on each slat.
 function doorGraphicMode(doorDoc) {
-  const forced = forcedGraphic.get(doorDoc.id);
+  // A Foundry-type door being pushed: Foundry can't animate it, so its motion names the mode this module draws it in.
+  const forced = doors.get(doorDoc.id)?.motion?.graphic;
   if (forced) return forced;
   const chosen = doorFlags(doorDoc).graphic;
   if (chosen) return chosen;
@@ -1175,10 +912,14 @@ function doorMeshesOf(doorDoc) {
 }
 
 function removeDoorImages(doorId) {
-  const img = doorImages.get(doorId);
-  if (!img) return;
-  doorImages.delete(doorId);
-  const destroyed = isDestroyedDoor(canvas.walls?.get?.(doorId)?.document);
+  const door = doors.get(doorId);
+  if (door?.images) dropImages(door);
+}
+
+function dropImages(door) {
+  const img = door.images;
+  door.images = null;
+  const destroyed = isDestroyedDoor(canvas.walls?.get?.(door.id)?.document);
   for (const m of img.meshes) if (!m.destroyed) m.renderable = !destroyed;
   try {
     for (const sp of img.loose ?? []) { try { sp.parent?.removeChild(sp); sp.destroy({ texture: false }); } catch { /* gone */ } }
@@ -1231,7 +972,7 @@ function createDoorImages(doorDoc, mesh, meshes, mode, count) {
   const halves = meshes.length >= 2;
   const flipY = (mesh.scale?.y ?? 1) < 0 ? -1 : 1;
   const img = { container, sprites, textures, meshes, mode, count, base, closedLength, closedThickness, halves, flipY, overhead: false, fade: null };
-  doorImages.set(doorDoc.id, img);
+  doors.ensure(doorDoc).images = img;
   return img;
 }
 
@@ -1245,7 +986,7 @@ function doorImageSet(doorDoc, count) {
     removeDoorImages(doorDoc.id);
     return null;
   }
-  let img = doorImages.get(doorDoc.id);
+  let img = doors.get(doorDoc.id)?.images;
   if (!img || img.container.destroyed || img.mode !== mode || img.count !== count
       || img.base !== mesh.texture.baseTexture || img.meshes[0] !== mesh) {
     removeDoorImages(doorDoc.id);
@@ -1394,14 +1135,15 @@ let shownCheckFrame = 0;
 function fadeOverheadDoors() {
   if (!canvas.ready) return;
   let tokens = null;
-  if (roofs.size) {
+  if (anyRoof()) {
     tokens = canvas.tokens?.controlled?.length ? canvas.tokens.controlled
       : game.user.isGM ? [] : (canvas.tokens?.placeables ?? []).filter(t => t.isOwner);
     showRoofs(tokens);
   }
   const checkShown = ++shownCheckFrame % SHOWN_CHECK_FRAMES === 0;
-  for (const [id, img] of doorImages) {
-    if (checkShown || activeAnimations.has(id)) {
+  for (const { id, images: img } of doors) {
+    if (!img) continue;
+    if (checkShown || doors.motions.has(id)) {
       const shown = doorImageShown(canvas.walls?.get?.(id)?.document, img);
       if (img.container.visible !== shown) img.container.visible = shown;
       for (const sp of img.loose ?? []) if (sp.renderable !== shown) sp.renderable = shown;
@@ -1441,7 +1183,7 @@ function fadeOverheadDoors() {
 // when Foundry redraws a door's image.
 function drawRestImages(doorDoc) {
   if (!canvas.ready || !wantsDoorImages(doorDoc)) return removeDoorImages(doorDoc.id);
-  const look = peekLooks.get(doorDoc.id);
+  const look = doors.get(doorDoc.id)?.peek;
   if (look?.amount > 0 && !isOpen(doorDoc)) {
     const images = peekImages(doorDoc, look);
     if (images) return drawShapeImages(doorDoc, images);
@@ -1460,7 +1202,6 @@ function drawRestImages(doorDoc) {
 // seeing is Perceptive's (the peeker sees through its gap, which matches
 // ours in place and width; everyone else's view stays blocked).
 const PEEK_MS = 300;
-const peekLooks = new Map();     // doorId -> { amount, target, at, size, side, ticking }
 
 function peekImages(doorDoc, look) {
   const leafConfig = doorAnimation(doorDoc);
@@ -1488,34 +1229,35 @@ function updatePeek(doorDoc, { instant = false } = {}) {
   const p = perceptiveCompat.peek(doorDoc);
   const type = doorAnimation(doorDoc).animType;
   const wanted = !!p && !isOpen(doorDoc) && typeOf(type).peek && wantsDoorImages(doorDoc);
-  let look = peekLooks.get(doorDoc.id);
+  const door = doors.ensure(doorDoc);
+  let look = door.peek;
   if (!wanted && !look) return;
   look ??= { amount: 0, target: 0, at: 0.5, size: 0.1, side: 1, ticking: false };
   if (p) Object.assign(look, { at: p.at, size: p.size, side: peekSide(doorDoc, p.tokenIds) });
   look.target = wanted ? 1 : 0;
-  peekLooks.set(doorDoc.id, look);
+  door.peek = look;
   if (instant) {
     look.amount = look.target;
-    if (!look.amount) peekLooks.delete(doorDoc.id);
-    if (!activeAnimations.has(doorDoc.id)) drawRestImages(doorDoc);
+    if (!look.amount) door.peek = null;
+    if (!doors.motions.has(doorDoc.id)) drawRestImages(doorDoc);
     return;
   }
   if (look.ticking) return;
   look.ticking = true;
   const tick = () => {
-    const live = peekLooks.get(doorDoc.id);
+    const live = door.peek;
     const gone = !canvas.ready || !doorDoc.parent?.walls?.has?.(doorDoc.id) || live !== look;
     if (!gone) {
       const step = (canvas.app?.ticker?.deltaMS ?? 16.7) / PEEK_MS;
       look.amount = look.target > look.amount ? Math.min(look.amount + step, 1) : Math.max(look.amount - step, 0);
-      if (!activeAnimations.has(doorDoc.id)) drawRestImages(doorDoc);
+      if (!doors.motions.has(doorDoc.id)) drawRestImages(doorDoc);
     }
     if (gone || look.amount === look.target) {
       canvas.app.ticker.remove(tick);
       look.ticking = false;
       if (!gone && look.amount === 0) {
-        peekLooks.delete(doorDoc.id);
-        if (!activeAnimations.has(doorDoc.id)) drawRestImages(doorDoc);
+        door.peek = null;
+        if (!doors.motions.has(doorDoc.id)) drawRestImages(doorDoc);
       }
     }
   };
@@ -1524,7 +1266,6 @@ function updatePeek(doorDoc, { instant = false } = {}) {
 
 // A scene drawn while someone is already peeking shows it straight away.
 Hooks.on("canvasReady", () => {
-  peekLooks.clear();
   if (!perceptiveCompat.isActive()) return;
   for (const wall of canvas.walls?.doors ?? []) updatePeek(wall.document, { instant: true });
 });
@@ -1536,8 +1277,8 @@ function syncRestImages(wall) {
   // A drag preview (a copy of the wall following the mouse) keeps Foundry's
   // own image; ours stay with the real wall, like Foundry's do.
   if (isWallPreview(wall)) return;
-  if (!doc?.door || !canvas.ready || activeAnimations.has(doc.id)) return;
-  const img = doorImages.get(doc.id);
+  if (!doc?.door || !canvas.ready || doors.motions.has(doc.id)) return;
+  const img = doors.get(doc.id)?.images;
   if (img && !img.container.destroyed && img.meshes[0] === doorMeshesOf(doc)[0] && img.coordsKey === doc.c.join()) {
     for (const m of img.meshes) if (m.renderable) m.renderable = false;
     return;
@@ -1568,13 +1309,14 @@ function keepDoorImagesCurrent() {
     // Deleted walls: the scene's own wall list is the source of truth.
     const sceneWalls = canvas.scene?.walls;
     if (sceneWalls?.has) {
-      for (const id of new Set([...doorImages.keys(), ...activeAnimations.keys()])) if (!sceneWalls.has(id)) forgetDoor(id);
+      const gone = [...doors].filter(door => (door.images || doors.motions.has(door.id)) && !sceneWalls.has(door.id));
+      for (const door of gone) forgetDoor(door.id);
     }
     for (const wall of canvas.walls?.doors ?? []) {
       if (isWallPreview(wall) || wall.destroyed) continue;
       const doc = wall.document;
-      if (activeAnimations.has(doc.id)) continue;
-      const img = doorImages.get(doc.id);
+      if (doors.motions.has(doc.id)) continue;
+      const img = doors.get(doc.id)?.images;
       if (!wantsDoorImages(doc)) { if (img) removeDoorImages(doc.id); continue; }
       const meshes = doorMeshesOf(doc), mesh = meshes[0];
       if (!mesh?.texture?.baseTexture?.valid) continue;
@@ -1590,18 +1332,14 @@ Hooks.once("canvasReady", () => canvas.app.ticker.add(keepDoorImagesCurrent));
 
 // A deleted door takes everything of ours with it, at once.
 function forgetDoor(id) {
-  forgetFrameTimes(id);
-  activeAnimations.get(id)?.cancel("cancelled");
-  activeAnimations.delete(id);
-  forcedGraphic.delete(id);
-  removeDoorImages(id);
-  deleteDoorEdgesOnly(id);
-  removeRoof(id);
+  const had = doors.get(id)?.edges.length;
+  doors.dispose(id);
+  if (had) edgesGone(id);
 }
 
 Hooks.on("deleteWall", doc => {
   if (!canvas.ready || doc.parent !== canvas.scene) return;
-  const had = placedEdges.get(doc.id)?.length;
+  const had = doors.get(doc.id)?.edges.length;
   forgetDoor(doc.id);
   if (had) refreshPerception(doc);
 });
@@ -1666,18 +1404,20 @@ function markDoorBusy(doorDoc, busy) {
 // The retest's answer is kept ICON_RECHECK_MS per door: a visibility refresh
 // asks for every door, every frame while any door moves.
 const ICON_RECHECK_MS = 200;
-const iconAnswers = new Map();
+function dropIconAnswers() {
+  for (const door of doors) door.caches.icon = null;
+}
 // Anything that can change what a token sees drops the kept answers.
-for (const hook of ["canvasReady", "updateWall", "createWall", "deleteWall", "controlToken", "updateToken"]) Hooks.on(hook, () => iconAnswers.clear());
+for (const hook of ["updateWall", "createWall", "deleteWall", "controlToken", "updateToken"]) Hooks.on(hook, dropIconAnswers);
 // refreshToken fires on every visibility refresh, every frame while a door
 // moves: the kept answers drop only when a token has actually moved.
 const iconTokenAt = new Map();
 Hooks.on("refreshToken", token => {
-  if (!token?.id) return iconAnswers.clear();
+  if (!token?.id) return dropIconAnswers();
   const at = `${Math.round(token.x ?? 0)},${Math.round(token.y ?? 0)},${token.document?.elevation ?? 0}`;
   if (iconTokenAt.get(token.id) === at) return;
   iconTokenAt.set(token.id, at);
-  iconAnswers.clear();
+  dropIconAnswers();
 });
 Hooks.on("canvasReady", () => iconTokenAt.clear());
 function doorControlVisible(wrapped, ...args) {
@@ -1686,10 +1426,11 @@ function doorControlVisible(wrapped, ...args) {
   const doc = this.wall?.document;
   if (!doc || !canvas.visibility?.tokenVision) return visible;
   const now = performance.now();
-  const kept = iconAnswers.get(doc.id);
+  const { caches } = doors.ensure(doc);
+  const kept = caches.icon;
   if (kept && now - kept.at < ICON_RECHECK_MS) return kept.v;
   const v = doorControlRetest.call(this, doc, visible);
-  iconAnswers.set(doc.id, { at: now, v });
+  caches.icon = { at: now, v };
   return v;
 }
 
@@ -1697,7 +1438,7 @@ function doorControlRetest(doc, visible) {
   // Only doors Slow Doors runs. Plain Foundry doors lose their icon (and
   // picture) the same way under wall heights; that's
   // left to Wall Profile, which handles the look of every wall and door.
-  if (!placedEdges.get(doc.id)?.length && !doorFlags(doc).enabled) return visible;
+  if (!doors.get(doc.id)?.edges.length && !doorFlags(doc).enabled) return visible;
   if (doc.door === CONST.WALL_DOOR_TYPES?.SECRET && !game.user.isGM) return visible;
   if (!canvas.edges?.has(realEdgeId(doc))) return visible;
   const [x1, y1, x2, y2] = doc.c;
@@ -1830,20 +1571,26 @@ function refreshPerception(doorDoc = null) {
   }
 }
 
+// A superseding transition may already own the door's motion.
+function endMotion(doorDoc, anim) {
+  const door = doors.get(doorDoc.id);
+  if (door?.motion === anim) door.motion = null;
+  if (!door?.motion) markDoorBusy(doorDoc, false);
+}
+
 // Cancel every running transition without its end-of-transition handoff and
 // remove all synthetic edges. Safe at any time: the only state is in-memory
 // canvas.edges entries and ticker callbacks.
 function cancelAllAnimations(reason) {
-  for (const anim of [...activeAnimations.values()]) anim.cancel(reason);
-  activeAnimations.clear();
+  for (const anim of [...doors.motions.values()]) anim.cancel(reason);
+  for (const door of doors) door.motion = null;
 }
 
 function resetAllAnimations() {
   cancelAllAnimations("cancelled");
   if (canvas.ready && canvas.edges) {
+    for (const door of doors) door.strip();
     for (const id of syntheticEdgeIds()) deleteEdgeEverywhere(id);
-    for (const id of [...doorImages.keys()]) removeDoorImages(id);
-    placedEdges.clear();
     // Closed barred doors had their real Edge held open; give it back.
     for (const wall of canvas.walls.placeables) {
       if (wall.isDoor && !isOpen(wall.document)) setRealEdgeSense(wall.document, closedSense(wall.document));
@@ -1876,11 +1623,11 @@ function doorBarLayout(doorDoc) {
 // cutting a side where it runs into one. Cached per door; any wall change
 // (a door opening or closing included) clears it.
 const REVEAL_WALL_MARGIN = 0.03;     // radians the funnel side stays inside the wall
-const revealLimitCache = new Map();
 
 function revealLimits(doorDoc, coords) {
-  const key = `${doorDoc.id}:${coords.join(",")}`;
-  if (revealLimitCache.has(key)) return revealLimitCache.get(key);
+  const key = coords.join(",");
+  const { caches } = doors.ensure(doorDoc);
+  if (caches.revealLimits?.key === key) return caches.revealLimits.value;
   const [x1, y1, x2, y2] = coords;
   const L = Math.hypot(x2 - x1, y2 - y1);
   const limits = { 1: { a: null, b: null }, [-1]: { a: null, b: null }, walls: [] };
@@ -1912,29 +1659,30 @@ function revealLimits(doorDoc, coords) {
       }
     }
   }
-  revealLimitCache.set(key, limits);
+  caches.revealLimits = { key, value: limits };
   return limits;
 }
 
-for (const hook of ["createWall", "updateWall", "deleteWall", "canvasReady"]) Hooks.on(hook, () => revealLimitCache.clear());
+for (const hook of ["createWall", "updateWall", "deleteWall"]) {
+  Hooks.on(hook, () => { for (const door of doors) door.caches.revealLimits = door.caches.roomWalls = null; });
+}
 
 // Sight-blocking walls (not the door, not open doors) near a door, within
 // its Blast Radius plus a square, and the doorway's middle: for keeping its
 // fragments in their own room. Cached per door and radius; any wall change
 // clears it, as revealLimits does.
-const fragmentWallCache = new Map();
-for (const hook of ["createWall", "updateWall", "deleteWall", "canvasReady"]) Hooks.on(hook, () => fragmentWallCache.clear());
 function fragmentWalls(doorDoc) {
   const [x1, y1, x2, y2] = doorDoc.c ?? [];
   if (![x1, y1, x2, y2].every(Number.isFinite)) return null;
   const reach = blastRadiusPx(doorDoc) + Math.hypot(x2 - x1, y2 - y1) / 2 + (canvas.dimensions?.size ?? 100);
-  const key = `${doorDoc.id}:${doorDoc.c.join(",")}:${Math.round(reach)}`;
-  if (fragmentWallCache.has(key)) return fragmentWallCache.get(key);
+  const key = `${doorDoc.c.join(",")}:${Math.round(reach)}`;
+  const { caches } = doors.ensure(doorDoc);
+  if (caches.roomWalls?.key === key) return caches.roomWalls.value;
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   const walls = revealLimits(doorDoc, doorDoc.c).walls.filter(([ax, ay, bx, by]) =>
     distanceToSegment({ x: mx, y: my }, [ax, ay, bx, by]) <= reach);
   const out = walls.length ? { mx, my, walls } : null;
-  fragmentWallCache.set(key, out);
+  caches.roomWalls = { key, value: out };
   return out;
 }
 
@@ -1967,7 +1715,9 @@ function dropMuralSightPieces(sweep, edges) {
     return asked.get(wallId);
   };
   for (const e of [...edges]) {
-    let wallId = pieceDoorById.get(e?.id);
+    // A door piece (not a lintel, a reveal boundary or a light copy), found by id: a sweep may hold a copy of the edge.
+    const placed = doors.edge(e?.id);
+    let wallId = placed?.piece ? placed.door.id : null;
     if (!wallId && !String(e?.id ?? "").startsWith(SYNTHETIC_EDGE_PREFIX)) {
       const doc = edgeWallDoc(e);   // the shut door's own wall
       if (doc?.door && managesDoc(doc)) wallId = doc.id;
@@ -1982,7 +1732,7 @@ function revealIdentifyEdges(wrapped, ...args) {
   if (!o || !(edges instanceof Set)) return result;
   if (muralsActive()) dropMuralSightPieces(this, edges);   // Murals draws the door's sight
   const managed = wallProfile.heightsApply();   // shut door walls are seen under
-  if (!revealTagById.size && !pieceBoundsById.size && !managed) return result;
+  if (!doors.edgeCount && !managed) return result;
   let span;   // this sweep's Wall Profile span, looked up once if needed
   let changed = false;   // edges moved or clipped: their crossings are redone below
   let eyeOnce, groundOnce;
@@ -2059,7 +1809,7 @@ function revealIdentifyEdges(wrapped, ...args) {
       if (k && pushEdge(edges, e, o, k, inLine ? f : null)) changed = true;
       continue;
     }
-    const tag = e?.[REVEAL_TAG] ?? revealTagById.get(e?.id);
+    const tag = e?.[REVEAL_TAG] ?? doors.edge(e?.id)?.tag;
     if (!tag || !e.a || !e.b) continue;
     // Wedge from the viewer through the doorway's two ends.
     const sB = Math.sign((tag.ax - o.x) * (tag.by - o.y) - (tag.ay - o.y) * (tag.bx - o.x)); // B left of o->A?
@@ -2121,7 +1871,7 @@ function edgeWallDoc(e) {
 
 // Debug (client setting "debug"): what the shut-wall push did, at most twice
 // a second per door, for comparing with Wall Profile's trace.
-const shutPushLogged = new Map();
+const shutPushLogged = new Map(); // by wall id: any wall, not doors alone
 function debugShutPush(doc, e, info) {
   if (!debugEnabled() || !Number.isFinite(info.bottom)) return;   // walls standing on the ground: nothing to tell
   const now = Date.now();
@@ -2230,8 +1980,9 @@ function doorLights(doorDoc, coords, animType, openness) {
 
 // A shape's frame, roof, light pieces and lintels: every edge the door places reads its heights from one frame.
 // Walk-through shapes need them too, or a Revolving door's roof vanishes while a token pushes it round.
-function framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars) {
-  const { pieces } = shape;
+function framedShape(doorDoc, coords, bare, openness, leafConfig, closedBars) {
+  const pieces = [...bare.pieces];
+  const shape = { ...bare, pieces };
   shape.frame = doorFrame(doorDoc, coords, leafConfig.animType);
   if (shape.frame.roof) shape.roof = shape.frame.roof;
   // Closed, the door's own Edge stops light as it is. A roofed door stops it at every height.
@@ -2269,8 +2020,15 @@ class SceneEnv {
   get roomWalls() { return fragmentWalls(this.#doc); }
 }
 
+// A door's animation settings now: its own, with the duration and slam of its running transition.
+function animationOf(doorDoc) {
+  const own = doorAnimation(doorDoc);
+  const motion = doors.get(doorDoc.id)?.motion;
+  return motion ? { ...own, duration: motion.duration ?? own.duration, slam: motion.slam } : own;
+}
+
 // A door's settings as its type's functions take them, read now.
-function settingsOf(doorDoc, coords, leafConfig = {}, bars = [], closing = false) {
+function settingsOf(doorDoc, coords, leafConfig = animationOf(doorDoc), bars = [], closing = false) {
   return { id: doorDoc.id, coords, flags: doorFlags(doorDoc), strength: leafConfig.strength, direction: leafConfig.direction,
     isDoubleDoor: leafConfig.isDoubleDoor, duration: leafConfig.duration, slam: leafConfig.slam, bars, closing,
     glassGaps: bars.length > 0 && isGlassDoor(doorDoc) && muralGlassParts(doorDoc) === "gaps" };
@@ -2475,7 +2233,7 @@ function heldCeilings(scene = canvas?.scene) {
     const f = doorFlags(doc);
     const type = doorAnimation(doc).animType;
     if (typeOf(type).ring && f.fragmentRing && f.ringRoof) {
-      const ids = placedEdges.get(doc.id) ?? [];
+      const ids = doors.get(doc.id)?.edges ?? [];
       const ring = ids.map(id => canvas.edges?.get?.(id)).filter(e => e?.[RING_TAG]);
       const fp = ringFootprint(doc, ring);
       if (fp) out.push({ doorId: doc.id, ...fp });
@@ -2696,7 +2454,7 @@ Hooks.once("init", () => {
     if (clicked?.ds === CONST.WALL_DOOR_STATES.LOCKED && doorFlags(clicked).enabled) {
       doorEvent(clicked, "locked", { runHere: true, userId: game.user?.id ?? null });
     }
-    if (id && activeAnimations.has(id)) {
+    if (id && doors.motions.has(id)) {
       const wallDoc = this.wall?.document || this.document;
       if (wallDoc && doorFlags(wallDoc).lockout) {
         log(`click on door=${id} blocked by lockout (mid-transition)`);
@@ -2789,7 +2547,7 @@ function placeRestPanel(doorDoc) {
   if (!open) setRealEdgeSense(doorDoc, heldOpenSense());
   const shape = doorPanelShape(doorDoc, [...doorDoc.c], 1, open ? 1 : 0, doorAnimation(doorDoc), bars);
   if (passable) shape.passable = true;
-  return placeDoorPanel(EdgeClass, doorDoc, shape, senseOf(doorDoc)); // open reveal door: no panel
+  return placeShape(EdgeClass, doorDoc, shape, senseOf(doorDoc)); // open reveal door: no panel
 }
 
 // Remove a door's panel and give its real Edge back the Wall's sense if closed
@@ -2812,7 +2570,7 @@ function restoreDoorPanels({ refresh = true } = {}) {
   if (!canvas.ready || !canvas.edges || isGloballyDisabled()) return placed;
   for (const wall of canvas.walls.placeables) {
     if (!wall.isDoor) continue;
-    if (activeAnimations.has(wall.id)) continue; // its own transition owns its edges
+    if (doors.motions.has(wall.id)) continue; // its own transition owns its edges
     placed.push(...placeRestPanel(wall.document));
   }
   if (refresh) refreshPerception();
@@ -2826,7 +2584,7 @@ function restoreDoorPanels({ refresh = true } = {}) {
 function reapplyEdges() {
   if (!canvas.ready || !canvas.edges || isGloballyDisabled()) return [];
   const placed = restoreDoorPanels({ refresh: false });
-  for (const anim of activeAnimations.values()) placed.push(...anim.reapply());
+  for (const anim of doors.motions.values()) placed.push(...anim.reapply());
   return placed;
 }
 
@@ -2869,15 +2627,14 @@ let lastLightFrame = 0, lastSoundFrame = -Infinity;
 // door, and Foundry rebuilds every one of them when asked. Occlusion
 // (overhead tiles fading for tokens) doesn't depend on doors, so it isn't
 // asked for while one moves. The door's last frame refreshes everything.
-const lastReach = new Map(); // doorId -> { light, sound } boxes from the previous frame
-
 function movingDoorRefresh(doorDoc = null) {
   const now = performance.now();
   let wantLights = true, wantSounds = true;
   if (doorDoc) {
     const box = { light: placedBox(doorDoc, "light"), sound: placedBox(doorDoc, "sound") };
-    const prev = lastReach.get(doorDoc.id);
-    lastReach.set(doorDoc.id, box);
+    const { caches } = doors.ensure(doorDoc);
+    const prev = caches.reach;
+    caches.reach = box;
     wantLights = sourcesReach(lightSourcesNow(), unionBox(box.light, prev?.light));
     wantSounds = sourcesReach(soundSourcesNow(), unionBox(box.sound, prev?.sound));
   }
@@ -2908,7 +2665,7 @@ function placedBox(doorDoc, sense) {
   const [x1, y1, x2, y2] = doorDoc.c;
   grow(x1, y1); grow(x2, y2);                       // its own edge changes sense at the start and end
   const collection = doorEdgeCollections(doorDoc)[0];
-  for (const id of placedEdges.get(doorDoc.id) ?? []) {
+  for (const id of doors.get(doorDoc.id)?.edges ?? []) {
     const e = collection?.get?.(id);
     if (!e?.a || (e[sense] ?? NONE) === NONE) continue;
     grow(e.a.x, e.a.y); grow(e.b.x, e.b.y);
@@ -2951,7 +2708,6 @@ function sourcesReach(sources, box) {
 // sight (and nearby lights) with all those edges; at ~30 a second nobody
 // sees the difference.
 const MANY_EDGES = 12;
-const lastEdgeFrame = new Map(); // doorId -> time its edges last moved
 
 // Whether a moving door can be skipped this frame on this computer: token
 // vision is on, this client has vision sources, none of them can see any of
@@ -2989,24 +2745,18 @@ function doorUnseen(doorDoc) {
 
 function edgesDue(doorId, now = performance.now()) {
   const q = quality();
-  const ms = (placedEdges.get(doorId)?.length ?? 0) >= MANY_EDGES ? q.manyEdgeMs : q.edgeMs;
-  if (!(ms > 0)) return true;
-  if (now - (lastEdgeFrame.get(doorId) ?? -Infinity) < ms) return false;
-  lastEdgeFrame.set(doorId, now);
+  const door = doors.get(doorId);
+  const ms = (door?.edges.length ?? 0) >= MANY_EDGES ? q.manyEdgeMs : q.edgeMs;
+  if (!(ms > 0) || !door) return true;
+  if (now - (door.caches.edgeFrame ?? -Infinity) < ms) return false;
+  door.caches.edgeFrame = now;
   return true;
 }
 
 function forgetFrameTimes(doorId) {
-  lastReach.delete(doorId);
-  lastEdgeFrame.delete(doorId);
+  const caches = doors.get(doorId)?.caches;
+  if (caches) caches.reach = caches.edgeFrame = undefined;
 }
-
-// Ticker callbacks outlive the scene; stop transitions before the canvas they
-// draw into goes away. No handoff — that canvas state is being discarded.
-Hooks.on("canvasTearDown", () => {
-  cancelAllAnimations("cancelled");
-  for (const id of [...doorImages.keys()]) removeDoorImages(id); // the canvas is going away with them
-});
 
 // One cheap check per frame for all overhead doors (a few objects at most).
 Hooks.once("canvasReady", () => canvas.app.ticker.add(fadeOverheadDoors));
@@ -3052,7 +2802,7 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
   // underneath the new transition. Like the door image, the new one reverses
   // from wherever the old one had got to (0 closed .. 1 open) instead of
   // jumping to the far end, and takes the full duration to get there.
-  const interrupted = activeAnimations.get(doorDoc.id);
+  const interrupted = doors.motions.get(doorDoc.id);
   const toOpenness = targetState === 1 ? 1 : 0;
 
   // Blast doors don't reassemble: closing is instant. The real Edge already
@@ -3063,7 +2813,7 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
     try { setRealEdgeSense(doorDoc, closedSense(doorDoc)); } catch { /* best-effort */ }
     deleteDoorEdgesOnly(doorDoc.id);
     drawRestImages(doorDoc);
-    if (!activeAnimations.has(doorDoc.id)) markDoorBusy(doorDoc, false);
+    if (!doors.motions.has(doorDoc.id)) markDoorBusy(doorDoc, false);
     if (canvas.ready) refreshPerception(doorDoc);
     log(`animateDoorEdges: blast door=${doorDoc.id} snapped closed`);
     finishedEvent();
@@ -3118,7 +2868,7 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
     const live = { ...liveLeafConfig(doorDoc, duration), slam: slams };
     const shape = doorPanelShape(doorDoc, originalCoords, progress, targetState, live, doorBarLayout(doorDoc));
     if (typeOf(live.animType).passThrough.turns && isPassThroughDoor(doorDoc)) shape.passable = true; // turning, it still lets tokens through
-    return placeDoorPanel(EdgeClass, doorDoc, shape, senseOf(doorDoc));
+    return placeShape(EdgeClass, doorDoc, shape, senseOf(doorDoc));
   }
 
   // The blast event fires once, as the explosion starts.
@@ -3208,6 +2958,8 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
       };
       anim = {
         targetState,
+        duration,
+        slam: slams,
         get openness() { return lastOpenness; },
         cancel: finish,
         reapply() {
@@ -3215,15 +2967,13 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
           return placeLeaves(lastOpenness);
         }
       };
-      activeAnimations.set(doorDoc.id, anim);
+      doors.ensure(doorDoc).motion = anim;
       // HIGH so this frame's edges are in place before normal-priority ticker
       // work, which includes Foundry's render-flag pass.
       canvas.app.ticker.add(tick, undefined, PIXI.UPDATE_PRIORITY.HIGH);
     });
   } finally {
-    // A superseding transition may already own this slot.
-    if (activeAnimations.get(doorDoc.id) === anim) activeAnimations.delete(doorDoc.id);
-    if (!activeAnimations.has(doorDoc.id)) markDoorBusy(doorDoc, false);
+    endMotion(doorDoc, anim);
     log(`animateDoorEdges: finishing door=${doorDoc.id} targetState=${targetState} outcome=${outcome}`);
 
     if (outcome === "superseded" || outcome === "cancelled") {
@@ -3245,7 +2995,7 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
       if (canvas.ready) refreshPerception(doorDoc);
       if (outcome === "complete") {
         finishedEvent();
-        if (targetState === 0 && !loop && !activeAnimations.has(doorDoc.id) && wantsCloseEcho(doorDoc)) closeEcho(doorDoc);
+        if (targetState === 0 && !loop && !doors.motions.has(doorDoc.id) && wantsCloseEcho(doorDoc)) closeEcho(doorDoc);
       }
     }
   }
@@ -3348,8 +3098,9 @@ function doorEvent(doorDoc, event, { runHere = false, token = null, userId = nul
 // as drawn, so it opens as a token visibly arrives and closes once it has
 // visibly left. Default: on for Sci-fi doors.
 const PROXIMITY_CHECK_MS = 200;
-const proximityNear = new Map(); // doorId -> were tokens near at the last check
 let proximityElapsed = 0;
+// Counts the checks: a door acts on its `near` of the check before, so one that was no proximity door then starts afresh.
+let proximityCheck = 0;
 
 function isProximityDoor(doorDoc) {
   if (!doorDoc?.door) return false;
@@ -3402,9 +3153,10 @@ function checkProximityDoors() {
     .map(t => ({ c: t.center, span: tokenSpan(t.document) }));
   const { OPEN, CLOSED, LOCKED } = CONST.WALL_DOOR_STATES;
   const updates = [];
+  proximityCheck++;
   for (const wall of canvas.walls.placeables) {
     const doc = wall.document;
-    if (!isProximityDoor(doc)) { proximityNear.delete(doc.id); continue; }
+    if (!isProximityDoor(doc)) continue;
     const reachUnits = doorFlags(doc).proximityDistance;
     const touch = doorTouchSegments(doc);
     const near = tokens.some(({ c, span }) => {
@@ -3413,8 +3165,10 @@ function checkProximityDoors() {
       const flat = Math.sqrt(reachUnits * reachUnits - up * up) * perUnit;
       return touch.some(seg => distanceToSegment(c, seg) <= flat);
     });
-    const before = proximityNear.get(doc.id);
-    proximityNear.set(doc.id, near);
+    const { caches } = doors.ensure(doc);
+    const before = caches.nearCheck === proximityCheck - 1 ? caches.near : undefined;
+    caches.near = near;
+    caches.nearCheck = proximityCheck;
     if (before === undefined || before === near || doc.ds === LOCKED) continue; // only act on a change
     const ds = near ? OPEN : CLOSED;
     if (doc.ds !== ds) updates.push({ _id: doc.id, ds });
@@ -3427,7 +3181,6 @@ function checkProximityDoors() {
 }
 
 Hooks.once("canvasReady", () => canvas.app.ticker.add(checkProximityDoors));
-Hooks.on("canvasReady", () => proximityNear.clear());
 
 // ---------------------------------------------------------------------------
 // Pass-through
@@ -3556,7 +3309,7 @@ Hooks.on("moveToken", (tokenDoc, movement, operation, user) => {
   const span = tokenSpan(tokenDoc, movement?.destination?.elevation ?? null);
   for (const wall of canvas.walls.placeables) {
     const doc = wall.document;
-    if (!wall.isDoor || !isPassThroughDoor(doc) || activeAnimations.has(doc.id)) continue;
+    if (!wall.isDoor || !isPassThroughDoor(doc) || doors.motions.has(doc.id)) continue;
     if (doorwayGap(doc, span) > 0) continue; // over or under the doorway (Use Elevation)
     const contact = firstDoorContact(path, doc);
     if (!contact) continue;
@@ -3590,7 +3343,7 @@ function slamsShut(doorDoc) {
 const RATTLE_FIRST_MS = 110;
 function rattleDoor(doorDoc, { times = 2, strength = 0.25 } = {}) {
   const f = doorFlags(doorDoc);
-  if (!f.enabled || f.destroyed || isOpen(doorDoc) || activeAnimations.has(doorDoc.id)) return false;
+  if (!f.enabled || f.destroyed || isOpen(doorDoc) || doors.motions.has(doorDoc.id)) return false;
   const type = doorAnimation(doorDoc).animType;
   if (!typeOf(type).passThrough.echoes) return false;
   const n = Math.min(Math.max(Math.round(Number(times) || 2), 1), 6);
@@ -3642,7 +3395,7 @@ function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null, { settle 
     const shape = passThroughShape(doorDoc, coords, s, side, { ...doorAnimation(doorDoc), duration: leafConfig.duration },
       doorBarLayout(doorDoc), crossAt, gapPx);
     if (!settle || isPassThroughDoor(doorDoc)) shape.passable = true;
-    return placeDoorPanel(EdgeClass, doorDoc, shape, senseOf(doorDoc));
+    return placeShape(EdgeClass, doorDoc, shape, senseOf(doorDoc));
   };
   // Between edge moves (many-edge doors): the picture only.
   const drawOnly = s => {
@@ -3657,9 +3410,7 @@ function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null, { settle 
     if (done) return;
     done = true;
     canvas.app.ticker.remove(tick);
-    if (activeAnimations.get(doorDoc.id) === anim) activeAnimations.delete(doorDoc.id);
-    if (!activeAnimations.has(doorDoc.id)) markDoorBusy(doorDoc, false);
-    forcedGraphic.delete(doorDoc.id);
+    endMotion(doorDoc, anim);
     if (reason !== "complete" || !canvas.ready) return;
     if (!isOpen(doorDoc)) setRealEdgeSense(doorDoc, closedSense(doorDoc));
     deleteDoorEdgesOnly(doorDoc.id);
@@ -3679,7 +3430,7 @@ function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null, { settle 
       }
       started = now;
       if (!settle) doorEvent(doorDoc, "passThrough", { runHere: !!user && user.id === game.user?.id, token: tokenDoc, userId: user?.id ?? null });
-      if (drawOurs) forcedGraphic.set(doorDoc.id, "slice");
+      if (drawOurs) anim.graphic = "slice";
       setRealEdgeSense(doorDoc, heldOpenSense()); // the moving panel does the blocking now
       place(0);
       refreshPerception(doorDoc);
@@ -3697,6 +3448,7 @@ function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null, { settle 
   };
   const anim = {
     targetState: 0,
+    duration: leafConfig.duration,
     get openness() { return lastOpenness; },
     cancel: finish,
     reapply() {
@@ -3705,7 +3457,7 @@ function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null, { settle 
       return place(0);
     }
   };
-  activeAnimations.set(doorDoc.id, anim);
+  doors.ensure(doorDoc).motion = anim;
   canvas.app.ticker.add(tick, undefined, PIXI.UPDATE_PRIORITY.HIGH);
 }
 
@@ -3716,14 +3468,15 @@ const PANEL_FIELDS = ["c", "door", "dir", "threshold", "animation", "move", "sig
 // or unlocked (closed <-> locked: nothing moves) doesn't replay its closing
 // animation or fire Closing / Closed. Filled when a scene is drawn
 // and on every state change; a door not seen yet animates on any change.
-const seenDoorState = new Map(); // wallId -> ds
 function noteDoorStates() {
-  seenDoorState.clear();
-  for (const w of canvas.walls?.placeables ?? []) if (w.document?.door) seenDoorState.set(w.document.id, w.document.ds);
+  for (const w of canvas.walls?.placeables ?? []) if (w.document?.door) doors.ensure(w.document).caches.seenState = w.document.ds;
 }
 Hooks.on("canvasReady", noteDoorStates);
-Hooks.on("createWall", doc => { if (doc?.door) seenDoorState.set(doc.id, doc.ds); });
-Hooks.on("deleteWall", doc => seenDoorState.delete(doc?.id));
+Hooks.on("createWall", doc => { if (doc?.door) doors.ensure(doc).caches.seenState = doc.ds; });
+Hooks.on("deleteWall", doc => {
+  const door = doors.get(doc?.id);
+  if (door) door.caches.seenState = undefined;
+});
 // A change between closed and locked: no movement.
 function lockOnlyChange(before, after) {
   const { OPEN } = CONST.WALL_DOOR_STATES;
@@ -3740,13 +3493,14 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
 
   if (change.ds !== undefined) {
     log(`updateWall: door=${doc.id} ds->${change.ds} enabled=${enabled}`);
-    const before = seenDoorState.get(doc.id);
-    seenDoorState.set(doc.id, change.ds);
+    const door = doors.ensure(doc);
+    const before = door.caches.seenState;
+    door.caches.seenState = change.ds;
     if (!enabled) return;
     if (lockOnlyChange(before, change.ds)) { log(`updateWall: door=${doc.id} locked / unlocked while shut, nothing moves`); return; }
-    if (peekLooks.has(doc.id)) peekLooks.delete(doc.id); // opening ends a peek; the animation takes over
+    door.peek = null; // opening ends a peek; the animation takes over
     if (isDestroyedDoor(doc)) { // nothing to animate; it keeps blocking nothing
-      activeAnimations.get(doc.id)?.cancel("cancelled");
+      doors.motions.get(doc.id)?.cancel("cancelled");
       refreshRestPanel(doc);
       return;
     }
@@ -3768,8 +3522,8 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
     // glass in the flat view), or cast its light, or stop.
     || (!!doc.door && muralTouched(change));
   if (!touchesPanel) return;
-  if (!doc.door && !placedEdges.has(doc.id)) return; // plain wall, nothing of ours on it
-  if (activeAnimations.has(doc.id)) return; // the running transition keeps its settings until it ends
+  if (!doc.door && !doors.get(doc.id)?.pieces) return; // plain wall, nothing of ours on it
+  if (doors.motions.has(doc.id)) return; // the running transition keeps its settings until it ends
   log(`updateWall: door=${doc.id} settings changed, rebuilding resting panel`);
   refreshRestPanel(doc);
   applyDestroyedLook(doc.object);
@@ -3777,20 +3531,20 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
 
 // Internals for the unit tests (test/unit); Foundry never reads this.
 export const _test = {
-  activeAnimations, animateDoorEdges, api,
+  animateDoorEdges, api,
   applyDestroyedLook, autoDoorName, ceilingStop,
   checkProximityDoors, deleteEdgeEverywhere,
-  doorBand, doorEvent, doorHeightUnits, doorImages, doorLightBlockers,
-  doorLintels, doorPanelShape, doorPieces, doorShapeBase, doorTiming, doorTouchSegments, doorUnseen,
+  doorBand, doorEvent, doorHeightUnits, doorLightBlockers,
+  doorLintels, doorPanelShape, doorPieces, doors, doorShapeBase, doorTiming, doorTouchSegments, doorUnseen,
   drawDoorPieces, drawRestImages, edgesDue, fadeOverheadDoors, findDoorByName, firstDoorContact, forgetDoor,
-  forgetFrameTimes, heldCeilings, iconAnswers,
+  forgetFrameTimes, heldCeilings,
   isAutoDoorName, isGlassDoor, keepDoorImagesCurrent, leafThreshold, LIGHT_TAG, linkEdgeCrossings,
   makeLeafEdge, movementPath,
   movesUnconstrained, movingDoorRefresh, nearEdges, onMuralGlassChanged, onPreMoveToken,
-  passThroughShape, peekImages, peekLooks, pieceBand, pieceDoorById, setPieceBand, placedEdges, placeDoorPanel, placeRestPanel,
+  passThroughShape, peekImages, pieceBand, placeRestPanel, placeShape,
   quality, refreshOptions, refreshRestPanel, removeDoorImages, restoreDoorPanels,
   REVEAL_TAG, revealEdgeInclusion,
-  revealIdentifyEdges, revealTagById, ringFootprint, roofs,
-  runListedMacro, seenDoorState, seeThroughSeen, senseOf,
+  revealIdentifyEdges, ringFootprint,
+  runListedMacro, senseOf, settingsOf,
   showRoofs, sourcesReach, syncRestImages, syncRoof, typeTexture
 };

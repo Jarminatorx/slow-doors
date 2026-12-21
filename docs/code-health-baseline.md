@@ -645,3 +645,181 @@ The old tree (`git archive HEAD`) and the new ran in turn, five times each, at t
 | Penumbra reading heights, low, plain | 46,924 | 44,787 | 46,116 |
 
 Swing rose 0.9% and curtains 6.2%; scifi fell 0.2%. Scifi with a light nearby fell 12.0%, within a spread of 41% in the old tree's runs and 34% in the new; the nine Penumbra rows, which move the same door beside a light, range from 8.2% down to 6.8% up. No moving-door row fell by more than the spread of its runs.
+
+## After step 6
+
+Recorded 2026-12-21 with one record per door in `scripts/host/doors.js` and the panel in `scripts/host/panel.js`. A door of every type lays the edges it laid before: the 238 edge snapshots and the 126 shape snapshots pass unchanged. No file scores lower than its baseline.
+
+| File | Lines | Code Health | Before |
+|---|---|---|---|
+| `slow-doors.js` | 3,550 | 1.28 | 3,796 lines, 1.23 |
+| `wall-config.js` | 1,270 | 2.72 | 2.72 |
+| `scripts/host/doors.js` | 120 | 10.00 | new |
+| `scripts/host/panel.js` | 89 | 9.15 | new |
+| `scripts/host/edges.js` | 137 | 7.78 | new: 12 functions moved from `slow-doors.js` |
+| `scripts/core/rise.js`, `spray.js` | 36, 81 | 9.68, 10.00 | the same |
+| `scripts/types/iris.js` | 69 | 9.68 | 9.68 |
+
+`host/panel.js` loses its points to `placeDoorPanel` (complexity 12), `ownBand` (10) and `roleSenses` (9). `host/edges.js` loses its points to `linkEdgeCrossings` (16), `nearEdges` (12) and the six arguments of `makeLeafEdge`; see Decisions for the two loops.
+
+| Measure | After step 5 | After step 6 |
+|---|---|---|
+| Maps of per-door or per-edge state in `slow-doors.js` | 20 | 0 |
+| Other module maps in `slow-doors.js` | 2 | 2: `iconTokenAt` (by token), `shutPushLogged` (by wall) |
+| Top-level `let` bindings in `slow-doors.js` | 7 | 8: `proximityCheck` added |
+| Cleanup paths | 3, each clearing a different subset | 1 chain: `clearPanel`, `strip`, `dispose` |
+| Arguments of `layEdge` | 7 | 4 |
+| Arguments of `registerPieceEdge` | 5 | 4 |
+| Names in the `_test` export of `slow-doors.js` | 72, 10 of them maps | 63, no map; `doors` is the registry |
+| Rule 7 sites | `slow-doors.js` 2 | `slow-doors.js` 2; `test/unit/dependency-breaches.json` is unchanged |
+| Unit tests | 1,938 | 1,972 |
+
+### Census before the change
+
+An AST script (acorn and eslint-scope) read `slow-doors.js` at `924479f`: every module-level `Map`, `Set` and `let`, with the functions that write, read and clear it.
+
+| Binding | Key | Kind | Written by | Cleared by | In `_test` |
+|---|---|---|---|---|---|
+| `activeAnimations` | door | state | `animateDoorEdges`, `passThroughDoor` | `forgetDoor`, `cancelAllAnimations`, each transition's end | yes |
+| `placedEdges` | door | state | `placeDoorPanel` | `deleteDoorEdgesOnly`, `resetAllAnimations` | yes |
+| `doorPieceInfo`, `muralPieces`, `pieceGeometry` | door | state | `placeDoorPanel` | `deleteDoorEdgesOnly` | no |
+| `roofs` | door | state | `syncRoof` | `removeRoof`, `showRoofs` for a destroyed graphic | yes |
+| `doorImages` | door | state | `drawDoorPieces` | `removeDoorImages` | yes |
+| `forcedGraphic` | door | state | `passThroughDoor` | `forgetDoor`, the push's end | no |
+| `peekLooks` | door | state | `updatePeek` | `updatePeek`, `canvasReady`, a change of `ds` | yes |
+| `revealTagById` | edge | state | `layEdge` | never | yes |
+| `pieceBoundsById` | edge | state | `setPieceBand` | `registerPieceEdge`, for one id laid again without a band | no |
+| `pieceDoorById` | edge | state | `layEdge` | `deleteDoorEdgesOnly` | yes |
+| `seeThroughSeen` | door | cache | `seeThroughChanged` | `canvasTearDown` | yes |
+| `seenDoorState` | door | cache | `noteDoorStates`, `createWall`, `updateWall` | `canvasReady`, `deleteWall` | yes |
+| `proximityNear` | door | cache | `checkProximityDoors` | `canvasReady`, a door that is no proximity door | no |
+| `lastReach`, `lastEdgeFrame` | door | cache | `movingDoorRefresh`, `edgesDue` | `forgetFrameTimes` | no |
+| `iconAnswers` | door | cache | `doorControlVisible` | six hooks, a token that moved | yes |
+| `revealLimitCache` | door and coords | cache | `revealLimits` | four hooks | no |
+| `fragmentWallCache` | door, coords and reach | cache | `fragmentWalls` | four hooks | no |
+| `shutPushLogged` | wall | module | `debugShutPush` | never | no |
+| `iconTokenAt` | token | module | the `refreshToken` listener | `canvasReady` | no |
+| `edgesChangedQueue` (`Set`) | | module | `edgesChanged` | its own microtask | no |
+| `copiedDoor`, `shownCheckFrame`, `imageCheckFrame`, `busyFilter`, `lastLightFrame`, `lastSoundFrame`, `proximityElapsed` (`let`) | | module | one function each | | no |
+
+The step's prompt listed `shutPushLogged` and `iconTokenAt` as keyed by door. The census found `shutPushLogged` keyed by any wall the shut-wall push reports on, and `iconTokenAt` keyed by token. Both stay in `slow-doors.js`.
+
+### Record
+
+| Field | Holds | Replaces |
+|---|---|---|
+| `id`, `doc` | The wall's id and the document last asked for with | |
+| `motion` | The running transition: `{ targetState, openness, duration, slam, graphic, cancel, reapply }`, or `null` | `activeAnimations`, `forcedGraphic` |
+| `edges` | The ids of the edges laid, in order | `placedEdges` |
+| `pieces` | `{ info, laid, drawn }` from the last panel, or `null` with no panel | `doorPieceInfo`, `pieceGeometry`, `muralPieces` |
+| `images` | The PIXI pieces | `doorImages` |
+| `roof` | The roof graphic | `roofs` |
+| `peek` | The look through a Perceptive gap | `peekLooks` |
+| `caches.seenState`, `seeThrough` | The `ds` and the see-through answer last seen | `seenDoorState`, `seeThroughSeen` |
+| `caches.near`, `nearCheck` | Whether tokens were near, and at which check | `proximityNear` |
+| `caches.reach`, `edgeFrame` | The boxes and the time of the last moving frame | `lastReach`, `lastEdgeFrame` |
+| `caches.icon` | The icon retest's last answer | `iconAnswers` |
+| `caches.revealLimits`, `roomWalls` | `{ key, value }` each | `revealLimitCache`, `fragmentWallCache` |
+
+The registry holds the records and one index from edge id to `{ door, tag, band, piece }`, which replaces `revealTagById`, `pieceBoundsById` and `pieceDoorById`. It exposes `get(id)`, `ensure(doc)`, `edge(id)`, `edgeCount`, `motions`, iteration over the records, `dispose(id)` and `disposeAll()`.
+
+`dispose(id)` works in this order:
+
+1. It cancels the motion with the reason `"cancelled"`, while the record is still held, and clears it.
+2. It removes each edge in the order laid: out of every edge collection, out of Wall Profile's registry, out of the index. The piece report goes with them.
+3. It removes the images.
+4. It removes the roof.
+5. It drops the record, and with it the peek and the caches.
+
+Steps 2 to 4 are `strip()`, and step 2 alone is `clearPanel()`.
+
+### Stale-state fixes
+
+| Defect | Old answer | New answer |
+|---|---|---|
+| `api.doorPieces` after `api.resetAllAnimations`, for a Swing door reset 400 ms into opening | `{ live: true, state: "moving", open: 0.32 }` | `{ live: false, state: "open", open: 1 }` |
+| The sweep wrapper after an Ascend door has opened and shut, with no edge of it left | It walks the sweep's edges: one walk, with 6 entries left in `revealTagById` | It returns at once: no walk |
+
+`test/unit/doors/stale-state.test.js` holds both tests. Each failed on the old code before its fix.
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| The record gains `peek` | A peek is a door's state with its own life: it eases in and out and ends when the door opens. It is no cache. |
+| `edges` lists ids, and the registry keeps the index by edge id | Foundry's sweep works on copies of edges, so the sweep wrappers know an id and nothing else. One index answers the reveal tag, the band and the Murals mark, and `clearPanel` empties it, so the sweep's early exit tests `edgeCount`. |
+| `pieces` is `{ info, laid, drawn }` or `null` | The three maps were written and cleared together. `null` states "no panel", which `placedEdges.has` stated before. |
+| `motion` holds `duration`, `slam` and `graphic` | Item 7 needs the transition's settings on the record, and the forced image mode lived exactly as long as the push that set it. |
+| `api.activeAnimations` is `doors.motions`, a read-only view with a Map's read methods | The architecture's target names a read-only view. It has no `set`, `delete` or `clear` and is no instance of `Map`; a caller that wrote to the old Map would have left a transition running with no owner. |
+| Three depths of cleanup: `clearPanel`, `strip`, `dispose` | `deleteDoorEdges` and `resetAllAnimations` strip. A dispose there would drop the caches: a shut door that is then locked would replay its closing, a proximity door would miss its next change, and a glass change would go unseen. `forgetDoor` and the scene listeners dispose. |
+| `disposeAll()` on `canvasTearDown` and on `canvasReady` | One listener replaces the two `canvasTearDown` listeners. The `canvasReady` call makes every scene start with no record, so the per-cache `canvasReady` clears are deleted. It is registered first in the file, before the listeners that fill records. |
+| Wall Profile hears `unregisterEdge` when a scene is torn down | The step prescribes it. The old code never unregistered the edges of a scene that was left; the new scene's rest panels register as before. |
+| `resetAllAnimations` removes roofs | A roof belongs to the panel it covers. The old reset removed the panel and left the roof drawn. |
+| The registry takes `{ edge, images, roof }` releasers | `host/doors.js` imports nothing. The PIXI code for images and roofs has no host file until step 8. |
+| `scripts/host/edges.js` is created in this step | The registry's edge releaser and the panel both need the edge helpers, and a `host/` file must not import the entry file. Twelve functions and the id prefix moved as they were. `tools/dependency-rules.mjs` now follows an import from `scripts/` to a file still at the root. |
+| `placeDoorPanel(door, EdgeClass, shape, sense)` lays edges and writes `edges` and `pieces` | The panel takes the record. `placeShape` in `slow-doors.js` then syncs the roof, fills `pieces.drawn` from Wall Murals' mapping and draws the images, which are host code of later steps. |
+| `layEdge(lay, edge, profile, band)` and `registerPieceEdge(lay, edge, profile, band)` | The caller builds the Edge and sets its reveal and ring marks, so id, segment, sense and tag left the list. `setPieceBand` is deleted; tests give a hand-made edge its band through `giveBand` in `test/support/heights.js`. |
+| `roleSenses(rule, from, shape)` reads `shape.doorLight` and `shape.ownLights` | The two fields replace the strings `"copy"` and `"own"`. |
+| `framedShape` returns a new shape with a new piece list | It no longer splices into the list a type returned. The copy costs nothing the bench can see. |
+| `settingsOf` defaults to `animationOf(doorDoc)` | `roof`, `touch` and `lightBlockers` now receive `strength`, `direction`, `isDoubleDoor` and `duration`, and the running transition's `duration` and `slam` while the door moves. None of the three reads them today, so no output changed. |
+| `revealLimits` and `roomWalls` keep one entry each per door | The old maps grew by one entry per door, coordinates and reach until a wall changed. A door has one set of coordinates at a time. |
+| `proximityCheck` counts the checks | The first fold forgot `near` for every wall that is no proximity door, which cost the proximity row 19% on a scene of 3,000 walls. A door now uses its `near` only from the check before, so plain walls cost nothing, and the row is faster than before the step. A test covers a door that stops and starts being a proximity door. |
+| `linkEdgeCrossings` and `nearEdges` keep their box tests written out | A shared helper raised the file's score and cost a moving Sci-fi door with heights 19% of its frame. The loops are as they were, and a comment says so. |
+| `edgesDue` answers `true` for a door with no record | Nothing is throttled for a door that has laid nothing. |
+| `mirrorPieces`, `fragmentCount` and `irisBladeCount` are no longer exported | Each is used only in its own file. |
+
+### Disagreements found, each kept as it was
+
+- **Wall ids repeat across copied scenes.** The old maps were keyed by wall id alone, and so is the registry. `ensure(doc)` rebinds the record to the document it is asked for with, and `updateWall` and `createWall` fire for walls of scenes that are not viewed.
+- **A deleted wall's record.** `deleteWall` on the viewed scene disposes of the record. A wall that stops being a door keeps its record until the scene is torn down.
+
+### C2 audit of the step
+
+Fixed before recording: `layEdge` at seven arguments and `registerPieceEdge` at five; the `"copy"` and `"own"` strings; `framedShape` splicing into a type's list; the three unused exports; an orphaned comment above the registry.
+
+- **Sequential Coupling** `[cross-cutting]`: the `canvasReady` call of `disposeAll()` must be registered before the listeners that fill records. Step 10's hook table states the order.
+- **Sequential Coupling** `[local]`: `placeShape` fills `pieces.drawn` after the panel has written `pieces`.
+- **Data Class** `[cross-cutting]`: `caches` holds nine unrelated fields, each owned by one feature. Step 10 gives each feature its own slot.
+- **Action At A Distance** `[cross-cutting]`: `ensure(doc)` rebinds a record to a wall of another scene with the same id.
+- **Broken Invariants** `[local]`: `Door.edges` is a public array beside the index. `addEdge` and `clearPanel` keep them in step; four test files assign the array to stand for edges they never built.
+- **Long Parameter List** `[local]`: `makeLeafEdge` takes six arguments, moved as it was.
+- **Middle Man** `[local]`: `removeDoorImages(id)`, `removeRoof(id)` and `forgetFrameTimes(id)` look a record up and act on it. Steps 7 and 8 hand their callers the record.
+- **Hidden Dependencies** `[local]`: `settingsOf` looks the record up when its caller passes no settings.
+
+### Planned commits
+
+The step sits in the working tree as one diff. These units divide it:
+
+1. `scripts/host/edges.js`, with the resolver fix in `tools/dependency-rules.mjs`.
+2. `scripts/host/doors.js` and its unit tests.
+3. `placedEdges`, `pieceGeometry`, `muralPieces` and `doorPieceInfo` as the record's `edges` and `pieces`, with the `api.doorPieces` fix.
+4. The three edge tables as the registry's index, with the sweep fix.
+5. Images and roof.
+6. Motion.
+7. Caches and peek.
+8. `dispose` as the one cleanup.
+9. `scripts/host/panel.js`.
+10. Settings for `roof`, `touch` and `lightBlockers`, and the C2 leftovers.
+11. Documents.
+
+### Bench
+
+The old tree (`git archive HEAD`) and the new ran in turn, five times each, at the end. Before the first change the unchanged tree ran five times. Median in operations a second, with the range of the five runs.
+
+| Case | Start | Old tree, end | Step 6 |
+|---|---|---|---|
+| Every flag of one door, uncached | 7,282,145 | 6,995,259 | 6,947,257 |
+| Proximity check | 25,863 | 24,794 (23,989 to 25,244) | 32,149 (31,605 to 34,457) |
+| Keep images current | 141,566 | 130,032 (126,083 to 133,850) | 128,555 (123,548 to 133,888) |
+| Fade overhead doors | 203,841 | 194,958 (188,925 to 199,787) | 189,568 (183,980 to 194,445) |
+| Moving door, scifi | 5,325 (5,147 to 5,901) | 5,747 (5,117 to 6,024) | 5,459 (5,109 to 5,761) |
+| Moving door, scifi, a light nearby | 11,239 (10,520 to 11,950) | 11,088 (9,535 to 14,060) | 9,660 (8,031 to 12,922) |
+| Moving door, swing | 45,803 (40,760 to 48,782) | 41,769 (38,208 to 46,323) | 44,917 (38,772 to 46,157) |
+| Moving door, curtains | 18,341 (17,369 to 18,884) | 18,401 (17,156 to 19,262) | 18,099 (17,144 to 19,554) |
+| Penumbra reading heights, high, plain | 3,561 | 3,326 (2,995 to 3,374) | 3,362 (3,207 to 3,705) |
+| Penumbra reading heights, medium, plain | 9,024 | 8,365 (7,196 to 8,683) | 8,676 (8,214 to 9,200) |
+| Penumbra reading heights, low, plain | 40,655 | 43,159 (38,803 to 46,948) | 41,979 (38,886 to 48,547) |
+
+Swing rose 7.5%. Curtains fell 1.6% and scifi 5.0%, each inside the range of the old tree's runs. Scifi with a light nearby fell 12.9%, within a spread of 41% in the old tree's runs; the nine Penumbra rows, which move the same door beside a light, range from 2.7% down to 8.9% up. No moving-door row fell by more than the spread of its runs. The proximity check rose 30%, and fading overhead doors fell 2.8%, where `anyRoof()` walks 150 records in place of one `size` read.
+
+A first run of the finished step showed two falls beyond the spread, and both were fixed before this table. The Penumbra rows fell by up to 20% because `linkEdgeCrossings` and `nearEdges` had been given a shared box test; a CPU profile named the two functions, and they are written as they were. The proximity check fell 19% because it looked up a record for each of 3,000 plain walls; `proximityCheck` removed the lookup.

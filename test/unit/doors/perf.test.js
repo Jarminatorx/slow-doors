@@ -9,7 +9,7 @@ const far = { active: true, data: { x: 5000, y: 5000, radius: 300 } };
 const near = { active: true, data: { x: 100, y: 0, radius: 200 } };
 const synthetic = () => [...canvas.edges.values()].filter((e) => String(e.id).startsWith('slow-doors-'));
 const edgeGeo = () => synthetic().map((e) => `${e.a.x.toFixed(1)},${e.a.y.toFixed(1)}`).join('|');
-const pic = () => SD.doorImages.get('door1')?.sprites.map((s) => `${(s.x ?? 0).toFixed(1)},${(s.y ?? 0).toFixed(1)}`).join('|');
+const pic = () => SD.doors.get('door1')?.images?.sprites.map((s) => `${(s.x ?? 0).toFixed(1)},${(s.y ?? 0).toFixed(1)}`).join('|');
 const frames = (n) => { for (let i = 0; i < n; i++) env.step(16.7); };
 
 beforeAll(async () => {
@@ -91,7 +91,7 @@ describe('a sci-fi door opening with no light near', () => {
     seen = [...calls];
     frames(40);
     await flush();
-    finished = !SD.activeAnimations.has('door1');
+    finished = !SD.doors.motions.has('door1');
     landed = edgeGeo();
     SD.api.resetAllAnimations();
     SD.restoreDoorPanels();

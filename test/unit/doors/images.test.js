@@ -9,7 +9,7 @@ beforeAll(async () => {
 });
 
 const deg = (r) => Math.round(r * 180 / Math.PI);
-const image = () => SD.doorImages.get('door1');
+const image = () => SD.doors.get('door1')?.images;
 const animate = (type, open, direction = 1) => SD.animateDoorEdges(wallDoc, open, 1000, 1, type, direction);
 const near = (a, b, tol) => Math.abs(a - b) < tol;
 const SMALL = { size: 100 };
@@ -90,7 +90,7 @@ describe('louvres drawn as tiles', () => {
     seen.tile = { mode: img.mode, textures: img.textures.length, foreign: img.sprites.filter((s) => s.texture !== mesh.texture).length };
     flags.graphic = 'core';
     env.step(100);
-    seen.core = { drawn: SD.doorImages.has('door1'), renderable: mesh.renderable };
+    seen.core = { drawn: !!SD.doors.get('door1')?.images, renderable: mesh.renderable };
   });
 
   it('shows the whole texture on every piece', () => {
@@ -114,12 +114,12 @@ describe('double curtains, reversed so they gather to the middle', () => {
     img = image();
     folds = img.sprites.filter((s) => s.visible).map((s) => ({ scaleX: s.scale.x }));
     await play(env, 6);
-    seen.openDrawn = SD.doorImages.has('door1');
+    seen.openDrawn = !!SD.doors.get('door1')?.images;
     seen.openRenderable = mesh.renderable;
     wallDoc.ds = 0;
     animate('curtains', 0, 2);
     await play(env, 12);
-    seen.closedDrawn = SD.doorImages.has('door1');
+    seen.closedDrawn = !!SD.doors.get('door1')?.images;
     seen.closedRenderable = mesh.renderable;
     seen.closedYs = image().sprites.map((s) => s.y);
   });
@@ -214,7 +214,7 @@ describe('garage', () => {
     seen.half = img.sprites.map((s) => ({ visible: s.visible, height: s.height, y: s.y }));
     seen.halfLayer = img.container.sortLayer;
     await play(env, 6);
-    seen.openDrawn = SD.doorImages.has('door1');
+    seen.openDrawn = !!SD.doors.get('door1')?.images;
     seen.open = img.sprites.map((s) => ({ visible: s.visible, height: s.height, y: s.y }));
     wallDoc.ds = 0;
     wallDoc.animation.direction = 2;
@@ -222,7 +222,7 @@ describe('garage', () => {
     env.step(200);
     seen.reversedY = image().sprites[1].y;
     await play(env, 11);
-    seen.closedDrawn = SD.doorImages.has('door1');
+    seen.closedDrawn = !!SD.doors.get('door1')?.images;
     seen.closed = img.sprites.map((s) => s.visible);
     seen.closedRenderable = mesh.renderable;
   });

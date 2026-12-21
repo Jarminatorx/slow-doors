@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
+import { giveBand } from '../../support/heights.js';
 import { setEye } from '../../support/wall-profile.js';
 import { pointInPolygon } from '../../../scripts/core/segment.js';
 import { DOOR_FULL } from '../../../scripts/core/heights.js';
@@ -19,7 +20,7 @@ const setDoor = (type, f) => {
   for (const k of Object.keys(flags)) delete flags[k];
   Object.assign(flags, { doorTop: 10 }, f);
 };
-const landedRing = () => SD.placedEdges.set('d1', ringEdges.map((e) => e.id));
+const landedRing = () => { SD.doors.ensure(door).edges = ringEdges.map((e) => e.id); };
 
 beforeAll(async () => {
   installFoundry();
@@ -36,7 +37,7 @@ beforeAll(async () => {
       a: { x: 100 + 150 * Math.cos(a0), y: 150 * Math.sin(a0) },
       b: { x: 100 + 150 * Math.cos(a1), y: 150 * Math.sin(a1) },
     };
-    SD.setPieceBand(e, { bottom: -Infinity, top: 10 }, 'd1');
+    giveBand(SD, door, e, { bottom: -Infinity, top: 10 });
     ringEdges.push(e);
     canvas.edges.set(e.id, e);
   }
@@ -46,7 +47,7 @@ afterAll(() => { delete globalThis.ui; });
 
 beforeEach(() => {
   setDoor('scifi', { fragmentRing: true, ringRoof: true });
-  SD.placedEdges.delete('d1');
+  SD.doors.ensure(door).edges = [];
   game.user.isGM = false;
   ghost.active = false;
 });
@@ -65,7 +66,7 @@ describe('ringFootprint', () => {
 
   it('is null for a ring with no finite top (its sides reach any height)', () => {
     const open = ringEdges.map((e, k) => ({ ...e, id: `slow-doors-d1-open${k}` }));
-    for (const e of open) SD.setPieceBand(e, { bottom: 0, top: Infinity }, 'd1');
+    for (const e of open) giveBand(SD, door, e, { bottom: 0, top: Infinity });
     expect(SD.ringFootprint(door, open)).toBeNull();
   });
 });

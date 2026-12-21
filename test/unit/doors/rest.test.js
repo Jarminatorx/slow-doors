@@ -18,7 +18,7 @@ beforeAll(async () => {
 });
 
 const snap = () => {
-  const i = SD.doorImages.get('door1');
+  const i = SD.doors.get('door1')?.images;
   if (!i) return 'none';
   return i.sprites.map((s) => (s.visible ? [s.x, s.y, s.width, s.height, s.rotation].map((v) => v.toFixed(2)).join('/') : '-')).join(' ');
 };
@@ -49,7 +49,7 @@ it.each(cases)('$type door as $graphic draws one picture from rest through openi
   SD.animateDoorEdges(wallDoc, 1, 1000, 1, type, 1);
   expect(snap(), 'first frame of opening looks exactly like the resting door').toBe(rest);
   await run(1200);
-  expect(SD.doorImages.has('door1'), 'still ours when open').toBe(true);
+  expect(!!SD.doors.get('door1')?.images, 'still ours when open').toBe(true);
   expect(mesh.renderable, 'no Foundry ghost when open').toBe(false);
 
   const openRest = snap();
@@ -67,7 +67,7 @@ it.each(cases)('$type door as $graphic draws one picture from rest through openi
 it("shows Foundry's image at rest in Foundry mode", () => {
   flags.graphic = 'core';
   SD.restoreDoorPanels();
-  expect(SD.doorImages.has('door1')).toBe(false);
+  expect(!!SD.doors.get('door1')?.images).toBe(false);
   expect(mesh.renderable).toBe(true);
 });
 
@@ -76,7 +76,7 @@ describe('a door Foundry redraws with a new image', () => {
 
   beforeEach(() => {
     SD.restoreDoorPanels();
-    before = SD.doorImages.get('door1');
+    before = SD.doors.get('door1')?.images;
     mesh3 = new Container();
     mesh3.texture = mesh.texture; mesh3.scale = mesh.scale; mesh3.renderable = true;
     canvas.primary.addChild(mesh3);
@@ -85,8 +85,8 @@ describe('a door Foundry redraws with a new image', () => {
   });
 
   it('rebuilds the pieces on the new image, which stays hidden', () => {
-    expect(SD.doorImages.get('door1')).not.toBe(before);
-    expect(SD.doorImages.get('door1').meshes[0]).toBe(mesh3);
+    expect(SD.doors.get('door1')?.images).not.toBe(before);
+    expect(SD.doors.get('door1').images.meshes[0]).toBe(mesh3);
     expect(mesh3.renderable).toBe(false);
   });
 
@@ -101,7 +101,7 @@ describe('a door Foundry redraws with a new image', () => {
     env.run('refreshWall', wallDoc.object);
     SD.api.resetAllAnimations();
     SD.restoreDoorPanels();
-    expect(SD.doorImages.has('door1')).toBe(false);
+    expect(!!SD.doors.get('door1')?.images).toBe(false);
     expect(mesh3.renderable).toBe(true);
   });
 });

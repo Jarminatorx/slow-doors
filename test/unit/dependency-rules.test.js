@@ -32,6 +32,10 @@ describe('the rule checker', () => {
     })).toEqual(clean);
   });
 
+  it('follows an import from under scripts/ to a file still at the root', () => {
+    expect(breaches({ 'host/edges.js': 'import "../../compat/wall-profile.js";', 'compat/wall-profile.js': '' })).toEqual(clean);
+  });
+
   it('rule 1: an import from a higher layer', () => {
     expect(breaches({ 'host/edges.js': 'import "../types/registry.js";' }).layers).toEqual(['host/edges.js -> types/registry.js (host -> types)']);
   });

@@ -137,8 +137,9 @@ const isPanelKit = specifier => specifier === PANEL_KIT || specifier.split("/").
 
 function resolve(from, specifier, known) {
   if (!specifier.startsWith(".") || specifier.includes("node_modules/")) return null;
-  // Files under scripts/ are keyed from scripts/; a file still at the root names them with that prefix.
-  const target = posix.normalize(posix.join(posix.dirname(from), specifier)).replace(/^scripts\//, "");
+  // Files under scripts/ are keyed from scripts/; a file still outside it keeps its path from the root.
+  const onDisk = from in PLANNED || ROOT_FILES.has(from) ? from : `scripts/${from}`;
+  const target = posix.normalize(posix.join(posix.dirname(onDisk), specifier)).replace(/^scripts\//, "");
   if (!known.has(target)) throw new Error(`${from} imports ${specifier}, which is no runtime file`);
   return target;
 }
