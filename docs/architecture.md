@@ -6,7 +6,7 @@ Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5 and 6 are done. The next s
 
 - `docs/step-7-prompt.md` holds the full prompt for step 7. Start a session with it, and delete the file when step 7 lands.
 - Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch.
-- Steps 0 to 5 are pushed. Step 6 sits in the working tree of `main`, uncommitted, in eleven units that `docs/code-health-baseline.md` lists under "After step 6". `npm test` passes 1,972 tests.
+- Steps 0 to 6 are pushed. Step 6 is one commit on `main`, `071e3bc`. `npm test` passes 1,972 tests.
 - `scripts/host/` holds `doors.js` (the registry and the record), `edges.js` (the edge collections) and `panel.js` (the panel). `host/edges.js` and `host/panel.js` import `compat/wall-profile.js` from the root until step 8 gives it a home.
 - After step 7 the step table in Part 4 gives the order: 8, 9, 10, 11.
 

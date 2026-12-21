@@ -786,9 +786,9 @@ Fixed before recording: `layEdge` at seven arguments and `registerPieceEdge` at 
 - **Middle Man** `[local]`: `removeDoorImages(id)`, `removeRoof(id)` and `forgetFrameTimes(id)` look a record up and act on it. Steps 7 and 8 hand their callers the record.
 - **Hidden Dependencies** `[local]`: `settingsOf` looks the record up when its caller passes no settings.
 
-### Planned commits
+### Units of the step
 
-The step sits in the working tree as one diff. These units divide it:
+The step landed as one commit, `071e3bc`. It was built in these units:
 
 1. `scripts/host/edges.js`, with the resolver fix in `tools/dependency-rules.mjs`.
 2. `scripts/host/doors.js` and its unit tests.
