@@ -1,5 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Doors } from '../../scripts/host/doors.js';
+
+// host/flags.js registers a hook at import.
+vi.hoisted(() => { globalThis.Hooks = { on() {} }; });
 
 let doors, released;
 

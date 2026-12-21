@@ -1,3 +1,7 @@
+import { deleteEdgeEverywhere } from "./edges.js";
+import { dropImages } from "./images.js";
+import { dropRoof } from "./roofs.js";
+
 const freshCaches = () => ({
   seenState: undefined,   // the wall's `ds` when this client last saw it change
   seeThrough: undefined,  // its last see-through answer
@@ -118,3 +122,6 @@ export class Doors {
     for (const id of [...this.#records.keys()]) this.dispose(id);
   }
 }
+
+// This client's doors. Nothing here is persisted.
+export const doors = new Doors({ edge: deleteEdgeEverywhere, images: dropImages, roof: dropRoof });

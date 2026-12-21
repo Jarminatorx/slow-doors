@@ -6,17 +6,19 @@ import { onDoorLine, spanThroughDoorway, sweepEye } from "./scripts/core/heights
 import { openSide } from "./scripts/core/leaves.js";
 import { risingLights } from "./scripts/core/lights.js";
 import { REVEAL_WALL_SNAP_PX } from "./scripts/core/reveal.js";
-import { clipHalfPlane, crossingPoint, distanceToSegment, onRoofSide, pointInPolygon, pointInRoof, segmentLength, segmentMeetsRect, segmentsCross, stepHitsSegment, underArea, unionBox } from "./scripts/core/segment.js";
+import { clipHalfPlane, crossingPoint, distanceToSegment, onRoofSide, pointInPolygon, segmentLength, segmentMeetsRect, segmentsCross, stepHitsSegment, unionBox } from "./scripts/core/segment.js";
 import { ROLES, light, lintel, pieceInfo } from "./scripts/core/shape.js";
 import { blastRadius } from "./scripts/core/spray.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
 import { SYNTHETIC_EDGE_PREFIX, deleteEdgeEverywhere, doorEdgeCollections, doorInView, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, leafThreshold, linkEdgeCrossings, makeLeafEdge, nearEdges, openSense, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { movementRunner } from "./scripts/features/transition.js";
-import { Doors } from "./scripts/host/doors.js";
+import { doors } from "./scripts/host/doors.js";
 import { LIGHT_TAG, REVEAL_TAG, RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
-import { REMOVE, changesFlags, doorFlags, mayWriteFlags, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
+import { REMOVE, changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
 import { blocks, doorBand, doorElevations, doorFrame, doorHeightUnits, doorLintels, doorwayGap, edgeBounds, eyeOf, floorAt, getWallBounds, gridDistance, heightsApply, heightsChanged, managesDoc, managesWall, pushFactor, readsHeightBounds, registerHeightsProvider, sweepSpan, tokenHeight, tokenSpan, wallBelowDoor } from "./scripts/host/heights.js";
+import { doorMeshesOf, drawDoorPieces, drawShapeImages, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
 import { doorSightCover, glassParts, hasMural, muralsActive, onMuralChange, touchesMural } from "./scripts/host/murals.js";
+import { anyRoof, showRoofs, syncRoof } from "./scripts/host/roofs.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
@@ -37,9 +39,6 @@ import { installWallConfigUI } from "./wall-config.js";
 // State
 // ---------------------------------------------------------------------------
 
-// One record per door, client-local: nothing here is persisted.
-
-const doors = new Doors({ edge: deleteEdgeEverywhere, images: dropImages, roof: dropRoof });
 // Ticker callbacks outlive the scene: every motion ends before the canvas it draws into goes away.
 // A scene starts with no record. This canvasReady listener comes before every other of this file.
 for (const hook of ["canvasTearDown", "canvasReady"]) Hooks.on(hook, () => doors.disposeAll());
@@ -564,155 +563,6 @@ function deleteDoorEdges(doorId) {
   if (had) edgesGone(doorId);
 }
 
-// ---------------------------------------------------------------------------
-// Roofs: a roofed Airlock's pod, drawn overhead for viewers above it
-// ---------------------------------------------------------------------------
-
-// A token standing higher than a roofed Airlock (Ceiling, its roof at Door
-// Top) sees past the shell (it looks over it) but not into the pod: a roof is
-// drawn over the pod for this computer while one of its viewing tokens has
-// its eye above the roof. Hidden otherwise (from below you're under it).
-const ROOF_FILL = 0x3b3f46, ROOF_EDGE = 0x1f2125;
-
-function syncRoof(door, roof) {
-  const doorDoc = door.doc;
-  if (!roof || typeof PIXI?.Graphics !== "function") {
-    if (door.roof) dropRoof(door);
-    return;
-  }
-  let entry = door.roof;
-  if (!entry || entry.g.destroyed) {
-    const g = new PIXI.Graphics();
-    const mesh = doorMeshesOf(doorDoc)[0];
-    (mesh?.parent ?? canvas.primary)?.addChild(g);
-    // Just under tokens at the same elevation; its elevation is set while
-    // shown (showRoofs), so the viewing tokens always draw above it.
-    const layers = foundry.canvas?.groups?.PrimaryCanvasGroup?.SORT_LAYERS;
-    g.sortLayer = (layers?.TOKENS ?? 700) - 1;
-    g.elevation = roof.top;
-    if (g.parent) g.parent.sortDirty = true;
-    g.visible = false;
-    entry = { g, roof, key: "", doorId: doorDoc.id };
-    door.roof = entry;
-  }
-  entry.roof = roof;
-  entry.overhead = doorFlags(doorDoc).roofOverhead;
-  entry.fadeTo = doorFlags(doorDoc).overheadOpacity;
-  const image = doorFlags(doorDoc).roofImage;
-  const key = roof.polygon.map(p => p.map(v => Math.round(v)).join(",")).join(";") + `|${image ?? ""}`;
-  if (key !== entry.key) {
-    entry.key = key;
-    entry.g.clear();
-    entry.g.lineStyle?.(2, ROOF_EDGE, 1);
-    entry.g.beginFill(ROOF_FILL, 1);
-    entry.g.drawPolygon(roof.polygon.flat());
-    entry.g.endFill();
-    syncRoofImage(entry, roof, image);
-  }
-}
-
-// Roof Image: a picture laid over the roof, cut to its outline,
-// running along the door (its width along the doorway) and covering the
-// roof. Plain grey roof underneath until it loads, and if it can't.
-function syncRoofImage(entry, roof, src) {
-  const old = entry.image;
-  if (old && old.src === src) return placeRoofImage(entry, roof);
-  if (old) { try { old.sprite.destroy({ texture: false }); old.mask.destroy(); } catch { /* gone */ } entry.image = null; }
-  if (!src || typeof PIXI?.Sprite !== "function") return;
-  const load = foundry.canvas?.loadTexture ?? globalThis.loadTexture;
-  if (typeof load !== "function") return;
-  const want = src;
-  Promise.resolve(load(src)).then(texture => {
-    const doc = canvas.walls?.get?.(entry.doorId)?.document;
-    if (!texture || entry.g.destroyed || (doc && doorFlags(doc).roofImage !== want)) return;
-    const sprite = new PIXI.Sprite(texture), mask = new PIXI.Graphics();
-    sprite.anchor?.set(0.5);
-    sprite.mask = mask;
-    entry.g.addChild(mask, sprite);
-    entry.image = { src: want, sprite, mask };
-    placeRoofImage(entry, entry.roof);
-  }).catch(err => console.warn(`${MODULE_ID} | roof image ${src} didn't load:`, err));
-}
-
-function placeRoofImage(entry, roof) {
-  const img = entry.image;
-  if (!img || !roof?.polygon?.length) return;
-  const a = roof.angle ?? 0, ca = Math.cos(-a), sa = Math.sin(-a);
-  const pts = roof.polygon.map(([x, y]) => [x * ca - y * sa, x * sa + y * ca]);
-  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
-  const cb = Math.cos(a), sb = Math.sin(a);
-  img.sprite.position.set(cx * cb - cy * sb, cx * sb + cy * cb);
-  img.sprite.rotation = a;
-  img.sprite.width = Math.max(maxX - minX, 1);
-  img.sprite.height = Math.max(maxY - minY, 1);
-  img.mask.clear();
-  img.mask.beginFill(0xffffff, 1);
-  img.mask.drawPolygon(roof.polygon.flat());
-  img.mask.endFill();
-}
-
-function dropRoof(door) {
-  const entry = door.roof;
-  door.roof = null;
-  if (!entry.g.destroyed) { entry.g.parent?.removeChild(entry.g); entry.g.destroy?.({ children: true, texture: false }); }
-}
-
-// Every frame (with the overhead fade): each roof shows while a viewing
-// token's eye (Wall Profile's) is above it. No height-aware sight (no Wall
-// Profile, or Advanced Vision off): never.
-// A roof shows for the viewing tokens whose eye sees its top (rule 4): above
-// it on its side of the wall, or above the whole wall. Your own token always
-// draws above it (its eye clears it, even when its feet don't): the roof sits
-// just under the lowest such token. Tokens lower down, inside, stay under it.
-function anyRoof(doors) {
-  for (const door of doors) if (door.roof) return true;
-  return false;
-}
-
-function showRoofs(doors, tokens) {
-  const heights = heightsApply();
-  for (const door of doors) {
-    const entry = door.roof;
-    if (!entry) continue;
-    if (entry.g.destroyed) { door.roof = null; continue; }
-    const roof = entry.roof;
-    const sees = t => {
-      const eye = eyeOf(t) ?? -Infinity;
-      if (!(eye > roof.top)) return false;
-      if (eye > roof.wallTop) return true;
-      const c = t.center ?? t.document;
-      return !Number.isFinite(c?.x) || !Number.isFinite(c?.y) || onRoofSide(roof, c);
-    };
-    const above = heights ? tokens.filter(sees) : [];
-    // Overhead: like an overhead tile, drawn for everyone at Door
-    // Top (above tokens lower than it), and faded while one of your tokens
-    // is under it.
-    if (!above.length && entry.overhead) {
-      if (!entry.g.visible) entry.g.visible = true;
-      const under = tokens.some(t => {
-        const c = t.center, eye = eyeOf(t) ?? (Number(t.document?.elevation) || 0);
-        return c && eye <= roof.top && pointInRoof(roof.polygon, c.x, c.y);
-      });
-      const alpha = under ? entry.fadeTo : 1;
-      if (entry.g.alpha !== alpha) entry.g.alpha = alpha;
-      if (entry.g.elevation !== roof.top) { entry.g.elevation = roof.top; if (entry.g.parent) entry.g.parent.sortDirty = true; }
-      continue;
-    }
-    if (entry.g.alpha !== 1) entry.g.alpha = 1;
-    const shown = above.length > 0;
-    if (entry.g.visible !== shown) entry.g.visible = shown;
-    if (!shown) continue;
-    const lowest = Math.min(...above.map(t => Number(t.document?.elevation) || 0));
-    const elevation = Math.min(roof.top, lowest - 0.01);
-    if (entry.g.elevation !== elevation) {
-      entry.g.elevation = elevation;
-      if (entry.g.parent) entry.g.parent.sortDirty = true;
-    }
-  }
-}
-
 // Lays the shape's panel on the door's record, then its roof and its images. Answers the edge ids laid.
 function placeShape(door, shape, sense) {
   if (door.edges.length) edgesGone(door.id);
@@ -727,19 +577,7 @@ function placeShape(door, shape, sense) {
 // Door images
 // ---------------------------------------------------------------------------
 
-// For this module's door types (Door image Slice or Tile) the door texture is
-// drawn on the same pieces the edges use, so the picture always matches the
-// blocking. The pieces stay up while the door rests, open or closed, so a
-// door never switches between Foundry's image and ours (no jump when it
-// starts moving; no ghost of Foundry's open image when it stops). Foundry's
-// own door image is hidden meanwhile. Client-local PIXI objects only.
-// A record's images: { container, sprites, textures, meshes, mode, count, base, overhead, fade, ... }
-
-// A destroyed door keeps no image at all (and is a secret door, so players
-// don't get its icon either).
-function isDestroyedDoor(doorDoc) {
-  return !!doorDoc && doorFlags(doorDoc).enabled && doorFlags(doorDoc).destroyed;
-}
+// The door texture is drawn on the same pieces the edges use, so the picture always matches the blocking.
 
 function applyDestroyedLook(wall) {
   const doc = wall?.document;
@@ -771,269 +609,6 @@ const drawImages = (door, images) => drawShapeImages(door, images, doorGraphicMo
 function wantsDoorImages(doorDoc) {
   if (!doorDoc?.door || isGloballyDisabled() || !doorFlags(doorDoc).enabled || isDestroyedDoor(doorDoc)) return false;
   return typeOf(doorAnimation(doorDoc).animType).drawn && doorGraphicMode(doorDoc, doors.get(doorDoc.id)?.motion?.graphic) !== "core";
-}
-
-function doorMeshesOf(doorDoc) {
-  const meshes = doorDoc.object?.doorMeshes;
-  if (!meshes) return [];
-  return [...(meshes.values?.() ?? meshes)].filter(m => m && !m.destroyed);
-}
-
-function removeDoorImages(door) {
-  if (door?.images) dropImages(door);
-}
-
-function dropImages(door) {
-  const img = door.images;
-  door.images = null;
-  const destroyed = isDestroyedDoor(canvas.walls?.get?.(door.id)?.document);
-  for (const m of img.meshes) if (!m.destroyed) m.renderable = !destroyed;
-  try {
-    for (const sp of img.loose ?? []) { try { sp.parent?.removeChild(sp); sp.destroy({ texture: false }); } catch { /* gone */ } }
-    img.container.parent?.removeChild(img.container);
-    img.container.destroy({ children: true, texture: false });
-    for (const t of img.textures) t.destroy(false); // slice textures only, never the shared base
-  } catch { /* canvas already torn down */ }
-}
-
-// Sort like the door mesh so pieces layer the same (under tokens, etc.);
-// `overhead` lifts them above tokens instead (a garage door on its tracks,
-// iris blades drawn back into the ceiling).
-function sortLike(container, mesh, overhead) {
-  if (!("sortLayerBefore" in container)) container.sortLayerBefore = container.sortLayer; // "not overhead", if the mesh has no sortLayer
-  container.sortLayer = container.sortLayerBefore;
-  for (const key of ["elevation", "sort", "sortLayer", "zIndex"]) if (mesh[key] !== undefined) container[key] = mesh[key];
-  if (overhead) {
-    const layers = foundry.canvas?.groups?.PrimaryCanvasGroup?.SORT_LAYERS;
-    container.sortLayer = (layers?.WEATHER ?? 1000) - 1;
-  }
-  if (container.parent) container.parent.sortDirty = true;
-}
-
-function createDoorImages(door, mesh, meshes, mode, count) {
-  const texture = mesh.texture;
-  const base = texture.baseTexture, frame = texture.frame;
-  const container = new PIXI.Container();
-  const textures = [], sprites = [];
-  for (let i = 0; i < count; i++) {
-    let t = texture;
-    if (mode === "slice") {
-      // One texture per piece; its frame is moved every frame to the piece's
-      // stretch of the door (mutated in place so orig and uvs stay in step).
-      t = new PIXI.Texture(base, new PIXI.Rectangle(frame.x, frame.y, frame.width, frame.height));
-      textures.push(t);
-    }
-    const sprite = new PIXI.Sprite(t);
-    sprite.anchor.set(0.5);
-    container.addChild(sprite);
-    sprites.push(sprite);
-  }
-  (mesh.parent ?? canvas.primary).addChild(container);
-  sortLike(container, mesh, false);
-  // The size Foundry draws the door image at (texture x each mesh's scale;
-  // a double door is two meshes, one per half).
-  const closedLength = meshes.reduce((sum, m) => sum + Math.abs(frame.width * (m.scale?.x ?? 1)), 0);
-  const closedThickness = Math.abs(frame.height * (mesh.scale?.y ?? 1));
-  // Foundry draws a double door as the texture on each half, the right half
-  // mirrored; and Flip Door Texture as a mirrored thickness. Follow both.
-  const halves = meshes.length >= 2;
-  const flipY = (mesh.scale?.y ?? 1) < 0 ? -1 : 1;
-  const img = { container, sprites, textures, meshes, mode, count, base, closedLength, closedThickness, halves, flipY, overhead: false, fade: null };
-  door.images = img;
-  return img;
-}
-
-// Reuse this door's pieces if they still fit, otherwise make new ones.
-// Returns null (and shows Foundry's image) when there is nothing to draw with.
-function doorImageSet(door, count, mode) {
-  const meshes = doorMeshesOf(door.doc);
-  const mesh = meshes[0];
-  if (mode === "core" || !mesh?.texture?.baseTexture?.valid || count < 1) {
-    removeDoorImages(door);
-    return null;
-  }
-  let img = door.images;
-  if (!img || img.container.destroyed || img.mode !== mode || img.count !== count
-      || img.base !== mesh.texture.baseTexture || img.meshes[0] !== mesh) {
-    removeDoorImages(door);
-    img = createDoorImages(door, mesh, meshes, mode, count);
-  }
-  for (const m of meshes) if (m.renderable) m.renderable = false;
-  return img;
-}
-
-// Draw a shape's images, or put Foundry's image back when it has none.
-function drawShapeImages(door, images, mode) {
-  if (!images?.pieces?.length || isDestroyedDoor(door.doc)) return removeDoorImages(door);
-  drawDoorPieces(door, images.pieces, mode, images);
-}
-
-// Draw the door texture on pieces of the doorway: [{ segment, window }] where
-// window is the stretch of the closed door (0 = c[0] end .. 1 = c[2] end) the
-// piece shows, start to end. Slice: exactly that stretch of the texture
-// (mirrored when the window runs backwards). Tile: the whole texture.
-// Per piece, optional: hidden, alpha, thickness (x the door's), heightPx
-// (absolute thickness), band ([from, to] share of the texture's thickness, Slice).
-// Options: thickness (x the door's, all pieces), overhead, fade (area under
-// which the pieces fade for your tokens: { x, y, r } or { x, y, ux, uy, halfLength, halfDepth }).
-// Per piece: liftShare (raised by Height Scatter: drawn bigger, as
-// seen from above, LIFT_SCALE_PER_DOOR_HEIGHT per doorway height) and, with byHeight,
-// elevation: each sprite then sorts on its own among tokens and tiles.
-const LIFT_SCALE_PER_DOOR_HEIGHT = 1 / 3;   // about two thirds bigger at the top of Height Scatter 200%
-function drawDoorPieces(door, pieces, mode, { thickness: thicknessScale = 1, overhead = false, fade = null, byHeight = false } = {}) {
-  const doorDoc = door.doc;
-  try {
-    const img = doorImageSet(door, pieces.length, mode);
-    if (!img) return;
-    const loose = img.loose ??= new Set();
-    const host = img.container.parent;
-    if (!byHeight && loose.size) { for (const sp of loose) if (!sp.destroyed) img.container.addChild(sp); loose.clear(); }
-    if (img.overhead !== overhead) {
-      img.overhead = overhead;
-      sortLike(img.container, img.meshes[0], overhead);
-    }
-    img.fade = fade;
-    img.coordsKey = doorDoc.c.join(); // where it was drawn: a wall moved without a redraw shows up
-    if (!fade && img.container.alpha !== 1) img.container.alpha = 1;
-    const [x1, y1, x2, y2] = doorDoc.c;
-    const wallLength = Math.hypot(x2 - x1, y2 - y1) || 1;
-    // Foundry may draw the door a little longer than the wall; keep its scale
-    // so closed pieces line up exactly with its image.
-    const lengthScale = img.closedLength / wallLength;
-    const thickness = Math.max(img.closedThickness * thicknessScale, 0.01);
-    const frame = img.base && img.meshes[0]?.texture.frame;
-    pieces.forEach(({ segment: [ax, ay, bx, by], window: [w0, w1], hidden, alpha = 1, thickness: pieceThickness = 1, heightPx, band, mirror }, i) => {
-      const sprite = img.sprites[i];
-      if (hidden) { sprite.visible = false; return; }
-      if (mirror !== undefined) {
-        // Foundry's own mesh, as it is right now (position, scale, turn, fade).
-        const m = img.meshes[mirror] ?? img.meshes[0];
-        if (img.mode === "slice" && frame) {
-          const t = sprite.texture;
-          t.frame.x = frame.x; t.frame.y = frame.y; t.frame.width = frame.width; t.frame.height = frame.height;
-          t.updateUvs();
-        }
-        sprite.visible = true;
-        sprite.anchor.set(m.anchor?.x ?? 0.5, m.anchor?.y ?? 0.5);
-        sprite.position.set(m.position?.x ?? m.x ?? 0, m.position?.y ?? m.y ?? 0);
-        if (m.pivot && sprite.pivot) sprite.pivot.set?.(m.pivot.x, m.pivot.y);
-        sprite.rotation = m.rotation ?? 0;
-        sprite.scale.x = m.scale?.x ?? 1;
-        sprite.scale.y = m.scale?.y ?? 1;
-        sprite.alpha = (m.alpha ?? 1) * alpha;
-        return;
-      }
-      let lo = Math.min(Math.max(Math.min(w0, w1), 0), 1), hi = Math.min(Math.max(Math.max(w0, w1), 0), 1);
-      // Which stretch of the texture this piece shows, and whether mirrored.
-      let mirrored = false;
-      if (img.halves) {
-        if ((lo + hi) / 2 <= 0.5) { lo = lo * 2; hi = Math.min(hi, 0.5) * 2; }
-        else { [lo, hi] = [(1 - hi) * 2, (1 - Math.max(lo, 0.5)) * 2]; mirrored = true; }
-      }
-      if (img.mode === "slice") {
-        if (hi - lo < 1e-4 || !frame) { sprite.visible = false; return; }
-        const [b0, b1] = band ?? [0, 1];
-        const t = sprite.texture;
-        t.frame.x = frame.x + frame.width * lo;
-        t.frame.y = frame.y + frame.height * b0;
-        t.frame.width = frame.width * (hi - lo);
-        t.frame.height = frame.height * Math.max(b1 - b0, 1e-3);
-        t.updateUvs();
-      }
-      sprite.visible = true;
-      sprite.position.set((ax + bx) / 2, (ay + by) / 2);
-      sprite.rotation = Math.atan2(by - ay, bx - ax);
-      const lifted = 1 + Math.max(pieces[i].liftShare ?? 0, 0) * LIFT_SCALE_PER_DOOR_HEIGHT;
-      sprite.width = Math.max(Math.hypot(bx - ax, by - ay) * lengthScale * lifted, 0.01);
-      sprite.height = Math.max((heightPx ?? thickness * pieceThickness) * lifted, 0.01);
-      if (byHeight && host) {
-        if (sprite.parent !== host) { host.addChild(sprite); loose.add(sprite); }
-        sprite.elevation = Number.isFinite(pieces[i].elevation) ? pieces[i].elevation : (img.container.elevation ?? 0);
-        sprite.sortLayer = img.container.sortLayer;
-        sprite.sort = img.container.sort ?? 0;
-        sprite.renderable = img.container.visible !== false;
-        host.sortDirty = true;
-      }
-      // The piece's own opacity, times its overhead fade (fadeOverheadDoors
-      // eases _sdFade). _sdAlpha holds the opacity without the fade, so the
-      // fade never compounds across redraws.
-      sprite._sdAlpha = alpha;
-      sprite.alpha = alpha * (byHeight && host ? (sprite._sdFade ?? 1) : 1);
-      if (!(byHeight && host)) sprite._sdFade = 1;
-      sprite.scale.x = Math.abs(sprite.scale.x) * ((w1 < w0) !== mirrored ? -1 : 1);
-      sprite.scale.y = Math.abs(sprite.scale.y) * img.flipY;
-    });
-  } catch (err) {
-    console.error(`${MODULE_ID} | door images failed; showing Foundry's door image instead:`, err);
-    removeDoorImages(door);
-  }
-}
-
-// Doors drawn overhead (a raised garage door, an open iris) fade like
-// Foundry's overhead tiles while one of your tokens is underneath (the
-// tokens you control, or as a player the tokens you own).
-function fadeOf(doorId) {
-  const doc = canvas.walls?.get?.(doorId)?.document;
-  const usual = FLAG_SCHEMA.overheadOpacity.default;
-  try { return doc ? doorFlags(doc).overheadOpacity : usual; } catch { return usual; }
-}
-
-// Whether this client shows a door's image. Foundry hides its own door image
-// on levels not being viewed, but also whenever its own visibility test of
-// the door fails, and this module's moving panels sit right where it tests
-// (the image flickered away). So: shown when Foundry shows its image, or
-// when the door is on the viewed level, except a secret door that Foundry
-// hides from a player.
-function doorImageShown(doc, img) {
-  const mesh = img.meshes[0];
-  if (!mesh || mesh.destroyed) return true;
-  if (mesh.visible !== false) return true;
-  if (!doc) return false;
-  if (Number(doc.door) === (CONST.WALL_DOOR_TYPES?.SECRET ?? 2) && !game.user?.isGM) return false;
-  return !!canvas.edges?.has?.(realEdgeId(doc));
-}
-
-// Whether each picture shows is checked every SHOWN_CHECK_FRAMES frames (a
-// door changing level or visibility shows a few frames later at most); the
-// overhead fade follows tokens every frame.
-const SHOWN_CHECK_FRAMES = 6;
-let shownCheckFrame = 0;
-
-function fadeDoorImages(doors, viewers) {
-  const checkShown = ++shownCheckFrame % SHOWN_CHECK_FRAMES === 0;
-  for (const { id, images: img } of doors) {
-    if (!img) continue;
-    if (checkShown || doors.motions.has(id)) {
-      const shown = doorImageShown(canvas.walls?.get?.(id)?.document, img);
-      if (img.container.visible !== shown) img.container.visible = shown;
-      for (const sp of img.loose ?? []) if (sp.renderable !== shown) sp.renderable = shown;
-    }
-    if (img.loose?.size && !img.container.destroyed) {
-      // Pieces at their own height: each fades like an overhead tile
-      // while one of your tokens, lower than it, is under it.
-      const tokens = viewers();
-      for (const sp of img.loose) {
-        if (sp.destroyed || !sp.visible) continue;
-        const e = Number(sp.elevation);
-        const reach = Math.max(Math.abs(sp.width), Math.abs(sp.height)) / 2;
-        const under = Number.isFinite(e) && tokens.some(t => {
-          const c = t.center;
-          if (!c || Math.hypot(c.x - sp.x, c.y - sp.y) > reach + (t.w ?? t.width ?? 0) / 4) return false;
-          return (Number(t.document?.elevation) || 0) < e;   // the piece draws over this token
-        });
-        const target = under ? fadeOf(id) : 1;
-        const f = sp._sdFade ?? 1;
-        const next = Math.abs(f - target) > 0.01 ? f + (target - f) * 0.15 : target;
-        if (next !== f) { sp._sdFade = next; sp.alpha = (sp._sdAlpha ?? 1) * next; }
-      }
-    }
-    if (!img.fade || img.container.destroyed) continue;
-    const tokens = viewers();
-    const target = tokens.some(t => t.center && underArea(img.fade, t.center)) ? fadeOf(id) : 1;
-    const alpha = img.container.alpha ?? 1;
-    if (Math.abs(alpha - target) > 0.01) img.container.alpha = alpha + (target - alpha) * 0.15;
-    else if (alpha !== target) img.container.alpha = target;
-  }
 }
 
 // The tokens whose view decides what shows overhead: those controlled, or for a player those owned.

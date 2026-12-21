@@ -146,3 +146,8 @@ export function solidChanges({ bars, ring }) {
   if (typeof bars === "boolean") changes.barsSolid = bars;
   return Object.keys(changes).length ? changes : null;
 }
+
+// A destroyed door blocks nothing and keeps no image.
+export function isDestroyedDoor(doorDoc) {
+  return !!doorDoc && doorFlags(doorDoc).enabled && doorFlags(doorDoc).destroyed;
+}
