@@ -3398,13 +3398,7 @@ Hooks.once("init", () => {
 // ---------------------------------------------------------------------------
 
 installWallConfigUI({ MODULE_ID, doorFlags, isGloballyDisabled,
-  MAX_BARS: FLAG_SCHEMA.bars.max, MAX_REVEAL_DISTANCE: FLAG_SCHEMA.revealDistance.max, MAX_BLAST_RADIUS: FLAG_SCHEMA.blastRadius.max,
-  MIN_AIRLOCK_ARC: FLAG_SCHEMA.airlockArc.min, MAX_AIRLOCK_ARC: FLAG_SCHEMA.airlockArc.max,
-  MAX_PROXIMITY_DISTANCE: FLAG_SCHEMA.proximityDistance.max, MAX_ECHO: FLAG_SCHEMA.echo.max,
-  MIN_PIECE_SCALE: FLAG_SCHEMA.pieceScale.min, MAX_PIECE_SCALE: FLAG_SCHEMA.pieceScale.max, MAX_FRAGMENT_LIFT: FLAG_SCHEMA.fragmentLift.max,
-  MIN_FRAGMENT_DENSITY: FLAG_SCHEMA.fragmentDensity.min, MAX_FRAGMENT_DENSITY: FLAG_SCHEMA.fragmentDensity.max,
-  MIN_WINGS: FLAG_SCHEMA.wings.min, MAX_WINGS: FLAG_SCHEMA.wings.max,
-  DOOR_EVENTS, isProximityDoor, doorBand, DOOR_FULL, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, typeTexture, doorDisplayName,
+  isProximityDoor, doorBand, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, typeTexture, doorDisplayName,
   doorLightAvailable: () => penumbraCompat.readsHeightBounds(),
   isPassThroughDefault: doc => PASS_THROUGH_DEFAULT_TYPES.includes(doorAnimation(doc).animType) });
 

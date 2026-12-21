@@ -138,10 +138,18 @@ describe('number fields', () => {
   });
 
   it('cleans an untidy seed typed out of range to one write', async () => {
-    await setField('barSeed', '12345.6');
-    expect(F('barSeed').value).toBe('9999');
+    await setField('barSeed', '-12.6');
+    expect(F('barSeed').value).toBe('0');
     expect(writes).toHaveLength(1);
-    expect(lastWrite()).toEqual({ 'flags.slow-doors.barSeed': 9999 });
+    expect(lastWrite()).toEqual({ 'flags.slow-doors.barSeed': 0 });
+  });
+
+  // The reader takes any whole number as a seed, so the box has no ceiling.
+  it('keeps a seed above 9999, as a whole number', async () => {
+    await setField('barSeed', '12345.6');
+    expect(F('barSeed').value).toBe('12346');
+    expect(writes).toHaveLength(1);
+    expect(lastWrite()).toEqual({ 'flags.slow-doors.barSeed': 12346 });
   });
 });
 

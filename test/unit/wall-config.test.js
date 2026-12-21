@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { DOOR_EVENTS, FLAG_SCHEMA } from '../../scripts/core/flag-schema.js';
 import { DOOR_DEPS, fire, installWallWindow, lang, mountWindow, tick, wallProfile } from '../support/wall-window.js';
 
 const PAGE = `<div class="window-content"><form>
@@ -122,6 +123,67 @@ describe('the Slow Doors section', () => {
 
   it('turns a core hint into a (?) tooltip', () => {
     expect(app.querySelector('.form-group > label .sd-help[data-tooltip]')).not.toBeNull();
+  });
+});
+
+describe('limits from the flag schema', () => {
+  const SLIDERS = ['revealDistance', 'bars', 'barRandomness', 'blastRadius', 'fragmentRandomness', 'wings', 'airlockArc',
+    'proximityDistance', 'echo', 'closingEcho'];
+  const PERCENTS = ['pieceScale', 'overheadOpacity', 'barRatio', 'fragmentDensity', 'fragmentLift'];
+  const SEEDS = ['barSeed', 'fragmentSeed'];
+  const linked = (key) => sec.querySelector(`input[type="range"][data-sd-for="flags.slow-doors.${key}"]`);
+  const shownRange = (key) => JSON.parse(F(key).closest('[data-sd-weighted]').dataset.sdWeighted);
+
+  it('gives every number flag but the retired doorHeight a control', () => {
+    const numbers = Object.keys(FLAG_SCHEMA).filter((key) => FLAG_SCHEMA[key].kind === 'number');
+    expect([...SLIDERS, ...PERCENTS, ...SEEDS, 'doorHeight'].sort()).toEqual(numbers.sort());
+    for (const key of [...SLIDERS, ...PERCENTS, ...SEEDS]) expect(F(key), key).not.toBeNull();
+  });
+
+  it.each(SLIDERS)('runs the %s slider between the schema\'s limits', (key) => {
+    const { min, max, round } = FLAG_SCHEMA[key];
+    expect([Number(linked(key).min), Number(linked(key).max)]).toEqual([min, max]);
+    if (round) expect(linked(key).step).toBe('1');
+  });
+
+  it.each(PERCENTS)('runs the %s slider between the schema\'s limits, as percentages', (key) => {
+    const { min, max } = FLAG_SCHEMA[key];
+    const shown = shownRange(key);
+    expect([shown.min, shown.max, shown.scale]).toEqual([Math.round(min * 100), Math.round(max * 100), 100]);
+  });
+
+  // The reader takes any whole number as a seed, so the box has a floor and no ceiling.
+  it.each(SEEDS)('keeps the %s box at or above the schema\'s minimum, with no maximum', (key) => {
+    expect(FLAG_SCHEMA[key].max).toBeUndefined();
+    expect(F(key).dataset.sdMin).toBe(String(FLAG_SCHEMA[key].min));
+    expect(F(key).dataset.sdMax).toBeUndefined();
+    expect(F(key).dataset.sdStep).toBe('1');
+  });
+
+  it('keeps each slider\'s own step', () => {
+    const steps = Object.fromEntries(SLIDERS.map((key) => [key, Number(linked(key).step)]));
+    expect(steps).toEqual({ revealDistance: 5, bars: 1, barRandomness: 0.05, blastRadius: 1, fragmentRandomness: 0.05,
+      wings: 1, airlockArc: 5, proximityDistance: 1, echo: 1, closingEcho: 1 });
+    for (const key of PERCENTS) expect(shownRange(key).step, key).toBe(5);
+  });
+
+  it.each(['overheadOpacity', 'fragmentDensity'])('shows the schema\'s default as the placeholder of %s', (key) => {
+    expect(boxOf(key).placeholder).toBe(String(FLAG_SCHEMA[key].default * 100));
+  });
+
+  it('gives the other percentages no placeholder', () => {
+    for (const key of ['barRatio', 'fragmentLift']) expect(boxOf(key).placeholder, key).toBe('');
+  });
+
+  it.each(['graphic', 'spray'])('offers the schema\'s options for %s, after the default', (key) => {
+    expect([...F(key).options].map((o) => o.value)).toEqual(['', ...FLAG_SCHEMA[key].options]);
+  });
+
+  it('offers every door event to a macro', async () => {
+    sec.querySelector('.sd-macro-add').click();
+    await tick();
+    const events = [...sec.querySelectorAll('.sd-macro-entry:last-child .sd-macro-event')].map((b) => b.dataset.event);
+    expect(events).toEqual(DOOR_EVENTS);
   });
 });
 
@@ -256,12 +318,13 @@ describe('sliders', () => {
 
 describe('writes', () => {
   it('clamps a number typed out of range, in one write', async () => {
-    F('bars').value = '99';
+    const { max } = FLAG_SCHEMA.bars;
+    F('bars').value = String(max + 79);
     fire(F('bars'));
     await tick();
-    expect(F('bars').value).toBe('12');
+    expect(F('bars').value).toBe(String(max));
     expect(writes).toHaveLength(1);
-    expect(lastWrite()).toEqual({ 'flags.slow-doors.bars': 12 });
+    expect(lastWrite()).toEqual({ 'flags.slow-doors.bars': max });
   });
 
   it('saves Piece Scale as a share of the percentage typed', async () => {

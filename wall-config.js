@@ -24,6 +24,8 @@
 // sections (Tagger) stack up. Other clients still get updateWall.
 
 import * as wallProfile from "./compat/wall-profile.js";
+import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
+import { DOOR_FULL } from "./scripts/core/heights.js";
 import { kit } from "./panel.js";
 
 const { escapeAttr, refit, helpIcon } = kit;
@@ -132,6 +134,7 @@ const defaultEcho = type => (type === "curtains" ? 1 : 0);
 // Flags whose field shows another scale than the flag holds (Bar ratio: % in
 // the panel, 0–1 in the flag).
 // Flags where a blank box means "unset": the default.
+const REROLL_MAX = 9999;     // the reroll button draws 1 to this; a typed seed may be any whole number
 const LIVE_WRITE_MS = 120;   // a dragged Slow Doors slider saves at most this often (as HEIGHT_WRITE_MS)
 const BLANK_IS_DEFAULT = { echo: () => true, pieceScale: () => true };
 
@@ -178,10 +181,8 @@ function applyDoorDefaults(app, wallDoc, texture) {
 }
 
 function buildSection(app, wallDoc, deps) {
-  const { MODULE_ID, doorFlags, MAX_BARS, MAX_REVEAL_DISTANCE, MAX_BLAST_RADIUS, MAX_PROXIMITY_DISTANCE, DOOR_EVENTS, isProximityDoor,
-    doorLightAvailable = () => false, MAX_ECHO = 6, MIN_PIECE_SCALE = 0.1, MAX_PIECE_SCALE = 4, MAX_FRAGMENT_LIFT = 2, MIN_FRAGMENT_DENSITY = 0.25, MAX_FRAGMENT_DENSITY = 4,
-    isPassThroughDefault = () => false, MIN_WINGS = 3, MAX_WINGS = 6, autoDoorName = () => "",
-    MIN_AIRLOCK_ARC = 10, MAX_AIRLOCK_ARC = 180, typeTexture = null } = deps;
+  const { MODULE_ID, doorFlags, isProximityDoor, doorLightAvailable = () => false,
+    isPassThroughDefault = () => false, autoDoorName = () => "", typeTexture = null } = deps;
   const DEFAULT_DOOR_TEXTURE = `modules/${MODULE_ID}/assets/door.webp`;
   const f = doorFlags(wallDoc);
   // The Slow Doors tick: the door's own setting, else the world's "Slow Doors
@@ -204,10 +205,16 @@ function buildSection(app, wallDoc, deps) {
     const html = ui.row(t(labelKey), hint ? t(hint) : "", control);
     return attrs ? html.replace("<div ", `<div ${attrs}`) : html;
   };
-  const slider = (key, min, max, step, unit = "", opts = {}) => ui.range(name(key), shown(key), min, max, step, unit, opts);
+  const slider = (key, step, unit = "", opts = {}) => {
+    const { min, max } = FLAG_SCHEMA[key];
+    return ui.range(name(key), shown(key) ?? "", min, max, step, unit, opts);
+  };
   // A 0-1 flag shown as 0-100 % (the kit's scale): its named field keeps 0-1.
-  const percent = (key, min, max, dflt, opts = {}) => ui.range(name(key), f[key] ?? "", min, max, 5, "%",
-    { scale: 100, ...(dflt === undefined ? {} : { placeholder: Math.round(dflt * 100) }), ...opts });
+  const percent = (key, opts = {}) => {
+    const { min, max } = FLAG_SCHEMA[key];
+    return ui.range(name(key), f[key] ?? "", Math.round(min * 100), Math.round(max * 100), 5, "%", { scale: 100, ...opts });
+  };
+  const percentOrDefault = key => percent(key, { placeholder: Math.round(FLAG_SCHEMA[key].default * 100) });
   const checkbox = (key, checked) => `<input type="checkbox" name="${name(key)}" ${checked ? "checked" : ""}>`;
   // A collapsible sub-group (the kit's ui.sub); `types` also names those
   // types in its title line. `named: false` dims by type without listing them.
@@ -216,11 +223,12 @@ function buildSection(app, wallDoc, deps) {
   // Randomness and seed rows for one random layout ("bar" or "fragment").
   const randomRows = kind => {
     const word = kind === "bar" ? "Bar" : "Fragment";
-    return row("BarRandomness", slider(`${kind}Randomness`, 0, 1, 0.05), { hint: `${word}RandomnessHint` })
+    const seed = `${kind}Seed`;
+    return row("BarRandomness", slider(`${kind}Randomness`, 0.05), { hint: `${word}RandomnessHint` })
       + row("BarSeed", `
           <div class="sd-field">
-            <input type="number" name="${name(`${kind}Seed`)}" step="any" data-sd-min="0" data-sd-max="9999" data-sd-step="1" value="${escapeAttr(f[`${kind}Seed`])}">
-            <button type="button" class="sd-reroll" data-sd-seed="${kind}Seed" data-tooltip="${escapeAttr(t("BarReroll"))}" aria-label="${escapeAttr(t("BarReroll"))}"><i class="fas fa-dice"></i></button>
+            <input type="number" name="${name(seed)}" step="any" data-sd-min="${FLAG_SCHEMA[seed].min}" data-sd-step="1" value="${escapeAttr(f[seed])}">
+            <button type="button" class="sd-reroll" data-sd-seed="${seed}" data-tooltip="${escapeAttr(t("BarReroll"))}" aria-label="${escapeAttr(t("BarReroll"))}"><i class="fas fa-dice"></i></button>
           </div>`, { hint: `${word}SeedHint` });
   };
   const toggle = (cls, key, checked, labelKey) => `
@@ -242,45 +250,45 @@ function buildSection(app, wallDoc, deps) {
     <div class="sd-body">
       <div class="sd-grid">
         ${row("Graphic", ui.select(name("graphic"), f.graphic, [["", t("GraphicDefault")], ["core", t("GraphicCore")], ["slice", t("GraphicSlice")], ["tile", t("GraphicTile")]]))}
-        ${row("RevealDistance", slider("revealDistance", 0, MAX_REVEAL_DISTANCE, 5, units), { types: REVEAL_TYPES })}
-        ${row("PieceScale", percent("pieceScale", Math.round(MIN_PIECE_SCALE * 100), Math.round(MAX_PIECE_SCALE * 100), undefined, { placeholder: t("Auto"), rest: 100 }), { types: SCALE_TYPES })}
+        ${row("RevealDistance", slider("revealDistance", 5, units), { types: REVEAL_TYPES })}
+        ${row("PieceScale", percent("pieceScale", { placeholder: t("Auto"), rest: 100 }), { types: SCALE_TYPES })}
         ${row("Ceiling", checkbox("ceiling", f.ceiling), { types: "airlock,revolving" })}
         ${row("CeilingHolds", checkbox("ceilingHolds", f.ceilingHolds), { types: "airlock,revolving" })}
         ${row("RoofImage", `<file-picker name="${name("roofImage")}" type="image" value="${escapeAttr(f.roofImage ?? "")}"></file-picker>`, { types: "airlock,revolving" })}
         ${row("RoofOverhead", checkbox("roofOverhead", f.roofOverhead), { types: "airlock,revolving" })}
-        ${row("OverheadOpacity", percent("overheadOpacity", 0, 100, 0.25), { types: "airlock,revolving,iris,garage,scifi,blast" })}
+        ${row("OverheadOpacity", percentOrDefault("overheadOpacity"), { types: "airlock,revolving,iris,garage,scifi,blast" })}
 
       </div>
       ${group("sd:bars", "SectionBars",
-        row("Bars", slider("bars", 0, MAX_BARS, 1))
-        + row("BarRatio", percent("barRatio", 5, 95))
+        row("Bars", slider("bars", 1))
+        + row("BarRatio", percent("barRatio"))
         + randomRows("bar")
         + row("BarsSolid", checkbox("barsSolid", f.barsSolid)),
         { types: BAR_TYPES, named: false })}
       ${group("sd:fragments", "SectionFragments",
-        row("BlastRadius", slider("blastRadius", 0, MAX_BLAST_RADIUS, 1, units))
+        row("BlastRadius", slider("blastRadius", 1, units))
         + row("Spray", ui.select(name("spray"), f.spray, [["", t("GraphicDefault")], ["inward", t("SprayInward")], ["omni", t("SprayOmni")], ["spiral", t("SpraySpiral")]]))
         + randomRows("fragment")
-        + row("FragmentDensity", percent("fragmentDensity", Math.round(MIN_FRAGMENT_DENSITY * 100), Math.round(MAX_FRAGMENT_DENSITY * 100), 1))
-        + row("FragmentLift", percent("fragmentLift", 0, Math.round(MAX_FRAGMENT_LIFT * 100)))
+        + row("FragmentDensity", percentOrDefault("fragmentDensity"))
+        + row("FragmentLift", percent("fragmentLift"))
         + row("FragmentRing", checkbox("fragmentRing", f.fragmentRing), { types: "scifi" })
         + row("RingRoof", checkbox("ringRoof", f.ringRoof), { types: "scifi" }),
         { types: FRAGMENT_TYPES })}
       ${group("sd:revolving", "SectionRevolving",
-        row("Wings", slider("wings", MIN_WINGS, MAX_WINGS, 1)),
+        row("Wings", slider("wings", 1)),
         { types: "revolving", named: false })}
       ${group("sd:airlock", "SectionAirlock",
-        row("AirlockArc", slider("airlockArc", MIN_AIRLOCK_ARC, MAX_AIRLOCK_ARC, 5, "°"))
+        row("AirlockArc", slider("airlockArc", 5, "°"))
         + row("AirlockFlip", checkbox("airlockFlip", f.airlockFlip)),
         { types: "airlock", named: false })}
       ${group("sd:near", "SectionProximity",
         row("Proximity", checkbox("proximity", isProximityDoor(wallDoc)))
-        + row("ProximityDistance", slider("proximityDistance", 0, MAX_PROXIMITY_DISTANCE, 1, units))
+        + row("ProximityDistance", slider("proximityDistance", 1, units))
         + row("UseElevation", checkbox("useElevation", f.useElevation !== false)))}
       ${group("sd:pass", "SectionPassThrough",
         row("PassThrough", checkbox("passThrough", f.passThrough ?? isPassThroughDefault(wallDoc)), { types: PASS_TYPES })
-        + row("Echo", ui.range(name("echo"), f.echo ?? "", 0, MAX_ECHO, 1, "", { placeholder: defaultEcho(wallDoc.animation?.type) }), { types: ECHO_TYPES })
-        + row("ClosingEcho", slider("closingEcho", 0, MAX_ECHO, 1, f.closingEcho > 0 ? "" : t("Off")), { types: ECHO_TYPES }))}
+        + row("Echo", slider("echo", 1, "", { placeholder: defaultEcho(wallDoc.animation?.type) }), { types: ECHO_TYPES })
+        + row("ClosingEcho", slider("closingEcho", 1, f.closingEcho > 0 ? "" : t("Off")), { types: ECHO_TYPES }))}
       ${group("sd:macros", "SectionMacros", `
           <div class="sd-macro-list">${(f.macroList ?? []).map(e => macroEntryHtml(e, DOOR_EVENTS, t)).join("")}</div>
           <p class="sd-macro-empty"${(f.macroList ?? []).length ? " hidden" : ""}>${t("MacroNone")}</p>
@@ -507,7 +515,7 @@ function buildSection(app, wallDoc, deps) {
   for (const button of fieldset.querySelectorAll(".sd-reroll")) {
     button.addEventListener("click", () => {
       const seedInput = fieldOf(button.dataset.sdSeed);
-      if (seedInput) kit.setFieldValue(seedInput, 1 + Math.floor(Math.random() * 9999));
+      if (seedInput) kit.setFieldValue(seedInput, 1 + Math.floor(Math.random() * REROLL_MAX));
     });
   }
 
@@ -631,7 +639,7 @@ const heightSnap = grid => v => {
 };
 
 function buildHeightSection(app, wallDoc, deps) {
-  const { MODULE_ID, doorFlags, doorBand = null, DOOR_FULL = 99999 } = deps;
+  const { MODULE_ID, doorFlags, doorBand = null } = deps;
   const t = key => game.i18n.localize(`SLOWDOORS.WallConfig.${key}`);
   const units = wallDoc.parent?.grid?.units || canvas.scene?.grid?.units || "";
   const grid = Number(wallDoc.parent?.grid?.distance ?? canvas.scene?.grid?.distance) || 5;

@@ -92,8 +92,7 @@ beforeAll(async () => {
     scene: { grid: { units: 'ft', distance: 5 } },
     deps: {
       MODULE_ID: 'slow-doors', isGloballyDisabled: () => false, doorFlags: () => flags,
-      MAX_BARS: 12, MAX_REVEAL_DISTANCE: 60, MAX_BLAST_RADIUS: 10, MAX_PROXIMITY_DISTANCE: 30,
-      DOOR_EVENTS: ['opening', 'opened'], isProximityDoor: () => false, doorBand,
+      isProximityDoor: () => false, doorBand,
       autoDoorName: (doc, type = doc.animation.type) => `${type} door 01`,
       doorDisplayName: () => flags.name,
       copyDoorSettings: (doc) => (copied = { from: 'Sci-fi door 01', doc }),

@@ -7,23 +7,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 export const lang = JSON.parse(readFileSync(join(root, 'lang/en.json'), 'utf8'));
 
-export const DOOR_EVENTS = ['opening', 'opened', 'closing', 'closed', 'passThrough', 'proximity', 'blast'];
-
 export const DOOR_DEPS = {
   MODULE_ID: 'slow-doors',
   isGloballyDisabled: () => false,
-  MAX_BARS: 12,
-  MAX_REVEAL_DISTANCE: 60,
-  MAX_BLAST_RADIUS: 10,
-  MAX_PROXIMITY_DISTANCE: 30,
-  DOOR_EVENTS,
   isProximityDoor: () => false,
   autoDoorHeight: () => 8,
   doorLightAvailable: () => true,
-  MAX_ECHO: 6,
   isPassThroughDefault: () => true,
-  MIN_WINGS: 3,
-  MAX_WINGS: 6,
 };
 
 export const wallProfile = { active: true, api };
