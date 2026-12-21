@@ -28,6 +28,7 @@ import { doorUnseen } from "./scripts/host/unseen.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
 import { fadeOverheadDoors, overhead } from "./scripts/features/overhead.js";
+import { updatePeek } from "./scripts/features/peek/look.js";
 import { typeDefaults } from "./scripts/features/type-defaults.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
@@ -241,68 +242,6 @@ Hooks.on("updateWall", typeDefaults.hooks.updateWall);
 Hooks.once("setup", registerHeightsProvider);
 
 for (const [hook, react] of Object.entries(glass.hooks)) Hooks.on(hook, react);
-
-// ---------------------------------------------------------------------------
-// Peeking (Perceptive)
-// ---------------------------------------------------------------------------
-
-// While someone peeks through a closed door with Perceptive (compat/
-// perceptive.js), everyone sees it: a curtain pulled aside at the peek, the
-// louvres there tilted open, easing in over PEEK_MS. Pictures only: the
-// seeing is Perceptive's (the peeker sees through its gap, which matches
-// ours in place and width; everyone else's view stays blocked).
-const PEEK_MS = 300;
-
-// Which side of the door the first peeking token is on (+1 / -1).
-function peekSide(doorDoc, tokenIds) {
-  const [x1, y1, x2, y2] = doorDoc.c;
-  for (const id of tokenIds ?? []) {
-    const t = canvas.tokens?.get?.(id) ?? doorDoc.parent?.tokens?.get?.(id)?.object;
-    const c = t?.center;
-    if (!c) continue;
-    return Math.sign((x2 - x1) * (c.y - y1) - (y2 - y1) * (c.x - x1)) || 1;
-  }
-  return 1;
-}
-
-// Re-read a door's peek and ease its look toward it.
-function updatePeek(doorDoc, { instant = false } = {}) {
-  if (!canvas.ready || !doorDoc?.door) return;
-  const p = perceptive.peek(doorDoc);
-  const type = doorAnimation(doorDoc).animType;
-  const wanted = !!p && !isOpen(doorDoc) && typeOf(type).peek && wantsDoorImages(doorDoc);
-  const door = doors.ensure(doorDoc);
-  let look = door.peek;
-  if (!wanted && !look) return;
-  look ??= { amount: 0, target: 0, at: 0.5, size: 0.1, side: 1, ticking: false };
-  if (p) Object.assign(look, { at: p.at, size: p.size, side: peekSide(doorDoc, p.tokenIds) });
-  look.target = wanted ? 1 : 0;
-  door.peek = look;
-  if (instant) {
-    look.amount = look.target;
-    if (!look.amount) door.peek = null;
-    if (!doors.motions.has(doorDoc.id)) drawRestImages(doorDoc);
-    return;
-  }
-  if (look.ticking) return;
-  look.ticking = true;
-  run(door, {
-    picture: true,
-    alive: () => door.peek === look,
-    // By frame length toward a target that a new peek, or its end, may flip on the way.
-    motion(_, frameMs) {
-      const step = frameMs / PEEK_MS;
-      look.amount = look.target > look.amount ? Math.min(look.amount + step, 1) : Math.max(look.amount - step, 0);
-      return { openness: look.amount, done: look.amount === look.target };
-    },
-    onEnd(reason) {
-      look.ticking = false;
-      if (reason !== "complete" || look.amount !== 0) return;
-      door.peek = null;
-      if (!door.motion) drawRestImages(doorDoc);
-    }
-  });
-}
 
 // A scene drawn while someone is already peeking shows it straight away.
 Hooks.on("canvasReady", () => {
