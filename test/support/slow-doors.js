@@ -22,7 +22,7 @@ export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMura
     game.modules.set('penumbra', { get active() { return stub.readsHeightBounds(); } });
   }
   const stub = perceptive ?? quiet.perceptive;
-  if (stub !== 'real') vi.doMock(path('compat/perceptive.js'), () => stub);
+  if (stub !== 'real') vi.doMock(path('scripts/features/peek/perceptive.js'), () => stub);
   if (wallMurals !== 'real') {
     const file = path('scripts/host/murals.js');
     vi.doMock(file, async () => ({ ...(await vi.importActual(file)), ...wallMurals, muralsActive: wallMurals.isActive }));

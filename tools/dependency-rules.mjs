@@ -8,11 +8,6 @@ const LAYERS = ["core", "types", "host", "features", "ui", "root"];
 const ROOT_FILES = new Set(["slow-doors.js"]);
 const PURE_LAYERS = new Set(["core", "types"]);
 
-// Where docs/architecture.md puts each file that still sits outside the layer directories. An entry leaves when its file moves.
-export const PLANNED = {
-  "compat/perceptive.js": "features/peek/perceptive.js"
-};
-
 const MODULE = "slow-doors";
 const MODULE_NAMES = new Set(["MODULE_ID"]);
 const OTHER_MODULES = new Set(["wall-profile", "lib-wrapper", "penumbra", "penumbra-wall-murals", "perceptive"]);
@@ -48,16 +43,14 @@ const RUNTIME_GLOBALS = new Set([
 const FLAG_PATH = /flags\??\.(?:-=)?(?:slow-doors|\$\{MODULE_ID\})/g;
 const FLAG_CALLS = new Set(["getFlag", "setFlag", "unsetFlag"]);
 
-const homeOf = path => PLANNED[path] ?? path;
-
 function layerOf(path) {
   if (ROOT_FILES.has(path)) return "root";
-  const top = homeOf(path).split("/")[0];
-  if (!LAYERS.includes(top)) throw new Error(`${path} has no layer: move it under a layer directory or add it to PLANNED`);
+  const top = path.split("/")[0];
+  if (!LAYERS.includes(top)) throw new Error(`${path} has no layer: move it under a layer directory`);
   return top;
 }
 
-const featureOf = path => homeOf(path).split("/")[1].replace(/\.js$/, "");
+const featureOf = path => path.split("/")[1].replace(/\.js$/, "");
 
 function* nodesOf(value) {
   if (Array.isArray(value)) {
@@ -130,8 +123,8 @@ const isPanelKit = specifier => specifier === PANEL_KIT || specifier.split("/").
 
 function resolve(from, specifier, known) {
   if (!specifier.startsWith(".") || specifier.includes("node_modules/")) return null;
-  // Files under scripts/ are keyed from scripts/; a file still outside it keeps its path from the root.
-  const onDisk = from in PLANNED || ROOT_FILES.has(from) ? from : `scripts/${from}`;
+  // Files under scripts/ are keyed from scripts/; the entry file keeps its path from the root.
+  const onDisk = ROOT_FILES.has(from) ? from : `scripts/${from}`;
   const target = posix.normalize(posix.join(posix.dirname(onDisk), specifier)).replace(/^scripts\//, "");
   if (!known.has(target)) throw new Error(`${from} imports ${specifier}, which is no runtime file`);
   return target;
@@ -166,7 +159,7 @@ function recordImport(breaches, file, target) {
   if (layer === "features" && targetLayer === "features" && featureOf(file) !== featureOf(target)) breaches.features.push(edge);
 }
 
-const ownsTypeKey = file => homeOf(file).startsWith("types/");
+const ownsTypeKey = file => file.startsWith("types/");
 
 /** The breaches of each rule in `sources`, a map from a path under the module's source root to the file's text. */
 export function findBreaches(sources) {
@@ -180,11 +173,11 @@ export function findBreaches(sources) {
     for (const target of targets) recordImport(breaches, file, target);
     graph.set(file, new Set(targets));
 
-    const layer = layerOf(file), home = homeOf(file);
+    const layer = layerOf(file);
     if (PURE_LAYERS.has(layer)) breaches.pureGlobals.push(...found.globals.map(name => `${file} uses ${name}`));
-    if (found.moduleIds && !MODULE_HOMES.has(home)) breaches.moduleIds[file] = found.moduleIds;
-    if (found.wraps && home !== WRAP_HOME) breaches.wraps[file] = found.wraps;
-    if (found.flags && home !== FLAG_HOME) breaches.rawFlags[file] = found.flags;
+    if (found.moduleIds && !MODULE_HOMES.has(file)) breaches.moduleIds[file] = found.moduleIds;
+    if (found.wraps && file !== WRAP_HOME) breaches.wraps[file] = found.wraps;
+    if (found.flags && file !== FLAG_HOME) breaches.rawFlags[file] = found.flags;
     if (found.typeKeys && !ownsTypeKey(file)) breaches.typeKeys[file] = found.typeKeys;
     if (layer !== "ui" && [...found.imports].some(isPanelKit)) breaches.panelKit.push(file);
   }
@@ -215,10 +208,10 @@ function jsFilesUnder(dir, prefix = "") {
   return readdirSync(dir, { recursive: true }).map(name => prefix + name.split("\\").join("/")).filter(name => name.endsWith(".js"));
 }
 
-/** The module's runtime files. Until the last one moves, they sit at the repository root, in compat/ and under scripts/. */
+/** The module's runtime files. The entry file sits at the repository root, the rest under scripts/. */
 export function readSources(root = fileURLToPath(new URL("../", import.meta.url))) {
   const sources = {};
-  for (const name of [...Object.keys(PLANNED), ...ROOT_FILES]) {
+  for (const name of ROOT_FILES) {
     if (existsSync(posix.join(root, name))) sources[name] = readFileSync(posix.join(root, name), "utf8");
   }
   for (const name of jsFilesUnder(posix.join(root, "scripts"))) sources[name] = readFileSync(posix.join(root, "scripts", name), "utf8");

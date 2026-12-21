@@ -1,4 +1,4 @@
-import * as perceptiveCompat from "./compat/perceptive.js";
+import * as perceptive from "./scripts/features/peek/perceptive.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
 import { openSide } from "./scripts/core/leaves.js";
 import { crossingPoint, distanceToSegment, pointInPolygon, segmentLength, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
@@ -322,7 +322,7 @@ function peekSide(doorDoc, tokenIds) {
 // Re-read a door's peek and ease its look toward it.
 function updatePeek(doorDoc, { instant = false } = {}) {
   if (!canvas.ready || !doorDoc?.door) return;
-  const p = perceptiveCompat.peek(doorDoc);
+  const p = perceptive.peek(doorDoc);
   const type = doorAnimation(doorDoc).animType;
   const wanted = !!p && !isOpen(doorDoc) && typeOf(type).peek && wantsDoorImages(doorDoc);
   const door = doors.ensure(doorDoc);
@@ -360,7 +360,7 @@ function updatePeek(doorDoc, { instant = false } = {}) {
 
 // A scene drawn while someone is already peeking shows it straight away.
 Hooks.on("canvasReady", () => {
-  if (!perceptiveCompat.isActive()) return;
+  if (!perceptive.isActive()) return;
   for (const wall of canvas.walls?.doors ?? []) updatePeek(wall.document, { instant: true });
 });
 
@@ -1389,7 +1389,7 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
   }
 
   // Perceptive's peek started or ended (or its gap moved).
-  if (perceptiveCompat.touches(change)) updatePeek(doc);
+  if (perceptive.touches(change)) updatePeek(doc);
 
   const touchesPanel = changesFlags(change) || heightsChanged(change)
     || PANEL_FIELDS.some(k => k in change)

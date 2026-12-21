@@ -32,10 +32,6 @@ describe('the rule checker', () => {
     })).toEqual(clean);
   });
 
-  it('follows an import from under scripts/ to a file still at the root', () => {
-    expect(breaches({ 'features/peek/index.js': 'import "../../../compat/perceptive.js";', 'compat/perceptive.js': '' })).toEqual(clean);
-  });
-
   it('rule 1: an import from a higher layer', () => {
     expect(breaches({ 'types/garage.js': 'import "../host/doors.js";' }).layers).toEqual(['types/garage.js -> host/doors.js (types -> host)']);
   });
@@ -102,12 +98,6 @@ describe('the rule checker', () => {
       'host/c.js': 'import "./a.js"; import "./d.js";',
       'host/d.js': ''
     }).cycles).toEqual(['host/a.js <-> host/b.js <-> host/c.js']);
-  });
-
-  it('treats a file that still sits outside the layers as its planned home', () => {
-    expect(breaches({
-      'compat/perceptive.js': 'export const MODULE = "perceptive";'
-    })).toEqual(clean);
   });
 
   it('refuses a file with no layer', () => {

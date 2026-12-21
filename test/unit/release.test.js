@@ -35,7 +35,7 @@ describe('release zip', () => {
     expect(entries).toContain('slow-doors.js');
     expect(entries).toContain('scripts/core/segment.js');
     for (const file of readdirSync(new URL('../../scripts/host/', import.meta.url))) expect(entries).toContain(`scripts/host/${file}`);
-    expect(entries.filter((e) => e.startsWith('compat/') && !e.endsWith('/'))).toEqual(['compat/perceptive.js']);
+    expect(entries).toContain('scripts/features/peek/perceptive.js');
     const { styles } = JSON.parse(readFileSync(new URL('../../module.json', import.meta.url), 'utf8'));
     expect(styles.length).toBeGreaterThan(0);
     for (const { src } of styles) expect(entries).toContain(src);
