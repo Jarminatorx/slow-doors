@@ -24,6 +24,7 @@ import { doorUnseen } from "./scripts/host/unseen.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { animationTypes } from "./scripts/features/animation-types.js";
 import { ceilingStop, ceilings, heldCeilings, movesUnconstrained, onPreMoveToken, ringFootprint } from "./scripts/features/ceilings.js";
+import { doorClicks } from "./scripts/features/door-clicks.js";
 import { doorImages, forgetDoor, keepDoorImagesCurrent, syncRestImages } from "./scripts/features/door-images.js";
 import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
 import { fadeOverheadDoors, overhead } from "./scripts/features/overhead.js";
@@ -436,25 +437,7 @@ Hooks.once("init", () => {
   animationTypes.init();
   // Input lockout while a door is mid-transition (client-local, no socket).
   // MIXED because a locked-out click deliberately never reaches core.
-  wrap("foundry.canvas.containers.DoorControl.prototype._onMouseDown", function (wrapped, event) {
-    if (isGloballyDisabled()) return wrapped(event);
-    const id = this.wall?.id || this.document?.id;
-    // A click on a locked door: the Locked event, for the clicker's macros.
-    const clicked = this.wall?.document || this.document;
-    if (clicked?.ds === CONST.WALL_DOOR_STATES.LOCKED && doorFlags(clicked).enabled) {
-      doorEvent(clicked, "locked", { runHere: true, userId: game.user?.id ?? null });
-    }
-    if (id && doors.motions.has(id)) {
-      const wallDoc = this.wall?.document || this.document;
-      if (wallDoc && doorFlags(wallDoc).lockout) {
-        log(`click on door=${id} blocked by lockout (mid-transition)`);
-        event.preventDefault();
-        event.stopPropagation();
-        return false;
-      }
-    }
-    return wrapped(event);
-  }, "MIXED");
+  doorClicks.init();
 
   wrap("foundry.canvas.containers.DoorControl.prototype.isVisible", doorControlVisible, "WRAPPER");
 
