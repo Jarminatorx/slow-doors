@@ -20,7 +20,7 @@ export const DOOR_DEPS = {
 
 export const wallProfile = { active: true, api };
 
-// Stubs Foundry for the wall window, imports the wall window, installs it with
+// Stubs Foundry for the wall window, imports it, installs it with
 // deps and runs its init hook. Each lang key looked up and missing from
 // lang/en.json lands in `missing`. `settings` is read live, so a test may
 // change it between renders.

@@ -1398,9 +1398,6 @@ Hooks.once("init", () => {
   log("init complete");
 });
 
-// ---------------------------------------------------------------------------
-// ---------------------------------------------------------------------------
-
 installWallConfigUI({ isProximityDoor, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, typeTexture, doorDisplayName });
 
 // ---------------------------------------------------------------------------
