@@ -1,3 +1,5 @@
+import { leaf } from "./shape.js";
+
 // A circular aperture centred on the middle of the doorway. Where the circle
 // meets the doorway the door splits and slides apart from the centre — a slow
 // double slide over the whole duration — and beyond the door only what lies
@@ -64,9 +66,7 @@ export function irisAperture(coords, openness, revealPx) {
   const f = 0.5 - half / L;                              // doorway fraction where each half ends
   return {
     radius,
-    leaves: [
-      { segment: [x1, y1, mx - ux * half, my - uy * half], window: [0, f] },
-      { segment: [mx + ux * half, my + uy * half, x2, y2], window: [1 - f, 1] }
-    ]
+    // Leaves 1 and 2: the doorway they slide in is leaf 0.
+    leaves: [leaf([x1, y1, mx - ux * half, my - uy * half], [0, f], 1), leaf([mx + ux * half, my + uy * half, x2, y2], [1 - f, 1], 2)]
   };
 }

@@ -16,6 +16,8 @@
 // Movement stays blocked on the doorway until the door is fully open. Barred
 // doors skip the reveal (their far side is already partly visible, so a
 // shrinking view would be a step backwards): the bars stay until fully open.
+import { reveal } from "./shape.js";
+
 export const REVEAL_ARC_STEPS = 8; // segments per quarter circle
 export const MIN_REVEAL_PX = 8;    // below this arc segments drop under 1px (skipped), leaving holes; stay solid
 
@@ -242,7 +244,7 @@ export function revealIris(coords, radius, end = 0, limits = null) {
       const isSide = r > h && (i === 1 || i === last);
       const from = isSide ? (i === 1 ? kept[0] : kept[last]) : [mx, my];
       for (const part of visibleParts(from, [ax, ay, bx, by], walls)) {
-        if (Math.hypot(part[2] - part[0], part[3] - part[1]) >= 1) segs.push({ segment: part, tag: isSide ? sideTag : tag });
+        if (Math.hypot(part[2] - part[0], part[3] - part[1]) >= 1) segs.push(reveal(part, segs.length, isSide ? sideTag : tag));
       }
     }
   }

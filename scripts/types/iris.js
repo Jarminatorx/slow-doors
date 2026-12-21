@@ -1,9 +1,9 @@
 import { irisAperture, irisBlades } from "../core/iris.js";
-import { doorwayLeaf, openSide } from "../core/leaves.js";
+import { doorway, openSide } from "../core/leaves.js";
 import { doorwayLights } from "../core/lights.js";
 import { MIN_REVEAL_PX, revealEndBlend, revealIris, revealRadius } from "../core/reveal.js";
 import { segmentLength } from "../core/segment.js";
-import { pushedOpen } from "../core/shape.js";
+import { barredLeaves, move, pushedOpen } from "../core/shape.js";
 import { neverExplodes, plainTiming } from "../core/swing-timing.js";
 
 const BLADE_PX = 25;   // roughly one blade per this much door
@@ -14,16 +14,14 @@ export function irisBladeCount(coords, detail = 1) {
 }
 
 function shape(door, openness, env) {
-  const { coords, bars } = door;
-  const doorway = doorwayLeaf(coords);
+  const { coords } = door;
   const images = irisBlades(coords, openness, irisBladeCount(coords, env.detail), openSide(door.direction), door.flags.pieceScale);
-  if (openness >= 1) return { leaves: [], bars: [], images };
-  if (openness <= 0) return { leaves: [doorway], bars, images };
+  if (openness >= 1) return { pieces: [], images };
+  if (openness <= 0) return { pieces: barredLeaves([doorway(coords)], door), images };
   const { leaves, radius } = irisAperture(coords, openness, revealRadius(door, env));
   // A circle too small to draw would leave the view through it unlimited: stay solid.
-  if (radius < MIN_REVEAL_PX) return { leaves: [doorway], bars, images };
-  return { leaves: [{ ...doorway, moveOnly: true }, ...leaves], bars, images,
-    reveal: revealIris(coords, radius, revealEndBlend(openness), env.revealLimits) };
+  if (radius < MIN_REVEAL_PX) return { pieces: barredLeaves([doorway(coords)], door), images };
+  return { pieces: [move([...coords], 0), ...barredLeaves(leaves, door), ...revealIris(coords, radius, revealEndBlend(openness), env.revealLimits)], images };
 }
 
 const LIGHT_STRIPS = 12;

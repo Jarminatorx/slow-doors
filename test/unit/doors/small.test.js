@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
-import { doorDoc, segLength } from '../../support/geometry.js';
+import { doorDoc, leavesOf, piecesOf, segLength } from '../../support/geometry.js';
 import { oldReveal } from '../../fixtures/old-reveal.js';
 import { barLayout } from '../../../scripts/core/bars.js';
 import { MIN_REVEAL_PX, REVEAL_ARC_STEPS } from '../../../scripts/core/reveal.js';
@@ -24,13 +24,14 @@ describe('an iris opening', () => {
     let circles = 0;
     for (let o = 0.001; o < 1; o += 0.001) {
       const shape = doorPanelShape(door, c, o, 1, { animType: 'iris' }, []);
-      if (!shape.reveal) {
-        expect(shape.leaves, `solid at ${o.toFixed(3)}`).toHaveLength(1);
-        expect(shape.leaves[0].moveOnly, `solid at ${o.toFixed(3)}`).toBeFalsy();
+      const circle = piecesOf(shape, 'reveal');
+      if (!circle.length) {
+        expect(leavesOf(shape), `solid at ${o.toFixed(3)}`).toHaveLength(1);
+        expect(piecesOf(shape, 'move'), `solid at ${o.toFixed(3)}`).toHaveLength(0);
         continue;
       }
       circles++;
-      for (const e of shape.reveal) expect(segLength(e.segment), `circle whole at ${o.toFixed(3)}`).toBeGreaterThanOrEqual(1);
+      for (const e of circle) expect(segLength(e.segment), `circle whole at ${o.toFixed(3)}`).toBeGreaterThanOrEqual(1);
     }
     expect(circles).toBeGreaterThan(0);
   });

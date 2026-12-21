@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
-import { doorDoc, hits, lcg, seenReveal } from '../../support/geometry.js';
+import { doorDoc, hits, lcg, leavesOf, piecesOf, seenReveal } from '../../support/geometry.js';
 import { oldReveal } from '../../fixtures/old-reveal.js';
 import { MIN_REVEAL_PX, REVEAL_ARC_STEPS } from '../../../scripts/core/reveal.js';
 import { irisAperture } from '../../../scripts/core/iris.js';
@@ -67,13 +67,12 @@ describe('the iris door shape', () => {
 
   it('is a movement block, two sliding halves and the circle mid-way', () => {
     const mid = doorPanelShape(door, c, 0.5, 1, cfg, []);
-    expect(mid.leaves).toHaveLength(3);
-    expect(mid.leaves[0].moveOnly).toBe(true);
-    expect(mid.reveal).toHaveLength(32);
+    expect(mid.pieces.slice(0, 3).map((p) => p.role)).toEqual(['move', 'leaf', 'leaf']);
+    expect(piecesOf(mid, 'reveal')).toHaveLength(32);
   });
 
   it('is solid when closed and nothing when open', () => {
-    expect(doorPanelShape(door, c, 0, 1, cfg, []).leaves).toHaveLength(1);
-    expect(doorPanelShape(door, c, 1, 1, cfg, []).leaves).toHaveLength(0);
+    expect(leavesOf(doorPanelShape(door, c, 0, 1, cfg, []))).toHaveLength(1);
+    expect(leavesOf(doorPanelShape(door, c, 1, 1, cfg, []))).toHaveLength(0);
   });
 });
