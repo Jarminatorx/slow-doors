@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "acorn";
 import { analyze } from "eslint-scope";
 
-const LAYERS = ["core", "host", "types", "features", "ui", "root"];
+const LAYERS = ["core", "types", "host", "features", "ui", "root"];
 const ROOT_FILES = new Set(["slow-doors.js"]);
 const PURE_LAYERS = new Set(["core", "types"]);
 

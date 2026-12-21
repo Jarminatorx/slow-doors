@@ -26,7 +26,7 @@ describe('the rule checker', () => {
       'features/peek/index.js': 'import "./perceptive.js"; import "../../types/registry.js"; const load = () => import("../../host/doors.js");',
       'features/peek/perceptive.js': 'export const MODULE = "perceptive";',
       'types/garage.js': 'import "../core/segment.js"; export const key = "garage";',
-      'host/heights.js': 'import "../core/segment.js"; game.modules.get("wall-profile");',
+      'host/heights.js': 'import "../core/segment.js"; import "../types/registry.js"; game.modules.get("wall-profile");',
       'host/wrap.js': 'libWrapper.register();',
       'host/flags.js': 'export const read = (doc, key) => doc.flags[MODULE_ID]?.[key];'
     })).toEqual(clean);
@@ -37,7 +37,7 @@ describe('the rule checker', () => {
   });
 
   it('rule 1: an import from a higher layer', () => {
-    expect(breaches({ 'host/edges.js': 'import "../types/registry.js";' }).layers).toEqual(['host/edges.js -> types/registry.js (host -> types)']);
+    expect(breaches({ 'types/garage.js': 'import "../host/doors.js";' }).layers).toEqual(['types/garage.js -> host/doors.js (types -> host)']);
   });
 
   it('rule 2: a host global in core/ or types/, and none where a local binding carries the name', () => {
