@@ -2,18 +2,18 @@ Carry out step 10 of the Slow Doors restructuring: the features of `slow-doors.j
 
 ## Read first
 - `docs/architecture.md`: Part 1 (Hooks and startup, External surface), Part 3 (Layers, Feature contract and composition root, Public API, Treatment of other modules, Dependency rules), the step table in Part 4, and Part 5 for M9 and M10. Steps 0 to 9 are done; `refreshOptions` from step 1 is still open and waits on a live-scene test.
-- `docs/code-health-baseline.md`: "After step 8" (the table "Left in `slow-doors.js`", which names the units of each section and the open C2 findings) and "After step 9" (the window's `deps` and the behaviour found and kept).
+- `docs/code-health-baseline.md`: "After step 8" (the table "Left in `slow-doors.js`", which names the units of each section and the open C2 findings) and "After step 9" (the window's `deps` and the bugs fixed after the split).
 - `slow-doors.js` in full, `compat/perceptive.js`, `scripts/features/transition.js`, `scripts/ui/wall-window/index.js`, and the twelve services of `scripts/host/`.
 - `test/support/slow-doors.js`, and the tests that read `_test`.
 
 ## State
-- Check `git status` and `git log origin/main..main` before you start, and report anything that is there. Step 9 may be uncommitted: ask before you build on it.
+- Check `git status` and `git log origin/main..main` before you start, and report anything that is there.
 - `slow-doors.js` is 2,198 lines at Code Health 1.56, with about 98 top-level functions. Its hook listeners register at import, spread through the file; `updateWall`, `canvasReady`, `init` and `deleteWall` each have several, and `scripts/host/flags.js` and the wall window register their own.
 - `installWallConfigUI(deps)` receives eight functions: `isProximityDoor`, `autoDoorName`, `copyDoorSettings`, `pasteDoorSettings`, `copiedDoorSettings`, `selectedDoors`, `typeTexture`, `doorDisplayName`.
 - The movement runner is handed eight host functions: `shape`, `lay`, `draw`, `drawRest`, `unseen`, `busy`, `shut`, `backToRest`.
 - `compat/` holds `perceptive.js` alone. `PLANNED` in `tools/dependency-rules.mjs` holds that one file. The breach list holds one entry: `typeKeys` 1 in `slow-doors.js`, the `"blast"` event name.
-- 2,166 unit tests pass. `_test` of `slow-doors.js` exports 38 names.
-- Step 9's window has run in jsdom only, unless a later note says otherwise.
+- 2,173 unit tests pass. `_test` of `slow-doors.js` exports 38 names.
+- Step 9's window ran in a live Foundry 14.371 on 2026-12-22.
 
 ## Settled decisions
 - All source under `scripts/`. A feature exports `{ id, registerSettings, init, hooks }`, and importing its file has no side effect.

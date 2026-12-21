@@ -1159,7 +1159,7 @@ Fade overhead doors fell 3.9% and then 3.4%, inside the old tree's range both ti
 
 ## After step 9
 
-Recorded 2026-12-22 with the wall window in `scripts/ui/wall-window/`. The window builds the same rows, lays them out the same and writes the same updates: the 77 snapshots recorded from the old code pass unchanged, and none was re-recorded. The tests run the window in jsdom; no one has opened it in a live Foundry yet. No file scores lower than its baseline.
+Recorded 2026-12-22 with the wall window in `scripts/ui/wall-window/`. The window builds the same rows, lays them out the same and writes the same updates: the 77 snapshots recorded from the old code passed unchanged through the split. Three bug fixes followed it, listed below, and changed the section order and the loop. The tests run the window in jsdom, and a live check followed. No file scores lower than its baseline.
 
 | File | Lines | Code Health | Before |
 |---|---|---|---|
@@ -1167,7 +1167,7 @@ Recorded 2026-12-22 with the wall window in `scripts/ui/wall-window/`. The windo
 | `scripts/ui/panel.js` | 11 | 10.00 | `panel.js`, 10.00 |
 | `scripts/ui/settings-rows.js` | 7 | 10.00 | new |
 | `scripts/ui/wall-window/index.js` | 143 | 8.28 | new |
-| `scripts/ui/wall-window/controller.js` | 34 | 10.00 | new |
+| `scripts/ui/wall-window/controller.js` | 35 | 10.00 | new |
 | `scripts/ui/wall-window/section.js` | 156 | 10.00 | new |
 | `scripts/ui/wall-window/rows.js` | 60 | 10.00 | new |
 | `scripts/ui/wall-window/field-saving.js` | 103 | 8.67 | new |
@@ -1176,9 +1176,9 @@ Recorded 2026-12-22 with the wall window in `scripts/ui/wall-window/`. The windo
 | `scripts/ui/wall-window/door-menu.js` | 36 | 9.63 | new |
 | `scripts/ui/wall-window/name-block.js` | 40 | 9.38 | new |
 | `scripts/ui/wall-window/height-section.js` | 156 | 8.00 | new |
-| `scripts/ui/wall-window/loop-switch.js` | 82 | 8.64 | new |
+| `scripts/ui/wall-window/loop-switch.js` | 92 | 8.69 | new |
 | `scripts/ui/wall-window/relevance.js` | 61 | 9.15 | new |
-| `scripts/ui/wall-window/layout.js` | 92 | 8.57 | new |
+| `scripts/ui/wall-window/layout.js` | 99 | 8.79 | new |
 | `scripts/ui/wall-window/live-changes.js` | 23 | 9.24 | new |
 | `scripts/ui/wall-window/names.js` | 32 | 8.88 | new |
 | `scripts/ui/wall-window/form-fields.js` | 8 | 10.00 | new |
@@ -1190,7 +1190,7 @@ Recorded 2026-12-22 with the wall window in `scripts/ui/wall-window/`. The windo
 | `tools/dependency-rules.mjs` | 230 | 7.90 | 7.90 |
 | `tools/release.mjs` | 44 | 9.68 | not recorded |
 
-`height-section.js` loses its points to `sync` (complexity 21), and `loop-switch.js` to `runLoop` (36). Both moved as they were.
+`height-section.js` loses its points to `sync` (complexity 21), and `loop-switch.js` to `runLoop`.
 
 | Measure | After step 8 | After step 9 |
 |---|---|---|
@@ -1201,7 +1201,7 @@ Recorded 2026-12-22 with the wall window in `scripts/ui/wall-window/`. The windo
 | Names in the `_test` export of `slow-doors.js` | 38 | 38 |
 | Breach list | `rawFlags` 16, `typeKeys` 1 | `typeKeys` 1 in `slow-doors.js` |
 | Files under `PLANNED` | 3 | 1: `compat/perceptive.js` |
-| Unit tests | 2,075 | 2,166 |
+| Unit tests | 2,075 | 2,173 |
 
 ### Census before the step
 
@@ -1227,7 +1227,7 @@ An AST script found 172 functions in `wall-config.js`, 35 of them at the top lev
 | Part | Holds |
 |---|---|
 | `index.js` | `installWallConfigUI(deps)`: the hooks, the build, the layout pass and the reaction to a wall that changes elsewhere |
-| `controller.js` | `controllerOf(app)`: the loop, `rebuiltAt`, `widened`, `watch(name)`, `release()` |
+| `controller.js` | `controllerOf(app)`: `loop`, `loopEnd`, `rebuiltAt`, `widened`, `watch(name)`, `release()` |
 | `section.js`, `rows.js` | The Slow Doors section, one function per group, and the row and control builders |
 | `field-saving.js` | `saveFieldsOnChange`: the live saves of a drag and the save of each change |
 | `turn-on.js` | `turnOnDefaults`, `turnOnNewDoor`: the type, image and name a door gets when Slow Doors comes on |
@@ -1255,19 +1255,29 @@ An AST script found 172 functions in `wall-config.js`, 35 of them at the top lev
 | The setting `allDoors` is read without a `try` | `host/settings.js` registers it before any window opens. |
 | The test walls answer `getFlag` | The window reads flags through `host/flags.js`, where the tests used to hand it a reader. |
 
-### Behaviour found and kept
+### Bugs found and fixed after the split
 
-- Foundry 14 draws `animation.type` inside Door Configuration, so `doorSections` never finds the Door Animation fieldset. Slow Doors sits above Door Animation, and a Door Animation that Foundry moves stays where it lands. The older fixtures place the field in its own fieldset and hide this.
-- Loop on a locked door unticks itself without a word. The warning goes to `kit.ui.notifications`, which does not exist; Foundry's `ui.notifications` would show it.
-- Unticking and re-ticking Loop within one update's round trip makes the second loop take the open state as the original, so the door can end open.
+The split kept these three. Their fixes form one unit after it, and `test/unit/wall-window-fixes.test.js` pins them.
+
+| Bug | Cause | Fix |
+|---|---|---|
+| Slow Doors sat above Door Animation, and a moved Door Animation stayed where it landed | Foundry 14 draws `animation.type` inside Door Configuration, and `doorSections` looked at the first `animation.*` field alone | It takes the first fieldset outside Door Configuration that holds an animation field. The Slow Doors section moves and Door Animation stays put, because Foundry's file picker rebuilds itself when it is moved. |
+| Loop on a locked door unticked itself without a word | The warning went to `kit.ui.notifications`, which does not exist | It goes to Foundry's `ui.notifications`. |
+| A loop ticked again too soon could leave the door open | The second loop read the door's state before the first had put it back, and a loop stopped during an update still waited out its full pause | `controller.loopEnd` makes a loop wait for the one before it, and a stopped loop skips its pause. |
+
+32 of the 77 window snapshots were recorded again. 29 hold the same lines in another order. One holds the uncompacted form with Door Animation above Slow Doors. Two hold the loop: a second tick now opens the closed door, and a stopped loop puts the door back at once. No other control's update changed.
+
+### Live check
+
+The old window and the new ran in Foundry 14.371 on the world `foundry-test`, in a headless browser. For a Swing, a Blast, an Airlock and a Curtains door and a plain wall, the 289 elements of each window's own parts had the same computed styles. Slow Doors sat under Door Animation, also after a change of type and a redraw. Loop ran, was ticked again at once, stopped on the closed door, and warned on a locked one. A changed field sent one update, and Update Wall kept it. The console showed no error. The smoke test of `test/e2e` passes.
 
 ### C2 audit of the step
 
 One audit covered the whole step at its end; the prompt asked for one per planned commit. It found nothing critical or major. Fixed before recording: five files spelled the door select's selector, three the tick's and four the detaching of fields from the sheet's form, and `form-fields.js` now holds them; five guards had no test, and `test/unit/wall-window-guards.test.js` pins them.
 
-- **Long Method** `[local]`, carried: `runLoop` (56 lines, complexity 36) and `buildHeightSection` (122 lines).
+- **Long Method** `[local]`, carried: `runLoop` and `buildHeightSection` (122 lines).
 - **Hidden Dependency** `[cross-cutting]`: `deps` hands the window eight functions of `slow-doors.js`. Step 10 gives them homes.
-- **Leaky Encapsulation** `[local]`: `loop`, `rebuiltAt` and `widened` are public fields that other parts write.
+- **Leaky Encapsulation** `[local]`: `loop`, `loopEnd`, `rebuiltAt` and `widened` are public fields that other parts write.
 - **Misplaced Responsibility** `[local]`: `defaultEcho` sits in `relevance.js`, and `section.js` imports it from there.
 
 ### Bench
