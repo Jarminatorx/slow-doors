@@ -1,0 +1,21 @@
+export const garage = {
+  key: "garage",
+  label: "SLOWDOORS.AnimationTypes.Garage",
+  imageFrom: "ascend",
+  texture: "samples/garage-steel.webp",
+  drawn: true,
+  mural: "panel",
+  peek: false,
+  reveals: true,
+  lightBlockers: true,
+  ceiling: false,
+  overhead: true,
+  strength: false,
+  bars: true,
+  pieceScale: false,
+  fragments: false,
+  ring: false,
+  wings: false,
+  arc: false,
+  passThrough: { allowed: true, default: false, signed: false, amplitude: 0.75, echoes: true, echo: 0 }
+};

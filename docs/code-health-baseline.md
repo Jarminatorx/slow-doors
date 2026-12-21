@@ -237,3 +237,106 @@ Proposal for a later step: one rule, `finite`, for all 18 keys. The cost is the 
 | Moving door, curtains | 18,845 | 19,540 |
 
 The step changes no line of the reader or of any per-frame path, and single runs of the first row ranged from 3.1 to 7.7 million with the machine busy.
+
+## After step 4a
+
+Recorded 2026-12-21 with `scripts/types/` in place. No file scores lower than its baseline.
+
+| File | Lines | Code Health |
+|---|---|---|
+| `slow-doors.js` | 4,528 | 1.17 |
+| `wall-config.js` | 1,270 | 2.72 |
+| `scripts/types/registry.js` | 60 | 10.00 |
+| `scripts/types/<key>.js`, 13 files | 21 each | no score: each holds one object literal and no function |
+
+| Measure | After step 3b | After step 4a |
+|---|---|---|
+| Lookup tables keyed by door type | 20 in two files | 0 |
+| `addType` calls | 8 | 0: one loop over `TYPES` |
+| Type lists written on rows of the wall window | 16, 9 of them inline literals | 0: each built by `typesWith` |
+| Rule 7 sites | `slow-doors.js` 64, `wall-config.js` 16, `core/leaves.js` 9 | `slow-doors.js` 18, `wall-config.js` 1, `core/leaves.js` 9 |
+| Rule 6 sites in `wall-config.js` | 16 | 16 |
+| Keys in the wall window's `deps` object | 14 | 13 |
+| Names in the `_test` export of `slow-doors.js` | 80 | 80 |
+| Unit tests | 1,498 | 1,554 |
+
+### Fields of a type object
+
+19 fields, the same on all 13 types and on `FOUNDRY_TYPE`. `test/unit/types-registry.test.js` fails and names the field when a type lacks one or carries one the list does not know.
+
+| Field | Replaces |
+|---|---|
+| `key` | The eight constants and the five literals, as each site converts |
+| `label`, `imageFrom` | The arguments of `addType`; both `null` on Foundry's five types, whose labels Foundry owns |
+| `texture` | `TYPE_TEXTURES` |
+| `drawn` | `DRAWN_DOOR_TYPES`; with `imageFrom`, `IMAGE_DOOR_TYPES` and `CORE_DOOR_TYPES` |
+| `mural` (`"panel"`, `"leaves"`, `"pieces"`, `null`) | `MURAL_MAPPED_TYPES`, `MURAL_OWN_TYPES` and the two literal lists in `doorPiecesOf` |
+| `peek` | `PEEK_TYPES` |
+| `reveals` | `SKIP_REVEAL_TYPES`, and `REVEAL_TYPES` in the window |
+| `lightBlockers` | `DOOR_LIGHT_TYPES` |
+| `ceiling` | `CEILING_TYPES`, and four `"airlock,revolving"` rows |
+| `overhead` | The Overhead Opacity row |
+| `strength` | `NO_STRENGTH_TYPES`, inverted |
+| `bars`, `pieceScale`, `fragments` | `BAR_TYPES`, `SCALE_TYPES`, `FRAGMENT_TYPES` |
+| `ring`, `wings`, `arc` | The rows and groups marked `"scifi"`, `"revolving"` and `"airlock"` |
+| `passThrough.allowed` | `PASS_TYPES`, and the Blast test in `isPassThroughDoor` |
+| `passThrough.default` | `PASS_THROUGH_DEFAULT_TYPES` and the `isPassThroughDefault` key of `deps` |
+| `passThrough.signed`, `passThrough.amplitude` | `SIGNED_PASS_TYPES`, `PASS_AMPLITUDE` and `PASS_DEFAULT_AMPLITUDE` |
+| `passThrough.echoes` | `ECHO_TYPES`, and the Blast and Revolving tests in `wantsCloseEcho` and `rattleDoor` |
+| `passThrough.echo` | `passEcho` in `slow-doors.js` and `defaultEcho` in the window |
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| One file per type, `scripts/types/<key>.js` | Step 4b adds a shape function, a pass-through shape and a timing function to each type, and Blast and Sci-fi bring about 60 lines each. Rule 7 names a type's own file as the one place for its key. A change to one type then touches one file. |
+| `FOUNDRY_TYPE` sits in `registry.js` and has `key: null` | It stands for every key the registry does not know, so it belongs to the registry and has no key of its own. |
+| The fallback answers `passThrough.allowed: true` and `echoes: true` | No table listed a type from another module, and the engine tested only for Blast and Revolving, so such a door could be walked through once ticked and could echo. Those answers are kept. |
+| `reveals` and `lightBlockers` are two fields | Three tables held the same four types. Two of them asked whether the door reveals; the third asks whether the type lays its own light blockers. A type may answer the two apart. |
+| Every type states its `passThrough.amplitude` | The table held four entries and a default of 0.75 beside it. Nine types now state 0.75, and the reader needs no default. |
+| Core types carry `label: null` | Foundry registers and labels them. A copy of its label keys here would have no reader. |
+| The registry freezes each type and its `passThrough` | A type is shared by every door of its kind. |
+| `DEFAULT_TYPE` replaces the literal `"swing"` at nine sites | A door with no Animation Type reads as Swing in both files; the registry now says so once. |
+| The eight constants (`CURTAINS` to `AIRLOCK`) stay | Each remaining use tests one type to choose a shape or a timing, and step 4b removes those tests with the constants. |
+| `typeTexture` stays a key of `deps`; `isPassThroughDefault` goes | The window asks the registry for the type's default itself. The texture needs the module's asset path, which `slow-doors.js` builds. |
+| The order of a row's type list follows the registry | The panel kit splits the list and tests membership, so order has no effect. |
+
+### Disagreements found, each kept as it was
+
+- **Bars.** The window marks the Bars group for 11 types, Blast, Sci-fi and Louvres among them. `doorBarLayout` lays no bars for Louvres, Blast, Sci-fi or Airlock, and no code reads `bars` for Blast or Sci-fi; Louvres read it as their slat count. `doorBarLayout` does lay bars for a Revolving door with a stored `bars` of 2 or more, where the window dims the group; `revolvingShape` ignores them.
+- **Walk Through and the echoes on a type from another module.** The window dims the three rows, because its lists hold only the 13 types. The engine lets such a door be walked through and echo.
+- **`TYPE_TEXTURES` and an inherited name.** The table was a plain object, so a type named `toString` read a function. `typeOf` answers the fallback. No Animation Type carries such a name.
+
+### Rule 7 sites that remain
+
+| File | Sites | Waits for |
+|---|---|---|
+| `slow-doors.js` | 8: the constants `CURTAINS` to `AIRLOCK` | 4b |
+| `slow-doors.js` | 8: `"descend"` in `doorPiecesOf`, `movingBarBand` and `doorLightBlockers`; `"ascend"` and `"descend"` in `isRevealDoor` and `slamsShut`; `"scifi"` in `muralPiecesOf` | 4b: each chooses a shape, a band or a timing for one type |
+| `slow-doors.js` | 2: `"blast"` as a door event name in `applyFrame` | 10, with the events feature; the checker exempts only the `DOOR_EVENTS` list |
+| `wall-config.js` | 1: `"louvres"` in `watchRelevance`, where Bar Randomness dims because slats replace bars | 4b, when Louvres declare that they read `bars` as slats |
+| `scripts/core/leaves.js` | 9: `calculateLeafCoords` | 4b |
+
+### C2 audit of the step
+
+- **Data Class** `[cross-cutting]`: a type object holds data and no behaviour until step 4b gives it `shape` and `timing`.
+- **Divergent Change** `[cross-cutting]`: eight fields (`strength`, `bars`, `pieceScale`, `fragments`, `ring`, `wings`, `arc`, `overhead`) have the wall window as their only reader. Step 9 can derive a row's types from the flags a type reads.
+- **Misleading Name** `[local]`: `passThroughBase` tests `typeOf(type).imageFrom` to ask whether the type has its own panel shape. Step 4b moves that branch into the type.
+- **Once And Only Once** `[local]`: `drawn` is `true` on all 13 types and `false` on the fallback, so it restates membership of the registry.
+- **Boat Anchor** `[local]`: `buildSection` still falls back to `DEFAULT_DOOR_TEXTURE` when `deps` carries no `typeTexture`; only a test can omit it.
+- **Stringly Typed** `[local]`: the three values of `mural` are bare strings compared at four sites.
+
+### Bench
+
+`npm run bench`, three runs before the first change and three at the end, median in operations a second.
+
+| Case | Before | After |
+|---|---|---|
+| Every flag of one door, uncached | 7,238,853 | 7,462,570 |
+| Proximity check | 27,923 | 28,571 |
+| Keep images current | 144,451 | 146,451 |
+| Moving door, scifi | 6,045 | 6,372 |
+| Moving door, swing | 45,751 | 47,561 |
+| Moving door, curtains | 19,517 | 19,771 |
+
+The three runs of a moving-door row spread by 12% for scifi, 2% to 12% for swing and 3% to 4% for curtains. No median fell.

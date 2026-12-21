@@ -1,0 +1,21 @@
+export const swing = {
+  key: "swing",
+  label: null,
+  imageFrom: null,
+  texture: "door.webp",
+  drawn: true,
+  mural: "leaves",
+  peek: false,
+  reveals: false,
+  lightBlockers: false,
+  ceiling: false,
+  overhead: false,
+  strength: true,
+  bars: true,
+  pieceScale: false,
+  fragments: false,
+  ring: false,
+  wings: false,
+  arc: false,
+  passThrough: { allowed: true, default: false, signed: true, amplitude: 0.9, echoes: true, echo: 0 }
+};

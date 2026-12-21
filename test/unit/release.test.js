@@ -27,6 +27,8 @@ describe('release zip', () => {
     expect(entries).toContain('module.json');
     expect(entries).toContain('slow-doors.js');
     expect(entries).toContain('scripts/core/segment.js');
+    expect(entries).toContain('scripts/types/registry.js');
+    expect(entries).toContain('scripts/types/garage.js');
     expect(entries).toContain('packs/macros/CURRENT');
     expect(entries.some((e) => e.startsWith('packs/_source/'))).toBe(false);
     expect(entries).toContain('node_modules/panel-kit/kit.js');

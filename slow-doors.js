@@ -20,6 +20,7 @@ import { clipHalfPlane, crossingPoint, distanceToSegment, onRoofSide, pointInPol
 import { shapeBox } from "./scripts/core/shape.js";
 import { passSwing, revolveTurn } from "./scripts/core/swing-timing.js";
 import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, setEveryDoor, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
+import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
 import { installWallConfigUI } from "./wall-config.js";
 
 // Terms used throughout (shared with heightmap-elevation and penumbra-sun):
@@ -322,7 +323,7 @@ const AIRLOCK = "airlock";
 // type changes (only while the name is still one of these automatic ones).
 // The GM can type any name instead. Macros and the API find doors by name.
 function doorNamePrefix(type) {
-  const key = type || "swing";
+  const key = type || DEFAULT_TYPE;
   const label = globalThis.CONFIG?.Wall?.animationTypes?.[key]?.label;
   let text = label ? game.i18n.localize(label) : key;
   if (text === label || !text) text = key.charAt(0).toUpperCase() + key.slice(1);
@@ -331,7 +332,7 @@ function doorNamePrefix(type) {
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-function autoDoorName(doorDoc, type = doorDoc?.animation?.type || "swing") {
+function autoDoorName(doorDoc, type = doorDoc?.animation?.type || DEFAULT_TYPE) {
   const prefix = doorNamePrefix(type);
   const pattern = new RegExp(`^${escapeRegExp(prefix)} (\\d+)$`, "i");
   let highest = 0;
@@ -346,7 +347,7 @@ function autoDoorName(doorDoc, type = doorDoc?.animation?.type || "swing") {
 // Whether `name` is an automatic one (any type's), so a type change may replace it.
 function isAutoDoorName(name) {
   if (!name) return true;
-  const types = new Set(["swing", ...Object.keys(globalThis.CONFIG?.Wall?.animationTypes ?? {})]);
+  const types = new Set([DEFAULT_TYPE, ...Object.keys(globalThis.CONFIG?.Wall?.animationTypes ?? {})]);
   return [...types].some(t => new RegExp(`^${escapeRegExp(doorNamePrefix(t))} \\d+$`, "i").test(name));
 }
 
@@ -401,7 +402,7 @@ async function pasteDoorSettings(targets = null, settings = copiedDoor) {
   if (!settings || !game.user?.isGM) return 0;
   const docs = (targets ?? selectedDoors()).map(docOf).filter(d => d?.door);
   if (!docs.length) return 0;
-  const type = settings.animation?.type || "swing";
+  const type = settings.animation?.type || DEFAULT_TYPE;
   // Automatic names, numbered on from what each scene already has.
   const prefix = doorNamePrefix(type);
   const pattern = new RegExp(`^${escapeRegExp(prefix)} (\\d+)$`, "i");
@@ -447,16 +448,8 @@ function findDoorByName(name, scene = canvas.scene) {
 // Each type's own door image (assets/), used when Slow Doors is ticked on a
 // door without one and whenever the type changes while the door still shows
 // one of this module's images. A picture of the user's own is never replaced.
-const TYPE_TEXTURES = {
-  swing: "door.webp", swivel: "samples/swing-painted-panel.webp", slide: "samples/slide-shoji.webp",
-  ascend: "samples/ascend-portcullis.webp", descend: "samples/descend-stone-slab.webp",
-  curtains: "samples/curtains-velvet.webp", louvres: "samples/louvres-wood.webp", iris: "samples/iris-steel.webp",
-  garage: "samples/garage-steel.webp", blast: "samples/blast-hazard.webp", scifi: "samples/scifi-cyan.webp",
-  revolving: "samples/revolving-glass.webp", airlock: "samples/airlock-hull.webp"
-};
-
 function typeTexture(type) {
-  return `modules/${MODULE_ID}/assets/${TYPE_TEXTURES[type] ?? TYPE_TEXTURES.swing}`;
+  return `modules/${MODULE_ID}/assets/${typeOf(type).texture}`;
 }
 
 // No image yet, or one of this module's (the plank door or a sample).
@@ -494,7 +487,7 @@ function doorAnimation(doc) {
     duration: config.duration !== undefined ? Number(config.duration) : 1500,
     strength: config.strength !== undefined ? parseFloat(config.strength) : 1.0,
     direction: config.direction !== undefined ? Number(config.direction) : 1,
-    animType: config.type || "swing",
+    animType: config.type || DEFAULT_TYPE,
     isDoubleDoor: config.double === true
   };
 }
@@ -859,15 +852,13 @@ const doorPieceInfo = new Map();
 // door picture (the `window` it is drawn with), a fragment with its own height
 // band. Garage reports one rising panel, as Ascend does. Iris (blades
 // overhead) and Revolving (each wing shows half the picture) have no mapping.
-const MURAL_MAPPED_TYPES = ["swing", "swivel", "slide", "ascend", "descend", "garage", "louvres", "curtains", "airlock", "scifi", "blast"];
-const MURAL_OWN_TYPES = ["louvres", "curtains", "airlock", "scifi", "blast"];
 // doorId -> [{ segment, u, bottom?, top? }] | null: what placeDoorPanel last
-// drew for one of MURAL_OWN_TYPES (null: no clean mapping, e.g. the Foundry
+// drew for a type whose `mural` is "pieces" (null: no clean mapping, e.g. the Foundry
 // door image, or Sci-fi pieces grown to float overhead).
 const muralPieces = new Map();
 function muralPiecesOf(doorDoc, shape) {
   const type = doorAnimation(doorDoc).animType;
-  if (!MURAL_OWN_TYPES.includes(type)) return null;
+  if (typeOf(type).mural !== "pieces") return null;
   const drawn = shape?.images?.pieces;
   if (!Array.isArray(drawn) || drawn.some(p => p.mirror !== undefined || !Array.isArray(p.window))) return null;
   if (type === "scifi" && Number(doorFlags(doorDoc).pieceScale) > 1) return null;
@@ -896,7 +887,8 @@ function doorPiecesOf(docOrId) {
   const frame = doorFrame(doc, coords, animType);
   const doorway = { bottom: r(frame.doorBottom), top: r(frame.doorTop) };
   if (rest && doorFlags(doc).enabled && isDestroyedDoor(doc)) return { state: "open", open: 1, live, doorway, pieces: [] };
-  if (animType === "ascend" || animType === "descend" || animType === "garage") {
+  const { mural } = typeOf(animType);
+  if (mural === "panel") {
     // Garage: rolls up into the room like Ascend rises; what stands
     // in the doorway is the panel's lower part, as Ascend's.
     const { floor } = doorElevations(doc);
@@ -904,7 +896,7 @@ function doorPiecesOf(docOrId) {
     const shift = (animType === "descend" ? -1 : 1) * open * H;
     return { state, open, live, doorway, pieces: [{ segment: [...coords], u: [0, 1], bottom: r(floor + shift), top: r(floor + H + shift) }] };
   }
-  if (["swing", "swivel", "slide"].includes(animType)) {
+  if (mural === "leaves") {
     const leaves = rest ? doorLeaves(coords, open, 1, animation) : info.leaves;
     const pieces = leaves.filter(l => !l.moveOnly && l.segment)
       .map(l => ({ segment: [...l.segment], u: Array.isArray(l.window) ? [...l.window] : [0, 1] }));
@@ -913,7 +905,7 @@ function doorPiecesOf(docOrId) {
   // Slow Doors' own types that map: what it drew, each with its
   // slice. Closed and resting with no panel: the whole picture in the doorway;
   // open and resting with none: nothing.
-  if (MURAL_OWN_TYPES.includes(animType)) {
+  if (mural === "pieces") {
     const drawn = muralPieces.get(doc.id);
     if (drawn) return { state, open, live, doorway, pieces: drawn.map(p => ({ ...p, segment: [...p.segment], u: [...p.u] })) };
     if (rest && !muralPieces.has(doc.id)) return { state, open, live, doorway, pieces: state === "closed" ? [{ segment: [...coords], u: [0, 1] }] : [] };
@@ -1247,14 +1239,11 @@ function applyDestroyedLook(wall) {
   for (const m of doorMeshesOf(doc)) if (m.renderable === hide) m.renderable = !hide;
 }
 
-const IMAGE_DOOR_TYPES = [LOUVRES, CURTAINS, IRIS, GARAGE, BLAST, SCIFI, REVOLVING, AIRLOCK];
-// Foundry's own animation types. Slow Doors draws these too (Door image
-// Auto): Swing, Swivel and Slide on the same leaves that do the blocking;
-// Ascend and Descend copy Foundry's own (hidden) door image every frame, so
-// they look exactly as Foundry animates them. Animation types added by other
-// modules are left to Foundry.
-const CORE_DOOR_TYPES = ["swing", "swivel", "slide", "ascend", "descend"];
-const DRAWN_DOOR_TYPES = [...IMAGE_DOOR_TYPES, ...CORE_DOOR_TYPES];
+// Slow Doors draws Foundry's own animation types too (Door image Auto):
+// Swing, Swivel and Slide on the same leaves that do the blocking; Ascend and
+// Descend copy Foundry's own (hidden) door image every frame, so they look
+// exactly as Foundry animates them. Animation types added by other modules
+// are left to Foundry.
 
 // doorId -> image mode used for now whatever the setting (a Foundry-type
 // door being pushed: Foundry can't animate it, so this module draws it).
@@ -1267,13 +1256,13 @@ function doorGraphicMode(doorDoc) {
   if (forced) return forced;
   const chosen = doorFlags(doorDoc).graphic;
   if (chosen) return chosen;
-  return DRAWN_DOOR_TYPES.includes(doorAnimation(doorDoc).animType) ? "slice" : "core";
+  return typeOf(doorAnimation(doorDoc).animType).drawn ? "slice" : "core";
 }
 
 // Whether this door shows our pieces instead of Foundry's image.
 function wantsDoorImages(doorDoc) {
   if (!doorDoc?.door || isGloballyDisabled() || !doorFlags(doorDoc).enabled || isDestroyedDoor(doorDoc)) return false;
-  return DRAWN_DOOR_TYPES.includes(doorAnimation(doorDoc).animType) && doorGraphicMode(doorDoc) !== "core";
+  return typeOf(doorAnimation(doorDoc).animType).drawn && doorGraphicMode(doorDoc) !== "core";
 }
 
 function doorMeshesOf(doorDoc) {
@@ -1579,7 +1568,6 @@ function drawRestImages(doorDoc) {
 // louvres there tilted open, easing in over PEEK_MS. Pictures only: the
 // seeing is Perceptive's (the peeker sees through its gap, which matches
 // ours in place and width; everyone else's view stays blocked).
-const PEEK_TYPES = [CURTAINS, LOUVRES];
 const PEEK_MS = 300;
 const PEEK_CURTAIN_DEPTH = 0.15; // grid squares the fabric is pulled toward the peeker
 const PEEK_LOUVRE_TURN = 0.6;    // share of a quarter turn the peeked slats open
@@ -1634,7 +1622,7 @@ function updatePeek(doorDoc, { instant = false } = {}) {
   if (!canvas.ready || !doorDoc?.door) return;
   const p = perceptiveCompat.peek(doorDoc);
   const type = doorAnimation(doorDoc).animType;
-  const wanted = !!p && !isOpen(doorDoc) && PEEK_TYPES.includes(type) && wantsDoorImages(doorDoc);
+  const wanted = !!p && !isOpen(doorDoc) && typeOf(type).peek && wantsDoorImages(doorDoc);
   let look = peekLooks.get(doorDoc.id);
   if (!wanted && !look) return;
   look ??= { amount: 0, target: 0, at: 0.5, size: 0.1, side: 1, ticking: false };
@@ -2120,7 +2108,7 @@ function dropMuralSightPieces(sweep, edges) {
       // Slow Doors' own types (Iris, Curtains…) it casts nothing, so their
       // pieces always stay, whatever it answers.
       asked.set(wallId, !!doc && wallMuralsCompat.hasMural(doc)
-        && MURAL_MAPPED_TYPES.includes(doorAnimation(doc).animType) && covers(wallId, viewer));
+        && typeOf(doorAnimation(doc).animType).mural !== null && covers(wallId, viewer));
     }
     return asked.get(wallId);
   };
@@ -2407,7 +2395,7 @@ function framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars) {
   // would see them as endlessly tall (a whole wall's shadow flashing as a
   // door closes in a Penumbra light).
   if (shape.ceiling || !doorLightsWanted(doorDoc, leafConfig.animType, closedBars)) return shape;
-  if (DOOR_LIGHT_TYPES.includes(leafConfig.animType)) {
+  if (typeOf(leafConfig.animType).lightBlockers) {
     shape.leaves = shape.leaves.map(leaf => (leaf.moveOnly ? leaf : { ...leaf, noLight: true }));
     shape.lights = doorLightBlockers(doorDoc, coords, leafConfig.animType, openness);
     return shape;
@@ -2520,7 +2508,6 @@ function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, close
 // Door Height is the doorway's height (the wall above it blocks up to the
 // wall's own top). Auto: 1.6 grid squares (8 ft on a 5 ft grid), no taller
 // than the wall.
-const DOOR_LIGHT_TYPES = ["ascend", "descend", GARAGE, IRIS];
 
 // Door motion quality (client setting, read fresh every frame). Three levels:
 //   edgeMs / manyEdgeMs: how often a moving door's edges move (doors with
@@ -2639,7 +2626,6 @@ function doorHeightUnits(doorDoc) {
 //      wall below a raised doorway by Wall Bottom, other pieces by their own
 //      bottom (revealIdentifyEdges).
 // Without Wall Profile's heights none of this applies: Foundry's own walls.
-const CEILING_TYPES = [AIRLOCK, REVOLVING];
 
 function doorFrame(doorDoc, coords, animType) {
   const band = doorBand(doorDoc);
@@ -2651,7 +2637,7 @@ function doorFrame(doorDoc, coords, animType) {
     pieceBottom: wallBelowDoor(doorDoc) ? band.bottom : -Infinity,
     roof: null
   };
-  if (doorFlags(doorDoc).ceiling && CEILING_TYPES.includes(animType) && Number.isFinite(band.top)) {
+  if (doorFlags(doorDoc).ceiling && typeOf(animType).ceiling && Number.isFinite(band.top)) {
     frame.roof = doorRoof(doorDoc, coords, animType, band);
   }
   return frame;
@@ -2725,7 +2711,7 @@ function heldCeilings(scene = canvas?.scene) {
       const ring = ids.filter(id => /-ring\d+$/.test(id)).map(id => canvas.edges?.get?.(id)).filter(Boolean);
       const fp = ringFootprint(doc, ring);
       if (fp) out.push({ doorId: doc.id, ...fp });
-    } else if (CEILING_TYPES.includes(type) && f.ceiling && f.ceilingHolds) {
+    } else if (typeOf(type).ceiling && f.ceiling && f.ceilingHolds) {
       const band = doorBand(doc);
       if (!Number.isFinite(band.top)) continue;
       const roof = doorRoof(doc, doc.c, type, band);
@@ -3317,18 +3303,14 @@ Hooks.once("init", () => {
   // Door Animation Types this module adds (Door Configuration). The door
   // image borrows a core type's movement; the edges are this module's.
   const types = CONFIG.Wall?.animationTypes;
-  const addType = (key, imageFrom, label) => {
+  for (const { key, imageFrom, label } of TYPES) {
+    if (!imageFrom) continue;
     if (!types?.[imageFrom]) {
       console.warn(`${MODULE_ID} | CONFIG.Wall.animationTypes.${imageFrom} not found; the ${key} animation type is unavailable.`);
-      return;
+      continue;
     }
     if (!types[key]) types[key] = { ...types[imageFrom], label };
-  };
-  addType(CURTAINS, "slide", "SLOWDOORS.AnimationTypes.Curtains");
-  addType(IRIS, "ascend", "SLOWDOORS.AnimationTypes.Iris");       // lifts and fades like a portal
-  addType(LOUVRES, "swivel", "SLOWDOORS.AnimationTypes.Louvres");
-  addType(GARAGE, "ascend", "SLOWDOORS.AnimationTypes.Garage");
-  addType(BLAST, "ascend", "SLOWDOORS.AnimationTypes.Blast");
+  }
   // A blasted door doesn't reassemble on screen: closing snaps the image
   // straight back. Apply the closing targets at once and animate nothing.
   if (types?.[BLAST]?.animate && types.ascend?.animate) {
@@ -3342,9 +3324,6 @@ Hooks.once("init", () => {
       return [];
     };
   }
-  addType(SCIFI, "ascend", "SLOWDOORS.AnimationTypes.Scifi");
-  addType(REVOLVING, "swivel", "SLOWDOORS.AnimationTypes.Revolving");
-  addType(AIRLOCK, "slide", "SLOWDOORS.AnimationTypes.Airlock");
 
   // Input lockout while a door is mid-transition (client-local, no socket).
   // MIXED because a locked-out click deliberately never reaches core.
@@ -3399,8 +3378,7 @@ Hooks.once("init", () => {
 
 installWallConfigUI({ MODULE_ID, doorFlags, isGloballyDisabled,
   isProximityDoor, doorBand, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, typeTexture, doorDisplayName,
-  doorLightAvailable: () => penumbraCompat.readsHeightBounds(),
-  isPassThroughDefault: doc => PASS_THROUGH_DEFAULT_TYPES.includes(doorAnimation(doc).animType) });
+  doorLightAvailable: () => penumbraCompat.readsHeightBounds() });
 
 // ---------------------------------------------------------------------------
 // Resting panels and edge rebuilds
@@ -3622,12 +3600,11 @@ const lastEdgeFrame = new Map(); // doorId -> time its edges last moved
 // through the door could carry its shadow into view). Reveal doors (Ascend,
 // Descend, Garage, Iris) are never skipped: their reveal reaches far beyond
 // the doorway. A GM with no token selected sees everything: never skipped.
-const SKIP_REVEAL_TYPES = ["ascend", "descend", GARAGE, IRIS];
 
 function doorUnseen(doorDoc) {
   try {
     if (!canvas.visibility?.tokenVision) return false;
-    if (SKIP_REVEAL_TYPES.includes(doorAnimation(doorDoc).animType)) return false;
+    if (typeOf(doorAnimation(doorDoc).animType).reveals) return false;
     const sources = [...(canvas.effects?.visionSources?.values?.() ?? canvas.effects?.visionSources ?? [])].filter(v => v?.active !== false);
     if (!sources.length) return false;
     // The swept area: the door's box grown by its length (a swinging leaf, a revolving drum, an airlock pod).
@@ -4120,10 +4097,6 @@ const PASS_FABRIC_MS = 500;        // curtains, louvres: a quick push
 const PASS_MIN_MS = 300, PASS_MAX_MS = 900;   // others: half the door's duration, within these
 
 const CURTAIN_BULGE_SQUARES = 0.6; // how far the fabric is pushed, in grid squares
-const SIGNED_PASS_TYPES = ["swing", "swivel", CURTAINS, LOUVRES]; // pushed one way, echo the other
-const PASS_AMPLITUDE = { swing: 0.9, swivel: 0.6, [CURTAINS]: 1, [LOUVRES]: 1 };
-const PASS_DEFAULT_AMPLITUDE = 0.75;
-const PASS_THROUGH_DEFAULT_TYPES = [CURTAINS, LOUVRES, SCIFI, REVOLVING]; // Walk through on unless unticked
 
 function isPassThroughDoor(doorDoc) {
   if (!doorDoc?.door) return false;
@@ -4134,13 +4107,13 @@ function isPassThroughDoor(doorDoc) {
   const state = doorDoc.ds === CLOSED || (type === REVOLVING && doorDoc.ds === OPEN);
   if (!f.enabled || f.destroyed || !state) return false;
   if (Number(doorDoc.door) === (CONST.WALL_DOOR_TYPES?.SECRET ?? 2)) return false; // walking through would give it away
-  if (type === BLAST) return false;
+  if (!typeOf(type).passThrough.allowed) return false;
   if (type === SCIFI && f.fragmentRing) return false; // a Closed Ring is a cage, shut too, until a macro lets go
-  return f.passThrough ?? PASS_THROUGH_DEFAULT_TYPES.includes(type);
+  return f.passThrough ?? typeOf(type).passThrough.default;
 }
 
 function passEcho(doorDoc) {
-  return doorFlags(doorDoc).echo ?? (doorAnimation(doorDoc).animType === CURTAINS ? 1 : 0);
+  return doorFlags(doorDoc).echo ?? typeOf(doorAnimation(doorDoc).animType).passThrough.echo;
 }
 
 // What a closed door's real Edge should have: its Wall's sense, without
@@ -4234,9 +4207,9 @@ function passThroughBase(doorDoc, coords, s, side, leafConfig, bars, at, gapPx) 
     return { leaves: [], bars: [], slats, images: { pieces } };
   }
   // Sci-fi pieces move together while pushed or echoing (no stagger).
-  if (IMAGE_DOOR_TYPES.includes(type)) return doorPanelShape(doorDoc, coords, o, 1, type === SCIFI ? { ...leafConfig, slam: true } : leafConfig, bars);
+  if (typeOf(type).imageFrom) return doorPanelShape(doorDoc, coords, o, 1, type === SCIFI ? { ...leafConfig, slam: true } : leafConfig, bars);
   // Foundry's own types: the leaves, swinging toward `toward` for swing and swivel.
-  const cfg = SIGNED_PASS_TYPES.includes(type) ? { ...leafConfig, direction: toward >= 0 ? 1 : -1 } : leafConfig;
+  const cfg = typeOf(type).passThrough.signed ? { ...leafConfig, direction: toward >= 0 ? 1 : -1 } : leafConfig;
   const leaves = doorLeaves(coords, o, 1, cfg);
   const fade = isRevealDoor(type);                     // ascend / descend: the image fades as it goes
   const pieces = fade ? mirrorPieces(doorDoc, 1 - 0.85 * o)
@@ -4332,7 +4305,7 @@ const CLOSE_ECHO_AMPLITUDE = 0.5;
 function wantsCloseEcho(doorDoc) {
   const f = doorFlags(doorDoc);
   const type = doorAnimation(doorDoc).animType;
-  return f.enabled && f.closingEcho > 0 && !f.destroyed && type !== BLAST && type !== REVOLVING
+  return f.enabled && f.closingEcho > 0 && !f.destroyed && typeOf(type).passThrough.echoes
     && doorDoc.ds !== CONST.WALL_DOOR_STATES.OPEN;
 }
 
@@ -4351,7 +4324,7 @@ function rattleDoor(doorDoc, { times = 2, strength = 0.25 } = {}) {
   const f = doorFlags(doorDoc);
   if (!f.enabled || f.destroyed || isOpen(doorDoc) || activeAnimations.has(doorDoc.id)) return false;
   const type = doorAnimation(doorDoc).animType;
-  if (type === BLAST || type === REVOLVING) return false;
+  if (!typeOf(type).passThrough.echoes) return false;
   const n = Math.min(Math.max(Math.round(Number(times) || 2), 1), 6);
   const a = Math.min(Math.max(Number(strength) || 0.25, 0.05), 1);
   const [x1, y1, x2, y2] = doorDoc.c;
@@ -4381,8 +4354,9 @@ function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null, { settle 
   const coords = [...doorDoc.c];
   const echo = Math.min(Math.max(Math.round(echoOver ?? (settle ? doorFlags(doorDoc).closingEcho : passEcho(doorDoc))), 0), FLAG_SCHEMA.echo.max);
   const firstMs = firstOver ?? passFirstMs(type, leafConfig.duration);
-  const amplitude = ampOver ?? (settle ? CLOSE_ECHO_AMPLITUDE : PASS_AMPLITUDE[type] ?? PASS_DEFAULT_AMPLITUDE);
-  const signed = SIGNED_PASS_TYPES.includes(type);
+  const pass = typeOf(type).passThrough;
+  const amplitude = ampOver ?? (settle ? CLOSE_ECHO_AMPLITUDE : pass.amplitude);
+  const signed = pass.signed;
   const size = canvas.dimensions?.size ?? 100;
   const reach = size * 0.75;
   const L = segmentLength(coords) || 1;
@@ -4390,7 +4364,7 @@ function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null, { settle 
   const gapPx = settle ? 0 : Math.max(Number(tokenDoc?.width) || 1, 0.5) * size * 0.35;
   // With Door image Foundry (opt-out), Foundry can't animate a door that
   // doesn't open: this module draws it while it moves.
-  const drawOurs = doorGraphicMode(doorDoc) === "core" && DRAWN_DOOR_TYPES.includes(type);
+  const drawOurs = doorGraphicMode(doorDoc) === "core" && typeOf(type).drawn;
   const requested = performance.now();
   let started = null, lastOpenness = 0, done = false;
 

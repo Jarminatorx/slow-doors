@@ -9,8 +9,8 @@
   },
   "typeKeys": {
     "core/leaves.js": 9,
-    "slow-doors.js": 64,
-    "wall-config.js": 16
+    "slow-doors.js": 18,
+    "wall-config.js": 1
   },
   "panelKit": [],
   "cycles": []

@@ -1,0 +1,21 @@
+export const blast = {
+  key: "blast",
+  label: "SLOWDOORS.AnimationTypes.Blast",
+  imageFrom: "ascend",
+  texture: "samples/blast-hazard.webp",
+  drawn: true,
+  mural: "pieces",
+  peek: false,
+  reveals: false,
+  lightBlockers: false,
+  ceiling: false,
+  overhead: true,
+  strength: false,
+  bars: true,
+  pieceScale: false,
+  fragments: true,
+  ring: false,
+  wings: false,
+  arc: false,
+  passThrough: { allowed: false, default: false, signed: false, amplitude: 0.75, echoes: false, echo: 0 }
+};

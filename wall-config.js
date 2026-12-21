@@ -26,6 +26,7 @@
 import * as wallProfile from "./compat/wall-profile.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
 import { DOOR_FULL } from "./scripts/core/heights.js";
+import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
 import { kit } from "./panel.js";
 
 const { escapeAttr, refit, helpIcon } = kit;
@@ -114,22 +115,9 @@ function macroEntryHtml(entry, events, t) {
       <div class="sd-macro-events">${ticks}</div>
     </div>`;
 }
-// Animation Types that ignore Foundry's Animation Strength (their size
-// comes from the doorway, Blast Radius or Reveal Distance instead).
-const NO_STRENGTH_TYPES = ["iris", "garage", "blast", "scifi", "revolving", "airlock"];
-// Every Animation Type that can be walked through (all but Blast).
-const PASS_TYPES = "swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,scifi,revolving,airlock";
-// Echoes: everything that can be walked through but a revolving door (it just turns).
-const ECHO_TYPES = "swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,scifi,airlock";
-const REVEAL_TYPES = "ascend,descend,garage,iris";
-// Piece Scale: the types whose pieces change size as they open.
-const SCALE_TYPES = "iris,scifi";
-const FRAGMENT_TYPES = "blast,scifi";
-// Bars: every type but Revolving (its wings are solid).
-const BAR_TYPES = "swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,blast,scifi";
+const typesWith = test => keysWhere(test).join(",");
 
-// Walk-through Echo when unset: 1 for Curtains, 0 for the rest.
-const defaultEcho = type => (type === "curtains" ? 1 : 0);
+const defaultEcho = type => typeOf(type).passThrough.echo;
 
 // Flags whose field shows another scale than the flag holds (Bar ratio: % in
 // the panel, 0–1 in the flag).
@@ -156,9 +144,9 @@ function applyDoorDefaults(app, wallDoc, texture) {
   const typeEl = field("animation.type");
   const type = typeEl ? typeEl.value : wallDoc.animation?.type;
   if (!type) {
-    changes["animation.type"] = "swing";
+    changes["animation.type"] = DEFAULT_TYPE;
     if (typeEl) {
-      typeEl.value = "swing";
+      typeEl.value = DEFAULT_TYPE;
       typeEl.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
@@ -182,7 +170,8 @@ function applyDoorDefaults(app, wallDoc, texture) {
 
 function buildSection(app, wallDoc, deps) {
   const { MODULE_ID, doorFlags, isProximityDoor, doorLightAvailable = () => false,
-    isPassThroughDefault = () => false, autoDoorName = () => "", typeTexture = null } = deps;
+    autoDoorName = () => "", typeTexture = null } = deps;
+  const ceilingTypes = typesWith(type => type.ceiling), echoTypes = typesWith(type => type.passThrough.echoes), ringTypes = typesWith(type => type.ring);
   const DEFAULT_DOOR_TEXTURE = `modules/${MODULE_ID}/assets/door.webp`;
   const f = doorFlags(wallDoc);
   // The Slow Doors tick: the door's own setting, else the world's "Slow Doors
@@ -250,13 +239,13 @@ function buildSection(app, wallDoc, deps) {
     <div class="sd-body">
       <div class="sd-grid">
         ${row("Graphic", ui.select(name("graphic"), f.graphic, [["", t("GraphicDefault")], ["core", t("GraphicCore")], ["slice", t("GraphicSlice")], ["tile", t("GraphicTile")]]))}
-        ${row("RevealDistance", slider("revealDistance", 5, units), { types: REVEAL_TYPES })}
-        ${row("PieceScale", percent("pieceScale", { placeholder: t("Auto"), rest: 100 }), { types: SCALE_TYPES })}
-        ${row("Ceiling", checkbox("ceiling", f.ceiling), { types: "airlock,revolving" })}
-        ${row("CeilingHolds", checkbox("ceilingHolds", f.ceilingHolds), { types: "airlock,revolving" })}
-        ${row("RoofImage", `<file-picker name="${name("roofImage")}" type="image" value="${escapeAttr(f.roofImage ?? "")}"></file-picker>`, { types: "airlock,revolving" })}
-        ${row("RoofOverhead", checkbox("roofOverhead", f.roofOverhead), { types: "airlock,revolving" })}
-        ${row("OverheadOpacity", percentOrDefault("overheadOpacity"), { types: "airlock,revolving,iris,garage,scifi,blast" })}
+        ${row("RevealDistance", slider("revealDistance", 5, units), { types: typesWith(type => type.reveals) })}
+        ${row("PieceScale", percent("pieceScale", { placeholder: t("Auto"), rest: 100 }), { types: typesWith(type => type.pieceScale) })}
+        ${row("Ceiling", checkbox("ceiling", f.ceiling), { types: ceilingTypes })}
+        ${row("CeilingHolds", checkbox("ceilingHolds", f.ceilingHolds), { types: ceilingTypes })}
+        ${row("RoofImage", `<file-picker name="${name("roofImage")}" type="image" value="${escapeAttr(f.roofImage ?? "")}"></file-picker>`, { types: ceilingTypes })}
+        ${row("RoofOverhead", checkbox("roofOverhead", f.roofOverhead), { types: ceilingTypes })}
+        ${row("OverheadOpacity", percentOrDefault("overheadOpacity"), { types: typesWith(type => type.overhead) })}
 
       </div>
       ${group("sd:bars", "SectionBars",
@@ -264,31 +253,31 @@ function buildSection(app, wallDoc, deps) {
         + row("BarRatio", percent("barRatio"))
         + randomRows("bar")
         + row("BarsSolid", checkbox("barsSolid", f.barsSolid)),
-        { types: BAR_TYPES, named: false })}
+        { types: typesWith(type => type.bars), named: false })}
       ${group("sd:fragments", "SectionFragments",
         row("BlastRadius", slider("blastRadius", 1, units))
         + row("Spray", ui.select(name("spray"), f.spray, [["", t("GraphicDefault")], ["inward", t("SprayInward")], ["omni", t("SprayOmni")], ["spiral", t("SpraySpiral")]]))
         + randomRows("fragment")
         + row("FragmentDensity", percentOrDefault("fragmentDensity"))
         + row("FragmentLift", percent("fragmentLift"))
-        + row("FragmentRing", checkbox("fragmentRing", f.fragmentRing), { types: "scifi" })
-        + row("RingRoof", checkbox("ringRoof", f.ringRoof), { types: "scifi" }),
-        { types: FRAGMENT_TYPES })}
+        + row("FragmentRing", checkbox("fragmentRing", f.fragmentRing), { types: ringTypes })
+        + row("RingRoof", checkbox("ringRoof", f.ringRoof), { types: ringTypes }),
+        { types: typesWith(type => type.fragments) })}
       ${group("sd:revolving", "SectionRevolving",
         row("Wings", slider("wings", 1)),
-        { types: "revolving", named: false })}
+        { types: typesWith(type => type.wings), named: false })}
       ${group("sd:airlock", "SectionAirlock",
         row("AirlockArc", slider("airlockArc", 5, "°"))
         + row("AirlockFlip", checkbox("airlockFlip", f.airlockFlip)),
-        { types: "airlock", named: false })}
+        { types: typesWith(type => type.arc), named: false })}
       ${group("sd:near", "SectionProximity",
         row("Proximity", checkbox("proximity", isProximityDoor(wallDoc)))
         + row("ProximityDistance", slider("proximityDistance", 1, units))
         + row("UseElevation", checkbox("useElevation", f.useElevation !== false)))}
       ${group("sd:pass", "SectionPassThrough",
-        row("PassThrough", checkbox("passThrough", f.passThrough ?? isPassThroughDefault(wallDoc)), { types: PASS_TYPES })
-        + row("Echo", slider("echo", 1, "", { placeholder: defaultEcho(wallDoc.animation?.type) }), { types: ECHO_TYPES })
-        + row("ClosingEcho", slider("closingEcho", 1, f.closingEcho > 0 ? "" : t("Off")), { types: ECHO_TYPES }))}
+        row("PassThrough", checkbox("passThrough", f.passThrough ?? typeOf(wallDoc.animation?.type || DEFAULT_TYPE).passThrough.default), { types: typesWith(type => type.passThrough.allowed) })
+        + row("Echo", slider("echo", 1, "", { placeholder: defaultEcho(wallDoc.animation?.type) }), { types: echoTypes })
+        + row("ClosingEcho", slider("closingEcho", 1, f.closingEcho > 0 ? "" : t("Off")), { types: echoTypes }))}
       ${group("sd:macros", "SectionMacros", `
           <div class="sd-macro-list">${(f.macroList ?? []).map(e => macroEntryHtml(e, DOOR_EVENTS, t)).join("")}</div>
           <p class="sd-macro-empty"${(f.macroList ?? []).length ? " hidden" : ""}>${t("MacroNone")}</p>
@@ -315,11 +304,11 @@ function buildSection(app, wallDoc, deps) {
   // type's own image (the plank door for Swing); and a name, if it has none
   // yet. Fills the form too; returns the document changes.
   const turnOnDefaults = () => {
-    const typeNow = app.element?.querySelector?.('[name="animation.type"]')?.value || wallDoc.animation?.type || "swing";
+    const typeNow = app.element?.querySelector?.('[name="animation.type"]')?.value || wallDoc.animation?.type || DEFAULT_TYPE;
     const defaults = applyDoorDefaults(app, wallDoc, typeTexture ? typeTexture(typeNow) : DEFAULT_DOOR_TEXTURE);
     if (!doorFlags(wallDoc).name) {
       const type = defaults["animation.type"] ?? app.element?.querySelector?.('[name="animation.type"]')?.value ?? wallDoc.animation?.type;
-      const auto = autoDoorName(wallDoc, type || "swing");
+      const auto = autoDoorName(wallDoc, type || DEFAULT_TYPE);
       if (auto) {
         defaults[`${FLAGS}name`] = auto;
         const box = nameBox();
@@ -889,10 +878,10 @@ function watchLockoutLength(app, root, section, wallDoc) {
 function watchRelevance(root, section, wallDoc, MODULE_ID) {
   const field = key => section.querySelector(`[name="flags.${MODULE_ID}.${key}"]`);
   const BARS = `flags.${MODULE_ID}.bars`;
-  const typeOf = () => root.querySelector('[name="animation.type"]')?.value ?? wallDoc.animation?.type ?? "";
+  const shownType = () => root.querySelector('[name="animation.type"]')?.value ?? wallDoc.animation?.type ?? "";
   const barsOf = () => Number(field("bars")?.value) || 0;
   const update = () => {
-    const type = typeOf();
+    const type = shownType();
     // Dimming by the Animation Type is the kit's (followSelect, called just
     // before this, so this listener has the last word): only what else a row
     // needs is ours ("light": Penumbra reading door heights).
@@ -908,7 +897,7 @@ function watchRelevance(root, section, wallDoc, MODULE_ID) {
     }
     // Foundry's Animation Strength: these types don't use it.
     const strength = root.querySelector('[name="animation.strength"]')?.closest(".form-group");
-    strength?.classList.toggle("sd-na", NO_STRENGTH_TYPES.includes(type));
+    strength?.classList.toggle("sd-na", !typeOf(type).strength);
   };
   root._sdRelevanceWatch?.abort();
   const watch = root._sdRelevanceWatch = new AbortController();

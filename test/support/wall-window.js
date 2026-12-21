@@ -13,7 +13,6 @@ export const DOOR_DEPS = {
   isProximityDoor: () => false,
   autoDoorHeight: () => 8,
   doorLightAvailable: () => true,
-  isPassThroughDefault: () => true,
 };
 
 export const wallProfile = { active: true, api };

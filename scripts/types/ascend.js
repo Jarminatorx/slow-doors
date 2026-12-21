@@ -1,0 +1,21 @@
+export const ascend = {
+  key: "ascend",
+  label: null,
+  imageFrom: null,
+  texture: "samples/ascend-portcullis.webp",
+  drawn: true,
+  mural: "panel",
+  peek: false,
+  reveals: true,
+  lightBlockers: true,
+  ceiling: false,
+  overhead: false,
+  strength: true,
+  bars: true,
+  pieceScale: false,
+  fragments: false,
+  ring: false,
+  wings: false,
+  arc: false,
+  passThrough: { allowed: true, default: false, signed: false, amplitude: 0.75, echoes: true, echo: 0 }
+};

@@ -216,8 +216,20 @@ describe('fields shown', () => {
     expect(F('closingEcho').closest('.sd-slide').querySelector('.sd-unit').textContent).toBe('Off');
   });
 
-  it('ticks solid bars, and walk through as the type\'s default', () => {
+  it('ticks solid bars', () => {
     expect(F('barsSolid').checked).toBe(true);
+  });
+
+  it('ticks Walk Through as the type\'s default: off for Ascend, on for Curtains', async () => {
+    expect(F('passThrough').checked).toBe(false);
+    sheet.document.animation.type = 'curtains';
+    await render();
+    expect(F('passThrough').checked).toBe(true);
+  });
+
+  it('keeps a stored Walk Through over the type\'s default', async () => {
+    flags.passThrough = true;
+    await render();
     expect(F('passThrough').checked).toBe(true);
   });
 
@@ -241,6 +253,43 @@ describe('fields shown', () => {
     await render();
     expect(app.querySelector('[name="flags.slow-doors.barsImage"]')).toBeNull();
     expect(app.querySelector('[name="flags.slow-doors.imageBars"]')).toBeNull();
+  });
+});
+
+describe('the door types each row applies to', () => {
+  const typesOf = (el) => el.closest('[data-sd-types]').dataset.sdTypes.split(',').sort();
+  const list = (text) => text.split(',').sort();
+  const ALL_BUT_BLAST = 'swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,scifi,revolving,airlock';
+  const ECHOING = 'swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,scifi,airlock';
+
+  it.each([
+    ['revealDistance', 'ascend,descend,garage,iris'],
+    ['pieceScale', 'iris,scifi'],
+    ['ceiling', 'airlock,revolving'],
+    ['ceilingHolds', 'airlock,revolving'],
+    ['roofImage', 'airlock,revolving'],
+    ['roofOverhead', 'airlock,revolving'],
+    ['overheadOpacity', 'airlock,revolving,iris,garage,scifi,blast'],
+    ['fragmentRing', 'scifi'],
+    ['ringRoof', 'scifi'],
+    ['passThrough', ALL_BUT_BLAST],
+    ['echo', ECHOING],
+    ['closingEcho', ECHOING],
+  ])('the %s row', (key, types) => {
+    expect(typesOf(F(key))).toEqual(list(types));
+  });
+
+  it.each([
+    ['sd:bars', 'swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,blast,scifi'],
+    ['sd:fragments', 'blast,scifi'],
+    ['sd:revolving', 'revolving'],
+    ['sd:airlock', 'airlock'],
+  ])('the %s group', (key, types) => {
+    expect(list(group(key).dataset.sdTypes)).toEqual(list(types));
+  });
+
+  it('marks no other row or group', () => {
+    expect(sec.querySelectorAll('[data-sd-types]').length).toBe(16);
   });
 });
 

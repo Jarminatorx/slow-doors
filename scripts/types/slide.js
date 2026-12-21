@@ -1,0 +1,21 @@
+export const slide = {
+  key: "slide",
+  label: null,
+  imageFrom: null,
+  texture: "samples/slide-shoji.webp",
+  drawn: true,
+  mural: "leaves",
+  peek: false,
+  reveals: false,
+  lightBlockers: false,
+  ceiling: false,
+  overhead: false,
+  strength: true,
+  bars: true,
+  pieceScale: false,
+  fragments: false,
+  ring: false,
+  wings: false,
+  arc: false,
+  passThrough: { allowed: true, default: false, signed: false, amplitude: 0.75, echoes: true, echo: 0 }
+};

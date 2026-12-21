@@ -2,13 +2,13 @@
 
 ## Resume here
 
-Recorded 2026-12-21. Steps 0, 1, 2, 3a and 3b are done. The next step is 4a: `scripts/types/registry.js` with one object per door type holding the capability fields, and the 20 lookup tables replaced by registry queries.
+Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b and 4a are done. The next step is 4b: each branch of `doorShapeBase`, and each type's pass-through shape and timing, moves into its type file under `scripts/types/`.
 
-- `docs/step-4a-prompt.md` holds the full prompt for 4a. Start a session with it, and delete the file when 4a lands.
+- `docs/step-4b-prompt.md` holds the full prompt for 4b. Start a session with it, and delete the file when 4b lands.
 - Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch.
-- Steps 0 to 3a are pushed: `main` and `origin/main` matched at `c101c03` when 3b began. Step 3b is committed on `main` and not pushed. `npm test` passes 1,498 tests.
+- Steps 0 to 3a are pushed: `main` and `origin/main` matched at `c101c03` when 3b began. Step 3b is committed on `main` and not pushed. Step 4a sits in the working tree until it is committed. `npm test` passes 1,554 tests.
 - `packs/macros/` carries database changes that belong to no step. Keep them out of every commit.
-- After 4a the step table in Part 4 gives the order: 4b, 5, 6, 7, 8, 9, 10, 11.
+- After 4b the step table in Part 4 gives the order: 5, 6, 7, 8, 9, 10, 11.
 
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
 
@@ -374,7 +374,7 @@ Seven kinds cover the 40 keys: `bool`, `any`, `choice`, `text`, `number`, `level
 
 `host/flags.js` builds one parser per key from the schema. `readDoorFlags` names each key in one object literal, because filling the object in a loop over the schema costs about eight times as much per read; a test holds its keys to the schema's. The file also holds `doorFlags` with the per-frame cache, `readFlag` for one key past the cache, `storedFlags`, `changesFlags`, `mayWriteFlags`, `writeFlags(doc, changes, options, fields)` and `writeFlagsOfMany(writes, options)`, which sends one update per scene. A change of `REMOVE` deletes the flag. The module's flag scope is named only there.
 
-The wall window imports the schema and takes each slider's limits and each default placeholder from the key's entry. A slider's step stays in the window: the step says how finely a control moves, and the reader accepts any value between the limits. `deps` holds 14 keys, the module id and 13 functions.
+The wall window imports the schema and takes each slider's limits and each default placeholder from the key's entry. A slider's step stays in the window: the step says how finely a control moves, and the reader accepts any value between the limits. `deps` holds 13 keys, the module id and 12 functions.
 
 ### Feature contract and composition root
 
@@ -426,7 +426,7 @@ Each step leaves the module releasable with all tests passing. The registry come
 | 2 | Done 2026-12-20. `scripts/core/` holds 50 pure functions in 13 files, and their tests import those files directly. The census counts 75 pure functions under the stated test, where step 0 recorded 83; `docs/code-health-baseline.md` lists the 25 that stay and the step that moves each. `garage` and `revolving` have no file yet: every function of theirs reads `quality` or `doorFlags`. | Pure code from the hub; 25 names from `_test` | low: moves only |
 | 3a | Done 2026-12-20. `core/flag-schema.js` declares 40 keys in 7 kinds, and `host/flags.js` holds the reader, the per-frame cache and the writers. The 6 path-building sites of `slow-doors.js` go through `writeFlags` and `writeFlagsOfMany`; the other 11 of the 17 sit in `wall-config.js`. `docs/code-health-baseline.md` records the outcome and the two disagreements with `wall-config.js`. | 19 loose limit constants, 54 raw flag sites in `slow-doors.js`, 10 names from `_test` | low |
 | 3b | Done 2026-12-21. `wall-config.js` imports `FLAG_SCHEMA`, `DOOR_EVENTS` and `DOOR_FULL` from `scripts/core/`, and `deps` fell from 30 keys to 14. The arc slider runs to 300°, the seed boxes lost their ceiling of 9999, and the slider steps stay in the window. `docs/code-health-baseline.md` records each decision. The 11 write sites of `wall-config.js` stay until a step is given them. | 16 `deps` keys, the arc-limit disagreement | low |
-| 4a | `types/registry.js` with one object per type holding only the capability fields. Replace the 20 tables with registry queries. | 20 tables, `addType` | low: data only |
+| 4a | Done 2026-12-21. `scripts/types/` holds one file per type and `registry.js`, which lists the 13 types in order, answers `typeOf(key)` and declares `FOUNDRY_TYPE`, the fallback for a key it does not know. A type object holds 19 capability fields. The 20 tables, the `addType` calls and the wall window's 16 row lists are registry queries, and `deps` fell from 14 keys to 13. `docs/code-health-baseline.md` records the fields, the decisions and the disagreements found. | 20 tables, `addType`, 46 rule 7 sites in `slow-doors.js` and 15 in `wall-config.js` | low: data only |
 | 4b | Move each branch of `doorShapeBase`, and each type's pass-through shape and timing, into its type file. | `doorShapeBase`, most of the 157 type tests | medium |
 | 5 | The piece contract. Convert one type at a time to return pieces; `host/panel.js` accepts both forms until the last type converts. Each piece carries its Wall Profile role, and `host/panel.js` registers from the contract. | The 20-field shape object, the `add` closure, id-suffix role tests | high: every door's blocking passes through it |
 | 6 | `host/doors.js`. Fold the 17 maps into the record, one map per commit. `dispose` unregisters the door's edges from Wall Profile, and the record registers again for each scene drawn. | Three cleanup paths, both stale-state defects, 11 maps from `_test` | medium |

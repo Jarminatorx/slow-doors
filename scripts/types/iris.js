@@ -1,0 +1,21 @@
+export const iris = {
+  key: "iris",
+  label: "SLOWDOORS.AnimationTypes.Iris",
+  imageFrom: "ascend",
+  texture: "samples/iris-steel.webp",
+  drawn: true,
+  mural: null,
+  peek: false,
+  reveals: true,
+  lightBlockers: true,
+  ceiling: false,
+  overhead: true,
+  strength: false,
+  bars: true,
+  pieceScale: true,
+  fragments: false,
+  ring: false,
+  wings: false,
+  arc: false,
+  passThrough: { allowed: true, default: false, signed: false, amplitude: 0.75, echoes: true, echo: 0 }
+};

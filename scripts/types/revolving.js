@@ -1,0 +1,21 @@
+export const revolving = {
+  key: "revolving",
+  label: "SLOWDOORS.AnimationTypes.Revolving",
+  imageFrom: "swivel",
+  texture: "samples/revolving-glass.webp",
+  drawn: true,
+  mural: null,
+  peek: false,
+  reveals: false,
+  lightBlockers: false,
+  ceiling: true,
+  overhead: true,
+  strength: false,
+  bars: false,
+  pieceScale: false,
+  fragments: false,
+  ring: false,
+  wings: true,
+  arc: false,
+  passThrough: { allowed: true, default: true, signed: false, amplitude: 0.75, echoes: false, echo: 0 }
+};

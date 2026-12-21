@@ -1,0 +1,21 @@
+export const curtains = {
+  key: "curtains",
+  label: "SLOWDOORS.AnimationTypes.Curtains",
+  imageFrom: "slide",
+  texture: "samples/curtains-velvet.webp",
+  drawn: true,
+  mural: "pieces",
+  peek: true,
+  reveals: false,
+  lightBlockers: false,
+  ceiling: false,
+  overhead: false,
+  strength: true,
+  bars: true,
+  pieceScale: false,
+  fragments: false,
+  ring: false,
+  wings: false,
+  arc: false,
+  passThrough: { allowed: true, default: true, signed: true, amplitude: 1, echoes: true, echo: 1 }
+};

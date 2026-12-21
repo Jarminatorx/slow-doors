@@ -1,8 +1,3 @@
-2026/12/20-02:38:01.689212 17889b000 Recovering log #8
-2026/12/20-02:38:01.690702 17889b000 Delete type=3 #6
-2026/12/20-02:38:01.690760 17889b000 Delete type=0 #8
-2026/12/20-03:15:16.833531 16f5b7000 Level-0 table #14: started
-2026/12/20-03:15:16.833558 16f5b7000 Level-0 table #14: 0 bytes OK
-2026/12/20-03:15:16.833686 16f5b7000 Delete type=0 #12
-2026/12/20-03:15:16.833964 16f5b7000 Manual compaction at level-0 from '!folders!OG2OkPXAF2CR1lcp' @ 72057594037927935 : 1 .. '!macros!ycjVn9cDwLPaKth2' @ 0 : 0; will stop at (end)
-2026/12/20-03:15:16.833982 16f5b7000 Manual compaction at level-1 from '!folders!OG2OkPXAF2CR1lcp' @ 72057594037927935 : 1 .. '!macros!ycjVn9cDwLPaKth2' @ 0 : 0; will stop at (end)
+2026/12/20-23:08:40.788874 178543000 Recovering log #13
+2026/12/20-23:08:40.789344 178543000 Delete type=0 #13
+2026/12/20-23:08:40.789373 178543000 Delete type=3 #11

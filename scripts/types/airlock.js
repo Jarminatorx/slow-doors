@@ -1,0 +1,21 @@
+export const airlock = {
+  key: "airlock",
+  label: "SLOWDOORS.AnimationTypes.Airlock",
+  imageFrom: "slide",
+  texture: "samples/airlock-hull.webp",
+  drawn: true,
+  mural: "pieces",
+  peek: false,
+  reveals: false,
+  lightBlockers: false,
+  ceiling: true,
+  overhead: true,
+  strength: false,
+  bars: false,
+  pieceScale: false,
+  fragments: false,
+  ring: false,
+  wings: false,
+  arc: true,
+  passThrough: { allowed: true, default: false, signed: false, amplitude: 0.75, echoes: true, echo: 0 }
+};

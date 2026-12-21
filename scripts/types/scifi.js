@@ -1,0 +1,21 @@
+export const scifi = {
+  key: "scifi",
+  label: "SLOWDOORS.AnimationTypes.Scifi",
+  imageFrom: "ascend",
+  texture: "samples/scifi-cyan.webp",
+  drawn: true,
+  mural: "pieces",
+  peek: false,
+  reveals: false,
+  lightBlockers: false,
+  ceiling: false,
+  overhead: true,
+  strength: false,
+  bars: true,
+  pieceScale: true,
+  fragments: true,
+  ring: true,
+  wings: false,
+  arc: false,
+  passThrough: { allowed: true, default: true, signed: false, amplitude: 0.75, echoes: true, echo: 0 }
+};

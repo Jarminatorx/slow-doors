@@ -1,0 +1,21 @@
+export const swivel = {
+  key: "swivel",
+  label: null,
+  imageFrom: null,
+  texture: "samples/swing-painted-panel.webp",
+  drawn: true,
+  mural: "leaves",
+  peek: false,
+  reveals: false,
+  lightBlockers: false,
+  ceiling: false,
+  overhead: false,
+  strength: true,
+  bars: true,
+  pieceScale: false,
+  fragments: false,
+  ring: false,
+  wings: false,
+  arc: false,
+  passThrough: { allowed: true, default: false, signed: true, amplitude: 0.6, echoes: true, echo: 0 }
+};

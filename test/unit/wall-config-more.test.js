@@ -41,7 +41,7 @@ const setBars = async (n) => {
 beforeAll(async () => {
   env = await installWallWindow({
     settings,
-    deps: { ...DOOR_DEPS, doorFlags: () => flags, doorLightAvailable: () => false, isPassThroughDefault: () => false },
+    deps: { ...DOOR_DEPS, doorFlags: () => flags, doorLightAvailable: () => false },
   });
   globalThis.ui = { notifications: { warn() {} } };
   globalThis.fromUuidSync = (uuid) => (uuid === 'Macro.abc' ? { name: 'Trap' } : null);
