@@ -30,6 +30,7 @@ import { changedFlags, doorFlags, fieldOfFlag, flagOfField, readFlag, storedFlag
 import { MODULE_ID, isGloballyDisabled } from "./scripts/host/settings.js";
 import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
 import { controllerOf } from "./scripts/ui/wall-window/controller.js";
+import { keepSectionPlaced, placeDoorSections, pruneStalePin, retireWallProfileSection, topElements } from "./scripts/ui/wall-window/layout.js";
 import { kit } from "./scripts/ui/panel.js";
 import { compactSettingsRows } from "./scripts/ui/settings-rows.js";
 
@@ -703,71 +704,6 @@ function buildHeightSection(app, wallDoc) {
   return fieldset;
 }
 
-// Wall Profile's own section (its two plain boxes): hidden, and its boxes left
-// out of Update Wall, so it never puts back a height the sliders replaced.
-function retireWallProfileSection(root, ours) {
-  const theirs = wallProfile.wallConfigSection(root);
-  if (!theirs || theirs === ours || theirs.contains(ours)) return;
-  theirs.hidden = true;
-  theirs.style.display = "none";
-  for (const el of theirs.querySelectorAll("input, select")) el.disabled = true;
-}
-
-/* ---------- Pinned at the top ---------- */
-
-// Name, Wall Coordinates and Levels sit at the top and stay there while the
-// rest scrolls (the kit's compact.pinTop). Foundry's
-// fieldsets are found by their fields (coordinates: c / c.0..; levels:
-// levels), or by their titles. A fieldset counts only when every field in it
-// is one of these (else just the field's own row is pinned).
-function findCoreFieldset(root, selectors, titleTest, nameTest) {
-  // Prefer a match outside the pinned block: after a redraw the block may
-  // still hold the last render's copy.
-  const fresh = list => list.find(el => !el.closest(PIN_TOP)) ?? list[0] ?? null;
-  for (const sel of selectors) {
-    const el = fresh([...root.querySelectorAll(sel)]);
-    if (!el) continue;
-    const fs = el.closest("fieldset");
-    const own = fs && !fs.classList.contains("sd-section")
-      && [...fs.querySelectorAll("[name]")].every(f => nameTest.test(f.getAttribute("name") ?? ""));
-    return own ? fs : el.closest(".form-group") ?? null;
-  }
-  const titled = [...root.querySelectorAll("fieldset > legend")]
-    .filter(legend => titleTest.test(legend.textContent ?? "") && !legend.parentElement.classList.contains("sd-section"))
-    .map(legend => legend.parentElement);
-  return fresh(titled);
-}
-
-const PIN_TOP = ".sd-pin-top";   // the kit's compact.pinTop block (prefix sd)
-
-// A redraw that keeps the form (a normal document update while the window is
-// open, e.g. Wall Profile's Live Wall Points) renders new Wall
-// Coordinates, Levels and Name, but the pinned block still holds the last
-// render's copies, and pinTop would keep them. Drop every pinned element that
-// now has a fresh copy outside the block: the Name block by its class, others
-// when each of their named fields also exists outside it.
-function pruneStalePin(root) {
-  const block = root.querySelector(PIN_TOP);
-  if (!block) return;
-  const outside = el => !el.closest(PIN_TOP);
-  for (const el of [...block.children]) {
-    if (el.classList.contains("sd-name-block")) {
-      if ([...root.querySelectorAll(".sd-name-block")].some(outside)) el.remove();
-      continue;
-    }
-    const names = [...el.querySelectorAll("[name]")].map(f => f.getAttribute("name")).filter(Boolean);
-    if (names.length && names.every(n => [...root.querySelectorAll(`[name="${n.replace(/["\\]/g, "\\$&")}"]`)].some(outside))) el.remove();
-  }
-}
-
-// [Name, Wall Coordinates, Levels]: what the pinned block holds, in order.
-function topElements(root, nameBlock) {
-  const doorFieldset = root.querySelector('select[name="door"]')?.closest("fieldset");
-  const coords = findCoreFieldset(root, ['[name="c"]', '[name="c.0"]', '[name^="c."]', '[name="x0"]'], /coordinat/i, /^(c(\.\d+)?|[xy][01])$/);
-  const levels = findCoreFieldset(root, ['[name="levels"]', '[name^="levels."]', '[name="level"]'], /\blevels?\b/i, /^levels?(\.|$)/);
-  return [nameBlock, coords, levels].filter(el => el && el !== doorFieldset && !el.contains(doorFieldset));
-}
-
 /* ---------- Long lockout warning ---------- */
 
 // With Lock while moving on, clicks are ignored for the whole animation; past
@@ -861,56 +797,6 @@ function watchLiveChanges(app, root) {
       console.warn(`slow-doors | live update of ${el.name} failed (Update Wall will still save it):`, err);
     }
   }, { signal });
-}
-
-/* ---------- Section order ---------- */
-
-// Runs after every render hook, so sections other modules inject are in place.
-//   [pinned: Name, Wall Coordinates, Levels], ..., Door Configuration,
-//   Heights, Door Animation, Slow Doors, (the rest)
-// Heights (ours) right under Door Configuration, Door Animation
-// under that (Foundry draws it further down), Slow Doors under that.
-function doorSections(root, section) {
-  const doorFieldset = root.querySelector('select[name="door"]')?.closest("fieldset");
-  const anim = root.querySelector('[name^="animation."]')?.closest("fieldset");
-  const animationFieldset = anim && anim !== section && anim !== doorFieldset && !anim.contains(doorFieldset) && !doorFieldset?.contains(anim) ? anim : null;
-  return { doorFieldset, animationFieldset };
-}
-
-// Heights under Door Configuration, Door Animation under that, Slow
-// Doors under that. Only moves what is out of place, so calling it again
-// changes nothing.
-function placeDoorSections(root, section) {
-  const { doorFieldset, animationFieldset } = doorSections(root, section);
-  if (!doorFieldset) return;
-  // Ours, or (no GM controls) Wall Profile's own section.
-  const own = root.querySelector("fieldset.sd-height");
-  const theirs = own ? null : wallProfile.wallConfigSection(root);
-  const height = own ?? (theirs && theirs !== doorFieldset && !theirs.contains(doorFieldset) && !doorFieldset.contains(theirs) ? theirs : null);
-  let after = doorFieldset;
-  for (const el of [height, animationFieldset, section?.isConnected ? section : null]) {
-    if (!el) continue;
-    if (after.nextElementSibling !== el) after.after(el);
-    after = el;
-  }
-}
-
-function arrangeSections(root, section) {
-  placeDoorSections(root, section);
-}
-
-// Foundry shows and hides Door Animation (Animation Type = None) by redrawing
-// that part of the window, which can put it back further down, or below us.
-// Watch the form and put things back whenever that happens.
-function keepSectionPlaced(app, root, section) {
-  const form = section?.parentElement;
-  if (!form) return;
-  const observer = new MutationObserver(() => {
-    if (!section.isConnected) return observer.disconnect();
-    placeDoorSections(root, section); // idempotent: only moves when out of place, so it settles
-  });
-  observer.observe(form, { childList: true });
-  controllerOf(app).watch("placement").addEventListener("abort", () => observer.disconnect());
 }
 
 /* ---------- Loop (preview while building a door's look) ---------- */
@@ -1131,7 +1017,7 @@ export function installWallConfigUI(deps) {
       pruneStalePin(root);
       kit.compact.removeDuplicateSections(root);
       if (heightSection) retireWallProfileSection(root, heightSection);
-      arrangeSections(root, section);
+      placeDoorSections(root, section);
       // Name first in the form (pinned with Coordinates and Levels in the compact layout).
       if (nameBlock && !compact) {
         kit.compact.pinTop(root, []);
@@ -1166,4 +1052,4 @@ export function installWallConfigUI(deps) {
 }
 
 /** For tests. */
-export const _test = { buildSection, watchRelevance, watchLockoutLength, buildHeightSection, buildNameBlock, topElements, pruneStalePin };
+export const _test = { buildSection, watchRelevance, watchLockoutLength, buildHeightSection, buildNameBlock };
