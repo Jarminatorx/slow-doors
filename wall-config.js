@@ -32,6 +32,9 @@ import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
 import { controllerOf } from "./scripts/ui/wall-window/controller.js";
 import { keepSectionPlaced, placeDoorSections, pruneStalePin, retireWallProfileSection, topElements } from "./scripts/ui/wall-window/layout.js";
 import { addLoopSwitch } from "./scripts/ui/wall-window/loop-switch.js";
+import { watchLiveChanges } from "./scripts/ui/wall-window/live-changes.js";
+import { namesInWallTab, refreshWallTabs, showNameInTitle } from "./scripts/ui/wall-window/names.js";
+import { defaultEcho, watchLockoutLength, watchRelevance } from "./scripts/ui/wall-window/relevance.js";
 import { kit } from "./scripts/ui/panel.js";
 import { compactSettingsRows } from "./scripts/ui/settings-rows.js";
 
@@ -69,8 +72,6 @@ function macroEntryHtml(entry, events, t) {
     </div>`;
 }
 const typesWith = test => keysWhere(test).join(",");
-
-const defaultEcho = type => typeOf(type).passThrough.echo;
 
 // Flags whose field shows another scale than the flag holds (Bar ratio: % in
 // the panel, 0–1 in the flag).
@@ -705,146 +706,12 @@ function buildHeightSection(app, wallDoc) {
   return fieldset;
 }
 
-/* ---------- Long lockout warning ---------- */
-
-// With Lock while moving on, clicks are ignored for the whole animation; past
-// this it starts to feel like the door is broken.
-const LONG_LOCKOUT_MS = 10000;
-
-function watchLockoutLength(app, root, section, wallDoc) {
-  const warning = section.querySelector(".sd-warning");
-  const lockout = section.querySelector(".slow-door-lockout-chk");
-  const durationInput = () => root.querySelector('[name="animation.duration"]');
-  const update = () => {
-    const raw = durationInput()?.value;
-    const ms = Number(raw !== undefined && raw !== "" ? raw : wallDoc.animation?.duration) || 0;
-    const show = !!lockout?.checked && ms > LONG_LOCKOUT_MS;
-    if (show) {
-      const seconds = Math.round(ms / 100) / 10;
-      warning.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>${escapeAttr(
-        game.i18n.format("SLOWDOORS.WallConfig.LongLockout", { seconds }))}`;
-    }
-    if (warning.hidden === show) { warning.hidden = !show; refit(app); }
-  };
-  lockout?.addEventListener("change", update);
-  // The duration field may be redrawn by Foundry; listen on the window instead,
-  // replacing the previous render's listeners rather than stacking them.
-  const signal = controllerOf(app).watch("lockout");
-  const onDuration = ev => { if (ev.target?.name === "animation.duration") update(); };
-  root.addEventListener("input", onDuration, { signal });
-  root.addEventListener("change", onDuration, { signal });
-  update();
-}
-
-/* ---------- What applies to this door ---------- */
-
-// Dim (never hide) the rows and groups that don't apply to the door's
-// current Animation Type, following the form as it changes. Bar randomness
-// only matters with bars (not slats); Animation Strength not on every type.
-// Walk-through Echo's default (its placeholder) follows the type too.
-function watchRelevance(app, root, section) {
-  const wallDoc = app.document;
-  const field = key => section.querySelector(`[name="${fieldOfFlag(key)}"]`);
-  const BARS = fieldOfFlag("bars");
-  const shownType = () => root.querySelector('[name="animation.type"]')?.value ?? wallDoc.animation?.type ?? "";
-  const barsOf = () => Number(field("bars")?.value) || 0;
-  const update = () => {
-    const type = shownType();
-    // Dimming by the Animation Type is the kit's (followSelect, called just
-    // before this, so this listener has the last word).
-    // Bar randomness only matters with 2+ bars (louvres turn bars into slats).
-    const noBars = barsOf() < 2 || typeOf(type).slats;
-    for (const key of ["barRandomness", "barSeed"]) field(key)?.closest(".sd-row")?.classList.toggle("sd-na", noBars);
-    // Walk-through Echo left blank: show this type's default.
-    const echo = field("echo");
-    if (echo) {
-      echo.placeholder = String(defaultEcho(type));
-      if (echo.value === "") { const s = echo.closest(".sd-slide")?.querySelector(".sd-slider"); if (s) s.value = echo.placeholder; }
-    }
-    // Foundry's Animation Strength: these types don't use it.
-    const strength = root.querySelector('[name="animation.strength"]')?.closest(".form-group");
-    strength?.classList.toggle("sd-na", !typeOf(type).strength);
-  };
-  const signal = controllerOf(app).watch("relevance");
-  const onChange = ev => { const n = ev.target?.name; if (n === "animation.type" || n === BARS) update(); };
-  root.addEventListener("change", onChange, { signal });
-  root.addEventListener("input", onChange, { signal });
-  update();
-}
-
-/* ---------- Live wall changes ---------- */
-
-// Every change to a field in the wall window saves straight away (like the
-// Slow Doors controls), so Double Door, Flip Door Texture, Door State and
-// the rest take effect without Update Wall. render: false, so the window
-// isn't rebuilt (other modules' sections don't stack up); Foundry's own
-// show/hide of dependent fields still runs from the form itself.
-function liveFieldValue(el) {
-  if (el.type === "checkbox") return el.checked;
-  if (el.type === "number" || el.type === "range") return el.value === "" ? null : Number(el.value);
-  return el.value;
-}
-
-function watchLiveChanges(app, root) {
-  const signal = controllerOf(app).watch("live");
-  root.addEventListener("change", async ev => {
-    const el = ev.target;
-    if (!el?.name || el.disabled || el.readOnly || el.closest?.(".sd-section")) return;
-    const doc = app.document;
-    if (!doc?.isOwner) return;
-    try {
-      await doc.update({ [el.name]: liveFieldValue(el) }, { render: false });
-    } catch (err) {
-      console.warn(`slow-doors | live update of ${el.name} failed (Update Wall will still save it):`, err);
-    }
-  }, { signal });
-}
-
 /* ---------- Scroll position ---------- */
 
 // Foundry re-renders the window whenever its wall changes (clicking the door
 // icon on the canvas, proximity, Loop...): the kit's keepScroll (one
 // keeper per window, shared with Wall Murals) keeps it where the user left it.
 const WALL_WINDOW_WIDTH = 560;   // the compact wall window's width (Foundry's light window is about this wide)
-
-/* ---------- Door names on screen ---------- */
-
-// The wall window's title shows the door's Name where Foundry shows its id
-// ("Wall Configuration: Slide door 01").
-function showNameInTitle(app, root, displayName) {
-  const name = displayName?.(app.document);
-  const el = root.querySelector?.(".window-header .window-title");
-  if (!el) return;
-  const base = (typeof app.title === "string" && app.title) || el.dataset.sdBaseTitle || el.textContent;
-  el.dataset.sdBaseTitle = base;
-  const id = app.document?.id;
-  const text = !name ? base : (id && base.includes(id) ? base.replace(id, name) : `${base}: ${name}`);
-  if (el.textContent !== text) el.textContent = text;
-}
-
-// Walls tab, as a fallback to the label wrapper: wherever an entry shows its
-// wall's id, show the door's Name instead.
-function namesInWallTab(root, displayName) {
-  const walls = globalThis.canvas?.scene?.walls;
-  if (!root?.querySelectorAll || !walls) return;
-  for (const entry of root.querySelectorAll("[data-entry-id], [data-document-id]")) {
-    const id = entry.dataset.entryId ?? entry.dataset.documentId;
-    const name = displayName?.(walls.get?.(id));
-    if (!name) continue;
-    const walker = document.createTreeWalker(entry, 4 /* NodeFilter.SHOW_TEXT */);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (node.nodeValue.includes(id)) node.nodeValue = node.nodeValue.replace(id, name);
-    }
-    if (entry.title?.includes?.(id)) entry.title = entry.title.replace(id, name);
-  }
-}
-
-// After a rename, redraw any open Walls tab so it shows the new name.
-function refreshWallTabs() {
-  for (const app of foundry.applications?.instances?.values?.() ?? []) {
-    if (app?.constructor?.name === "WallTab" && app.rendered) app.render();
-  }
-}
 
 /* ---------- Hook ---------- */
 
@@ -962,6 +829,3 @@ export function installWallConfigUI(deps) {
     });
   });
 }
-
-/** For tests. */
-export const _test = { buildSection, watchRelevance, watchLockoutLength, buildHeightSection, buildNameBlock };
