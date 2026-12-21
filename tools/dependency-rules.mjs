@@ -11,7 +11,6 @@ const PURE_LAYERS = new Set(["core", "types"]);
 // Where docs/architecture.md puts each file that still sits outside the layer directories. An entry leaves when its file moves.
 export const PLANNED = {
   "wall-config.js": "ui/wall-window.js",
-  "panel.js": "ui/panel.js",
   "compat/perceptive.js": "features/peek/perceptive.js"
 };
 

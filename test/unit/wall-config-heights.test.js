@@ -90,7 +90,7 @@ beforeAll(async () => {
       selectedDoors: () => selected,
     },
   });
-  ({ kit } = await import('../../panel.js'));
+  ({ kit } = await import('../../scripts/ui/panel.js'));
 });
 
 beforeEach(() => {

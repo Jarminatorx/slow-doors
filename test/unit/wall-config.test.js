@@ -74,8 +74,11 @@ describe('installing', () => {
     expect(document.getElementById('kit-styles-sd')).not.toBeNull();
   });
 
-  it('compacts Game Settings (kit.settings.compact)', () => {
-    expect(env.hooks.renderSettingsConfig).toBeTypeOf('function');
+  it('compacts Slow Doors\' rows of Game Settings, and no other module\'s', () => {
+    const page = document.createElement('div');
+    page.innerHTML = ['slow-doors.debug', 'other.debug'].map((name) => `<div class="form-group"><label>Row</label><input name="${name}"><p class="hint">First. Second.</p></div>`).join('');
+    env.hooks.renderSettingsConfig({}, page);
+    expect([...page.children].map((row) => row.classList.contains('sd-setting'))).toEqual([true, false]);
   });
 
   it.each(['GlobalDisable', 'AllDoors', 'Quality', 'Debug', 'CompactWallConfig', 'LiveWallConfig'])(

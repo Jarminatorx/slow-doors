@@ -30,7 +30,8 @@ import { changedFlags, doorFlags, fieldOfFlag, flagOfField, readFlag, storedFlag
 import { MODULE_ID, isGloballyDisabled } from "./scripts/host/settings.js";
 import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
 import { controllerOf } from "./scripts/ui/wall-window/controller.js";
-import { kit } from "./panel.js";
+import { kit } from "./scripts/ui/panel.js";
+import { compactSettingsRows } from "./scripts/ui/settings-rows.js";
 
 const { escapeAttr, refit, helpIcon } = kit;
 const ui = kit.ui;
@@ -1081,11 +1082,7 @@ export function installWallConfigUI(deps) {
     }
   });
 
-  // Game Settings: Slow Doors' rows as compact lines.
-  Hooks.on("renderSettingsConfig", (app, element) => {
-    const root = element instanceof HTMLElement ? element : element?.[0] ?? app?.element;
-    if (root) kit.settings.compact(root, { module: MODULE_ID });
-  });
+  Hooks.on("renderSettingsConfig", compactSettingsRows);
 
   Hooks.on("renderWallConfig", (app, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0] ?? html?.element;
