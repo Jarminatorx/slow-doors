@@ -1,4 +1,4 @@
-import * as wallProfile from "../../compat/wall-profile.js";
+import { unregisterEdge } from "./heights.js";
 import { MODULE_ID } from "./settings.js";
 
 export const SYNTHETIC_EDGE_PREFIX = `${MODULE_ID}-`;
@@ -59,7 +59,7 @@ export function deleteEdgeEverywhere(id) {
     if (!unlinked) { unlinked = true; try { edge.removeIntersections?.(); } catch { /* best-effort */ } }
     c.delete(id);
   }
-  wallProfile.unregisterEdge(id);
+  unregisterEdge(id);
 }
 
 // Foundry's sweep splits walls only at crossings it recorded when walls were drawn, so each placed edge records its own.

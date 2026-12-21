@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 const mods = new Map();
@@ -6,7 +7,8 @@ const token = (eye, elevation = 0) => ({ eye, elevation });
 
 beforeAll(async () => {
   globalThis.game = { modules: { get: (id) => mods.get(id) } };
-  wp = await import('../../../compat/wall-profile.js');
+  globalThis.Hooks = { on() {} };
+  wp = await import('../../scripts/host/heights.js');
 });
 
 beforeEach(() => {
@@ -20,7 +22,7 @@ beforeEach(() => {
 });
 
 describe('Wall Profile\'s answers as Slow Doors asks for them', () => {
-  it('passes the adapter\'s calls through, arguments and answers', () => {
+  it('passes its calls to the api, arguments and answers', () => {
     expect(wp.heightsApply('on')).toBe(true);
     expect(wp.heightsApply('off')).toBe(false);
     expect(wp.blocks({ b: 5, t: 5 }, { bottom: 0, top: 8 })).toBe(true);
@@ -48,5 +50,20 @@ describe('Wall Profile\'s answers as Slow Doors asks for them', () => {
   it('gives no height to a token whose eye is at its feet or unknown', () => {
     expect(wp.tokenHeight(token(10, 10))).toBeNull();
     expect(wp.tokenHeight(token(NaN, 10))).toBeNull();
+  });
+});
+
+describe('the modules heights need', () => {
+  it('requires libWrapper and Wall Profile from 0.8.0', () => {
+    const { requires } = JSON.parse(readFileSync(new URL('../../module.json', import.meta.url), 'utf8')).relationships;
+    expect(requires.map((r) => r.id)).toEqual(['lib-wrapper', 'wall-profile']);
+    expect(requires[1].compatibility.minimum).toBe('0.8.0');
+  });
+
+  it('counts Penumbra as the reader of light edges with heights', () => {
+    expect(wp.readsHeightBounds()).toBe(false);
+    mods.set('penumbra', { active: true });
+    expect(wp.readsHeightBounds()).toBe(true);
+    mods.delete('penumbra');
   });
 });

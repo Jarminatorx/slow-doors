@@ -33,7 +33,7 @@ describe('the rule checker', () => {
   });
 
   it('follows an import from under scripts/ to a file still at the root', () => {
-    expect(breaches({ 'host/edges.js': 'import "../../compat/wall-profile.js";', 'compat/wall-profile.js': '' })).toEqual(clean);
+    expect(breaches({ 'features/peek/index.js': 'import "../../../compat/perceptive.js";', 'compat/perceptive.js': '' })).toEqual(clean);
   });
 
   it('rule 1: an import from a higher layer', () => {

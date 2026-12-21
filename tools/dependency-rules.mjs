@@ -12,10 +12,7 @@ const PURE_LAYERS = new Set(["core", "types"]);
 export const PLANNED = {
   "wall-config.js": "ui/wall-window.js",
   "panel.js": "ui/panel.js",
-  "compat/wall-profile.js": "host/heights.js",
-  "compat/wall-profile-adapter.js": "host/heights.js",
   "compat/wall-murals.js": "host/murals.js",
-  "compat/penumbra.js": "host/heights.js",
   "compat/perceptive.js": "features/peek/perceptive.js"
 };
 

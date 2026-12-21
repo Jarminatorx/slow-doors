@@ -23,7 +23,7 @@
 // and re-rendering the sheet on every write makes other modules' injected
 // sections (Tagger) stack up. Other clients still get updateWall.
 
-import * as wallProfile from "./compat/wall-profile.js";
+import * as wallProfile from "./scripts/host/heights.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
 import { DOOR_FULL } from "./scripts/core/heights.js";
 import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
@@ -601,7 +601,7 @@ function buildNameBlock(app, wallDoc, deps) {
 // sliders (finer near the low end: halfway = a quarter of the range; the box
 // takes any value) and they save as you drag (at most one write per
 // HEIGHT_WRITE_MS, then one on release), so a looping door follows at once.
-// Wall heights are written through Wall Profile's api (compat/wall-profile.js),
+// Wall heights are written through Wall Profile's api,
 // and its own two boxes are hidden and kept out of Update Wall; without it
 // the wall rows are dimmed and save nothing. Door Top and Bottom are kept within the
 // wall's (Slow Doors reads them that way too: doorBand). Blank = no limit

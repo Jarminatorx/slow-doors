@@ -1,11 +1,9 @@
 
-import * as penumbraCompat from "./compat/penumbra.js";
 import * as perceptiveCompat from "./compat/perceptive.js";
 import * as wallMuralsCompat from "./compat/wall-murals.js";
-import * as wallProfile from "./compat/wall-profile.js";
 import { barLayout } from "./scripts/core/bars.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
-import { DOOR_HEIGHT_SQUARES, fullFlag, heightUnits, onDoorLine, spanThroughDoorway, sweepEye, wallBelow } from "./scripts/core/heights.js";
+import { onDoorLine, spanThroughDoorway, sweepEye } from "./scripts/core/heights.js";
 import { openSide } from "./scripts/core/leaves.js";
 import { risingLights } from "./scripts/core/lights.js";
 import { REVEAL_WALL_SNAP_PX } from "./scripts/core/reveal.js";
@@ -18,7 +16,8 @@ import { movementRunner } from "./scripts/features/transition.js";
 import { Doors } from "./scripts/host/doors.js";
 import { LIGHT_TAG, REVEAL_TAG, RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
 import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
-import { MODULE_ID, appliesWallChanges, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
+import { blocks, doorBand, doorElevations, doorHeightUnits, doorLintels, doorwayGap, edgeBounds, eyeOf, floorAt, getWallBounds, gridDistance, heightsApply, heightsChanged, managesDoc, managesWall, pushFactor, readsHeightBounds, registerHeightsProvider, sweepSpan, tokenHeight, tokenSpan, wallBelowDoor } from "./scripts/host/heights.js";
+import { MODULE_ID, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
 import { installWallConfigUI } from "./wall-config.js";
@@ -50,7 +49,7 @@ const REVEAL_FAR_REACH = 1e5; // px a far line is stretched each way in a viewer
 // door's record, its bottom and top as Wall Profile holds them. undefined for any other edge.
 function pieceBand(edge) {
   const own = doors.edge(edge?.id)?.band;
-  return own && { ...own, ...wallProfile.edgeBounds(edge) };
+  return own && { ...own, ...edgeBounds(edge) };
 }
 
 // Step-2 test switches for refreshPerception() and the per-frame path.
@@ -100,7 +99,7 @@ const api = {
     return `${name} = ${refreshOptions[name]}`;
   },
   syntheticEdges: () => syntheticEdgeIds(),
-  getWallBounds: wall => wallProfile.getWallBounds(wall),
+  getWallBounds: wall => getWallBounds(wall),
   // Foundry's own visibility test for a point — bypasses the rendered vision
   // mask, so it shows whether the underlying data is correct even when the
   // screen hasn't caught up.
@@ -120,7 +119,7 @@ const api = {
     return {
       ds: doc.ds,
       wallSense: senseOf(doc),
-      wallBounds: wallProfile.getWallBounds(doc),
+      wallBounds: getWallBounds(doc),
       realEdgeId: realEdgeId(doc),
       levels: doorEdgeCollections(doc).map(c => c.level?.id ?? "(viewed)"),
       realEdgeSense: edge ? senseOf(edge) : null,
@@ -448,24 +447,7 @@ function senseOf(obj) {
 // light filter): every glass look is Wall Murals' (a door mural with Glass),
 // which draws the view through the door itself.
 
-// The walls Slow Doors owns the look-down / see-under of, in every state
-// (closed, moving, open): its doors. Wall Profile skips its own see-under on
-// them (api.managesWall). Asked of the wall itself each time (a map lookup and
-// a flag): a cached list could miss walls drawn after it was built.
-function managesDoc(doc) {
-  return !!(doc?.door && slowDoorOn(doc));
-}
-function managesWall(wallId) {
-  if (!wallId) return false;
-  return managesDoc(canvas?.walls?.get?.(wallId)?.document);
-}
-
-// Wall Profile attaches its api at init, before or after this module's own init.
-Hooks.once("setup", () => wallProfile.registerProvider(MODULE_ID, {
-  seesUnder: managesWall,
-  appliesWallChanges,
-  ownsConfigField: el => !!el?.closest?.(".sd-section, .slow-doors-config-fieldset")
-}));
+Hooks.once("setup", registerHeightsProvider);
 
 function isGlassDoor(doc) {
   try {
@@ -780,14 +762,14 @@ function anyRoof() {
 }
 
 function showRoofs(tokens) {
-  const heights = wallProfile.heightsApply();
+  const heights = heightsApply();
   for (const door of doors) {
     const entry = door.roof;
     if (!entry) continue;
     if (entry.g.destroyed) { door.roof = null; continue; }
     const roof = entry.roof;
     const sees = t => {
-      const eye = wallProfile.eyeOf(t) ?? -Infinity;
+      const eye = eyeOf(t) ?? -Infinity;
       if (!(eye > roof.top)) return false;
       if (eye > roof.wallTop) return true;
       const c = t.center ?? t.document;
@@ -800,7 +782,7 @@ function showRoofs(tokens) {
     if (!above.length && entry.overhead) {
       if (!entry.g.visible) entry.g.visible = true;
       const under = tokens.some(t => {
-        const c = t.center, eye = wallProfile.eyeOf(t) ?? (Number(t.document?.elevation) || 0);
+        const c = t.center, eye = eyeOf(t) ?? (Number(t.document?.elevation) || 0);
         return c && eye <= roof.top && pointInRoof(roof.polygon, c.x, c.y);
       });
       const alpha = under ? entry.fadeTo : 1;
@@ -1445,7 +1427,7 @@ function doorControlRetest(doc, visible) {
   // its own height: a sight line from a viewer's eye down to Door Top (or to
   // eye level, for a door taller than the eye) mustn't pass through another
   // wall's height on the way. Without heights, the plain test stands.
-  if (!wallProfile.heightsApply()) return true;
+  if (!heightsApply()) return true;
   return seen.some(p => doorSeenIn3D(doc, p));
 }
 
@@ -1466,7 +1448,7 @@ function doorSeenIn3D(doc, p) {
     const tok = src.object;
     const ox = Number(src.x ?? src.data?.x ?? tok?.center?.x), oy = Number(src.y ?? src.data?.y ?? tok?.center?.y);
     if (!Number.isFinite(ox) || !Number.isFinite(oy)) return true;
-    const eye = wallProfile.eyeOf(tok) ?? Number(tok?.document?.elevation ?? src.elevation ?? 0);
+    const eye = eyeOf(tok) ?? Number(tok?.document?.elevation ?? src.elevation ?? 0);
     const target = Number.isFinite(doorTop) ? Math.min(doorTop, eye) : eye;
     if (!sightLineBlocked3D(doc, ox, oy, eye, p.x, p.y, target)) return true;
   }
@@ -1494,7 +1476,7 @@ function sightLineBlocked3D(doc, ox, oy, eye, px, py, target) {
     const t = ((x1 - ox) * sy - (y1 - oy) * sx) / den, u = ((x1 - ox) * ry - (y1 - oy) * rx) / den;
     if (t <= 0 || t >= 1 || u < 0 || u > 1) continue;
     const h = eye + (target - eye) * t;
-    const b = wallProfile.getWallBounds(w);
+    const b = getWallBounds(w);
     const bottom = Number.isFinite(b.bottom) ? b.bottom : -Infinity, top = Number.isFinite(b.top) ? b.top : Infinity;
     if (h >= bottom && h <= top) return true;
   }
@@ -1697,7 +1679,7 @@ function revealIdentifyEdges(wrapped, ...args) {
   const o = this.origin, edges = this.edges;
   if (!o || !(edges instanceof Set)) return result;
   if (muralsActive()) dropMuralSightPieces(this, edges);   // Murals draws the door's sight
-  const managed = wallProfile.heightsApply();   // shut door walls are seen under
+  const managed = heightsApply();   // shut door walls are seen under
   if (!doors.edgeCount && !managed) return result;
   let span;   // this sweep's Wall Profile span, looked up once if needed
   let changed = false;   // edges moved or clipped: their crossings are redone below
@@ -1739,14 +1721,14 @@ function revealIdentifyEdges(wrapped, ...args) {
       if (passesThreshold(e, this)) continue;
       // Only the wall's own bottom and top: doorBand reads every door flag,
       // too slow for every shut door in every sweep.
-      const wb = wallProfile.getWallBounds(wdoc);
+      const wb = getWallBounds(wdoc);
       const band = { wallBottom: Number(wb.bottom), wallTop: Number(wb.top) };
       if (eyeOnce === undefined) {
-        span ??= wallProfile.sweepSpan(this);
-        eyeOnce = sweepEye(span); groundOnce = wallProfile.floorAt(this);
+        span ??= sweepSpan(this);
+        eyeOnce = sweepEye(span); groundOnce = floorAt(this);
       }
       const eye = eyeOnce, ground = groundOnce, bottom = band.wallBottom;
-      const k = eye > band.wallTop ? null : wallProfile.pushFactor(eye, ground, bottom);
+      const k = eye > band.wallTop ? null : pushFactor(eye, ground, bottom);
       const moved = k ? pushEdge(edges, e, o, k) : null;
       debugShutPush(wdoc, e, { eye, ground, bottom, top: band.wallTop, k, pushed: !!moved });
       if (moved) {
@@ -1765,13 +1747,13 @@ function revealIdentifyEdges(wrapped, ...args) {
       // its own once it has risen off the floor (a rising door's bars).
       const bottom = pb.lintel || !inLine ? pb.bottom : (pb.risen ? Math.max(Number(f?.wallBottom ?? -Infinity), pb.bottom) : f?.wallBottom);
       if (eyeOnce === undefined) {   // once per sweep: every piece edge asks
-        span ??= wallProfile.heightsApply() ? wallProfile.sweepSpan(this) : null;
-        eyeOnce = sweepEye(span); groundOnce = wallProfile.floorAt(this);
+        span ??= heightsApply() ? sweepSpan(this) : null;
+        eyeOnce = sweepEye(span); groundOnce = floorAt(this);
       }
       const eye = eyeOnce, ground = groundOnce;
       // A roof on your side of the wall is in front of the doorway: nothing
       // to look down through (rule 4), so what's in the doorway blocks there.
-      const k = eye > f?.wallTop || onRoofSide(f?.roof, o) ? null : wallProfile.pushFactor(eye, ground, bottom);
+      const k = eye > f?.wallTop || onRoofSide(f?.roof, o) ? null : pushFactor(eye, ground, bottom);
       if (k && pushEdge(edges, e, o, k, inLine ? f : null)) changed = true;
       continue;
     }
@@ -1893,7 +1875,7 @@ function revealEdgeInclusion(wrapped, edge, ...args) {
   // Heights only where Wall Profile does height-aware sight, by its own rule.
   // Otherwise Foundry's: a piece blocks at every height; a lintel doesn't
   // (the doorway is open). See "Door heights" for the rules.
-  if (!wallProfile.heightsApply()) return !band.lintel;
+  if (!heightsApply()) return !band.lintel;
   // Movement: a token is stopped by a piece while its feet are within the
   // piece's band, bottom included, top excluded. A 10 ft Closed Ring holds a
   // token at 5 ft; at 10 ft the token hovers over it.
@@ -1902,10 +1884,10 @@ function revealEdgeInclusion(wrapped, edge, ...args) {
     if (feet === null) return !band.lintel;
     return feet >= band.bottom && feet < band.top;
   }
-  const span = wallProfile.sweepSpan(this);
+  const span = sweepSpan(this);
   if (!span) return !band.lintel;
   const seen = band.lintel ? span : spanThroughDoorway(span, band.frame, this.origin, edge);
-  return wallProfile.blocks(seen, band);
+  return blocks(seen, band);
 }
 
 // A movement sweep's token feet: V14 moves from an elevated origin (each
@@ -1917,7 +1899,7 @@ function moveFeet(poly) {
   const object = poly?.config?.source?.object ?? poly?.origin?.object ?? poly?.object;
   const own = Number(object?.document?.elevation ?? object?.elevation);
   if (Number.isFinite(own)) return own;
-  const span = wallProfile.sweepSpan(poly);
+  const span = sweepSpan(poly);
   return span && Number.isFinite(span.b) ? span.b : null;
 }
 
@@ -1963,8 +1945,6 @@ function framedShape(doorDoc, coords, bare, openness, leafConfig, closedBars) {
   doorLintels(doorDoc, coords).forEach((l, n) => pieces.push(lintel(l.segment, n, l)));
   return shape;
 }
-
-const gridDistance = () => Number(canvas.scene?.grid?.distance ?? canvas.dimensions?.distance) || 5;
 
 function pixelsPerUnit() {
   const d = canvas.dimensions;
@@ -2029,50 +2009,9 @@ function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, close
 
 function doorLightsWanted(doorDoc, animType, closedBars = []) {
   if (closedBars.length) return false;
-  if (!penumbraCompat.readsHeightBounds()) return false;
+  if (!readsHeightBounds()) return false;
   if (!quality().doorLight) return false;
   return true;
-}
-
-// The doorway's band within its wall (absolute elevations):
-//   wallBottom, wallTop: the wall's bounds (±Infinity = no limit)
-//   bottom, top:         the doorway (Door Bottom / Door Top), kept within the wall
-//   autoBottom, autoTop: what Auto gives (the wall's floor, 1.6 squares above it)
-// Door Bottom Auto = the wall's bottom (0 when it has none). Door Top Auto =
-// the legacy Door Height when one is set (bottom + it), else 1.6 grid squares
-// (8 ft on a 5 ft grid) above the bottom, no taller than the wall.
-// `over` ({ doorBottom, doorTop, wallBottom, wallTop }) stands in for saved
-// values (the wall window's sliders, before they're saved).
-function doorBand(doorDoc, over = null) {
-  const bounds = wallProfile.getWallBounds(doorDoc);
-  const pick = (key, fallback) => (over && key in over ? over[key] : fallback);
-  const wallBottom = Number(pick("wallBottom", bounds.bottom)), wallTop = Number(pick("wallTop", bounds.top));
-  const f = doorFlags(doorDoc);
-  const lo = Number.isFinite(wallBottom) ? wallBottom : -Infinity;
-  const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
-  const autoBottom = Number.isFinite(wallBottom) ? wallBottom : 0;
-  const given = v => v !== null && v !== undefined && v !== "" && !Number.isNaN(Number(v));
-  const wantBottom = fullFlag(given(pick("doorBottom", f.doorBottom)) ? Number(pick("doorBottom", f.doorBottom)) : null);
-  let bottom = clamp(wantBottom !== null ? wantBottom : autoBottom, lo, wallTop);
-  if (!Number.isFinite(bottom)) bottom = autoBottom;   // -∞ on a wall with no bottom: the floor
-  const autoH = f.doorHeight ?? DOOR_HEIGHT_SQUARES * gridDistance();
-  const autoTop = Math.round(clamp(bottom + autoH, bottom, wallTop) * 10) / 10;
-  const wantTop = fullFlag(given(pick("doorTop", f.doorTop)) ? Number(pick("doorTop", f.doorTop)) : null);
-  const top = clamp(wantTop !== null ? wantTop : autoTop, bottom, wallTop);   // ∞: the wall's top (∞ on a wall with none)
-  return { wallBottom, wallTop, bottom, top, autoBottom, autoTop };
-}
-
-// The door's floor (Door Bottom), the wall's top and bottom (elevation units).
-function doorElevations(doorDoc) {
-  const { bottom, wallTop, wallBottom } = doorBand(doorDoc);
-  return { floor: bottom, wallTop, wallBottom };
-}
-
-// The doorway's height (Door Top - Door Bottom), for things that move by
-// it (a rising door, fragments). A door as tall as a wall with no top moves
-// by the Auto height (1.6 grid squares, or a legacy Door Height).
-function doorHeightUnits(doorDoc) {
-  return heightUnits(doorBand(doorDoc), doorFlags(doorDoc).doorHeight, gridDistance());
 }
 
 // ---------------------------------------------------------------------------
@@ -2152,7 +2091,7 @@ function ringFootprint(doc, ringEdges) {
   let top = -Infinity;
   for (const e of ringEdges) {
     if (e?.a && e?.b) pts.push([e.a.x, e.a.y], [e.b.x, e.b.y]);
-    const t = e ? wallProfile.edgeBounds(e).top : NaN;
+    const t = e ? edgeBounds(e).top : NaN;
     if (Number.isFinite(t)) top = Math.max(top, t);
   }
   if (pts.length < 6 || !Number.isFinite(top)) return null;
@@ -2244,7 +2183,7 @@ function onPreMoveToken(tokenDoc, movement) {
   if (!ceilings.length) return;
   const path = ceilingPath(tokenDoc, movement);
   const size = Number(canvas?.grid?.distance ?? tokenDoc?.parent?.grid?.distance) || 5;
-  const stop = ceilingStop(tokenDoc, path, ceilings, size * CEILING_GAP_SHARE, wallProfile.tokenHeight(tokenDoc));
+  const stop = ceilingStop(tokenDoc, path, ceilings, size * CEILING_GAP_SHARE, tokenHeight(tokenDoc));
   if (!stop) return;
   ui.notifications?.warn(game.i18n.format("SLOWDOORS.CeilingStop", { name: tokenDoc.name ?? "" }));
   const keep = wp => Object.fromEntries(WAYPOINT_KEYS.filter(k => wp[k] !== undefined).map(k => [k, wp[k]]));
@@ -2263,24 +2202,6 @@ Hooks.on("preMoveToken", (tokenDoc, movement) => {
   try { return onPreMoveToken(tokenDoc, movement); }
   catch (err) { console.warn(`${MODULE_ID} | ceiling check failed:`, err); }
 });
-
-// Rule 1, the lintels: [{ segment, bottom, top }]. Above: from Door Top to
-// the wall's top (a wall with no top: to Infinity). Below: under a raised
-// Door Bottom. (Looking down through the doorway reaches the ground: rule 5.)
-function doorLintels(doorDoc, coords) {
-  const band = doorBand(doorDoc);
-  const out = [];
-  if (band.wallTop - band.top > 1e-3) out.push({ segment: [...coords], bottom: band.top, top: band.wallTop });
-  const below = wallBelowDoor(doorDoc);
-  if (below) out.push({ segment: [...coords], ...below });
-  return out;
-}
-
-// The wall under a raised doorway (Door Bottom above the wall's bottom):
-// { bottom, top } for a light blocker below the door, or null.
-function wallBelowDoor(doorDoc) {
-  return wallBelow(doorBand(doorDoc));
-}
 
 // [{ segment, bottom, top }] for a door at `openness` (0..1). A type with no blockers of its own answers as a rising door.
 function doorLightBlockers(doorDoc, coords, leafConfig, openness) {
@@ -2376,7 +2297,7 @@ Hooks.once("init", () => {
 
 installWallConfigUI({ MODULE_ID, doorFlags, isGloballyDisabled,
   isProximityDoor, doorBand, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, typeTexture, doorDisplayName,
-  doorLightAvailable: () => penumbraCompat.readsHeightBounds() });
+  doorLightAvailable: () => readsHeightBounds() });
 
 // ---------------------------------------------------------------------------
 // Resting panels and edge rebuilds
@@ -2773,7 +2694,7 @@ function animateDoorEdges(doorDoc, targetState, { userId = null, loop = false } 
   }
 
   if (debugEnabled()) {
-    const { bottom, top } = wallProfile.getWallBounds(doorDoc);
+    const { bottom, top } = getWallBounds(doorDoc);
     const levels = doorEdgeCollections(doorDoc).map(c => c.level?.id ?? "(viewed)").join(",");
     log(`animateDoorEdges: door=${doorDoc.id} bounds=${bottom}..${top} levels=${levels} bars=${doorBarLayout(doorDoc).length}`);
   }
@@ -2925,24 +2846,6 @@ function isProximityDoor(doorDoc) {
 // Top): a token flying over a Revolving door doesn't spin it, and Proximity
 // measures in 3D, from the token's span (its elevation up to Wall Profile's
 // eye) to the band.
-
-// A token's vertical span { b, t }: elevation to its eye (Wall Profile's),
-// at `elevation` when given (where a move takes it).
-function tokenSpan(tokenDoc, elevation = null) {
-  const e0 = Number(tokenDoc?.elevation) || 0;
-  const e = Number.isFinite(Number(elevation)) && elevation !== null ? Number(elevation) : e0;
-  const eye = wallProfile.eyeOf(tokenDoc);
-  const h = eye !== null ? Math.max(eye - e0, 0) : 0;
-  return { b: e, t: e + h };
-}
-
-// How far (scene units) a token's span is above or below the doorway's band
-// (0 = within it), or 0 when heights don't count for this door.
-function doorwayGap(doc, span) {
-  if (!span || !doorFlags(doc).useElevation || !wallProfile.heightsApply()) return 0;
-  const { bottom, top } = doorBand(doc);
-  return Math.max(bottom - span.t, span.b - top, 0);
-}
 
 function isProximityWriter() {
   if (!game.user?.isGM) return false;
@@ -3274,7 +3177,7 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
   // Perceptive's peek started or ended (or its gap moved).
   if (perceptiveCompat.touches(change)) updatePeek(doc);
 
-  const touchesPanel = changesFlags(change) || wallProfile.heightsChanged(change)
+  const touchesPanel = changesFlags(change) || heightsChanged(change)
     || PANEL_FIELDS.some(k => k in change)
     // The door's mural changed: it may now draw the door's sight (no longer
     // glass in the flat view), or cast its light, or stop.

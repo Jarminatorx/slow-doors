@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
 
-let env, movingDoorRefresh, penumbraCompat;
+let env, movingDoorRefresh, readsHeightBounds;
 const penumbra = { active: true, api: {} };
 const calls = [];
 
@@ -10,7 +10,7 @@ beforeAll(async () => {
   env = installFoundry({ settings: { quality: 'high' }, modules: [['penumbra', penumbra]] });
   canvas.perception.update = (flags) => calls.push(flags);
   ({ movingDoorRefresh } = await loadSlowDoors({ penumbra: 'real' }));
-  penumbraCompat = await import('../../../compat/penumbra.js');
+  ({ readsHeightBounds } = await import('../../../scripts/host/heights.js'));
   env.clock.now = 1000;
 });
 
@@ -41,10 +41,10 @@ describe('lights following a moving door, on High quality', () => {
 describe('heightBounds', () => {
   it('has no reader without Penumbra', () => {
     penumbra.active = false;
-    expect(penumbraCompat.readsHeightBounds()).toBe(false);
+    expect(readsHeightBounds()).toBe(false);
   });
 
   it('is read by Penumbra', () => {
-    expect(penumbraCompat.readsHeightBounds()).toBe(true);
+    expect(readsHeightBounds()).toBe(true);
   });
 });

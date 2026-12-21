@@ -6,22 +6,23 @@ const path = (p) => new URL(p, root).pathname;
 
 const quiet = {
   libWrapper: { register: () => {} },
-  penumbra: { MODULE: 'penumbra', isActive: () => false, readsHeightBounds: () => false },
+  penumbra: { readsHeightBounds: () => false },
   perceptive: { isActive: () => false, touches: () => false, peek: () => null },
 };
 
 // Imports slow-doors.js once per test file and returns its _test internals.
-// Call installFoundry() first: the module registers hooks at import. Each
-// compat module is a stub by default; pass an object to replace the stub, or
-// 'real' to load the module itself (it then reads game.modules). Wall Profile
-// is always the real compat module over test/support/wall-profile.js.
+// Call installFoundry() first: the module registers hooks at import.
+// `libWrapper` stands for the global. `penumbra` is { readsHeightBounds() }, which the module in game.modules then
+// answers with, or 'real' to leave game.modules as the test set it. `perceptive` and `wallMurals` replace the file
+// that asks that module, or 'real' loads it. Wall Profile is test/support/wall-profile.js behind host/heights.js.
 export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMurals = 'real', wallConfig } = {}) {
   globalThis.libWrapper = libWrapper ?? quiet.libWrapper;
-  const pick = { penumbra, perceptive };
-  for (const [name, file] of [['penumbra', 'penumbra'], ['perceptive', 'perceptive']]) {
-    const stub = pick[name] ?? quiet[name];
-    if (stub !== 'real') vi.doMock(path(`compat/${file}.js`), () => stub);
+  if (penumbra !== 'real') {
+    const stub = penumbra ?? quiet.penumbra;
+    game.modules.set('penumbra', { get active() { return stub.readsHeightBounds(); } });
   }
+  const stub = perceptive ?? quiet.perceptive;
+  if (stub !== 'real') vi.doMock(path('compat/perceptive.js'), () => stub);
   if (wallMurals !== 'real') vi.doMock(path('compat/wall-murals.js'), () => wallMurals);
   vi.doMock(path('wall-config.js'), () => ({ installWallConfigUI: wallConfig ?? vi.fn() }));
   await installWallProfile();

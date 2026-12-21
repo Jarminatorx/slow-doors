@@ -73,8 +73,8 @@ export const api = {
   registerProvider: (moduleId, answers) => { providers.set(moduleId, answers); }
 };
 
-// Puts the module in game.modules and returns compat/wall-profile.js.
+// Puts the module in game.modules and returns host/heights.js.
 export async function installWallProfile(modules = globalThis.game.modules) {
   modules.set("wall-profile", { active: true, api });
-  return import("../../compat/wall-profile.js");
+  return import("../../scripts/host/heights.js");
 }

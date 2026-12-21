@@ -1,4 +1,4 @@
-import * as wallProfile from "../../compat/wall-profile.js";
+import { registerEdge } from "./heights.js";
 import { segmentLength } from "../core/segment.js";
 import { ROLES, piecesBox } from "../core/shape.js";
 import { SYNTHETIC_EDGE_PREFIX, doorEdgeCollections, edgesChanged, linkEdgeCrossings, makeLeafEdge, nearEdges } from "./edges.js";
@@ -38,8 +38,8 @@ function ownBand(profile, band, frame) {
 export function registerPieceEdge(lay, edge, profile, band) {
   const wallId = lay.door.id;
   const own = ownBand(profile, band, lay.frame);
-  if (own) wallProfile.registerEdge(edge.id, { bottom: own.bottom, top: own.top, role: own.lintel ? "lintel" : "piece", wallId });
-  else wallProfile.registerEdge(edge.id, profile === "light" ? { bottom: band.bottom, top: band.top, role: "light", wallId } : { role: "other", wallId });
+  if (own) registerEdge(edge.id, { bottom: own.bottom, top: own.top, role: own.lintel ? "lintel" : "piece", wallId });
+  else registerEdge(edge.id, profile === "light" ? { bottom: band.bottom, top: band.top, role: "light", wallId } : { role: "other", wallId });
   return own;
 }
 
