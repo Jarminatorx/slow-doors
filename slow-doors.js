@@ -5,6 +5,7 @@ import { crossingPoint, distanceToSegment, pointInPolygon, segmentLength, segmen
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
 import { TYPES, typeOf } from "./scripts/types/registry.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
+import { doorEvent, doorTiming, runListedMacro } from "./scripts/host/door-events.js";
 import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
 import { applyDestroyedLook, doorGraphicMode, drawImages, drawRestImages, peekImages, wantsDoorImages } from "./scripts/host/door-pictures.js";
 import { deleteDoorEdgesOnly, doorPieces, placeShape } from "./scripts/host/door-pieces.js";
@@ -1093,90 +1094,6 @@ function animateDoorEdges(doorDoc, targetState, { userId = null, loop = false } 
       if (targetState === 0 && !loop && !doors.motions.has(doorDoc.id) && wantsCloseEcho(doorDoc)) closeEcho(doorDoc);
     }
   });
-}
-
-// ---------------------------------------------------------------------------
-// Door events and macros
-// ---------------------------------------------------------------------------
-
-// Each door can run a macro on: opening, opened (animation finished),
-// closing, closed, passThrough (a token walked through a closed curtain or
-// louvre), proximity (a proximity door opened or closed itself) and blast
-// (the moment a blast door explodes). Opening and closing macros also get
-// `timing` (doorTiming): when things happen in the animation, so a macro can
-// line up with it (sounds on each bash, a light as a garage door clears...). A macro runs ONCE, on the computer of
-// whoever caused the event (the clicking user; the GM for proximity; the
-// moving user for pass-through) — effects like Sequencer broadcast from
-// there. It gets { door, wall, event, token, user } as variables.
-// Every client also fires Hooks.callAll("slowDoors.<event>", door, context).
-
-// When things happen in a door's animation, in ms from its start (a door
-// starting fully closed or open): { duration, bashes: [{ at, strength }],
-// blast }. bashes / blast: Blast doors opening (strength 0..1, harder each
-// time); blast = when it explodes. Macros on Opening / Closing get this as
-// `timing`; api.doorTiming(doorId, opening) gives it too.
-function doorTiming(doorDoc, opening = true) {
-  const { duration, animType } = doorAnimation(doorDoc);
-  return typeOf(animType).timing({ duration }, opening);
-}
-
-async function resolveDoorMacro(ref) {
-  if (!ref || typeof ref !== "string") return null;
-  if (ref.includes(".")) {
-    try {
-      const doc = await fromUuid(ref);
-      if (doc?.documentName === "Macro") return doc;
-    } catch { /* not a uuid: try it as a name */ }
-  }
-  return game.macros?.getName?.(ref) ?? null;
-}
-
-// Run a macro listed on a door. Core's execute() runs a Script
-// macro only for a user with at least Limited ownership of it and the "Use
-// Script Macros" permission, so through core a world macro the GM made
-// (default ownership None) does nothing when a player clicks the door. Only a GM can
-// edit a door's macro list, so a Script macro listed there is run here the
-// way core runs one (the same variables, `this` = the macro), with the
-// player's own permissions for whatever it does. Anything else, and anything
-// the user may run anyway, goes through core.
-const AsyncFunction = (async () => {}).constructor;
-function runListedMacro(macro, context) {
-  const allowed = typeof macro.canUserExecute === "function" ? macro.canUserExecute(game.user) : macro.canExecute !== false;
-  if (allowed || macro.type !== "script" || typeof macro.command !== "string") return macro.execute(context);
-  const { actor: givenActor = null, token: givenToken = null } = context;
-  const speaker = globalThis.ChatMessage?.implementation?.getSpeaker?.({ actor: givenActor ?? undefined, token: givenToken ?? undefined }) ?? {};
-  // As core: the token given (a door event's TokenDocument for pass-through), else the speaker's.
-  const token = givenToken ?? (canvas.ready ? canvas.tokens?.get?.(speaker.token) : null) ?? null;
-  const actor = givenActor ?? token?.actor ?? game.actors?.get?.(speaker.actor) ?? null;
-  const character = game.user?.character ?? null;
-  const fixed = ["speaker", "actor", "token", "character", "scope"];
-  const names = Object.keys(context).filter(n => !fixed.includes(n) && /^[A-Za-z_$][\w$]*$/.test(n));
-  log(`running "${macro.name}" for this player as listed on the door (not theirs to run from the hotbar)`);
-  const fn = new AsyncFunction(...fixed, ...names, `{${macro.command}\n}`);
-  return fn.call(macro, speaker, actor, token, character, context, ...names.map(n => context[n]));
-}
-
-function doorEvent(doorDoc, event, { runHere = false, token = null, userId = null, detail = null } = {}) {
-  const context = { door: doorDoc, wall: doorDoc.object ?? null, event, token, user: game.users?.get?.(userId) ?? null, ...(detail ?? {}) };
-  try { Hooks.callAll(`slowDoors.${event}`, doorDoc, context); }
-  catch (err) { console.error(`${MODULE_ID} | a slowDoors.${event} hook failed:`, err); }
-  if (!runHere) return;
-  // Every macro listening for this event, started in list order (none waits
-  // for the one before to finish: a macro timing sounds to the door would
-  // hold the rest up).
-  const refs = doorFlags(doorDoc).macroList.filter(e => e.macro && e.events.includes(event)).map(e => e.macro);
-  if (!refs.length) return;
-  (async () => {
-    for (const ref of refs) {
-      try {
-        const macro = await resolveDoorMacro(ref);
-        if (!macro) { console.warn(`${MODULE_ID} | door ${doorDoc.id}: no macro found for "${ref}" (${event})`); continue; }
-        log(`running macro "${macro.name}" for ${event} on door=${doorDoc.id}`);
-        Promise.resolve(runListedMacro(macro, context))
-          .catch(err => console.error(`${MODULE_ID} | the ${event} macro "${macro.name}" on door ${doorDoc.id} failed:`, err));
-      } catch (err) { console.error(`${MODULE_ID} | the ${event} macro "${ref}" on door ${doorDoc.id} failed:`, err); }
-    }
-  })();
 }
 
 // ---------------------------------------------------------------------------
