@@ -6,7 +6,7 @@ Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5, 6 and 7 are done. The nex
 
 - `docs/step-8-prompt.md` holds the full prompt for step 8. Start a session with it, and delete the file when step 8 lands.
 - Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch.
-- Steps 0 to 6 are pushed. Step 7 sits in the working tree, uncommitted. `npm test` passes 2,076 tests.
+- Steps 0 to 7 are pushed. Step 7 is three commits on `main`: the traces `081408f`, the runner `fc3a4af` and the documents `8b4049c`. `npm test` passes 2,076 tests.
 - `scripts/features/transition.js` holds the movement runner. `slow-doors.js` builds it once and hands it twelve host functions, because a feature may not import the entry file; step 8 shrinks that list as each function gains a service.
 - Step 7 kept three differences between a clicked movement and a push as they were, each behind `spec.returns`. `docs/code-health-baseline.md` lists them under "After step 7"; unifying any of them changes a trace snapshot and needs a decision.
 - `scripts/host/` holds `doors.js` (the registry and the record), `edges.js` (the edge collections) and `panel.js` (the panel). `host/edges.js` and `host/panel.js` import `compat/wall-profile.js` from the root until step 8 gives it a home.

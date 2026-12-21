@@ -9,7 +9,7 @@ Carry out step 8 of the Slow Doors restructuring: the remaining host code of `sl
 - `test/unit/doors/driver-trace.test.js`, `panel-edges.test.js`, `type-shapes.test.js`, `frame-lookups.test.js` and `frames.bench.js`.
 
 ## State
-- Steps 0 to 7 are in the working tree or committed; check `git status` and `git log origin/main..main` before you start, and report anything that is there.
+- Steps 0 to 7 are committed and pushed: step 7 ends at `8b4049c` on `main`, and the working tree was clean. Check `git status` and `git log origin/main..main` before you start, and report anything that is there.
 - `slow-doors.js` is 3,423 lines at Code Health 1.28. `wall-config.js` is 1,270 lines at 2.72. `scripts/features/transition.js` scores 10, `scripts/host/doors.js` 10, `panel.js` 9.15 and `edges.js` 7.78.
 - One runner drives every movement: `movementRunner(host).run(door, spec)`. `slow-doors.js` builds it once with twelve host functions (`shape`, `lay`, `draw`, `drawRest`, `unseen`, `edgesDue`, `holdOpen`, `busy`, `refresh`, `refreshMoving`, `shut`, `backToRest`), because a feature may not import the entry file. Each of the twelve takes the door's record.
 - The frame path takes the record: `placeShape(door, shape, sense)`, `syncRoof(door, roof)`, `drawShapeImages(door, images)`, `drawDoorPieces(door, pieces, options)`, `removeDoorImages(door)`, `edgesDue(door, now)`, `movingDoorRefresh(door)`. A moving frame looks its record up at most once, and `frame-lookups.test.js` holds that for all 13 types and 4 pushes.
