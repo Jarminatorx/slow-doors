@@ -24,12 +24,13 @@
 // sections (Tagger) stack up. Other clients still get updateWall.
 
 import { FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
-import { changedFlags, doorFlags, fieldOfFlag, flagOfField, readFlag, storedFlags, writeFlags } from "./scripts/host/flags.js";
+import { changedFlags, doorFlags, fieldOfFlag, readFlag, writeFlags } from "./scripts/host/flags.js";
 import { MODULE_ID, isGloballyDisabled } from "./scripts/host/settings.js";
 import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
 import { controllerOf } from "./scripts/ui/wall-window/controller.js";
 import { keepSectionPlaced, placeDoorSections, pruneStalePin, retireWallProfileSection, topElements } from "./scripts/ui/wall-window/layout.js";
 import { attachDoorMenu } from "./scripts/ui/wall-window/door-menu.js";
+import { saveFieldsOnChange } from "./scripts/ui/wall-window/field-saving.js";
 import { addLoopSwitch } from "./scripts/ui/wall-window/loop-switch.js";
 import { macroListHtml, wireMacroList } from "./scripts/ui/wall-window/macro-list.js";
 import { watchLiveChanges } from "./scripts/ui/wall-window/live-changes.js";
@@ -38,7 +39,7 @@ import { defaultEcho, watchLockoutLength, watchRelevance } from "./scripts/ui/wa
 import { buildHeightSection, showDoorRows } from "./scripts/ui/wall-window/height-section.js";
 import { buildNameBlock } from "./scripts/ui/wall-window/name-block.js";
 import { pictureOf, showPicture } from "./scripts/ui/wall-window/picture-field.js";
-import { turnOnDefaults, turnOnNewDoor } from "./scripts/ui/wall-window/turn-on.js";
+import { turnOnNewDoor } from "./scripts/ui/wall-window/turn-on.js";
 import { text as t, unitsOf } from "./scripts/ui/wall-window/text.js";
 import { kit } from "./scripts/ui/panel.js";
 import { compactSettingsRows } from "./scripts/ui/settings-rows.js";
@@ -50,12 +51,7 @@ const ui = kit.ui;
 
 const typesWith = test => keysWhere(test).join(",");
 
-// Flags whose field shows another scale than the flag holds (Bar ratio: % in
-// the panel, 0–1 in the flag).
-// Flags where a blank box means "unset": the default.
 const REROLL_MAX = 9999;     // the reroll button draws 1 to this; a typed seed may be any whole number
-const LIVE_WRITE_MS = 120;   // a dragged Slow Doors slider saves at most this often (as HEIGHT_WRITE_MS)
-const BLANK_IS_DEFAULT = { echo: () => true, pieceScale: () => true };
 
 // "Blast, Sci-fi" from "blast,scifi", using each type's own label.
 function typeNames(forTypes) {
@@ -172,115 +168,15 @@ function buildSection(app, wallDoc, deps) {
   fieldset.querySelector(":scope > legend > .sd-legend-toggle")?.classList.add("slow-door-enabled-chk");
   // Our fields save themselves: keep them out of the sheet's own submit.
   for (const el of fieldset.querySelectorAll("input, select")) el.setAttribute("form", "sd-detached");
-  const setDoorFlag = (key, value) => writeFlags(wallDoc, { [key]: value }, { render: false });
   const $ = sel => fieldset.querySelector(sel);
   const fieldOf = key => $(`[name="${name(key)}"]`);
 
   // Closing Echo: "Off" beside the box at 0.
   const closingUnit = fieldOf("closingEcho")?.closest(".sd-slide")?.querySelector(".sd-unit");
   const syncClosing = () => { if (closingUnit) closingUnit.textContent = Number(fieldOf("closingEcho")?.value) > 0 ? "" : t("Off"); };
-  fieldset.addEventListener("input", ev => { if (ev.target === fieldOf("closingEcho")) syncClosing(); });
+  for (const event of ["input", "change"]) fieldOf("closingEcho").addEventListener(event, syncClosing);
 
-  // Every named field: one flag write per change (sliders: on release, via
-  // their linked number box). Numbers are clamped to the field's range; a
-  // blank box (where blank means the default) writes null.
-  const boxRange = el => {
-    const sl = el.name ? fieldset.querySelector(`input[type="range"][data-sd-for="${el.name.replace(/["\\]/g, "\\$&")}"]`) : null;
-    const pick = (a, d, s) => (el[a] ?? "") !== "" ? el[a] : (el.dataset?.[d] ?? (sl ? sl[s] : "") ?? "");
-    return { lo: pick("min", "sdMin", "min"), hi: pick("max", "sdMax", "max"),
-      step: (el.step && el.step !== "any") ? el.step : (el.dataset?.sdStep ?? sl?.step ?? "") };
-  };
-  // A dragged slider saves as it goes, at most one write per LIVE_WRITE_MS per
-  // field. The release's change event below still saves (and tidies) the final
-  // value. The box is read when the write runs, so it holds the kit's last value.
-  const liveTimers = new Map(), liveLast = new Map();
-  const liveNumber = el => {
-    const key = flagOfField(el.name);
-    if (el.value === "") return undefined;
-    if (el.classList.contains("sd-wvalue")) {
-      const v = kit.fieldValue(el);
-      if (v === null || v === undefined || !Number.isFinite(Number(v))) return undefined;
-      let cfg = {};
-      try { cfg = JSON.parse(el.closest("[data-sd-weighted]")?.dataset.sdWeighted || "{}"); } catch { /* no range */ }
-      const k = Number(cfg.scale) || 1, lo = Number(cfg.min), hi = Number(cfg.max);
-      return Math.min(Number.isFinite(hi) ? hi : Infinity, Math.max(Number.isFinite(lo) ? lo : -Infinity, Number(v) * k)) / k;
-    }
-    let n = Number(el.value);
-    if (!Number.isFinite(n)) return undefined;
-    const keep = BLANK_IS_DEFAULT[key];
-    if (keep && !keep(n)) return undefined;
-    const { lo, hi, step } = boxRange(el);
-    if (lo !== "") n = Math.max(n, Number(lo));
-    if (hi !== "") n = Math.min(n, Number(hi));
-    if (Number(step) === 1) n = Math.round(n);
-    return n;
-  };
-  fieldset.addEventListener("input", ev => {
-    let el = ev.target;
-    if (el?.type === "range" && !el.name && el.dataset?.sdFor) el = fieldset.querySelector(`[name="${el.dataset.sdFor.replace(/["\\]/g, "\\$&")}"]`);
-    const field = el?.getAttribute?.("name");
-    const key = flagOfField(field);
-    if (key === null || !(el.type === "number" || el.type === "range" || el.classList.contains("sd-wvalue"))) return;
-    if (liveTimers.has(field)) return;
-    const wait = Math.max(0, LIVE_WRITE_MS - (performance.now() - (liveLast.get(field) ?? 0)));
-    liveTimers.set(field, setTimeout(() => {
-      liveTimers.delete(field);
-      if (!el.isConnected) return;
-      const value = liveNumber(el);
-      if (value === undefined) return;
-      if (storedFlags(wallDoc)[key] === value) return;
-      liveLast.set(field, performance.now());
-      setDoorFlag(key, value).catch(err => console.warn("slow-doors | live save failed:", err));
-    }, wait));
-  });
-  fieldset.addEventListener("change", async ev => {
-    const el = ev.target;
-    const field = el?.getAttribute?.("name");
-    const key = flagOfField(field);
-    if (key === null) return;
-    if (liveTimers.has(field)) { clearTimeout(liveTimers.get(field)); liveTimers.delete(field); }
-    let value;
-    const numeric = el.type === "number" || el.type === "range";
-    if (!numeric) value = kit.fieldValue(el);   // ticks, selects, text, file pickers, colours
-    else if (el.classList.contains("sd-wvalue")) {
-      // A percent row's own field (the kit's scale): it already holds 0-1.
-      // Blank = the default (null). Kept within the row's shown range.
-      value = kit.fieldValue(el) ?? null;
-      if (value !== null) {
-        let cfg = {};
-        try { cfg = JSON.parse(el.closest("[data-sd-weighted]")?.dataset.sdWeighted || "{}"); } catch { /* no range */ }
-        const k = Number(cfg.scale) || 1, lo = Number(cfg.min), hi = Number(cfg.max);
-        const v = Math.min(Number.isFinite(hi) ? hi : Infinity, Math.max(Number.isFinite(lo) ? lo : -Infinity, value * k)) / k;
-        if (Math.abs(v - value) > 1e-9) { kit.setFieldValue(el, v); return; }   // its change event saves the kept value
-      }
-    }
-    else {
-      const keep = BLANK_IS_DEFAULT[key];
-      let n = Number(el.value);
-      if (keep && (el.value === "" || !keep(n))) {
-        if (el.value !== "") { kit.setFieldValue(el, ""); return; }   // shows the default; its change event saves null
-        value = null;
-      } else {
-        if (el.value === "" || !Number.isFinite(n)) n = Number(shown(key)) || 0;
-        // The kit's box takes any value (step="any", no min / max), so its
-        // range is on the linked slider or the box's data-sd-min / max / step.
-        const { lo, hi, step } = boxRange(el);
-        if (lo !== "") n = Math.max(n, Number(lo));
-        if (hi !== "") n = Math.min(n, Number(hi));
-        if (Number(step) === 1) n = Math.round(n);
-        // Out of range or untidy: show the clean value (the slider follows); its change event saves it.
-        if (String(n) !== el.value) { kit.setFieldValue(el, n); return; }
-        value = n;
-      }
-    }
-    if (key === "closingEcho") syncClosing();
-    if (key === "enabled") {
-      const { fields, changes } = value ? turnOnDefaults(app, wallDoc, deps) : {};
-      await writeFlags(wallDoc, { enabled: value, ...changes }, { render: false }, fields);
-      return;
-    }
-    await setDoorFlag(key, value);
-  });
+  saveFieldsOnChange(app, wallDoc, fieldset, deps);
 
   // Destroyed: hide the door image and make it a secret door (players lose the
   // icon); remember the old door type so unticking puts it back. The form's
