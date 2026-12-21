@@ -6,9 +6,9 @@ Recorded 2026-12-21. Steps 0, 1, 2, 3a and 3b are done. The next step is 4a: `sc
 
 - `docs/step-4a-prompt.md` holds the full prompt for 4a. Start a session with it, and delete the file when 4a lands.
 - Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch.
-- Steps 0 to 3a are pushed: `main` and `origin/main` matched at `c101c03` when 3b began. Step 3b sits in the working tree until its commit is asked for. `npm test` passes 1,498 tests.
+- Steps 0 to 3a are pushed: `main` and `origin/main` matched at `c101c03` when 3b began. Step 3b is committed on `main` and not pushed. `npm test` passes 1,498 tests.
 - `packs/macros/` carries database changes that belong to no step. Keep them out of every commit.
-- After 4a the step table in Part 4 gives the order: 4b, 5, 6, 7, 8, 9, 10.
+- After 4a the step table in Part 4 gives the order: 4b, 5, 6, 7, 8, 9, 10, 11.
 
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
 
@@ -434,6 +434,7 @@ Each step leaves the module releasable with all tests passing. The registry come
 | 8 | Split the remaining host code into the services listed in Part 3, `host/sweep.js` last. Each service takes its `compat/` file, `host/heights.js` calls Wall Profile's API directly, and the vendored adapter and its comparison test go. Step 10 moves Perceptive into the peek feature and deletes `compat/`. | The complexity-82 wrapper | medium |
 | 9 | Split `wall-config.js` into `ui/wall-window/`. Replace the 12 expandos with one controller per open window held in a `WeakMap`. Move the CSS to a style sheet named in `module.json`. | `buildSection`, the expandos | medium |
 | 10 | Feature objects and the hook table in `slow-doors.js`. `api.debug`. | Import-time side effects, scattered listeners | low |
+| 11 | Macro review. Add `api.resolveDoor` (the event's door, else the named door, else the selected door) and a getter for the solid flags. Move the open, close, toggle, lock and unlock rules of `macros/door-control.js` into the API. Cut the preamble from the 18 macros and rebuild the pack. Existing API names keep working, and macro ids stay as they are: doors point at compendium macros by id, and users hold copies in their worlds. | 18 copies of the door and version preamble, the two raw `getFlag` reads in `cage.js` and `closed-ring.js` | low |
 
 `tools/release.mjs` ships a named allowlist. Step 2 creates `scripts/` and names it in `SHIPPED` once, and each file leaves the root as its step moves it. The entry file moves last, at step 10, with the `esmodules` path in `module.json`. `panel.js` moves at step 9 and its import of the panel kit gains one `../`.
 
