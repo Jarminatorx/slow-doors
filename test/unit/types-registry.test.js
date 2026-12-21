@@ -198,7 +198,7 @@ describe('the registry answers as the type tests did', () => {
 
   it('a type from another module stands still, clicked or pushed', () => {
     const door = { coords: [0, 0, 100, 0], bars: [], isDoubleDoor: true };
-    const still = { leaves: [{ segment: [0, 0, 100, 0], window: [0, 1] }, { segment: [0, 0, 100, 0], window: [0, 1] }], bars: [] };
+    const still = { pieces: [{ role: 'leaf', id: 'leafA', segment: [0, 0, 100, 0], window: [0, 1] }, { role: 'leaf', id: 'leafB', segment: [0, 0, 100, 0], window: [0, 1] }] };
     expect(FOUNDRY_TYPE.shape(door, 0.5, {})).toMatchObject(still);
     expect(FOUNDRY_TYPE.passShape(door, { s: 0.5, side: 1, at: 0.5, gap: 0 }, {})).toMatchObject(still);
   });

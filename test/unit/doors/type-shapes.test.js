@@ -41,8 +41,9 @@ const plain = (_key, value) => {
 function digest(value) {
   const text = JSON.stringify(value, plain);
   const count = (key) => (Array.isArray(value?.[key]) ? value[key].length : '-');
-  const sizes = value && !Array.isArray(value) && typeof value === 'object' && 'leaves' in value
-    ? ` leaves=${count('leaves')} bars=${count('bars')} reveal=${count('reveal')} pieces=${value.images?.pieces?.length ?? '-'}` : '';
+  const isShape = value && !Array.isArray(value) && typeof value === 'object';
+  const sizes = isShape && 'leaves' in value ? ` leaves=${count('leaves')} bars=${count('bars')} reveal=${count('reveal')} pieces=${value.images?.pieces?.length ?? '-'}`
+    : isShape && 'pieces' in value && 'images' in value ? ` pieces=${count('pieces')} drawn=${value.images?.pieces?.length ?? '-'}` : '';
   return `${createHash('sha1').update(text).digest('hex').slice(0, 16)}${sizes}`;
 }
 

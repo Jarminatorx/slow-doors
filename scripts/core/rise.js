@@ -1,5 +1,6 @@
-import { doorwayLeaf, leavesShape, slideLeaves } from "./leaves.js";
+import { doorway, leavesShape, slideLeaves } from "./leaves.js";
 import { MIN_REVEAL_PX, revealEndBlend, revealFlat, revealRadius } from "./reveal.js";
+import { barredLeaves, move, reveal } from "./shape.js";
 
 // One piece per Foundry door mesh, copying it: the mesh stays hidden while Foundry keeps animating it.
 export function mirrorPieces(count, segment, alpha = 1) {
@@ -18,18 +19,18 @@ export function barBand(band, openness, sinks) {
 // A door that rises out of the doorway or sinks into the floor: the view through it widens as it goes.
 export function riseShape(door, openness, env, sinks) {
   const { coords, bars } = door;
-  const doorway = doorwayLeaf(coords);
   const images = { pieces: mirrorPieces(env.meshCount, coords) };
-  if (openness >= 1) return { leaves: [], bars: [], images };
+  if (openness >= 1) return { pieces: [], images };
   const radius = revealRadius(door, env) * openness;
-  if (openness > 0 && bars.length) return { leaves: [doorway], bars, barBand: barBand(env.band, openness, sinks), images };
-  if (openness <= 0 || bars.length || radius < MIN_REVEAL_PX) return { leaves: [doorway], bars, images };
-  return { leaves: [{ ...doorway, moveOnly: true }], bars: [], reveal: revealFlat(coords, radius, revealEndBlend(openness), env.revealLimits), images };
+  if (openness > 0 && bars.length) return { pieces: barredLeaves([doorway(coords)], door, barBand(env.band, openness, sinks)), images };
+  if (openness <= 0 || radius < MIN_REVEAL_PX) return { pieces: barredLeaves([doorway(coords)], door), images };
+  const bounds = revealFlat(coords, radius, revealEndBlend(openness), env.revealLimits);
+  return { pieces: [move([...coords], 0), ...bounds.map((b, n) => reveal(b.segment, n, b.tag))], images };
 }
 
 // Pushed through, it slides aside and its image fades as it goes.
 export function risePassShape(door, openness, env) {
-  const shape = leavesShape(slideLeaves(door.coords, openness, door), door.bars);
+  const shape = leavesShape(slideLeaves(door.coords, openness, door), door);
   shape.images.pieces = mirrorPieces(env.meshCount, door.coords, 1 - 0.85 * openness);
   return shape;
 }

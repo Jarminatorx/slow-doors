@@ -1,4 +1,5 @@
 import { curtainFolds as folds } from '../../scripts/types/curtains.js';
+import { ROLES } from '../../scripts/core/shape.js';
 import { typeOf } from '../../scripts/types/registry.js';
 
 export const cross = (ax, ay, bx, by, px, py) => (bx - ax) * (py - ay) - (by - ay) * (px - ax);
@@ -38,5 +39,11 @@ export const curtainFolds = (coords, openness, isDoubleDoor, reversed, alwaysPle
 
 // A type's leaves at `progress` toward `targetState` (1 open, 0 closed): [{ segment, window }].
 export function doorLeaves(coords, progress, targetState, { animType, ...settings }) {
-  return typeOf(animType).shape({ coords, bars: [], ...settings }, targetState === 1 ? progress : 1 - progress, {}).leaves;
+  return leavesOf(typeOf(animType).shape({ coords, bars: [], ...settings }, targetState === 1 ? progress : 1 - progress, {}));
 }
+
+// A shape's pieces of one role.
+export const piecesOf = (shape, role) => shape.pieces.filter((p) => p.role === role);
+
+// The pieces api.doorPieces reports as leaves.
+export const leavesOf = (shape) => shape.leaves ?? shape.pieces.filter((p) => ROLES[p.role].leaf);

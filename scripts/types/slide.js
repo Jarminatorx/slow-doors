@@ -29,7 +29,7 @@ export const slide = {
   sinks: false,
   snapsShut: false,
   ease: "inOut",
-  shape: (door, openness) => leavesShape(slideLeaves(door.coords, openness, door), door.bars),
+  shape: (door, openness) => leavesShape(slideLeaves(door.coords, openness, door), door),
   passShape: (door, push) => pushedLeaves(slideLeaves, door, push, false),
   timing: plainTiming,
   explodesAt: neverExplodes,

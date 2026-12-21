@@ -29,7 +29,7 @@ export const swivel = {
   sinks: false,
   snapsShut: false,
   ease: "inOut",
-  shape: (door, openness) => leavesShape(swivelLeaves(door.coords, openness, door), door.bars),
+  shape: (door, openness) => leavesShape(swivelLeaves(door.coords, openness, door), door),
   passShape: (door, push) => pushedLeaves(swivelLeaves, door, push, true),
   timing: plainTiming,
   explodesAt: neverExplodes,

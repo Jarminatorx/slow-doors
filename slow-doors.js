@@ -12,7 +12,7 @@ import { openSide } from "./scripts/core/leaves.js";
 import { risingLights } from "./scripts/core/lights.js";
 import { REVEAL_WALL_SNAP_PX, beyondWall, ringPartInRoom } from "./scripts/core/reveal.js";
 import { clipHalfPlane, crossingPoint, distanceToSegment, onRoofSide, pointInPolygon, pointInRoof, segmentLength, segmentMeetsRect, segmentsCross, stepHitsSegment, underArea, unionBox } from "./scripts/core/segment.js";
-import { pieceInfo, shapeBox } from "./scripts/core/shape.js";
+import { ROLES, light, lintel, pieceInfo, piecesBox, shapeBox } from "./scripts/core/shape.js";
 import { blastRadius } from "./scripts/core/spray.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
 import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, setEveryDoor, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
@@ -68,6 +68,8 @@ const revealTagById = new Map(); // edge id -> reveal tag (Foundry's sweep works
 // never part of Foundry's sweeps. Its heights are in Wall Profile's registry
 // (role "light"), where Penumbra's Soft Shadows reads them.
 const LIGHT_TAG = "slowDoorsLight";
+// Property on a Closed Ring's edges, for the ceiling that holds tokens.
+const RING_TAG = "slowDoorsRing";
 // A piece's or lintel's band { bottom, top, frame?, lintel?, risen? } by edge
 // id (Height Scatter / Piece Scale): sight and light pass under or over it.
 const pieceBoundsById = new Map();
@@ -853,6 +855,7 @@ function muralPiecesOf(doorDoc, shape) {
     .map(p => ({ segment: [...p.segment], u: [...p.window],
       ...(p.muralBand && Number.isFinite(p.muralBand.bottom) && Number.isFinite(p.muralBand.top) ? { bottom: r(p.muralBand.bottom), top: r(p.muralBand.top) } : {}) }));
 }
+const restLeaves = shape => shape.leaves ?? shape.pieces.filter(p => ROLES[p.role].leaf);
 function doorPieces(docOrId) {
   return doorPiecesOf(docOrId);
 }
@@ -883,7 +886,7 @@ function doorPiecesOf(docOrId) {
     return { state, open, live, doorway, pieces: [{ segment: [...coords], u: [0, 1], bottom: r(floor + shift), top: r(floor + H + shift) }] };
   }
   if (mural === "leaves") {
-    const leaves = rest ? typeOf(animType).shape(settingsOf(doc, coords, animation), open, new SceneEnv(doc, coords)).leaves : info.leaves;
+    const leaves = rest ? restLeaves(typeOf(animType).shape(settingsOf(doc, coords, animation), open, new SceneEnv(doc, coords))) : info.leaves;
     const pieces = leaves.filter(l => !l.moveOnly && l.segment)
       .map(l => ({ segment: [...l.segment], u: Array.isArray(l.window) ? [...l.window] : [0, 1] }));
     return { state, open, live, doorway, pieces };
@@ -1078,6 +1081,7 @@ function showRoofs(tokens) {
 //                  bars become gaps in the fabric (optional)
 // Returns the edge ids placed.
 function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
+  if (shape.pieces) return layDoorPieces(EdgeClass, doorDoc, shape, sense);
   // A door tokens walk through never blocks movement, moving or not (except
   // leaves marked keepMove: a revolving door's drum).
   const fullSense = sense;
@@ -1197,6 +1201,82 @@ function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
   edgesChanged(doorDoc);
   drawShapeImages(doorDoc, shape.images);
   return ids;
+}
+
+const blocksNothing = s => [s.move, s.sight, s.light, s.sound].every(v => (v ?? CONST.EDGE_SENSE_TYPES.NONE) === CONST.EDGE_SENSE_TYPES.NONE);
+
+// What a role stops on this door: `stops` as its row says, `lit` the light it hands to a copy with heights, `kept` what
+// its own edge keeps. `from`: { door, held, wall } senses. `lights`: "copy" where the shape gives a light band, "own"
+// where it brings its own light pieces, else null.
+function roleSenses(rule, from, lights) {
+  const NONE = CONST.EDGE_SENSE_TYPES.NONE;
+  const of = (who, key) => (who ? from[who][key] : NONE);
+  const stops = { move: of(rule.move, "move"), sight: of(rule.sight, "sight"), light: of(rule.light, "light"), sound: of(rule.sound, "sound") };
+  const hands = lights && rule.profile !== "light" && (stops.light ?? NONE) !== NONE;
+  const kept = hands ? noLightSense(stops) : stops;
+  return { stops, lit: hands && lights === "copy" ? lightOnlySense(stops) : null, kept: blocksNothing(kept) ? null : kept };
+}
+
+// Tells Wall Profile an edge's heights and its role, and keeps a piece's or lintel's band here.
+function registerPieceEdge(edge, profile, band, frame, wallId) {
+  if (profile === "lintel") return setPieceBand(edge, { bottom: band.bottom, top: band.top, lintel: true, frame }, wallId);
+  if (profile === "piece" && frame) {
+    const bottom = band ? band.bottom : frame.pieceBottom, top = band ? band.top : frame.doorTop;
+    if (Number.isFinite(top) || Number.isFinite(bottom)) return setPieceBand(edge, band?.risen ? { bottom, top, frame, risen: true } : { bottom, top, frame }, wallId);
+  }
+  pieceBoundsById.delete(edge.id);
+  wallProfile.registerEdge(edge.id, profile === "light" ? { bottom: band.bottom, top: band.top, role: "light", wallId } : { role: "other", wallId });
+}
+
+// `lay`: { EdgeClass, doorDoc, collections, frame, pieces, ids, near } for one placement.
+function layEdge(lay, id, segment, sense, profile, band, tag = null) {
+  const { doorDoc, frame, collections } = lay;
+  // A piece of a framed door has no Wall behind it: its heights are its own.
+  const edge = makeLeafEdge(lay.EdgeClass, doorDoc, id, segment, sense, profile === "piece" && !!frame);
+  if (tag) { edge[REVEAL_TAG] = tag; revealTagById.set(id, tag); }
+  registerPieceEdge(edge, profile, band, frame, doorDoc.id);
+  if (profile === "light") edge[LIGHT_TAG] = true;
+  for (const c of collections) c.set(id, edge);
+  linkEdgeCrossings(edge, collections, lay.near ??= nearEdges(collections, piecesBox(lay.pieces)));
+  lay.ids.push(id);
+  if (profile === "piece") pieceDoorById.set(id, doorDoc.id);   // a door piece, for Murals' sight
+  return edge;
+}
+
+// Always fresh Edges: the quadtree needs a genuine remove and re-add to follow a moving edge. Each Edge instance is
+// shared across the door's level collections, as core does for the Wall's own Edge.
+function layDoorPieces(EdgeClass, doorDoc, shape, sense) {
+  const NONE = CONST.EDGE_SENSE_TYPES.NONE;
+  deleteDoorEdgesOnly(doorDoc.id); // the images are reused, not remade
+  const from = {
+    door: shape.passable ? { ...sense, move: NONE } : sense,
+    held: sense,
+    wall: { move: doorDoc.move ?? CONST.EDGE_SENSE_TYPES.NORMAL, sight: doorDoc.sight, light: doorDoc.light }
+  };
+  const lightBand = shape.doorLight ?? null;
+  const lights = lightBand ? "copy" : shape.ownLights ? "own" : null;
+  const lay = { EdgeClass, doorDoc, collections: doorEdgeCollections(doorDoc), frame: shape.frame ?? null, pieces: shape.pieces, ids: [], near: null };
+  const base = `${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-`;
+  const senses = {}, laid = [];
+  for (const piece of shape.pieces) {
+    if (segmentLength(piece.segment) < 1) continue; // zero-length edges crash some vision modules
+    const rule = ROLES[piece.role];
+    const { stops, lit, kept } = senses[piece.role] ??= roleSenses(rule, from, lights);
+    if (rule.laid) laid.push({ segment: piece.segment, moveOnly: rule.moveOnly && (stops.move ?? NONE) !== NONE });
+    if (lit) layEdge(lay, `${base}${piece.id}-lit`, piece.segment, lit, "light", piece.band ?? lightBand);
+    if (!kept) continue;
+    const edge = layEdge(lay, base + piece.id, piece.segment, kept, rule.profile, piece.band, piece.tag);
+    if (piece.role === "ring") edge[RING_TAG] = true;
+  }
+  placedEdges.set(doorDoc.id, lay.ids);
+  syncRoof(doorDoc, shape.roof ?? null);
+  pieceGeometry.set(doorDoc.id, laid);
+  muralPieces.set(doorDoc.id, muralPiecesOf(doorDoc, shape));
+  if (shape.pieceInfo) doorPieceInfo.set(doorDoc.id, { ...shape.pieceInfo, leaves: shape.pieces.filter(p => ROLES[p.role].leaf) });
+  else doorPieceInfo.delete(doorDoc.id);
+  edgesChanged(doorDoc);
+  drawShapeImages(doorDoc, shape.images);
+  return lay.ids;
 }
 
 // ---------------------------------------------------------------------------
@@ -2303,6 +2383,7 @@ function doorPanelShape(doorDoc, coords, progress, targetState, leafConfig, clos
 // shapes need them too, or a Revolving door's roof vanishes while a token
 // pushes it round.
 function framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars) {
+  if (shape.pieces) return framedPieces(doorDoc, coords, shape, openness, leafConfig, closedBars);
   // Every edge the door places reads its heights from one frame:
   // the wall, the doorway cut into it, the band its pieces stand in, and the
   // roof over its footprint (Ceiling, Airlock and Revolving).
@@ -2334,6 +2415,37 @@ function framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars) {
   return shape;
 }
 
+// The light pieces a door needs beside its own, [{ segment, bottom, top }], with the height its pieces stop light to
+// (`doorLight`) or the word that it brings light pieces of its own (`ownLights`).
+function doorLights(doorDoc, coords, animType, openness) {
+  if (typeOf(animType).lightBlockers) return { ownLights: true, lights: doorLightBlockers(doorDoc, coords, animType, openness) };
+  const band = doorBand(doorDoc);
+  if (!(band.top > band.bottom)) return null;
+  const lights = [];
+  if (!(band.wallTop <= band.top)) lights.push({ segment: [...coords], bottom: band.top, top: band.wallTop });
+  const below = wallBelowDoor(doorDoc);
+  if (below) lights.push({ segment: [...coords], ...below });
+  return { doorLight: { bottom: band.bottom, top: band.top }, lights };   // top Infinity: as tall as its wall
+}
+
+// A shape's frame, roof, light pieces and lintels: every edge the door places reads its heights from one frame.
+function framedPieces(doorDoc, coords, shape, openness, leafConfig, closedBars) {
+  const { pieces } = shape;
+  shape.frame = doorFrame(doorDoc, coords, leafConfig.animType);
+  if (shape.frame.roof) shape.roof = shape.frame.roof;
+  // Closed, the door's own Edge stops light as it is. A roofed door stops it at every height.
+  const lit = !shape.frame.roof && doorLightsWanted(doorDoc, leafConfig.animType, closedBars) ? doorLights(doorDoc, coords, leafConfig.animType, openness) : null;
+  if (lit) {
+    shape.doorLight = lit.doorLight ?? null;
+    shape.ownLights = lit.ownLights ?? false;
+    // Before the reveal pieces: the order the edges have always been laid in.
+    const reveals = pieces.findIndex(p => p.role === "reveal");
+    pieces.splice(reveals < 0 ? pieces.length : reveals, 0, ...lit.lights.map((l, n) => light(l.segment, n, l)));
+  }
+  doorLintels(doorDoc, coords).forEach((l, n) => pieces.push(lintel(l.segment, n, l)));
+  return shape;
+}
+
 const gridDistance = () => Number(canvas.scene?.grid?.distance ?? canvas.dimensions?.distance) || 5;
 
 function pixelsPerUnit() {
@@ -2353,12 +2465,14 @@ class SceneEnv {
   get band() { return this.#band ??= doorBand(this.#doc); }
   get revealLimits() { return this.#limits ??= revealLimits(this.#doc, this.#coords); }
   get meshCount() { return doorMeshesOf(this.#doc).length; }
+  get roomWalls() { return fragmentWalls(this.#doc); }
 }
 
 // A door's settings as its type's functions take them, read now.
 function settingsOf(doorDoc, coords, leafConfig = {}, bars = [], closing = false) {
   return { id: doorDoc.id, coords, flags: doorFlags(doorDoc), strength: leafConfig.strength, direction: leafConfig.direction,
-    isDoubleDoor: leafConfig.isDoubleDoor, duration: leafConfig.duration, slam: leafConfig.slam, bars, closing };
+    isDoubleDoor: leafConfig.isDoubleDoor, duration: leafConfig.duration, slam: leafConfig.slam, bars, closing,
+    glassGaps: bars.length > 0 && isGlassDoor(doorDoc) && muralGlassParts(doorDoc) === "gaps" };
 }
 
 function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, closedBars) {

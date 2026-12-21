@@ -46,7 +46,7 @@ export const TYPES = Object.freeze([swing, swivel, slide, ascend, descend, curta
 
 export const DEFAULT_TYPE = swing.key;
 
-const stillShape = door => leavesShape(stillLeaves(door.coords, door.isDoubleDoor), door.bars);
+const stillShape = door => leavesShape(stillLeaves(door.coords, door.isDoubleDoor), door);
 
 // An Animation Type another module registered. Slow Doors draws nothing for it and Foundry animates its image;
 // a pass-through or an echo moves plain leaves.

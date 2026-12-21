@@ -29,7 +29,7 @@ export const swing = {
   sinks: false,
   snapsShut: false,
   ease: "inOut",
-  shape: (door, openness) => leavesShape(swingLeaves(door.coords, openness, door), door.bars),
+  shape: (door, openness) => leavesShape(swingLeaves(door.coords, openness, door), door),
   passShape: (door, push) => pushedLeaves(swingLeaves, door, push, true),
   timing: plainTiming,
   explodesAt: neverExplodes,

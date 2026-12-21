@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { coords, loadHeights } from '../../support/heights.js';
 import { loadFlags } from '../../support/slow-doors.js';
+import { piecesOf } from '../../support/geometry.js';
 
 let door, SD, flags, wallDoc;
 const FULL = 99999;
@@ -105,7 +106,7 @@ describe('light under and over a raised doorway (Penumbra)', () => {
     door.animate('swing');
     const shape = door.shape(0.5);
     expect(shape.doorLight).toMatchObject({ bottom: 3, top: 9 });
-    expect(shape.lights).toEqual(expect.arrayContaining([
+    expect(piecesOf(shape, 'light').map((p) => p.band)).toEqual(expect.arrayContaining([
       expect.objectContaining({ bottom: 0, top: 3 }),
       expect.objectContaining({ bottom: 9, top: 12 }),
     ]));

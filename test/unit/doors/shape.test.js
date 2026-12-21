@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
-import { curtainFolds, doorDoc, doorLeaves } from '../../support/geometry.js';
+import { curtainFolds, doorDoc, doorLeaves, leavesOf, piecesOf } from '../../support/geometry.js';
 import { DOOR_FULL } from '../../../scripts/core/heights.js';
 
 const c = [0, 0, 100, 0];
@@ -20,9 +20,9 @@ async function load() {
 }
 
 const expectSolid = (shape) => {
-  expect(shape.leaves.length).toBeGreaterThan(0);
-  expect(shape.leaves[0].moveOnly).toBeFalsy();
-  expect(shape.reveal).toBeFalsy();
+  expect(piecesOf(shape, 'leaf').length).toBeGreaterThan(0);
+  expect(piecesOf(shape, 'move')).toHaveLength(0);
+  expect(piecesOf(shape, 'reveal')).toHaveLength(0);
 };
 
 beforeEach(() => {
@@ -44,21 +44,21 @@ describe('a door part-way open', () => {
     });
 
     it('blocks movement mid-way', () => {
-      expect(shape(0.5, 1, ascend, []).leaves[0].moveOnly).toBe(true);
+      expect(shape(0.5, 1, ascend, []).pieces[0].role).toBe('move');
     });
 
     it('leaves nothing when open', () => {
-      expect(shape(1, 1, ascend, []).leaves).toHaveLength(0);
+      expect(leavesOf(shape(1, 1, ascend, []))).toHaveLength(0);
     });
 
     it('reveals while closing too (flat: front and two ends per side)', () => {
-      expect(shape(0.5, 0, ascend, []).reveal).toHaveLength(6);
+      expect(piecesOf(shape(0.5, 0, ascend, []), 'reveal')).toHaveLength(6);
     });
 
     it('keeps its bars and no reveal when barred', () => {
       const barred = shape(0.5, 1, ascend, bars);
-      expect(barred.bars).toHaveLength(1);
-      expect(barred.reveal).toBeFalsy();
+      expect(piecesOf(barred, 'bar')).toHaveLength(1);
+      expect(piecesOf(barred, 'reveal')).toHaveLength(0);
     });
   });
 
@@ -66,13 +66,12 @@ describe('a door part-way open', () => {
   describe('bars on a rising or sinking door', () => {
     it('rise from 2.5 on an Ascend door a quarter open', () => {
       const up = shape(0.25, 1, ascend, bars);
-      expect(up.bars).toHaveLength(1);
-      expect(up.barBand).toEqual({ bottom: 2.5, top: 10, risen: true });
+      expect(piecesOf(up, 'bar').map((p) => p.band)).toEqual([{ bottom: 2.5, top: 10, risen: true }]);
     });
 
     it('have their top at 7.5 on a Descend door closing at a quarter open', () => {
       const down = shape(0.75, 0, { animType: 'descend' }, bars);
-      expect(down.barBand).toEqual({ bottom: 0, top: 7.5 });
+      expect(piecesOf(down, 'bar')[0].band).toEqual({ bottom: 0, top: 7.5 });
     });
 
     it('rise from 5 on a Garage door half open', () => {
@@ -80,19 +79,19 @@ describe('a door part-way open', () => {
     });
 
     it('stand full height when shut, as before', () => {
-      expect(shape(0, 1, ascend, bars).barBand).toBeUndefined();
+      expect(piecesOf(shape(0, 1, ascend, bars), 'bar')[0].band).toBeNull();
     });
 
     it('stand full height in a doorway with no finite top, as before', () => {
       flags.doorTop = DOOR_FULL;
-      expect(shape(0.5, 1, ascend, bars).barBand).toBeNull();
+      expect(piecesOf(shape(0.5, 1, ascend, bars), 'bar')[0].band).toBeNull();
     });
   });
 
   describe('other types', () => {
     it('leave a swing door untouched', () => {
       const cfg = { animType: 'swing' };
-      expect(shape(0.5, 1, cfg, []).leaves).toEqual(doorLeaves(c, 0.5, 1, cfg));
+      expect(leavesOf(shape(0.5, 1, cfg, []))).toEqual(doorLeaves(c, 0.5, 1, cfg));
     });
 
     it('give the Curtains animation type fold geometry', () => {
