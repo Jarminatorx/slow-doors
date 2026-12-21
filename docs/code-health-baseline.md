@@ -977,3 +977,182 @@ Scifi fell 15.7% in this table, against a 12% range in the old tree's runs, with
 | Moving door, curtains | 20,325 (18,115 to 20,772) | 20,325 (19,688 to 20,754) |
 
 The fall did not repeat, so no CPU profile was taken. A first end-of-step run, made while other work used the machine, is discarded: the old tree's own runs of one row ranged over 119% of their median.
+
+## After step 8
+
+Recorded 2026-12-21 with the host code of `slow-doors.js` in twelve services under `scripts/host/`. A door of every type moves, blocks and reports as before: the 58 traces, the 238 edge snapshots and the 126 shape snapshots pass unchanged, and none was re-recorded. No file scores lower than its baseline.
+
+| File | Lines | Code Health | Before |
+|---|---|---|---|
+| `slow-doors.js` | 2,204 | 1.56 | 3,423 lines, 1.28 |
+| `scripts/host/settings.js` | 96 | 10.00 | new |
+| `scripts/host/wrap.js` | 12 | 10.00 | new; `compat/lib-wrapper.js` scored 9.68 |
+| `scripts/host/heights.js` | 147 | 9.04 | new; `compat/wall-profile.js` scored 10.00 at 27 lines |
+| `scripts/host/murals.js` | 72 | 9.38 | new; `compat/wall-murals.js` scored 9.38 |
+| `scripts/host/roofs.js` | 137 | 7.62 | new |
+| `scripts/host/images.js` | 254 | 5.74 | new |
+| `scripts/host/perception.js` | 152 | 8.17 | new |
+| `scripts/host/sweep.js` | 262 | 5.80 | new |
+| `scripts/host/edges.js` | 201 | 7.78 | 137 lines, 7.78 |
+| `scripts/host/doors.js` | 130 | 10.00 | 10.00 |
+| `scripts/host/panel.js` | 89 | 9.15 | 9.15 |
+| `scripts/host/flags.js` | 153 | 9.38 | 9.38 |
+| `scripts/features/transition.js` | 176 | 10.00 | 10.00 |
+| `wall-config.js` | 1,270 | 2.72 | 2.72 |
+
+`host/images.js` loses its points to `drawDoorPieces` (complexity 40, 81 lines) and `fadeDoorImages` (31), both moved as they were. `host/sweep.js` loses its to `dropMuralSightPieces` (26), the wrapper's loop (24, most of it optional chains), `fitReveal` (18), `revealEdgeInclusion` (16), `moveFeet` (16) and `seeUnderShutWall` (15). The complexity-82 function is gone. `host/edges.js` fell to 7.55 when `setRealEdgeSense` (complexity 11) arrived; its loop over the collections became `senseInCollections`, and the file is back at 7.78.
+
+| Measure | After step 7 | After step 8 |
+|---|---|---|
+| Lines of `slow-doors.js` | 3,423 | 2,204 |
+| Top-level functions of `slow-doors.js` | 164 | 98 |
+| Files under `compat/` | 6 | 1: `perceptive.js`, until step 10 |
+| Files under `scripts/host/` | 4 | 12 |
+| Host functions the runner is handed | 12 | 8: `shape`, `lay`, `draw`, `drawRest`, `unseen`, `busy`, `shut`, `backToRest` |
+| Names in the `_test` export of `slow-doors.js` | 62 | 38 |
+| Breach list | `rawFlags` 16 in `wall-config.js`, `typeKeys` 1 in `slow-doors.js`, with five root files under `PLANNED` | the same two entries, with `wall-config.js`, `panel.js` and `compat/perceptive.js` under `PLANNED` |
+| Unit tests | 2,076 | 2,075: the three adapter comparisons left, a `module.json` test and a Penumbra reader test arrived |
+
+### Census before the step
+
+An AST script read `slow-doors.js` at `3fb99f6`: 232 top-level units, of them 164 functions, 1 class, 31 constants, 8 `let`s and 27 statements. About 80 units belonged to a service of Part 3. About 150 belonged to none: names, copy and paste, the API, events and macros, proximity, pass-through, ceilings, the peek, the icon retest, the rest panels and the assembly of a shape. Each is bound to a type or a feature and waits for step 10 or 11.
+
+The call graph would have made three cycles, and three functions needed the type registry, which `host/` may not import:
+
+| Finding | Settled as |
+|---|---|
+| `pieceBand` in `host/heights.js` reads the record's index: heights → doors → edges → heights | `pieceBand` lives in `host/sweep.js`, its only caller besides tests |
+| `fadeOverheadDoors` calls `anyRoof` and `showRoofs`; `syncRoof` calls `doorMeshesOf`: images ↔ roofs | `host/roofs.js` imports `host/images.js`, and the ticker function that calls both stays in the entry file |
+| `host/doors.js` needs the releasers of images and roofs, which read records | `host/images.js` and `host/roofs.js` import no registry: `showRoofs(doors, tokens)`, `anyRoof(doors)` and `fadeDoorImages(doors, viewers)` take it |
+| `doorFrame` asks the type for its roof | `doorFrame(doorDoc, coords, roofOf)` takes the question; `typeFrame` in the entry file passes the type's `roof` |
+| `doorImageSet` asks `doorGraphicMode`, which asks the type | `drawShapeImages(door, images, mode)` and `drawDoorPieces(door, pieces, mode, options)` take the mode; `drawImages` in the entry file reads it |
+| `dropMuralSightPieces` asks whether the type's pieces are ones Murals can draw | `identifyEdgesWith(muralDraws)` builds the wrapper around that question |
+
+### Services
+
+| Service | Holds |
+|---|---|
+| `host/settings.js` | `MODULE_ID`, `debugEnabled`, `log`, `isGloballyDisabled`, `appliesWallChanges`, `quality`, `pieceDetail`, `registerSettings(worldChanged)` |
+| `host/wrap.js` | `wrap(target, fn, type, options)` |
+| `host/heights.js` | The eleven calls of Wall Profile's API, `eyeOf`, `floorAt`, `tokenHeight`, `readsHeightBounds`, `registerHeightsProvider`, `managesDoc`, `managesWall`, `gridDistance`, `doorBand`, `doorElevations`, `doorHeightUnits`, `doorFrame`, `doorLintels`, `wallBelowDoor`, `tokenSpan`, `doorwayGap` |
+| `host/murals.js` | `muralsActive`, `hasMural`, `touchesMural`, `tintsLight`, `doorSightCover`, `drawsDoorSight`, `glassParts`, `onMuralChange` |
+| `host/edges.js` | Gained `senseOf`, `isGlassDoor`, `openSense`, `heldOpenSense`, `doorInView`, `setRealEdgeSense`, `edgesGone`, `edgeClassOf` |
+| `host/roofs.js` | `syncRoof`, `dropRoof`, `anyRoof`, `showRoofs`; private `syncRoofImage`, `placeRoofImage` |
+| `host/images.js` | `doorMeshesOf`, `removeDoorImages`, `dropImages`, `drawShapeImages`, `drawDoorPieces`, `fadeDoorImages`; private `sortLike`, `createDoorImages`, `doorImageSet`, `fadeOf`, `doorImageShown` |
+| `host/doors.js` | Gained the instance `doors`, built with the releasers of edges, images and roofs |
+| `host/flags.js` | Gained `isDestroyedDoor` |
+| `host/perception.js` | `refreshOptions`, `refreshPerception`, `movingDoorRefresh`, `movingRefresh`, `edgesDue`, `lightSourcesNow`, `sourcesReach`; private `placedBox`, `soundSourcesNow` and the two frame clocks |
+| `host/sweep.js` | `identifyEdgesWith`, `revealEdgeInclusion`, `pieceBand`; private `dropMuralSightPieces`, `seeUnderShutWall`, `seePastLintel`, `seeUnderPiece`, `pushUnder`, `fitReveal`, `readEye`, `pushEdge`, `passesThreshold`, `edgeWallDoc`, `moveFeet`, `debugShutPush` |
+
+The imports among the twelve make no cycle: `flags` and `murals` import no service; `settings` imports `flags`; `heights` imports `flags` and `settings`; `edges` imports `flags`, `heights`, `murals` and `settings`; `images` imports `edges`, `flags` and `settings`; `roofs` imports `flags`, `heights`, `images` and `settings`; `perception` imports `edges` and `settings`; `panel` imports `edges` and `heights`; `wrap` imports `settings`; `doors` imports `edges`, `images` and `roofs`; `sweep` imports `doors`, `edges`, `heights`, `murals`, `panel` and `settings`.
+
+### Sweep rules
+
+`identifyEdgesWith` applies the rules in the order the old wrapper did: mural pieces over the whole set, then for each edge the shut door wall, the lintel or the piece, and the reveal. The sweep's eye and ground are still read once, by the first edge that asks, with the same calls to Wall Profile.
+
+| Rule | Function |
+|---|---|
+| Mural pieces | `dropMuralSightPieces` |
+| Shut door walls | `seeUnderShutWall` |
+| Lintels | `seePastLintel` |
+| See-under | `seeUnderPiece`, with `pushUnder` shared by the lintel |
+| Reveal stretch | `fitReveal` |
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| `wrap` reports a failed registration with `console.error` and the rest still register | Part 3 asks for a helper that reports a missing target. Before the step three registrations threw inside the `init` hook, which stopped every later statement of that hook, and two logged only with the debug setting on. Foundry 14 has all five targets. |
+| `registerSettings(worldChanged)` takes the entry file's reaction to the global switch | The reaction resets movements and restores panels, which live above `host/`. |
+| `liveWallConfig` and `compactWallConfig` stay registered in `wall-config.js` | Moving them changes the wall window's file. Step 9 moves both. |
+| `MODULE_ID` lives in `host/settings.js` | `edges.js` and `transition.js` each spelled it. `flags.js` keeps its own `SCOPE`, because `settings.js` imports `flags.js`. |
+| `isGlassDoor` lives in `host/edges.js` beside `senseOf` | It decides an edge's sense. In `host/murals.js` it would have pulled the flag reader into the one file the tests replace whole. |
+| The instance `doors` is built in `host/doors.js` | Step 4 of the prompt hands `Doors` its releasers from `images.js` and `roofs.js`. `host/sweep.js` needs the instance, and a host file may not import the entry file. |
+| `fadeOverheadDoors` became `fadeDoorImages` in `host/images.js` and a five-line ticker function in the entry file | The old function called roofs from images. The viewing tokens are still read at most once a frame, and only when a roof or a fading piece needs them. |
+| `Door.edges` is a getter over a private array | `addEdge` and `clearPanel` alone change the list, with the index. Five tests that assigned the list now use those two methods. |
+| The frame clocks are private `let`s of `host/perception.js` | They throttle lights and sounds across every door, so they belong to the service and to no record. |
+| Tests read the services through `host` of `test/support/slow-doors.js` | Each service loads after `installFoundry()`, because `host/flags.js` registers a hook at import. `loadSlowDoors()` imports the nine service files and fills `host`. 241 uses in 34 files moved off `_test`. |
+| `test/unit/release.test.js` asserts every file of `scripts/host/` and `compat/perceptive.js` alone under `compat/` | The release ships both directories whole; the test now says so for each new file. |
+
+### Left in `slow-doors.js`
+
+98 functions in 2,204 lines.
+
+| Section | Units | Step |
+|---|---|---|
+| Public API, the socket | `api`, `doorStateValue`, `SOCKET` | 10 |
+| Door names | `doorNamePrefix`, `autoDoorName`, `isAutoDoorName`, `doorDisplayName` and one helper | 10 |
+| Copy and paste | `copyDoorSettings`, `pasteDoorSettings`, `selectedDoors`, `findDoorByName`, `typeTexture`, `isOpen`, `doorAnimation` and five helpers | 10 |
+| Mural glass, pieces of a door | `seeThroughChanged`, `onMuralGlassChanged`, `muralPiecesOf`, `doorPieces`, `doorPiecesOf`, `deleteDoorEdges`, `deleteDoorEdgesOnly`, `placeShape` | 10 |
+| Door images | `applyDestroyedLook`, `doorGraphicMode`, `drawImages`, `wantsDoorImages`, `viewingTokens`, `fadeOverheadDoors`, `drawRestImages`, `syncRestImages`, `keepDoorImagesCurrent`, `forgetDoor` | 10 |
+| Peek | `peekImages`, `peekSide`, `updatePeek`, with `compat/perceptive.js` | 10 |
+| Door icon | `markDoorBusy`, `doorControlVisible`, `doorControlRetest`, `doorSeenIn3D`, `sightLineBlocked3D` and five helpers | 10 |
+| Reset | `cancelAllAnimations`, `resetAllAnimations` | 10 |
+| Panel shape | `revealLimits`, `fragmentWalls`, `doorPanelShape`, `doorLights`, `framedShape`, `SceneEnv`, `settingsNow`, `settingsOf`, `doorShapeBase`, `doorBarLayout`, `typeFrame`, `doorLightsWanted` | 10 |
+| Ceilings | `ringFootprint`, `heldCeilings`, `ceilingStop`, `ceilingPath`, `onPreMoveToken`, `doorLightBlockers` and three helpers | 10 |
+| Rest panels | `keepsClosedPanel`, `placeRestPanel`, `clearRestPanel`, `refreshRestPanel`, `restoreDoorPanels`, `reapplyEdges`, `doorUnseen` | 10 |
+| Door transition | `movingShape`, `shutPanel`, `backToRest`, `animateDoorEdges`, `snapShutAnimate` | 10 |
+| Events and macros | `doorTiming`, `resolveDoorMacro`, `runListedMacro`, `doorEvent` | 10, then 11 for the macro rules |
+| Proximity | `proximityCheck`, `isProximityDoor`, `isProximityWriter`, `checkProximityDoors` | 10 |
+| Pass-through | `passThroughShape`, `passThroughBase`, `movementPath`, `doorTouchSegments`, `firstDoorContact`, `rattleDoor`, `closeEcho`, `passThroughDoor`, `noteDoorStates`, `lockOnlyChange` and six helpers | 10 |
+
+The 38 names of `_test`: `animateDoorEdges`, `api`, `applyDestroyedLook`, `autoDoorName`, `ceilingStop`, `checkProximityDoors`, `doorEvent`, `doorLightBlockers`, `doorPanelShape`, `doorPieces`, `doorShapeBase`, `doorTiming`, `doorTouchSegments`, `doorUnseen`, `drawRestImages`, `fadeOverheadDoors`, `findDoorByName`, `firstDoorContact`, `forgetDoor`, `heldCeilings`, `isAutoDoorName`, `keepDoorImagesCurrent`, `movementPath`, `movesUnconstrained`, `onMuralGlassChanged`, `onPreMoveToken`, `passThroughShape`, `peekImages`, `placeRestPanel`, `placeShape`, `refreshRestPanel`, `restoreDoorPanels`, `revealIdentifyEdges`, `ringFootprint`, `runListedMacro`, `settingsNow`, `syncRestImages`, `typeTexture`.
+
+### C2 audit of the step
+
+A second reader audited the whole step once, at its end, and found no critical finding. Fixed before recording: `wrap` kept a set of reported targets no second call could reach; `host/sweep.js` spelled the synthetic-id test twice beside `isSyntheticEdgeId`; three comments in `slow-doors.js` stood over code that had moved; `host/panel.js` imported a service above `core/`.
+
+Step 7's open findings: the runner's `host` fell from twelve functions to eight, and the rest wait for step 10, when the features that own them exist; the frame clocks and `Door.edges` are settled as the table above says; the unused import `isSyntheticEdgeId` left the entry file with the wrapper.
+
+- **Error Hiding** `[local]`: `wrap` catches the failure of a required wrapper, and no caller reads its answer. Without the `_testEdgeInclusion` wrapper the light and reveal edges enter Foundry's sweeps. The decision above stands until a required target can fail.
+- **Dependency Inversion** `[cross-cutting]`: `Doors` takes its releasers by injection and `host/doors.js` builds the instance from three imports, so `images.js` and `roofs.js` take the registry as an argument while `sweep.js` imports it. Step 10's composition root settles one route.
+- **Once And Only Once** `[cross-cutting]`: `MODULE_ID` in `settings.js`, `SCOPE` in `flags.js` and the literal in the four messages of `murals.js`. The id needs a home that imports nothing.
+- **Inconsistent Vocabulary** `[cross-cutting]`: `host` names the layer, the runner's argument and the tests' object.
+- **Sequential Coupling** `[local]`, carried: `readEye(view, spanOf)` lets the first edge that asks choose how the span is read. Both ways agree whenever both can run; one way would drop a call of `heightsApply()` per sweep, which changes what Wall Profile is asked.
+- **Leaky Abstraction** `[local]`: `get edges()` hands out the live array, and `images` and `roof` stay public fields that two services write.
+- **Inconsistent interface** `[local]`: `showRoofs` takes the tokens and `fadeDoorImages` a function that answers them.
+- **Hidden Dependency** `[cross-cutting]`: `appliesWallChanges` reads a setting the wall window registers. Step 9.
+- **Duplication** `[local]`, carried: `doorLintels` and `wallBelowDoor` each compute `doorBand` twice.
+- **Comments** `[local]`, carried from step 7: three comments in `transition.js` begin "Kept as it was".
+
+### Bench
+
+The unchanged tree ran five times before the first change. At the end the old tree (`git archive HEAD`) and the new ran in turn, five times each. Median in operations a second, with the range of the five runs.
+
+| Case | Start | Old tree, end | Step 8 |
+|---|---|---|---|
+| Every flag of one door, uncached | 7,613,451 | 7,366,630 (7,216,170 to 7,511,219) | 7,417,236 (7,199,541 to 7,458,687) |
+| Proximity check | 36,885 | 35,945 (34,980 to 36,463) | 35,477 (34,055 to 35,686) |
+| Keep images current | 145,589 | 141,025 (136,135 to 142,287) | 133,877 (131,809 to 137,426) |
+| Fade overhead doors | 211,659 | 205,565 (192,938 to 212,386) | 197,570 (195,163 to 204,336) |
+| Moving door, scifi | 6,309 | 6,146 (5,914 to 6,397) | 6,157 (5,611 to 6,402) |
+| Moving door, scifi, a light nearby | 13,761 | 11,577 (10,356 to 12,735) | 9,943 (9,652 to 12,165) |
+| Moving door, swing | 48,337 | 46,183 (42,190 to 47,530) | 47,113 (45,601 to 47,866) |
+| Moving door, curtains | 20,307 | 19,867 (19,510 to 20,211) | 18,344 (17,590 to 19,751) |
+| Penumbra reading heights, high, plain | 3,724 | 3,655 (3,556 to 3,931) | 3,666 (3,546 to 3,861) |
+| Penumbra reading heights, high, Height Scatter 100% | 4,422 | 4,331 (3,792 to 4,493) | 4,047 (3,873 to 4,493) |
+| Penumbra reading heights, high, Scatter and Piece Scale 50% | 4,751 | 4,502 (3,747 to 4,716) | 4,090 (3,573 to 4,512) |
+| Penumbra reading heights, medium, plain | 9,271 | 8,806 (6,180 to 9,259) | 8,690 (7,505 to 9,159) |
+| Penumbra reading heights, medium, Height Scatter 100% | 8,750 | 8,533 (6,829 to 8,920) | 8,152 (7,208 to 8,610) |
+| Penumbra reading heights, medium, Scatter and Piece Scale 50% | 9,091 | 8,919 (8,638 to 9,413) | 8,610 (8,276 to 9,102) |
+| Penumbra reading heights, low, plain | 49,152 | 47,826 (47,156 to 48,973) | 47,153 (45,838 to 48,508) |
+| Penumbra reading heights, low, Height Scatter 100% | 42,901 | 43,180 (39,569 to 43,464) | 36,459 (20,541 to 42,678) |
+| Penumbra reading heights, low, Scatter and Piece Scale 50% | 44,297 | 41,662 (39,095 to 44,345) | 41,895 (30,401 to 42,867) |
+
+Two rows fell by more than the range of the old tree's runs: curtains by 7.7% against a range of 3.5%, and low with Height Scatter by 15.6% against 9.0%, with one of the new tree's five runs at 20,541. Every file then ran eight more times on each tree in turn:
+
+| Case | Old tree, median of eight | Step 8, median of eight |
+|---|---|---|
+| Keep images current | 140,765 (137,584 to 145,066) | 137,800 (134,340 to 140,101) |
+| Fade overhead doors | 204,510 (200,910 to 209,973) | 197,640 (195,079 to 205,034) |
+| Moving door, scifi | 5,876 (5,113 to 6,264) | 6,263 (5,574 to 6,466) |
+| Moving door, scifi, a light nearby | 10,714 (9,944 to 12,518) | 10,142 (9,374 to 14,158) |
+| Moving door, swing | 46,610 (44,753 to 47,292) | 46,402 (42,275 to 48,066) |
+| Moving door, curtains | 19,657 (18,695 to 20,459) | 19,882 (18,699 to 20,505) |
+| Penumbra reading heights, high, Height Scatter 100% | 3,996 (3,860 to 4,460) | 4,001 (3,767 to 4,472) |
+| Penumbra reading heights, high, Scatter and Piece Scale 50% | 4,505 (3,965 to 4,670) | 4,490 (4,167 to 4,825) |
+| Penumbra reading heights, low, Height Scatter 100% | 40,862 (34,551 to 43,294) | 41,613 (37,872 to 44,196) |
+
+Neither fall repeated: curtains rose 1.1% and low with Height Scatter 1.8%, and the other moving-door and Penumbra rows lie between 5.3% down and 7.1% up, each inside the old tree's range. No CPU profile was taken.
+
+Fade overhead doors fell 3.9% and then 3.4%, inside the old tree's range both times and in the same direction: the ticker now calls two services and hands the second a function for the tokens. It costs a fifth of a microsecond a frame. `frame-lookups.test.js` still holds a moving frame to one lookup of its record.
