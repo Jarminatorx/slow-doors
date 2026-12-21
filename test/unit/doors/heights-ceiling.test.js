@@ -151,46 +151,46 @@ describe('roofed Airlock (1.44.7)', () => {
 
   describe('shown', () => {
     it('for a token at 25 ft (Wall Profile eye 30 ft, above the roof), drawn under that token', () => {
-      SD.showRoofs([token(30, 25)]);
+      SD.showRoofs(SD.doors, [token(30, 25)]);
       expect(roof.g.visible).toBe(true);
       expect(roof.g.elevation).toBeLessThan(25);
     });
 
     it('not for a token on the room side, even high up (it sees under it through the doorway)', () => {
-      SD.showRoofs([token(30, 25, { center: { x: 100, y: -60 } })]);
+      SD.showRoofs(SD.doors, [token(30, 25, { center: { x: 100, y: -60 } })]);
       expect(roof.g.visible).toBe(false);
     });
 
     it("for a token on the pod's side", () => {
-      SD.showRoofs([token(30, 25, { center: { x: 100, y: 60 } })]);
+      SD.showRoofs(SD.doors, [token(30, 25, { center: { x: 100, y: 60 } })]);
       expect(roof.g.visible).toBe(true);
     });
 
     it("for a token at 10 ft (eye 15.3 ft, above the 13.5 ft roof), drawn under the token and over the pod's floor", () => {
-      SD.showRoofs([token(15.3, 10)]);
+      SD.showRoofs(SD.doors, [token(15.3, 10)]);
       expect(roof.g.visible).toBe(true);
       expect(roof.g.elevation).toBeLessThan(10);
       expect(roof.g.elevation).toBeGreaterThan(0);
     });
 
     it("not for a token on the floor (it's under it)", () => {
-      SD.showRoofs([token(5.3, 0)]);
+      SD.showRoofs(SD.doors, [token(5.3, 0)]);
       expect(roof.g.visible).toBe(false);
     });
 
     it('not without an eye from Wall Profile (no made-up eye height)', () => {
-      SD.showRoofs([{ document: { elevation: 25 } }]);
+      SD.showRoofs(SD.doors, [{ document: { elevation: 25 } }]);
       expect(roof.g.visible).toBe(false);
     });
 
     it('not with Advanced Vision off', () => {
       globalThis.WALL_HEIGHT_ON = false;
-      SD.showRoofs([token(30)]);
+      SD.showRoofs(SD.doors, [token(30)]);
       expect(roof.g.visible).toBe(false);
     });
 
     it('not with no viewing token', () => {
-      SD.showRoofs([]);
+      SD.showRoofs(SD.doors, []);
       expect(roof.g.visible).toBe(false);
     });
   });
@@ -208,14 +208,14 @@ describe('roofed Airlock (1.44.7)', () => {
     });
 
     it('shows the roof at Door Top to a token on the floor outside', () => {
-      SD.showRoofs([token(5.3, 0, { center: { x: 100, y: -200 } })]);
+      SD.showRoofs(SD.doors, [token(5.3, 0, { center: { x: 100, y: -200 } })]);
       expect(roof.g.visible).toBe(true);
       expect(roof.g.alpha).toBe(1);
       expect(roof.g.elevation).toBe(roof.roof.top);
     });
 
     it('fades it to Overhead Opacity (25% by default) while your token is under it', () => {
-      SD.showRoofs([underIt()]);
+      SD.showRoofs(SD.doors, [underIt()]);
       expect(roof.g.visible).toBe(true);
       expect(Math.abs(roof.g.alpha - 0.25)).toBeLessThan(1e-9);
     });
@@ -223,19 +223,19 @@ describe('roofed Airlock (1.44.7)', () => {
     it('keeps 40% while you are under it at Overhead Opacity 40%', () => {
       flags.overheadOpacity = 0.4;
       SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
-      SD.showRoofs([underIt()]);
+      SD.showRoofs(SD.doors, [underIt()]);
       expect(Math.abs(roof.g.alpha - 0.4)).toBeLessThan(1e-9);
     });
 
     it('no longer reads the earlier Roof Opacity: the default 25% (1.47.42)', () => {
       flags.roofFade = 0;
       SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
-      SD.showRoofs([underIt()]);
+      SD.showRoofs(SD.doors, [underIt()]);
       expect(Math.abs(roof.g.alpha - 0.25)).toBeLessThan(1e-9);
     });
 
     it('shows it under your token when you are above it, as before', () => {
-      SD.showRoofs([token(30, 25)]);
+      SD.showRoofs(SD.doors, [token(30, 25)]);
       expect(roof.g.alpha).toBe(1);
       expect(roof.g.elevation).toBeLessThan(25);
     });

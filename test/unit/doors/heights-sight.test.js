@@ -477,7 +477,7 @@ describe('one height model for every door type (1.44.13)', () => {
 
     it('shows its roof from either side above it', () => {
       door.place(door.shape(0));
-      SD.showRoofs([token(20.3, 15, { center: room })]);
+      SD.showRoofs(SD.doors, [token(20.3, 15, { center: room })]);
       expect(SD.doors.get('door1').roof.g.visible).toBe(true);
     });
 
@@ -498,12 +498,12 @@ describe('one height model for every door type (1.44.13)', () => {
     });
 
     it('is hidden at 15 ft (behind the wall)', () => {
-      SD.showRoofs([token(20.3, 15, { center: room })]);
+      SD.showRoofs(SD.doors, [token(20.3, 15, { center: room })]);
       expect(SD.doors.get('door1').roof.g.visible).toBe(false);
     });
 
     it('shows above the 31 ft wall', () => {
-      SD.showRoofs([token(95.3, 90, { center: room })]);
+      SD.showRoofs(SD.doors, [token(95.3, 90, { center: room })]);
       expect(SD.doors.get('door1').roof.g.visible).toBe(true);
     });
   });

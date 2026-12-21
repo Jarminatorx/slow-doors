@@ -14,9 +14,9 @@ import { SYNTHETIC_EDGE_PREFIX, deleteEdgeEverywhere, doorEdgeCollections, doorI
 import { movementRunner } from "./scripts/features/transition.js";
 import { Doors } from "./scripts/host/doors.js";
 import { LIGHT_TAG, REVEAL_TAG, RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
-import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
+import { REMOVE, changesFlags, doorFlags, mayWriteFlags, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
 import { blocks, doorBand, doorElevations, doorFrame, doorHeightUnits, doorLintels, doorwayGap, edgeBounds, eyeOf, floorAt, getWallBounds, gridDistance, heightsApply, heightsChanged, managesDoc, managesWall, pushFactor, readsHeightBounds, registerHeightsProvider, sweepSpan, tokenHeight, tokenSpan, wallBelowDoor } from "./scripts/host/heights.js";
-import { doorSightCover, drawsDoorSight, glassParts, hasMural, muralsActive, onMuralChange, tintsLight, touchesMural } from "./scripts/host/murals.js";
+import { doorSightCover, glassParts, hasMural, muralsActive, onMuralChange, touchesMural } from "./scripts/host/murals.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
@@ -666,12 +666,12 @@ function dropRoof(door) {
 // it on its side of the wall, or above the whole wall. Your own token always
 // draws above it (its eye clears it, even when its feet don't): the roof sits
 // just under the lowest such token. Tokens lower down, inside, stay under it.
-function anyRoof() {
+function anyRoof(doors) {
   for (const door of doors) if (door.roof) return true;
   return false;
 }
 
-function showRoofs(tokens) {
+function showRoofs(doors, tokens) {
   const heights = heightsApply();
   for (const door of doors) {
     const entry = door.roof;
@@ -719,7 +719,7 @@ function placeShape(door, shape, sense) {
   shape.drawn = muralPiecesOf(door.doc, shape);
   const ids = placeDoorPanel(door, edgeClassOf(door.doc), shape, sense); // the images are reused, not remade
   syncRoof(door, shape.roof ?? null);
-  drawShapeImages(door, shape.images);
+  drawImages(door, shape.images);
   return ids;
 }
 
@@ -763,6 +763,9 @@ function doorGraphicMode(doorDoc, forced = null) {
   if (chosen) return chosen;
   return typeOf(doorAnimation(doorDoc).animType).drawn ? "slice" : "core";
 }
+
+// A Foundry-type door being pushed has a motion that names the mode it is drawn in.
+const drawImages = (door, images) => drawShapeImages(door, images, doorGraphicMode(door.doc, door.motion?.graphic));
 
 // Whether this door shows our pieces instead of Foundry's image.
 function wantsDoorImages(doorDoc) {
@@ -842,8 +845,7 @@ function createDoorImages(door, mesh, meshes, mode, count) {
 
 // Reuse this door's pieces if they still fit, otherwise make new ones.
 // Returns null (and shows Foundry's image) when there is nothing to draw with.
-function doorImageSet(door, count) {
-  const mode = doorGraphicMode(door.doc, door.motion?.graphic);
+function doorImageSet(door, count, mode) {
   const meshes = doorMeshesOf(door.doc);
   const mesh = meshes[0];
   if (mode === "core" || !mesh?.texture?.baseTexture?.valid || count < 1) {
@@ -861,9 +863,9 @@ function doorImageSet(door, count) {
 }
 
 // Draw a shape's images, or put Foundry's image back when it has none.
-function drawShapeImages(door, images) {
+function drawShapeImages(door, images, mode) {
   if (!images?.pieces?.length || isDestroyedDoor(door.doc)) return removeDoorImages(door);
-  drawDoorPieces(door, images.pieces, images);
+  drawDoorPieces(door, images.pieces, mode, images);
 }
 
 // Draw the door texture on pieces of the doorway: [{ segment, window }] where
@@ -878,10 +880,10 @@ function drawShapeImages(door, images) {
 // seen from above, LIFT_SCALE_PER_DOOR_HEIGHT per doorway height) and, with byHeight,
 // elevation: each sprite then sorts on its own among tokens and tiles.
 const LIFT_SCALE_PER_DOOR_HEIGHT = 1 / 3;   // about two thirds bigger at the top of Height Scatter 200%
-function drawDoorPieces(door, pieces, { thickness: thicknessScale = 1, overhead = false, fade = null, byHeight = false } = {}) {
+function drawDoorPieces(door, pieces, mode, { thickness: thicknessScale = 1, overhead = false, fade = null, byHeight = false } = {}) {
   const doorDoc = door.doc;
   try {
-    const img = doorImageSet(door, pieces.length);
+    const img = doorImageSet(door, pieces.length, mode);
     if (!img) return;
     const loose = img.loose ??= new Set();
     const host = img.container.parent;
@@ -997,14 +999,7 @@ function doorImageShown(doc, img) {
 const SHOWN_CHECK_FRAMES = 6;
 let shownCheckFrame = 0;
 
-function fadeOverheadDoors() {
-  if (!canvas.ready) return;
-  let tokens = null;
-  if (anyRoof()) {
-    tokens = canvas.tokens?.controlled?.length ? canvas.tokens.controlled
-      : game.user.isGM ? [] : (canvas.tokens?.placeables ?? []).filter(t => t.isOwner);
-    showRoofs(tokens);
-  }
+function fadeDoorImages(doors, viewers) {
   const checkShown = ++shownCheckFrame % SHOWN_CHECK_FRAMES === 0;
   for (const { id, images: img } of doors) {
     if (!img) continue;
@@ -1016,8 +1011,7 @@ function fadeOverheadDoors() {
     if (img.loose?.size && !img.container.destroyed) {
       // Pieces at their own height: each fades like an overhead tile
       // while one of your tokens, lower than it, is under it.
-      tokens ??= canvas.tokens?.controlled?.length ? canvas.tokens.controlled
-        : game.user.isGM ? [] : (canvas.tokens?.placeables ?? []).filter(t => t.isOwner);
+      const tokens = viewers();
       for (const sp of img.loose) {
         if (sp.destroyed || !sp.visible) continue;
         const e = Number(sp.elevation);
@@ -1034,13 +1028,25 @@ function fadeOverheadDoors() {
       }
     }
     if (!img.fade || img.container.destroyed) continue;
-    tokens ??= canvas.tokens?.controlled?.length ? canvas.tokens.controlled
-      : game.user.isGM ? [] : (canvas.tokens?.placeables ?? []).filter(t => t.isOwner);
+    const tokens = viewers();
     const target = tokens.some(t => t.center && underArea(img.fade, t.center)) ? fadeOf(id) : 1;
     const alpha = img.container.alpha ?? 1;
     if (Math.abs(alpha - target) > 0.01) img.container.alpha = alpha + (target - alpha) * 0.15;
     else if (alpha !== target) img.container.alpha = target;
   }
+}
+
+// The tokens whose view decides what shows overhead: those controlled, or for a player those owned.
+const viewingTokens = () => (canvas.tokens?.controlled?.length ? canvas.tokens.controlled
+  : game.user.isGM ? [] : (canvas.tokens?.placeables ?? []).filter(t => t.isOwner));
+
+// Every frame: the roofs show or hide, and the overhead pieces fade. The tokens are read once, and only when asked for.
+function fadeOverheadDoors() {
+  if (!canvas.ready) return;
+  let tokens = null;
+  const viewers = () => tokens ??= viewingTokens();
+  if (anyRoof(doors)) showRoofs(doors, viewers());
+  fadeDoorImages(doors, viewers);
 }
 
 // The images of a door at rest (open or closed, not moving), without
@@ -1052,10 +1058,10 @@ function drawRestImages(doorDoc) {
   const look = door.peek;
   if (look?.amount > 0 && !isOpen(doorDoc)) {
     const images = peekImages(doorDoc, look);
-    if (images) return drawShapeImages(door, images);
+    if (images) return drawImages(door, images);
   }
   const shape = doorPanelShape(doorDoc, [...doorDoc.c], 1, isOpen(doorDoc) ? 1 : 0, doorAnimation(doorDoc), doorBarLayout(doorDoc));
-  drawShapeImages(door, shape.images);
+  drawImages(door, shape.images);
 }
 
 // ---------------------------------------------------------------------------
@@ -2472,7 +2478,7 @@ function movingRefresh(door) {
 const { run } = movementRunner({
   shape: movingShape,
   lay: (door, shape) => placeShape(door, shape, senseOf(door.doc)),
-  draw: (door, shape) => drawShapeImages(door, shape.images),
+  draw: (door, shape) => drawImages(door, shape.images),
   drawRest: door => drawRestImages(door.doc),
   unseen: door => doorUnseen(door.doc),
   edgesDue,

@@ -355,7 +355,7 @@ describe('loose pieces at their own height', () => {
 
   beforeAll(() => {
     reset();
-    SD.drawDoorPieces(SD.doors.ensure(wallDoc), pieces(), { byHeight: true });
+    SD.drawDoorPieces(SD.doors.ensure(wallDoc), pieces(), 'slice', { byHeight: true });
     sprite = image().sprites[0];
     first = { alpha: sprite.alpha, own: sprite._sdAlpha };
   });
@@ -366,7 +366,7 @@ describe('loose pieces at their own height', () => {
 
   it('keeps the fade across redraws, with no compounding and no full-opacity frame', () => {
     sprite._sdFade = 0.25;
-    for (let k = 0; k < 5; k++) SD.drawDoorPieces(SD.doors.ensure(wallDoc), pieces(), { byHeight: true });
+    for (let k = 0; k < 5; k++) SD.drawDoorPieces(SD.doors.ensure(wallDoc), pieces(), 'slice', { byHeight: true });
     expect(Math.abs(sprite.alpha - 0.25)).toBeLessThan(1e-9);
     expect(sprite._sdAlpha).toBe(1);
   });
