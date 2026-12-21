@@ -58,9 +58,9 @@ export async function installWallWindow({ fakes = HOST_FAKES, settings, modules 
     const path = join(root, 'scripts/host', file);
     vi.doMock(path, async () => ({ ...(await vi.importActual(path)), ...Object.fromEntries(names.map((name) => [name, fakes[name]])) }));
   }
-  const { installWallConfigUI } = await import('../../scripts/ui/wall-window/index.js');
-  installWallConfigUI();
-  hooks.init();
+  const { wallWindow } = await import('../../scripts/ui/wall-window/index.js');
+  Object.assign(hooks, wallWindow.hooks);
+  wallWindow.init();
   return { hooks, missing, localize };
 }
 

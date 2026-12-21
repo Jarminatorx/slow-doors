@@ -15,7 +15,7 @@ const quiet = {
 // `libWrapper` stands for the global. `penumbra` is { readsHeightBounds() }, which the module in game.modules then
 // answers with, or 'real' to leave game.modules as the test set it. `perceptive` and `wallMurals` replace the file
 // that asks that module, or 'real' loads it. Wall Profile is test/support/wall-profile.js behind host/heights.js.
-export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMurals = 'real', wallConfig } = {}) {
+export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMurals = 'real' } = {}) {
   globalThis.libWrapper = libWrapper ?? quiet.libWrapper;
   if (penumbra !== 'real') {
     const stub = penumbra ?? quiet.penumbra;
@@ -27,7 +27,7 @@ export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMura
     const file = path('scripts/host/murals.js');
     vi.doMock(file, async () => ({ ...(await vi.importActual(file)), ...wallMurals, muralsActive: wallMurals.isActive }));
   }
-  vi.doMock(path('scripts/ui/wall-window/index.js'), () => ({ installWallConfigUI: wallConfig ?? vi.fn() }));
+  vi.doMock(path('scripts/ui/wall-window/index.js'), () => ({ wallWindow: { id: 'wall-window', hooks: {} } }));
   await installWallProfile();
   const mod = await import('../../slow-doors.js');
   Object.assign(host, ...await Promise.all(services.map((name) => import(`../../scripts/host/${name}.js`))));

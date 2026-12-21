@@ -122,21 +122,26 @@ function drawWindow(app, root) {
   queueMicrotask(() => arrangeWindow(app, root, parts, compact));
 }
 
-export function installWallConfigUI() {
-  Hooks.once("init", () => kit.installStyles());
-  Hooks.on("renderSettingsConfig", compactSettingsRows);
-  Hooks.on("renderWallTab", (app, html) => namesInWallTab(elementOf(html, app)));
-  Hooks.on("renderWallConfig", (app, html) => {
-    const root = elementOf(html, app);
-    if (root) drawWindow(app, root);
-  });
-  Hooks.on("closeWallConfig", app => controllerOf(app).release());
-  Hooks.on("updateWall", (doc, change) => {
-    const { name, enabled } = changedFlags(change);
-    if (name !== undefined || enabled !== undefined) refreshWallTabs();
-    for (const app of windowsOf(doc)) {
-      followWall(app.element, doc, change);
-      if (name !== undefined) showNameInTitle(app, app.element);
-    }
-  });
+function followWindows(doc, change) {
+  const { name, enabled } = changedFlags(change);
+  if (name !== undefined || enabled !== undefined) refreshWallTabs();
+  for (const app of windowsOf(doc)) {
+    followWall(app.element, doc, change);
+    if (name !== undefined) showNameInTitle(app, app.element);
+  }
 }
+
+export const wallWindow = {
+  id: "wall-window",
+  init: () => kit.installStyles(),
+  hooks: {
+    renderSettingsConfig: compactSettingsRows,
+    renderWallTab: (app, html) => namesInWallTab(elementOf(html, app)),
+    renderWallConfig(app, html) {
+      const root = elementOf(html, app);
+      if (root) drawWindow(app, root);
+    },
+    closeWallConfig: app => controllerOf(app).release(),
+    updateWall: followWindows
+  }
+};

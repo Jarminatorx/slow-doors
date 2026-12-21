@@ -247,7 +247,10 @@ describe('mural glass', () => {
   });
 
   it('listens to penumbraWallMurals.glassChanged', () => {
-    expect(env.hooks['penumbraWallMurals.glassChanged']).toContain(SD.onMuralGlassChanged);
+    const { caches } = host.doors.ensure(wallDoc);
+    caches.seeThrough = undefined;
+    env.run('penumbraWallMurals.glassChanged', wallDoc);
+    expect(caches.seeThrough).toBe(host.isGlassDoor(wallDoc));
   });
 
   // 1.47.32: see-through only by Murals (tintsLight); the old tick does nothing.
