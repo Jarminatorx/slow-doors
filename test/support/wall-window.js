@@ -11,8 +11,6 @@ export const DOOR_DEPS = {
   MODULE_ID: 'slow-doors',
   isGloballyDisabled: () => false,
   isProximityDoor: () => false,
-  autoDoorHeight: () => 8,
-  doorLightAvailable: () => true,
 };
 
 export const wallProfile = { active: true, api };

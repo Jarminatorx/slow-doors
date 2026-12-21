@@ -117,7 +117,7 @@ function applyDoorDefaults(app, wallDoc, texture) {
 }
 
 function buildSection(app, wallDoc, deps) {
-  const { MODULE_ID, doorFlags, isProximityDoor, doorLightAvailable = () => false,
+  const { MODULE_ID, doorFlags, isProximityDoor,
     autoDoorName = () => "", typeTexture = null } = deps;
   const ceilingTypes = typesWith(type => type.ceiling), echoTypes = typesWith(type => type.passThrough.echoes), ringTypes = typesWith(type => type.ring);
   const DEFAULT_DOOR_TEXTURE = `modules/${MODULE_ID}/assets/door.webp`;
@@ -134,13 +134,10 @@ function buildSection(app, wallDoc, deps) {
   const name = key => `${FLAGS}${key}`;
   const shown = key => f[key];
 
-  // One kit row: label (?) | control. `types` (Animation Types the row
-  // matters for) lets watchRelevance dim it on other doors; `needs` names
-  // something else it needs ("light": Penumbra reading door heights).
-  const row = (labelKey, control, { hint = `${labelKey}Hint`, types = "", needs = "" } = {}) => {
-    const attrs = `${types ? `data-sd-types="${types}" ` : ""}${needs ? `data-sd-needs="${needs}" ` : ""}`;
+  // `types`: the Animation Types the row matters for; the kit dims it on other doors.
+  const row = (labelKey, control, { hint = `${labelKey}Hint`, types = "" } = {}) => {
     const html = ui.row(t(labelKey), hint ? t(hint) : "", control);
-    return attrs ? html.replace("<div ", `<div ${attrs}`) : html;
+    return types ? html.replace("<div ", `<div data-sd-types="${types}" `) : html;
   };
   const slider = (key, step, unit = "", opts = {}) => {
     const { min, max } = FLAG_SCHEMA[key];
@@ -176,7 +173,6 @@ function buildSection(app, wallDoc, deps) {
   const fieldset = document.createElement("fieldset");
   fieldset.className = "slow-doors-config-fieldset sd-section";
   fieldset.dataset.sdKey = "sd:main";
-  fieldset._sdDoorLight = !!doorLightAvailable();
   fieldset.innerHTML = `
     ${ui.legend(t("Legend"), { icon: "fas fa-hourglass-half", toggle: { name: name("enabled"), checked: enabledShown, hint: t("EnabledHint") } })}
     <div class="sd-toggles">
@@ -830,9 +826,7 @@ function watchRelevance(app, root, section, MODULE_ID) {
   const update = () => {
     const type = shownType();
     // Dimming by the Animation Type is the kit's (followSelect, called just
-    // before this, so this listener has the last word): only what else a row
-    // needs is ours ("light": Penumbra reading door heights).
-    if (!section._sdDoorLight) for (const el of section.querySelectorAll('[data-sd-needs="light"]')) el.classList.add("sd-na");
+    // before this, so this listener has the last word).
     // Bar randomness only matters with 2+ bars (louvres turn bars into slats).
     const noBars = barsOf() < 2 || typeOf(type).slats;
     for (const key of ["barRandomness", "barSeed"]) field(key)?.closest(".sd-row")?.classList.toggle("sd-na", noBars);

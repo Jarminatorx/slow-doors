@@ -1403,8 +1403,7 @@ Hooks.once("init", () => {
 // ---------------------------------------------------------------------------
 
 installWallConfigUI({ MODULE_ID, doorFlags, isGloballyDisabled,
-  isProximityDoor, doorBand, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, typeTexture, doorDisplayName,
-  doorLightAvailable: () => readsHeightBounds() });
+  isProximityDoor, doorBand, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, typeTexture, doorDisplayName });
 
 // ---------------------------------------------------------------------------
 // Resting panels and edge rebuilds
