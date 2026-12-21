@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 import { piecesBox } from '../../../scripts/core/shape.js';
 
 let SD;
@@ -42,9 +42,9 @@ describe('a leaf placed frame after frame', () => {
     wall = new Edge('w', { x: 0, y: 0 }, { x: 100, y: 100 }); level.set('w', wall);
     far = new Edge('f', { x: 500, y: 500 }, { x: 600, y: 500 }); level.set('f', far);
     for (let frame = 0; frame < 3; frame++) {
-      SD.deleteEdgeEverywhere('leaf');
+      host.deleteEdgeEverywhere('leaf');
       const leaf = new Edge('leaf', { x: 0, y: 100 }, { x: 100, y: frame * 5 }); level.set('leaf', leaf);
-      SD.linkEdgeCrossings(leaf, [level]);
+      host.linkEdgeCrossings(leaf, [level]);
     }
   });
 
@@ -64,7 +64,7 @@ describe('a leaf placed frame after frame', () => {
   });
 
   it("clears the wall's record when removed", () => {
-    SD.deleteEdgeEverywhere('leaf');
+    host.deleteEdgeEverywhere('leaf');
     expect(wall.intersections).toHaveLength(0);
     expect(level.has('leaf')).toBe(false);
   });
@@ -81,9 +81,9 @@ describe('pieces placed in one pass', () => {
     w = new Edge('w', { x: 0, y: 0 }, { x: 100, y: 100 }); lv.set('w', w);
     f = new Edge('f', { x: 900, y: 900 }, { x: 1000, y: 900 }); lv.set('f', f);
     box = piecesBox([{ segment: [0, 100, 100, 0] }, { segment: [0, 50, 100, 50] }]);
-    near = SD.nearEdges([lv], box);
-    a = new Edge('a', { x: 0, y: 100 }, { x: 100, y: 0 }); lv.set('a', a); SD.linkEdgeCrossings(a, [lv], near);
-    b = new Edge('b', { x: 0, y: 50 }, { x: 100, y: 50 }); lv.set('b', b); SD.linkEdgeCrossings(b, [lv], near);
+    near = host.nearEdges([lv], box);
+    a = new Edge('a', { x: 0, y: 100 }, { x: 100, y: 0 }); lv.set('a', a); host.linkEdgeCrossings(a, [lv], near);
+    b = new Edge('b', { x: 0, y: 50 }, { x: 100, y: 50 }); lv.set('b', b); host.linkEdgeCrossings(b, [lv], near);
   });
 
   it('piecesBox boxes every piece', () => {

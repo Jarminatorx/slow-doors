@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { animatedDoor, listDoor, play } from '../../support/animation.js';
+import { host } from '../../support/slow-doors.js';
 
 let env, SD, wallDoc, flags, reset;
 
@@ -252,25 +253,25 @@ describe('mural glass', () => {
   // 1.47.32: see-through only by Murals (tintsLight); the old tick does nothing.
   it('is see-through when the mural lets light through', () => {
     tints = true;
-    expect(SD.isGlassDoor(wallDoc)).toBe(true);
+    expect(host.isGlassDoor(wallDoc)).toBe(true);
   });
 
   it('is solid when the mural lets no light through, old glass flag or not', () => {
     tints = false;
-    expect(SD.isGlassDoor(wallDoc)).toBe(false);
+    expect(host.isGlassDoor(wallDoc)).toBe(false);
   });
 
   it('re-places a door on glassChanged only when its see-through answer changed', () => {
     tints = false;
-    SD.doors.ensure(wallDoc).caches.seeThrough = undefined;
+    host.doors.ensure(wallDoc).caches.seeThrough = undefined;
     SD.onMuralGlassChanged(wallDoc);
-    expect(SD.doors.get('door1').caches.seeThrough).toBe(false);
+    expect(host.doors.get('door1').caches.seeThrough).toBe(false);
     tints = true;
     SD.onMuralGlassChanged('door1');
-    expect(SD.doors.get('door1').caches.seeThrough).toBe(true);
+    expect(host.doors.get('door1').caches.seeThrough).toBe(true);
     tints = false;
     SD.onMuralGlassChanged();
-    expect(SD.doors.get('door1').caches.seeThrough).toBe(false);
+    expect(host.doors.get('door1').caches.seeThrough).toBe(false);
   });
 
   // 1.47.27: a mural that draws the door's sight makes it solid in the flat view, even ticked.
@@ -278,14 +279,14 @@ describe('mural glass', () => {
     tints = true;
     flags.glass = true;
     murals.api.drawsDoorSight = (w) => w === wallDoc;
-    const glass = SD.isGlassDoor(wallDoc);
+    const glass = host.isGlassDoor(wallDoc);
     delete murals.api.drawsDoorSight;
     expect(glass).toBe(false);
   });
 
   it('is solid with no Murals glass and the old glass flag set (the tick is gone, 1.47.32)', () => {
     tints = false;
-    expect(SD.isGlassDoor(wallDoc)).toBe(false);
+    expect(host.isGlassDoor(wallDoc)).toBe(false);
   });
 
   it("has no doorLightChanged listener any more (picture bars are Murals' own, 1.47.28)", () => {

@@ -5,6 +5,7 @@ import { cfgs, coords, loadHeights, token } from '../../support/heights.js';
 import { lightBounds } from '../../support/wall-profile.js';
 import { ringPartInRoom } from '../../../scripts/core/reveal.js';
 import { irisBlades } from '../../../scripts/core/iris.js';
+import { host } from '../../support/slow-doors.js';
 
 let door, SD, flags, wallDoc;
 
@@ -165,13 +166,13 @@ describe('Sci-fi', () => {
     // 1.47.39: movement by the token's feet within the ring's band (a 10 ft ring let a token at 5 ft out).
     describe('movement through the placed ring (1.47.39)', () => {
       let ring, rb, midH, tall;
-      const move = (origin, object) => SD.revealEdgeInclusion.call({ origin, config: { type: 'move', source: { object } } }, () => true, ring);
+      const move = (origin, object) => host.revealEdgeInclusion.call({ origin, config: { type: 'move', source: { object } } }, () => true, ring);
 
       beforeEach(() => {
         flags.fragmentRing = true;
         door.place(door.shape(1));
         ring = door.edges((e) => /-ring\d+$/.test(e.id))[0];
-        rb = SD.pieceBand(ring);
+        rb = host.pieceBand(ring);
         midH = (rb.bottom + rb.top) / 2;
         tall = token(rb.top + 6, midH); // its top pokes out above the ring
       });
@@ -202,7 +203,7 @@ describe('Sci-fi', () => {
 
       it("keeps Wall Profile's span rule for sight sweeps", () => {
         const sight = { origin: { x: 0, y: 0 }, config: { type: 'sight', source: { object: tall } } };
-        expect(SD.revealEdgeInclusion.call(sight, () => true, ring)).toBe(false);
+        expect(host.revealEdgeInclusion.call(sight, () => true, ring)).toBe(false);
       });
 
       it('blocks at every height without heights', () => {
@@ -328,12 +329,12 @@ describe('Sci-fi', () => {
     describe('placed', () => {
       let floating;
       const eyeSweep = (eye) => ({ origin: { x: 0, y: 50 }, config: { source: { object: token(eye) } } });
-      const look = (eye) => SD.revealEdgeInclusion.call(eyeSweep(eye), () => true, floating);
+      const look = (eye) => host.revealEdgeInclusion.call(eyeSweep(eye), () => true, floating);
 
       beforeEach(() => {
         door.place(door.shape(1));
         floating = door.edges((e) => e.id?.includes('-bit') && !e.id.endsWith('-lit'))
-          .find((e) => SD.pieceBand(e)?.bottom > 3);
+          .find((e) => host.pieceBand(e)?.bottom > 3);
       });
 
       it('gives the door light and the bands through doorPanelShape with Penumbra', () => {
@@ -348,16 +349,16 @@ describe('Sci-fi', () => {
 
       it('lets an eye on the floor see under a floating piece, and blocks one at its height', () => {
         expect(look(0)).toBe(false);
-        expect(look(SD.pieceBand(floating).bottom + 0.5)).toBe(true);
+        expect(look(host.pieceBand(floating).bottom + 0.5)).toBe(true);
       });
 
       it('blocks as before with no elevation known', () => {
-        expect(SD.revealEdgeInclusion.call({ origin: { x: 0, y: 50 } }, () => true, floating)).toBe(true);
+        expect(host.revealEdgeInclusion.call({ origin: { x: 0, y: 50 } }, () => true, floating)).toBe(true);
       });
 
       it("takes a light at 0 ft by its elevation, as Wall Profile's span for a light", () => {
         const light = { origin: { x: 0, y: 50 }, config: { source: { object: { document: { elevation: 0 } } } } };
-        expect(SD.revealEdgeInclusion.call(light, () => true, floating)).toBe(false);
+        expect(host.revealEdgeInclusion.call(light, () => true, floating)).toBe(false);
       });
 
       it('blocks at every height with no heights (Advanced Vision off), as in Foundry', () => {
@@ -383,16 +384,16 @@ describe('piece thresholds (1.47.37)', () => {
 
   it("takes a piece's threshold from the wall Edge, in pixels", () => {
     doc.object = { edge: { id: 'wall.door1', threshold: { sight: 14 * 20, light: null, sound: null, attenuation: false } } };
-    expect(SD.leafThreshold(doc).sight).toBe(280);
+    expect(host.leafThreshold(doc).sight).toBe(280);
   });
 
   it("converts the document's 14 ft to pixels with no real Edge", () => {
-    expect(SD.leafThreshold({ ...doc, object: null, id: 'nowhere' })).toMatchObject({ sight: 280, light: null, attenuation: false });
+    expect(host.leafThreshold({ ...doc, object: null, id: 'nowhere' })).toMatchObject({ sight: 280, light: null, attenuation: false });
   });
 
   it("gives makeLeafEdge's piece the threshold in pixels", () => {
     const withEdge = { ...doc, object: { edge: { id: 'wall.door1', threshold: { sight: 280 } } } };
-    const piece = SD.makeLeafEdge(Edge, withEdge, 'slow-doors-door1-leafA', [0, 0, 100, 0], { sight: 30 }, true);
+    const piece = host.makeLeafEdge(Edge, withEdge, 'slow-doors-door1-leafA', [0, 0, 100, 0], { sight: 30 }, true);
     expect(piece.threshold?.sight).toBe(280);
   });
 });

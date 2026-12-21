@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 import { registered } from '../../support/wall-profile.js';
 import { DOOR_EVENTS } from '../../../scripts/core/flag-schema.js';
 
@@ -100,7 +100,7 @@ beforeEach(() => {
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 function state() {
-  const door = SD.doors.get('door1');
+  const door = host.doors.get('door1');
   const motion = SD.api.activeAnimations.get('door1');
   const img = door?.images;
   const picture = img

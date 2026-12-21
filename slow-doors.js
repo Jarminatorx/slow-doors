@@ -9,17 +9,17 @@ import { crossingPoint, distanceToSegment, pointInPolygon, segmentLength, segmen
 import { ROLES, light, lintel, pieceInfo } from "./scripts/core/shape.js";
 import { blastRadius } from "./scripts/core/spray.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
-import { deleteEdgeEverywhere, doorEdgeCollections, doorInView, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, leafThreshold, linkEdgeCrossings, makeLeafEdge, nearEdges, openSense, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
+import { deleteEdgeEverywhere, doorEdgeCollections, doorInView, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, openSense, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { movementRunner } from "./scripts/features/transition.js";
 import { doors } from "./scripts/host/doors.js";
-import { LIGHT_TAG, REVEAL_TAG, RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
+import { RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
 import { REMOVE, changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
 import { doorBand, doorElevations, doorFrame, doorHeightUnits, doorLintels, doorwayGap, edgeBounds, eyeOf, getWallBounds, gridDistance, heightsApply, heightsChanged, managesWall, readsHeightBounds, registerHeightsProvider, tokenHeight, tokenSpan, wallBelowDoor } from "./scripts/host/heights.js";
-import { doorMeshesOf, drawDoorPieces, drawShapeImages, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
+import { doorMeshesOf, drawShapeImages, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
 import { glassParts, onMuralChange, touchesMural } from "./scripts/host/murals.js";
-import { edgesDue, lightSourcesNow, movingDoorRefresh, refreshOptions, refreshPerception, sourcesReach } from "./scripts/host/perception.js";
+import { lightSourcesNow, refreshOptions, refreshPerception, sourcesReach } from "./scripts/host/perception.js";
 import { anyRoof, showRoofs, syncRoof } from "./scripts/host/roofs.js";
-import { identifyEdgesWith, pieceBand, revealEdgeInclusion } from "./scripts/host/sweep.js";
+import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
@@ -2197,18 +2197,17 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
 export const _test = {
   animateDoorEdges, api,
   applyDestroyedLook, autoDoorName, ceilingStop,
-  checkProximityDoors, deleteEdgeEverywhere,
-  doorBand, doorEvent, doorHeightUnits, doorLightBlockers,
-  doorLintels, doorPanelShape, doorPieces, doors, doorShapeBase, doorTiming, doorTouchSegments, doorUnseen,
-  drawDoorPieces, drawRestImages, edgesDue, fadeOverheadDoors, findDoorByName, firstDoorContact, forgetDoor,
+  checkProximityDoors,
+  doorEvent, doorLightBlockers,
+  doorPanelShape, doorPieces, doorShapeBase, doorTiming, doorTouchSegments, doorUnseen,
+  drawRestImages, fadeOverheadDoors, findDoorByName, firstDoorContact, forgetDoor,
   heldCeilings,
-  isAutoDoorName, isGlassDoor, keepDoorImagesCurrent, leafThreshold, LIGHT_TAG, linkEdgeCrossings,
-  makeLeafEdge, movementPath,
-  movesUnconstrained, movingDoorRefresh, nearEdges, onMuralGlassChanged, onPreMoveToken,
-  passThroughShape, peekImages, pieceBand, placeRestPanel, placeShape,
-  quality, refreshOptions, refreshRestPanel, removeDoorImages, restoreDoorPanels,
-  REVEAL_TAG, revealEdgeInclusion,
+  isAutoDoorName, keepDoorImagesCurrent,
+  movementPath,
+  movesUnconstrained, onMuralGlassChanged, onPreMoveToken,
+  passThroughShape, peekImages, placeRestPanel, placeShape,
+  refreshRestPanel, restoreDoorPanels,
   revealIdentifyEdges, ringFootprint,
-  runListedMacro, senseOf, settingsNow,
-  showRoofs, sourcesReach, syncRestImages, syncRoof, typeTexture
+  runListedMacro, settingsNow,
+  syncRestImages, typeTexture
 };

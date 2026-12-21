@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
 import { setEye } from '../../support/wall-profile.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 import { passSwing } from '../../../scripts/core/swing-timing.js';
 
 let env, SD, wallDoc, mesh, flags, real, token;
@@ -81,14 +81,14 @@ describe('a swing double door with Walk through and Echo 2 (saloon)', () => {
     expect(synth().length).toBeGreaterThanOrEqual(2);
     await run(250);
     expect(leafEndY(), 'leaves swing to the side the token walks to').toBeGreaterThan(20);
-    expect(!!SD.doors.get('door1')?.images, 'ours drawn while pushed').toBe(true);
+    expect(!!host.doors.get('door1')?.images, 'ours drawn while pushed').toBe(true);
     expect(mesh.renderable, "Foundry's image hidden while pushed").toBe(false);
     expect(synth().filter((e) => e.move !== 0), 'nothing it places blocks movement').toEqual([]);
     await run(400);
     expect(leafEndY(), 'echo: swings back past closed').toBeLessThan(-5);
     await run(2000);
     expect(synth(), 'settled: nothing left').toEqual([]);
-    expect(SD.doors.motions.has('door1')).toBe(false);
+    expect(host.doors.motions.has('door1')).toBe(false);
   });
 
   it('settles back to the real Edge, blocking sight, letting movement pass, with our closed door drawn (takeover)', async () => {
@@ -97,9 +97,9 @@ describe('a swing double door with Walk through and Echo 2 (saloon)', () => {
     await run(3000);
     expect(real.sight).toBe(20);
     expect(real.move).toBe(0);
-    expect(!!SD.doors.get('door1')?.images).toBe(true);
+    expect(!!host.doors.get('door1')?.images).toBe(true);
     expect(mesh.renderable).toBe(false);
-    for (const s of SD.doors.get('door1').images.sprites) expect(Math.abs(s.y)).toBeLessThan(1e-6);
+    for (const s of host.doors.get('door1').images.sprites) expect(Math.abs(s.y)).toBeLessThan(1e-6);
   });
 
   // 1.47.0: Use Elevation: a token flying over the doorway doesn't push it.
@@ -119,7 +119,7 @@ describe('a swing double door with Walk through and Echo 2 (saloon)', () => {
       setEye(token, 45.3);
       cross(100);
       env.step(50);
-      expect(SD.doors.motions.has('door1')).toBe(false);
+      expect(host.doors.motions.has('door1')).toBe(false);
       expect(real.sight).toBe(20);
     });
 
@@ -128,7 +128,7 @@ describe('a swing double door with Walk through and Echo 2 (saloon)', () => {
       setEye(token, 5.3);
       cross(100);
       env.step(50);
-      expect(SD.doors.motions.has('door1')).toBe(true);
+      expect(host.doors.motions.has('door1')).toBe(true);
     });
   });
 });
@@ -152,7 +152,7 @@ describe('a curtain with Walk through, pushed at x = 60', () => {
   });
 
   it('keeps the image in its 10 resting pleat pieces', () => {
-    expect(SD.doors.get('door1')?.images?.sprites).toHaveLength(10);
+    expect(host.doors.get('door1')?.images?.sprites).toHaveLength(10);
   });
 
   it('falls back flat', async () => {
@@ -162,7 +162,7 @@ describe('a curtain with Walk through, pushed at x = 60', () => {
 });
 
 describe('louvres pushed at x = 60', () => {
-  const sprites = () => SD.doors.get('door1').images.sprites;
+  const sprites = () => host.doors.get('door1').images.sprites;
 
   beforeEach(async () => {
     Object.assign(flags, { passThrough: null, echo: 0 });
@@ -212,7 +212,7 @@ describe('closing echo', () => {
   it("doesn't echo when closed by Loop", async () => {
     click(0, { slowDoorsLoop: true });
     await run(400);
-    expect(SD.doors.motions.has('door1')).toBe(false);
+    expect(host.doors.motions.has('door1')).toBe(false);
   });
 
   it('echoes when closed by hand', async () => {
@@ -220,7 +220,7 @@ describe('closing echo', () => {
     await run(400);
     click(0);
     await run(350);
-    expect(SD.doors.motions.has('door1')).toBe(true);
+    expect(host.doors.motions.has('door1')).toBe(true);
   });
 });
 
@@ -261,10 +261,10 @@ describe('a revolving door with 4 wings', () => {
     cross(150);
     env.step(50);
     await run(400);
-    expect(SD.doors.motions.has('door1')).toBe(true);
+    expect(host.doors.motions.has('door1')).toBe(true);
     expect(Math.abs(wingAngle() - before)).toBeGreaterThan(0.2);
     await run(1000);
-    expect(SD.doors.motions.has('door1')).toBe(false);
+    expect(host.doors.motions.has('door1')).toBe(false);
     expect(synth()).toHaveLength(16);
     expect(synth().filter((x) => x.move === 0)).toHaveLength(4);
   });
@@ -349,7 +349,7 @@ describe('with Walk through off', () => {
   it('plays nothing when a token walks into it', () => {
     cross(100);
     env.step(50);
-    expect(SD.doors.motions.has('door1')).toBe(false);
+    expect(host.doors.motions.has('door1')).toBe(false);
   });
 });
 

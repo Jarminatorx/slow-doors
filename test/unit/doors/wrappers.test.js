@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 
 // libWrapper unregisters a WRAPPER that returns without calling the wrapped
 // function, so one that can answer early must be MIXED. Regression for 1.32.1
@@ -29,9 +29,9 @@ describe('libWrapper registrations', () => {
 
   // Each probe is an edge that makes our wrappers answer early.
   const probes = () => [
-    ['a light-only edge', { [SD.LIGHT_TAG]: true }],
-    ['a reveal edge, side 1', { [SD.REVEAL_TAG]: { ax: 0, ay: 0, bx: 100, by: 0, side: 1 } }],
-    ['a reveal edge, side -1', { [SD.REVEAL_TAG]: { ax: 0, ay: 0, bx: 100, by: 0, side: -1 } }],
+    ['a light-only edge', { [host.LIGHT_TAG]: true }],
+    ['a reveal edge, side 1', { [host.REVEAL_TAG]: { ax: 0, ay: 0, bx: 100, by: 0, side: 1 } }],
+    ['a reveal edge, side -1', { [host.REVEAL_TAG]: { ax: 0, ay: 0, bx: 100, by: 0, side: -1 } }],
   ];
 
   it('every WRAPPER calls through, whatever the edge', () => {

@@ -30,8 +30,14 @@ export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMura
   vi.doMock(path('wall-config.js'), () => ({ installWallConfigUI: wallConfig ?? vi.fn() }));
   await installWallProfile();
   const mod = await import('../../slow-doors.js');
+  Object.assign(host, ...await Promise.all(services.map((name) => import(`../../scripts/host/${name}.js`))));
   return mod._test;
 }
+
+const services = ['doors', 'edges', 'heights', 'images', 'panel', 'perception', 'roofs', 'settings', 'sweep'];
+
+// The exports of the host services, filled by loadSlowDoors(): each loads after installFoundry().
+export const host = {};
 
 // host/flags.js registers a hook at import, so it loads after installFoundry().
 export const loadFlags = () => import('../../scripts/host/flags.js');

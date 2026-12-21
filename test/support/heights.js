@@ -1,5 +1,5 @@
 import { Container, doorScene, Edge, installFoundry } from './foundry.js';
-import { loadSlowDoors } from './slow-doors.js';
+import { loadSlowDoors, host } from './slow-doors.js';
 
 import { api as wallProfileApi } from './wall-profile.js';
 
@@ -7,7 +7,7 @@ export { token, api as wallProfileApi } from './wall-profile.js';
 
 // Gives a hand-made edge the band a door's panel would give it: on the door's record, and in Wall Profile's registry.
 export function giveBand(SD, doorDoc, edge, band) {
-  SD.doors.ensure(doorDoc).addEdge(edge.id, null, band);
+  host.doors.ensure(doorDoc).addEdge(edge.id, null, band);
   wallProfileApi.registerEdge(edge.id, { bottom: band.bottom, top: band.top, role: band.lintel ? 'lintel' : 'piece', wallId: doorDoc.id });
 }
 
@@ -67,7 +67,7 @@ export async function loadHeights() {
     setWall(bottom, top) { globalThis.WALL_BOUNDS = { door1: { bottom, top } }; },
     animate(type) { wallDoc.animation = { type, duration: 1000, strength: 1, direction: 1 }; },
     shape(openness, type = wallDoc.animation.type) { return SD.doorPanelShape(wallDoc, coords, openness, 1, cfgs[type], []); },
-    place(shape) { SD.placeShape(SD.doors.ensure(wallDoc), shape, { ...sense }); },
+    place(shape) { SD.placeShape(host.doors.ensure(wallDoc), shape, { ...sense }); },
     edges(pred = () => true) { return [...canvas.edges.values()].filter(pred); },
   };
 }

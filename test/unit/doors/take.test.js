@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { animatedDoor, flush, listDoor } from '../../support/animation.js';
 import { setEye } from '../../support/wall-profile.js';
+import { host } from '../../support/slow-doors.js';
 
 let env, SD, wallDoc, mesh, flags, reset, real;
 
@@ -11,7 +12,7 @@ beforeAll(async () => {
 });
 
 const run = async (ms) => { for (let t = 0; t < ms; t += 50) env.step(50); await flush(); };
-const sp = () => SD.doors.get('door1')?.images?.sprites[0];
+const sp = () => host.doors.get('door1')?.images?.sprites[0];
 const deg = (r) => Math.round(r * 180 / Math.PI);
 const rebuild = () => { SD.api.resetAllAnimations(); SD.restoreDoorPanels(); };
 const atRest = (type = 'swing', setFlags = {}) => {
@@ -66,20 +67,20 @@ it("copies Foundry's own hidden image exactly for ascend", () => {
 describe('opting out', () => {
   it('leaves the door to Foundry with Door Image set to Foundry', () => {
     atRest('swing', { graphic: 'core' });
-    expect(!!SD.doors.get('door1')?.images).toBe(false);
+    expect(!!host.doors.get('door1')?.images).toBe(false);
     expect(mesh.renderable).toBe(true);
   });
 
   it("leaves another module's animation type to Foundry", () => {
     atRest('spin');
-    expect(!!SD.doors.get('door1')?.images).toBe(false);
+    expect(!!host.doors.get('door1')?.images).toBe(false);
     expect(mesh.renderable).toBe(true);
   });
 });
 
 describe('levels', () => {
   const fade = () => { for (let k = 0; k < 6; k++) SD.fadeOverheadDoors(); };
-  const shown = () => SD.doors.get('door1').images.container.visible;
+  const shown = () => host.doors.get('door1').images.container.visible;
 
   beforeEach(() => {
     atRest();
@@ -110,14 +111,14 @@ describe('a destroyed door', () => {
 
   it('blocks nothing and draws no image', () => {
     expect(real).toMatchObject({ move: 0, sight: 0, light: 0 });
-    expect(!!SD.doors.get('door1')?.images).toBe(false);
+    expect(!!host.doors.get('door1')?.images).toBe(false);
   });
 
   it('animates nothing when opened, and still blocks nothing once shut', () => {
     wallDoc.ds = 1;
     update({ ds: 1 });
     env.step(50);
-    expect(SD.doors.motions.has('door1')).toBe(false);
+    expect(host.doors.motions.has('door1')).toBe(false);
     wallDoc.ds = 0;
     update({ ds: 0 });
     expect(real).toMatchObject({ sight: 0, move: 0 });
@@ -253,7 +254,7 @@ describe('a closing echo', () => {
     wallDoc.ds = 0;
     SD.animateDoorEdges(wallDoc, 0);
     await run(1050);
-    seen.echoing = SD.doors.motions.has('door1');
+    seen.echoing = host.doors.motions.has('door1');
     seen.min = 0;
     seen.max = 0;
     for (let i = 0; i < 40; i++) {
@@ -263,7 +264,7 @@ describe('a closing echo', () => {
       seen.max = Math.max(seen.max, r);
     }
     await run(1500);
-    seen.settled = { running: SD.doors.motions.has('door1'), sight: real.sight, rotation: deg(sp().rotation) };
+    seen.settled = { running: host.doors.motions.has('door1'), sight: real.sight, rotation: deg(sp().rotation) };
   });
 
   it('starts once the door has closed', () => {
@@ -289,11 +290,11 @@ describe('api.rattle', () => {
     atRest('swing', { echo: 0 });
     wallDoc.ds = 2;
     seen.said = SD.api.rattle('door1', { times: 2, strength: 0.25 });
-    seen.running = SD.doors.motions.has('door1');
+    seen.running = host.doors.motions.has('door1');
     seen.max = 0;
     for (let i = 0; i < 20; i++) { env.step(25); seen.max = Math.max(seen.max, Math.abs(deg(sp()?.rotation ?? 0))); }
     await run(1500);
-    seen.settled = { running: SD.doors.motions.has('door1'), sight: real.sight, ds: wallDoc.ds };
+    seen.settled = { running: host.doors.motions.has('door1'), sight: real.sight, ds: wallDoc.ds };
   });
 
   it('starts a rattle', () => {

@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { animatedDoor, listDoor } from '../../support/animation.js';
+import { host } from '../../support/slow-doors.js';
 
 let env, SD, wallDoc, reset;
 let lookups = 0;
@@ -8,8 +9,8 @@ beforeAll(async () => {
   ({ env, SD, wallDoc, reset } = await animatedDoor({ settings: { quality: 'high' } }));
   listDoor(wallDoc);
   for (const name of ['get', 'ensure']) {
-    const real = SD.doors[name].bind(SD.doors);
-    SD.doors[name] = (arg) => { lookups++; return real(arg); };
+    const real = host.doors[name].bind(host.doors);
+    host.doors[name] = (arg) => { lookups++; return real(arg); };
   }
 });
 

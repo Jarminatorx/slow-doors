@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +28,8 @@ describe('release zip', () => {
     expect(entries).toContain('LICENSE');
     expect(entries).toContain('slow-doors.js');
     expect(entries).toContain('scripts/core/segment.js');
-    for (const file of ['doors', 'edges', 'panel']) expect(entries).toContain(`scripts/host/${file}.js`);
+    for (const file of readdirSync(new URL('../../scripts/host/', import.meta.url))) expect(entries).toContain(`scripts/host/${file}`);
+    expect(entries.filter((e) => e.startsWith('compat/') && !e.endsWith('/'))).toEqual(['compat/perceptive.js']);
     expect(entries).toContain('scripts/types/registry.js');
     expect(entries).toContain('scripts/types/garage.js');
     expect(entries).toContain('packs/macros/CURRENT');

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 import { doorDoc, hits, lcg, leavesOf, piecesOf, seenReveal } from '../../support/geometry.js';
 import { oldReveal } from '../../fixtures/old-reveal.js';
 import { MIN_REVEAL_PX, REVEAL_ARC_STEPS } from '../../../scripts/core/reveal.js';
@@ -17,7 +17,7 @@ beforeAll(async () => {
   canvas.dimensions = { size: 100, distance: 5 };
   ({ doorPanelShape } = SD);
   ({ revealCircle } = oldReveal({ REVEAL_ARC_STEPS, MIN_REVEAL_PX }));
-  seen = (bound, o) => seenReveal(SD.revealEdgeInclusion, SD.REVEAL_TAG, bound, o);
+  seen = (bound, o) => seenReveal(host.revealEdgeInclusion, host.REVEAL_TAG, bound, o);
 });
 
 describe('the iris aperture', () => {

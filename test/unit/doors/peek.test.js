@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 
 let env, SD, wallDoc, flags, rest;
 const peekers = new Set();
@@ -27,7 +27,7 @@ beforeAll(async () => {
   canvas.walls = { placeables: [{ isDoor: true, id: 'door1', document: wallDoc }], get: () => ({ document: wallDoc }), get doors() { return this.placeables; } };
 });
 
-const spritePos = () => SD.doors.get('door1').images.sprites.map((s) => [s.x ?? 0, s.y ?? 0, s.rotation ?? 0]);
+const spritePos = () => host.doors.get('door1').images.sprites.map((s) => [s.x ?? 0, s.y ?? 0, s.rotation ?? 0]);
 const peekChange = () => env.run('updateWall', wallDoc, { flags: { perceptive: { LockpeekedbyFlag: [...peekers] } } }, {}, 'gm');
 const frames = (n) => { for (let i = 0; i < n; i++) env.step(16.7); };
 const restAs = (type) => {
@@ -61,8 +61,8 @@ describe('a curtain door peeked at 30%', () => {
 
   it('eases in', () => {
     env.step(100);
-    expect(SD.doors.get('door1')?.peek?.amount).toBeGreaterThan(0);
-    expect(SD.doors.get('door1').peek.amount).toBeLessThan(1);
+    expect(host.doors.get('door1')?.peek?.amount).toBeGreaterThan(0);
+    expect(host.doors.get('door1').peek.amount).toBeLessThan(1);
   });
 
   describe('once fully peeked', () => {
@@ -75,7 +75,7 @@ describe('a curtain door peeked at 30%', () => {
     });
 
     it('is fully peeked after about 0.3 s', () => {
-      expect(SD.doors.get('door1')?.peek?.amount).toBe(1);
+      expect(host.doors.get('door1')?.peek?.amount).toBe(1);
     });
 
     it('changes the curtain', () => {
@@ -107,7 +107,7 @@ describe('a curtain door peeked at 30%', () => {
       peekers.clear();
       peekChange();
       frames(25);
-      expect(SD.doors.get('door1')?.peek ?? null).toBeNull();
+      expect(host.doors.get('door1')?.peek ?? null).toBeNull();
       expect(spritePos()).toEqual(rest);
     });
   });
@@ -122,7 +122,7 @@ describe('a louvre door peeked at 55%', () => {
   });
 
   it('opens the slats at the peek and keeps the rest shut', () => {
-    const rot = SD.doors.get('door1').images.sprites.map((s) => Math.abs(s.rotation ?? 0));
+    const rot = host.doors.get('door1').images.sprites.map((s) => Math.abs(s.rotation ?? 0));
     expect(rot[Math.floor(0.55 * rot.length)]).toBeGreaterThan(0.6);
     expect(rot[0]).toBeLessThan(0.01);
     expect(rot.at(-1)).toBeLessThan(0.01);
@@ -131,19 +131,19 @@ describe('a louvre door peeked at 55%', () => {
   it('ends the peek look on opening, and the animation takes over', () => {
     wallDoc.ds = 1;
     env.run('updateWall', wallDoc, { ds: 1 }, {}, 'gm');
-    expect(SD.doors.get('door1')?.peek ?? null).toBeNull();
+    expect(host.doors.get('door1')?.peek ?? null).toBeNull();
   });
 });
 
 it('draws no peek look on a swing door (a keyhole)', () => {
   restAs('swing');
   startPeek();
-  expect(SD.doors.get('door1')?.peek ?? null).toBeNull();
+  expect(host.doors.get('door1')?.peek ?? null).toBeNull();
 });
 
 it('draws nothing with Perceptive off', () => {
   restAs('curtains');
   game.modules.get('perceptive').active = false;
   startPeek();
-  expect(SD.doors.get('door1')?.peek ?? null).toBeNull();
+  expect(host.doors.get('door1')?.peek ?? null).toBeNull();
 });

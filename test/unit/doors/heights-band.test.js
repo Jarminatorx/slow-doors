@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { coords, loadHeights } from '../../support/heights.js';
-import { loadFlags } from '../../support/slow-doors.js';
+import { loadFlags, host } from '../../support/slow-doors.js';
 import { piecesOf } from '../../support/geometry.js';
 
 let door, SD, flags, wallDoc;
@@ -17,7 +17,7 @@ beforeEach(() => {
 });
 
 const band = (...more) => {
-  const { bottom, top } = SD.doorBand(wallDoc, ...more);
+  const { bottom, top } = host.doorBand(wallDoc, ...more);
   return [bottom, top];
 };
 
@@ -44,12 +44,12 @@ describe('Door Bottom and Door Top', () => {
     });
 
     it('lets unsaved slider values stand in', () => {
-      expect(SD.doorBand(wallDoc, { wallTop: 6, doorTop: 9, doorBottom: 3 }).top).toBe(6);
+      expect(host.doorBand(wallDoc, { wallTop: 6, doorTop: 9, doorBottom: 3 }).top).toBe(6);
     });
 
     it('still reads the old Door Height as bottom + it', () => {
       flags.doorHeight = 7;
-      expect(SD.doorBand(wallDoc).top).toBe(9);
+      expect(host.doorBand(wallDoc).top).toBe(9);
     });
   });
 
@@ -66,7 +66,7 @@ describe('Door Bottom and Door Top', () => {
 
     it('leave nothing above or below the doorway to block', () => {
       door.setWall(0, 57);
-      expect(SD.doorLintels(wallDoc, coords)).toHaveLength(0);
+      expect(host.doorLintels(wallDoc, coords)).toHaveLength(0);
     });
 
     it('run from the floor up with no top on a wall with no top or bottom', () => {
@@ -74,7 +74,7 @@ describe('Door Bottom and Door Top', () => {
     });
 
     it("leave things that move by the door's height on the Auto height", () => {
-      expect(SD.doorHeightUnits(wallDoc)).toBe(8);
+      expect(host.doorHeightUnits(wallDoc)).toBe(8);
     });
 
     it('make a plain door when everything is ∞: light stopped full height, no extra blockers', () => {

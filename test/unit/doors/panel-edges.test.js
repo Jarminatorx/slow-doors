@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Container, Edge, doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 import { registered } from '../../support/wall-profile.js';
 import { barLayout } from '../../../scripts/core/bars.js';
 
@@ -95,25 +95,25 @@ function use(name, key) {
 }
 
 function bandOf(edge) {
-  const band = SD.pieceBand(edge);
+  const band = host.pieceBand(edge);
   if (!band) return null;
   const { frame, ...rest } = band;
   return { ...rest, frame: frame ? { ...frame, roof: frame.roof ? 'roof' : null } : null };
 }
 
 function placed(shape, sense) {
-  const ids = SD.placeShape(SD.doors.ensure(doc), shape, { ...sense });
+  const ids = SD.placeShape(host.doors.ensure(doc), shape, { ...sense });
   const edges = ids.map((id) => {
     const e = canvas.edges.get(id);
     return {
       id: id.slice(PREFIX.length), segment: [e.a.x, e.a.y, e.b.x, e.b.y], senses: [e.move, e.sight, e.light, e.sound],
-      wall: e.object ? 1 : 0, direction: e.direction, reveal: e[SD.REVEAL_TAG] ?? null, revealById: (SD.doors.edge(id).tag ?? undefined) === e[SD.REVEAL_TAG],
-      light: e[SD.LIGHT_TAG] === true, band: bandOf(e), profile: registered.get(id) ?? null, murals: SD.doors.edge(id).piece ? SD.doors.edge(id).door.id : null,
+      wall: e.object ? 1 : 0, direction: e.direction, reveal: e[host.REVEAL_TAG] ?? null, revealById: (host.doors.edge(id).tag ?? undefined) === e[host.REVEAL_TAG],
+      light: e[host.LIGHT_TAG] === true, band: bandOf(e), profile: registered.get(id) ?? null, murals: host.doors.edge(id).piece ? host.doors.edge(id).door.id : null,
     };
   });
   const stray = [...canvas.edges.keys()].filter((id) => id.startsWith(PREFIX) && !ids.includes(id));
-  const roof = SD.doors.get('door1')?.roof?.roof ?? null;
-  return { edges, stray, same: SD.doors.get('door1').edges === ids, doorPieces: SD.api.doorPieces('door1'), roof, images: shape.images ?? null };
+  const roof = host.doors.get('door1')?.roof?.roof ?? null;
+  return { edges, stray, same: host.doors.get('door1').edges === ids, doorPieces: SD.api.doorPieces('door1'), roof, images: shape.images ?? null };
 }
 
 function digest(records) {

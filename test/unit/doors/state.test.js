@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 
 let env, SD, wallDoc, flags;
 const executed = [];
@@ -42,17 +42,17 @@ describe('closed and locked', () => {
   });
 
   it('locking a shut door replays nothing', async () => {
-    SD.doors.ensure(wallDoc).caches.seenState = 0;
+    host.doors.ensure(wallDoc).caches.seenState = 0;
     wallDoc.ds = 0;
     await changeState(2);
     await settle();
-    expect(SD.doors.motions.has('door1')).toBe(false);
+    expect(host.doors.motions.has('door1')).toBe(false);
     expect(env.fired).not.toContain('slowDoors.closing');
     expect(executed).toHaveLength(0);
   });
 
   it('unlocking a shut door replays nothing', async () => {
-    SD.doors.ensure(wallDoc).caches.seenState = 2;
+    host.doors.ensure(wallDoc).caches.seenState = 2;
     wallDoc.ds = 2;
     await changeState(0);
     await settle();
@@ -61,23 +61,23 @@ describe('closed and locked', () => {
   });
 
   it('opening still animates', async () => {
-    SD.doors.ensure(wallDoc).caches.seenState = 0;
+    host.doors.ensure(wallDoc).caches.seenState = 0;
     await changeState(1);
     expect(env.fired).toContain('slowDoors.opening');
   });
 
   it('open to locked still closes', async () => {
-    SD.doors.ensure(wallDoc).caches.seenState = 1;
+    host.doors.ensure(wallDoc).caches.seenState = 1;
     await changeState(2);
     expect(env.fired).toContain('slowDoors.closing');
   });
 
   it('a door not seen yet closes as before, and is noted', async () => {
-    SD.doors.ensure(wallDoc).caches.seenState = undefined;
+    host.doors.ensure(wallDoc).caches.seenState = undefined;
     await changeState(0);
     await settle();
     expect(env.fired).toContain('slowDoors.closing');
-    expect(SD.doors.get('door1').caches.seenState).toBe(0);
+    expect(host.doors.get('door1').caches.seenState).toBe(0);
   });
 });
 

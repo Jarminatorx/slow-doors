@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { host, loadSlowDoors } from '../../support/slow-doors.js';
 
 let env, movingDoorRefresh, readsHeightBounds;
 const penumbra = { active: true, api: {} };
@@ -9,7 +9,8 @@ const calls = [];
 beforeAll(async () => {
   env = installFoundry({ settings: { quality: 'high' }, modules: [['penumbra', penumbra]] });
   canvas.perception.update = (flags) => calls.push(flags);
-  ({ movingDoorRefresh } = await loadSlowDoors({ penumbra: 'real' }));
+  await loadSlowDoors({ penumbra: 'real' });
+  ({ movingDoorRefresh } = host);
   ({ readsHeightBounds } = await import('../../../scripts/host/heights.js'));
   env.clock.now = 1000;
 });

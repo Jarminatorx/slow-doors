@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadHeights, token } from '../../support/heights.js';
-import { loadFlags } from '../../support/slow-doors.js';
+import { loadFlags, host } from '../../support/slow-doors.js';
 import { lightBounds } from '../../support/wall-profile.js';
 
 let door, SD, flags, wallDoc;
@@ -81,7 +81,7 @@ describe('Ceiling', () => {
       expect(solid.length).toBeGreaterThan(0);
       for (const e of solid) {
         expect(e.object).toBeNull();
-        expect(SD.pieceBand(e)?.top).toBe(8);
+        expect(host.pieceBand(e)?.top).toBe(8);
       }
     });
 
@@ -95,13 +95,13 @@ describe('Ceiling', () => {
 
 describe('roofed Airlock (1.44.7)', () => {
   let roof;
-  const blocks = (edge, eye) => SD.revealEdgeInclusion.call(fromEye({ x: 100, y: 300 }, eye), () => true, edge);
+  const blocks = (edge, eye) => host.revealEdgeInclusion.call(fromEye({ x: 100, y: 300 }, eye), () => true, edge);
 
   beforeEach(() => {
     door.setWall(0, Infinity);
     flags.doorTop = 13.5; flags.ceiling = true;
     door.place(door.shape(0));
-    roof = SD.doors.get('door1')?.roof;
+    roof = host.doors.get('door1')?.roof;
   });
 
   it('gets a roof over its pod at Door Top', () => {
@@ -114,7 +114,7 @@ describe('roofed Airlock (1.44.7)', () => {
     expect(shell().length).toBeGreaterThan(0);
     for (const e of shell()) {
       expect(e.object).toBeNull();
-      expect(SD.pieceBand(e)?.top).toBe(13.5);
+      expect(host.pieceBand(e)?.top).toBe(13.5);
     }
   });
 
@@ -128,7 +128,7 @@ describe('roofed Airlock (1.44.7)', () => {
   it('shut, the wall above the doorway blocks the token on the roof (no view into the room beyond)', () => {
     const lin = lintels();
     expect(lin).toHaveLength(1);
-    expect(SD.pieceBand(lin[0])).toMatchObject({ bottom: 13.5, top: Infinity });
+    expect(host.pieceBand(lin[0])).toMatchObject({ bottom: 13.5, top: Infinity });
     expect(blocks(lin[0], 30)).toBe(true);
   });
 
@@ -139,58 +139,58 @@ describe('roofed Airlock (1.44.7)', () => {
   it('lays a Roof Image over the roof, cut to it, and drops it when cleared (1.47.0)', async () => {
     foundry.canvas.loadTexture = async (src) => ({ src });
     flags.roofImage = 'room.webp';
-    SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
+    host.syncRoof(host.doors.ensure(wallDoc), roof.roof);
     await flush();
     expect(roof.image?.sprite?.texture?.src).toBe('room.webp');
     expect(roof.image.sprite.mask).toBe(roof.image.mask);
     expect(roof.image.sprite.width).toBeGreaterThan(50);
     delete flags.roofImage;
-    SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
+    host.syncRoof(host.doors.ensure(wallDoc), roof.roof);
     expect(roof.image).toBeFalsy();
   });
 
   describe('shown', () => {
     it('for a token at 25 ft (Wall Profile eye 30 ft, above the roof), drawn under that token', () => {
-      SD.showRoofs(SD.doors, [token(30, 25)]);
+      host.showRoofs(host.doors, [token(30, 25)]);
       expect(roof.g.visible).toBe(true);
       expect(roof.g.elevation).toBeLessThan(25);
     });
 
     it('not for a token on the room side, even high up (it sees under it through the doorway)', () => {
-      SD.showRoofs(SD.doors, [token(30, 25, { center: { x: 100, y: -60 } })]);
+      host.showRoofs(host.doors, [token(30, 25, { center: { x: 100, y: -60 } })]);
       expect(roof.g.visible).toBe(false);
     });
 
     it("for a token on the pod's side", () => {
-      SD.showRoofs(SD.doors, [token(30, 25, { center: { x: 100, y: 60 } })]);
+      host.showRoofs(host.doors, [token(30, 25, { center: { x: 100, y: 60 } })]);
       expect(roof.g.visible).toBe(true);
     });
 
     it("for a token at 10 ft (eye 15.3 ft, above the 13.5 ft roof), drawn under the token and over the pod's floor", () => {
-      SD.showRoofs(SD.doors, [token(15.3, 10)]);
+      host.showRoofs(host.doors, [token(15.3, 10)]);
       expect(roof.g.visible).toBe(true);
       expect(roof.g.elevation).toBeLessThan(10);
       expect(roof.g.elevation).toBeGreaterThan(0);
     });
 
     it("not for a token on the floor (it's under it)", () => {
-      SD.showRoofs(SD.doors, [token(5.3, 0)]);
+      host.showRoofs(host.doors, [token(5.3, 0)]);
       expect(roof.g.visible).toBe(false);
     });
 
     it('not without an eye from Wall Profile (no made-up eye height)', () => {
-      SD.showRoofs(SD.doors, [{ document: { elevation: 25 } }]);
+      host.showRoofs(host.doors, [{ document: { elevation: 25 } }]);
       expect(roof.g.visible).toBe(false);
     });
 
     it('not with Advanced Vision off', () => {
       globalThis.WALL_HEIGHT_ON = false;
-      SD.showRoofs(SD.doors, [token(30)]);
+      host.showRoofs(host.doors, [token(30)]);
       expect(roof.g.visible).toBe(false);
     });
 
     it('not with no viewing token', () => {
-      SD.showRoofs(SD.doors, []);
+      host.showRoofs(host.doors, []);
       expect(roof.g.visible).toBe(false);
     });
   });
@@ -202,40 +202,40 @@ describe('roofed Airlock (1.44.7)', () => {
 
     beforeEach(() => {
       flags.roofOverhead = true;
-      SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
+      host.syncRoof(host.doors.ensure(wallDoc), roof.roof);
       const n = roof.roof.polygon.length;
       inside = roof.roof.polygon.reduce((a, [x, y]) => [a[0] + x / n, a[1] + y / n], [0, 0]);
     });
 
     it('shows the roof at Door Top to a token on the floor outside', () => {
-      SD.showRoofs(SD.doors, [token(5.3, 0, { center: { x: 100, y: -200 } })]);
+      host.showRoofs(host.doors, [token(5.3, 0, { center: { x: 100, y: -200 } })]);
       expect(roof.g.visible).toBe(true);
       expect(roof.g.alpha).toBe(1);
       expect(roof.g.elevation).toBe(roof.roof.top);
     });
 
     it('fades it to Overhead Opacity (25% by default) while your token is under it', () => {
-      SD.showRoofs(SD.doors, [underIt()]);
+      host.showRoofs(host.doors, [underIt()]);
       expect(roof.g.visible).toBe(true);
       expect(Math.abs(roof.g.alpha - 0.25)).toBeLessThan(1e-9);
     });
 
     it('keeps 40% while you are under it at Overhead Opacity 40%', () => {
       flags.overheadOpacity = 0.4;
-      SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
-      SD.showRoofs(SD.doors, [underIt()]);
+      host.syncRoof(host.doors.ensure(wallDoc), roof.roof);
+      host.showRoofs(host.doors, [underIt()]);
       expect(Math.abs(roof.g.alpha - 0.4)).toBeLessThan(1e-9);
     });
 
     it('no longer reads the earlier Roof Opacity: the default 25% (1.47.42)', () => {
       flags.roofFade = 0;
-      SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
-      SD.showRoofs(SD.doors, [underIt()]);
+      host.syncRoof(host.doors.ensure(wallDoc), roof.roof);
+      host.showRoofs(host.doors, [underIt()]);
       expect(Math.abs(roof.g.alpha - 0.25)).toBeLessThan(1e-9);
     });
 
     it('shows it under your token when you are above it, as before', () => {
-      SD.showRoofs(SD.doors, [token(30, 25)]);
+      host.showRoofs(host.doors, [token(30, 25)]);
       expect(roof.g.alpha).toBe(1);
       expect(roof.g.elevation).toBeLessThan(25);
     });
@@ -251,11 +251,11 @@ describe('roofed Airlock (1.44.7)', () => {
 
     it('has no roof (the shell goes all the way up)', () => {
       expect(shape.roof).toBeFalsy();
-      expect(!!SD.doors.get('door1')?.roof).toBe(false);
+      expect(!!host.doors.get('door1')?.roof).toBe(false);
     });
 
     it('blocks at every height, as before', () => {
-      for (const e of shell()) expect(SD.pieceBand(e)).toBeFalsy();
+      for (const e of shell()) expect(host.pieceBand(e)).toBeFalsy();
     });
   });
 });
@@ -269,7 +269,7 @@ describe("from the pod's side of a roofed Airlock (1.44.11)", () => {
     SD.revealIdentifyEdges.call({ ...fromEye(viewer, eye), edges: set }, () => null);
     return [...set][0];
   };
-  const blocks = (viewer, eye) => SD.revealEdgeInclusion.call(fromEye(viewer, eye), () => true, shell()[0]);
+  const blocks = (viewer, eye) => host.revealEdgeInclusion.call(fromEye(viewer, eye), () => true, shell()[0]);
 
   beforeEach(() => {
     door.setWall(0, 30);
@@ -279,7 +279,7 @@ describe("from the pod's side of a roofed Airlock (1.44.11)", () => {
   });
 
   it("gives the lintel its roof (and so the pod's side)", () => {
-    expect(SD.pieceBand(lin)?.frame?.roof?.outward).toBeTruthy();
+    expect(host.pieceBand(lin)?.frame?.roof?.outward).toBeTruthy();
   });
 
   it('keeps the wall above the doorway blocking the room beyond for a token at 10 ft (eye 15.3) on the pod side', () => {
@@ -292,7 +292,7 @@ describe("from the pod's side of a roofed Airlock (1.44.11)", () => {
 
   it("gives the shell its door's frame", () => {
     expect(shell().length).toBeGreaterThan(0);
-    for (const e of shell()) expect(SD.pieceBand(e)?.frame?.doorTop).toBe(12);
+    for (const e of shell()) expect(host.pieceBand(e)?.frame?.doorTop).toBe(12);
   });
 
   it('keeps the shell blocking from the doorway side, eye above the roof (you only reach it under the roof)', () => {

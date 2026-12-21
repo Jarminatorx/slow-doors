@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Container, Edge, doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 
 let SD, A, B, flagsA;
 const walls = new Map();
@@ -14,8 +14,8 @@ beforeAll(async () => {
 
 // A fresh scene for every test: door A (wants our images) and door B (Slow Doors off).
 beforeEach(() => {
-  for (const door of SD.doors) { door.motion = null; SD.removeDoorImages(door); }
-  for (const door of SD.doors) door.clearPanel();
+  for (const door of host.doors) { door.motion = null; host.removeDoorImages(door); }
+  for (const door of host.doors) door.clearPanel();
   canvas.primary = new Container();
   canvas.edges = new Map();
   ({ wallDoc: A, flags: flagsA } = doorScene({ id: 'A' }));
@@ -40,10 +40,10 @@ const STALE = Symbol('stale');
 // One image check (keepDoorImagesCurrent looks every IMAGE_CHECK_FRAMES ticks):
 // whether A's pictures were drawn afresh, and whether they are there at all.
 function check() {
-  const before = SD.doors.get('A')?.images;
+  const before = host.doors.get('A')?.images;
   if (before) before.fade = STALE;
   for (let i = 0; i < 20; i++) SD.keepDoorImagesCurrent();
-  const now = SD.doors.get('A')?.images;
+  const now = host.doors.get('A')?.images;
   return { drawn: !!now && (now !== before || now.fade !== STALE), has: !!now };
 }
 
@@ -51,7 +51,7 @@ describe('the door image check', () => {
   it('draws a door missing its images and leaves others', () => {
     expect(check()).toEqual({ drawn: true, has: true });
     expect(meshOf(A).renderable).toBe(false);
-    expect(!!SD.doors.get('B')?.images).toBe(false);
+    expect(!!host.doors.get('B')?.images).toBe(false);
   });
 
   describe('on a door already drawn', () => {
@@ -88,12 +88,12 @@ describe('the door image check', () => {
     });
 
     it('leaves moving doors alone', () => {
-      SD.doors.ensure(A).motion = {};
+      host.doors.ensure(A).motion = {};
       A.c = [1, 1, 2, 2];
       try {
         expect(check().drawn).toBe(false);
       } finally {
-        SD.doors.get('A').motion = null;
+        host.doors.get('A').motion = null;
       }
       expect(check().drawn).toBe(true);
     });
@@ -109,10 +109,10 @@ describe('the door image check', () => {
     it("takes a deleted wall's images and edges with it", () => {
       const id = 'slow-doors-A-leaf';
       canvas.edges.set(id, new Edge({ x: 0, y: 0 }, { x: 1, y: 1 }, { id }));
-      SD.doors.ensure(A).addEdge(id);
+      host.doors.ensure(A).addEdge(id);
       walls.delete('A');
       expect(check().has).toBe(false);
-      expect(SD.doors.get('A')?.edges ?? []).toEqual([]);
+      expect(host.doors.get('A')?.edges ?? []).toEqual([]);
       expect(canvas.edges.has(id)).toBe(false);
     });
   });
@@ -123,7 +123,7 @@ describe('a drag preview', () => {
     const { wallDoc: C, mesh } = doorScene({ id: 'C' });
     C.object.isPreview = true;
     SD.syncRestImages(C.object);
-    expect(!!SD.doors.get('C')?.images).toBe(false);
+    expect(!!host.doors.get('C')?.images).toBe(false);
     expect(mesh.renderable).toBe(true);
   });
 });

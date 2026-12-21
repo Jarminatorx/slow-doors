@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
 import { token } from '../../support/wall-profile.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 
 let env, SD, wallDoc, flags, icon, ctrl;
 const wrappers = {};
@@ -27,7 +27,7 @@ beforeAll(async () => {
 
 const busy = () => (icon.filters ?? []).some((f) => f.isBusy);
 const finish = async () => { for (let i = 0; i < 11; i++) env.step(100); await flush(); };
-const visible = (core = coreHides) => { SD.doors.ensure(wallDoc).caches.icon = null; return wrappers.isVisible.call(ctrl, core); };
+const visible = (core = coreHides) => { host.doors.ensure(wallDoc).caches.icon = null; return wrappers.isVisible.call(ctrl, core); };
 
 beforeEach(() => {
   Object.assign(flags, { enabled: true, lockout: true });
@@ -122,7 +122,7 @@ describe('icon of an open door with a swivelled panel in place', () => {
 describe('icon of a shut door with no panel', () => {
   beforeEach(() => {
     wallDoc.ds = 0;
-    SD.doors.ensure(wallDoc).clearPanel();
+    host.doors.ensure(wallDoc).clearPanel();
     canvas.visibility.testVisibility = (p) => p.y < 0;
   });
 
@@ -209,7 +209,7 @@ describe('icon of a shut door with no panel', () => {
   it('keeps the retest answer for 200 ms', () => {
     let calls = 0;
     canvas.visibility.testVisibility = () => { calls++; return true; };
-    SD.doors.ensure(wallDoc).caches.icon = null;
+    host.doors.ensure(wallDoc).caches.icon = null;
     wrappers.isVisible.call(ctrl, coreHides);
     const first = calls;
     wrappers.isVisible.call(ctrl, coreHides);

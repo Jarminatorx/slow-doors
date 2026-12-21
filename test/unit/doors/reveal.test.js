@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 import { cross, hits, lcg, seenReveal } from '../../support/geometry.js';
 import { oldReveal } from '../../fixtures/old-reveal.js';
 import { MIN_REVEAL_PX, REVEAL_ARC_STEPS } from '../../../scripts/core/reveal.js';
@@ -11,7 +11,7 @@ beforeAll(async () => {
   installFoundry();
   const SD = await loadSlowDoors();
   ({ revealBoundary } = oldReveal({ REVEAL_ARC_STEPS, MIN_REVEAL_PX }));
-  seen = (bound, o) => seenReveal(SD.revealEdgeInclusion, SD.REVEAL_TAG, bound, o);
+  seen = (bound, o) => seenReveal(host.revealEdgeInclusion, host.REVEAL_TAG, bound, o);
 });
 
 describe.each([[0, 0, 100, 0], [300, 200, 300, 380], [10, 10, 80, 90]])('the reveal boundary of door %i,%i,%i,%i', (...door) => {

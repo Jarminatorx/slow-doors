@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 
 let env, SD, wallDoc, flags;
 const calls = [];
@@ -9,7 +9,7 @@ const far = { active: true, data: { x: 5000, y: 5000, radius: 300 } };
 const near = { active: true, data: { x: 100, y: 0, radius: 200 } };
 const synthetic = () => [...canvas.edges.values()].filter((e) => String(e.id).startsWith('slow-doors-'));
 const edgeGeo = () => synthetic().map((e) => `${e.a.x.toFixed(1)},${e.a.y.toFixed(1)}`).join('|');
-const pic = () => SD.doors.get('door1')?.images?.sprites.map((s) => `${(s.x ?? 0).toFixed(1)},${(s.y ?? 0).toFixed(1)}`).join('|');
+const pic = () => host.doors.get('door1')?.images?.sprites.map((s) => `${(s.x ?? 0).toFixed(1)},${(s.y ?? 0).toFixed(1)}`).join('|');
 const frames = (n) => { for (let i = 0; i < n; i++) env.step(16.7); };
 
 beforeAll(async () => {
@@ -53,23 +53,23 @@ describe('sourcesReach', () => {
   const box = (minX, minY, maxX, maxY) => ({ minX, minY, maxX, maxY });
 
   it('finds a light over the box', () => {
-    expect(SD.sourcesReach([{ data: { x: 0, y: 0, radius: 10 } }], box(5, 5, 9, 9))).toBe(true);
+    expect(host.sourcesReach([{ data: { x: 0, y: 0, radius: 10 } }], box(5, 5, 9, 9))).toBe(true);
   });
 
   it('ignores a far light', () => {
-    expect(SD.sourcesReach([{ data: { x: 100, y: 100, radius: 10 } }], box(0, 0, 9, 9))).toBe(false);
+    expect(host.sourcesReach([{ data: { x: 100, y: 100, radius: 10 } }], box(0, 0, 9, 9))).toBe(false);
   });
 
   it('ignores an inactive light', () => {
-    expect(SD.sourcesReach([{ active: false, data: { x: 0, y: 0, radius: 99 } }], box(0, 0, 9, 9))).toBe(false);
+    expect(host.sourcesReach([{ active: false, data: { x: 0, y: 0, radius: 99 } }], box(0, 0, 9, 9))).toBe(false);
   });
 
   it('refreshes to be safe for an unknown radius', () => {
-    expect(SD.sourcesReach([{ data: { x: 0, y: 0 } }], box(50, 50, 60, 60))).toBe(true);
+    expect(host.sourcesReach([{ data: { x: 0, y: 0 } }], box(50, 50, 60, 60))).toBe(true);
   });
 
   it('refreshes to be safe with no source list', () => {
-    expect(SD.sourcesReach(null, box(0, 0, 1, 1))).toBe(true);
+    expect(host.sourcesReach(null, box(0, 0, 1, 1))).toBe(true);
   });
 });
 
@@ -92,7 +92,7 @@ describe('a sci-fi door opening with no light near', () => {
     seen = [...calls];
     frames(40);
     await flush();
-    finished = !SD.doors.motions.has('door1');
+    finished = !host.doors.motions.has('door1');
     landed = edgeGeo();
     SD.api.resetAllAnimations();
     SD.restoreDoorPanels();

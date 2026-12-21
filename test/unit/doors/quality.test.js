@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 
 let SD, env;
 const settings = {};
@@ -10,19 +10,19 @@ beforeAll(async () => {
   SD = await loadSlowDoors();
 });
 
-const atLevel = (level) => { settings.quality = level; return SD.quality(); };
+const atLevel = (level) => { settings.quality = level; return host.quality(); };
 
 // How many of 60 frames (16 ms apart) move the edges, for a door with `n` edges at `level`.
 const moves = (level, n) => {
   settings.quality = level;
-  const door = SD.doors.ensure({ id: 'd' });
+  const door = host.doors.ensure({ id: 'd' });
   door.clearPanel();
   for (let i = 0; i < n; i++) door.addEdge(`e${i}`);
   door.caches.edgeFrame = undefined;
   let count = 0;
   for (let i = 0; i < 60; i++) {
     env.clock.now += 16;
-    if (SD.edgesDue(door, env.clock.now)) count++;
+    if (host.edgesDue(door, env.clock.now)) count++;
   }
   return count;
 };

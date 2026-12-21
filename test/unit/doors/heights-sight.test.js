@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { coords, cfgs, giveBand, loadHeights, token, wallProfileApi } from '../../support/heights.js';
+import { host } from '../../support/slow-doors.js';
 
 let door, SD, flags, wallDoc;
 
@@ -11,9 +12,9 @@ beforeAll(async () => {
 beforeEach(() => door.reset());
 
 const lintels = () => door.edges((e) => e.id?.includes('door1-lintel'));
-const bounds = (edges) => edges.map((e) => [SD.pieceBand(e).bottom, SD.pieceBand(e).top]);
+const bounds = (edges) => edges.map((e) => [host.pieceBand(e).bottom, host.pieceBand(e).top]);
 const fromEye = (origin, eye, more = {}) => ({ origin, config: { source: { object: token(eye) } }, ...more });
-const blocks = (sweep, edge) => SD.revealEdgeInclusion.call(sweep, () => true, edge);
+const blocks = (sweep, edge) => host.revealEdgeInclusion.call(sweep, () => true, edge);
 // Runs the _identifyEdges wrapper over one edge and returns what the sweep keeps in its place.
 const identify = (sweep, edge) => {
   const set = new Set([edge]);
@@ -64,7 +65,7 @@ describe('lintels (1.44.6)', () => {
       flags.doorBottom = 32; flags.doorTop = 60;
     });
 
-    const sorted = () => lintels().sort((a, b) => SD.pieceBand(a).bottom - SD.pieceBand(b).bottom);
+    const sorted = () => lintels().sort((a, b) => host.pieceBand(a).bottom - host.pieceBand(b).bottom);
 
     it('places blockers under 32 and over 60 ft when open', () => {
       place(1);
@@ -101,7 +102,7 @@ describe('lintels (1.44.6)', () => {
     door.setWall(0, 12);
     place(1);
     expect(lintels()).toHaveLength(1);
-    expect(SD.pieceBand(lintels()[0]).bottom).toBe(8);
+    expect(host.pieceBand(lintels()[0]).bottom).toBe(8);
   });
 });
 
@@ -119,8 +120,8 @@ describe('looking down through an open doorway from above its top (1.44.10)', ()
   });
 
   it('marks the wall above the doorway as a lintel, with no unused floor field (1.47.26)', () => {
-    expect(SD.pieceBand(lin).lintel).toBe(true);
-    expect(SD.pieceBand(lin)).not.toHaveProperty('floor');
+    expect(host.pieceBand(lin).lintel).toBe(true);
+    expect(host.pieceBand(lin)).not.toHaveProperty('floor');
   });
 
   it('shows an eye at 15.3 ft over a 12 ft doorway the floor beyond, out to 15.3 / 3.3 of its distance to the door', () => {
@@ -160,7 +161,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
     flags.doorTop = 29; flags.doorBottom = 11;
     door.place(door.shape(0));
     leaf = door.edges((e) => e.id?.includes('door1-leaf') && !e.id.endsWith('-lit'))[0];
-    f = SD.pieceBand(leaf).frame;
+    f = host.pieceBand(leaf).frame;
   });
 
   it(`sees the shut leaf under the raised wall, pushed ${kUnder.toFixed(2)}x like the wall`, () => {
@@ -176,7 +177,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
     const ny = (f.bx - f.ax) / len;
     const toward = Math.sign((viewer.x - f.ax) * nx + (viewer.y - f.ay) * ny) || 1;
     const nudged = new leaf.constructor(new PIXI.Point(f.ax, f.ay), new PIXI.Point(f.bx + nx * 1.5 * toward, f.by + ny * 1.5 * toward), { id: 'slow-doors-door1-nudge', object: leaf.object });
-    giveBand(SD, wallDoc, nudged, SD.pieceBand(leaf));
+    giveBand(SD, wallDoc, nudged, host.pieceBand(leaf));
     const moved = sweep(nudged, 40);
     const want = { x: viewer.x + (f.bx - viewer.x) * kUnder, y: viewer.y + (f.by - viewer.y) * kUnder };
     expect(moved).not.toBe(nudged);
@@ -246,7 +247,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
     const sightSweep = () => ({ origin: viewer, config: { type: 'sight', externalRadius: 7, source: { object: token(30.3) } } });
     const piece = (sight, pass) => {
       const p = new leaf.constructor(leaf.a, leaf.b, { id: leaf.id, object: leaf.object, sight, threshold: { sight: 10 } });
-      giveBand(SD, wallDoc, p, SD.pieceBand(leaf));
+      giveBand(SD, wallDoc, p, host.pieceBand(leaf));
       p.applyThreshold = (type, o, r) => { p.asked = [type, o, r]; return pass; };
       return p;
     };
@@ -272,7 +273,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
   // 1.47.2: a token whose feet are below Door Top but eye above it: a piece beyond the doorway blocks.
   it('blocks with a piece beyond the doorway for feet 25, eye 30.3, Door Top 29: it is reached through the doorway (1.47.2)', () => {
     const beyond = { id: 'bx', a: { x: 20, y: 60 }, b: { x: 80, y: 60 } };
-    giveBand(SD, wallDoc, beyond, SD.pieceBand(leaf));
+    giveBand(SD, wallDoc, beyond, host.pieceBand(leaf));
     expect(blocks({ origin: viewer, config: { source: { object: token(30.3, 25) } } }, beyond)).toBe(true);
   });
 
@@ -345,14 +346,14 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
 
   describe('the wall around the raised doorway', () => {
     it('sees under the wall below it too', () => {
-      const below = lintels().find((e) => SD.pieceBand(e)?.top === 11);
+      const below = lintels().find((e) => host.pieceBand(e)?.top === 11);
       expect(below).toBeDefined();
       expect(sweep(below, 40)).not.toBe(below);
     });
 
     // 1.47.8: down to the ground (Wall Profile's), not Door Bottom.
     it("looks down through the doorway to the ground past the wall above it, as Wall Profile's strips, always further than seeing under the wall", () => {
-      const above = lintels().find((e) => SD.pieceBand(e)?.bottom === 29);
+      const above = lintels().find((e) => host.pieceBand(e)?.bottom === 29);
       const kDown = (40 - 0) / (40 - 29);
       expect(pushedBy(sweep(above, 40), above)).toBeCloseTo(kDown, 6);
       expect(kDown).toBeGreaterThan(kUnder);
@@ -391,7 +392,7 @@ describe('one height model for every door type (1.44.13)', () => {
       expect(shell.length).toBeGreaterThan(0);
       for (const e of shell) {
         expect(e.object).toBeNull();
-        expect(SD.pieceBand(e).top).toBe(12);
+        expect(host.pieceBand(e).top).toBe(12);
       }
     });
 
@@ -447,7 +448,7 @@ describe('one height model for every door type (1.44.13)', () => {
 
     it("stands the folds in the doorway's band too", () => {
       expect(folds.length).toBeGreaterThan(0);
-      for (const e of folds) expect(SD.pieceBand(e)?.top).toBe(12);
+      for (const e of folds) expect(host.pieceBand(e)?.top).toBe(12);
     });
 
     it('keeps a fold blocking when seen through the doorway from above it', () => {
@@ -477,8 +478,8 @@ describe('one height model for every door type (1.44.13)', () => {
 
     it('shows its roof from either side above it', () => {
       door.place(door.shape(0));
-      SD.showRoofs(SD.doors, [token(20.3, 15, { center: room })]);
-      expect(SD.doors.get('door1').roof.g.visible).toBe(true);
+      host.showRoofs(host.doors, [token(20.3, 15, { center: room })]);
+      expect(host.doors.get('door1').roof.g.visible).toBe(true);
     });
 
     // 1.47.0: a Revolving door pushed round by a walking token keeps its roof.
@@ -498,13 +499,13 @@ describe('one height model for every door type (1.44.13)', () => {
     });
 
     it('is hidden at 15 ft (behind the wall)', () => {
-      SD.showRoofs(SD.doors, [token(20.3, 15, { center: room })]);
-      expect(SD.doors.get('door1').roof.g.visible).toBe(false);
+      host.showRoofs(host.doors, [token(20.3, 15, { center: room })]);
+      expect(host.doors.get('door1').roof.g.visible).toBe(false);
     });
 
     it('shows above the 31 ft wall', () => {
-      SD.showRoofs(SD.doors, [token(95.3, 90, { center: room })]);
-      expect(SD.doors.get('door1').roof.g.visible).toBe(true);
+      host.showRoofs(host.doors, [token(95.3, 90, { center: room })]);
+      expect(host.doors.get('door1').roof.g.visible).toBe(true);
     });
   });
 
@@ -526,7 +527,7 @@ describe('one height model for every door type (1.44.13)', () => {
 
     it("blocks with a leaf on the door's line whatever the rounding", () => {
       door.place(door.shape(0.81));
-      const pb = SD.pieceBand(piecesOf().find((e) => SD.pieceBand(e)));
+      const pb = host.pieceBand(piecesOf().find((e) => host.pieceBand(e)));
       expect(pb).toBeDefined();
       const above = { id: 'x', a: { x: 10, y: 1e-9 }, b: { x: 90, y: 1e-9 } };
       giveBand(SD, wallDoc, above, pb);

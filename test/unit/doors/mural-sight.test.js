@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
 import { token } from '../../support/wall-profile.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 
 let env, SD, wallDoc, flags, viewer;
 const settings = {};
@@ -57,7 +57,7 @@ describe('a barred door', () => {
   beforeEach(() => {
     Object.assign(flags, { bars: 3, barRatio: 0.5 });
     ids = SD.placeRestPanel(wallDoc);
-    pieces = ids.filter((id) => SD.doors.edge(id)?.piece);
+    pieces = ids.filter((id) => host.doors.edge(id)?.piece);
   });
 
   it("tags every piece of the door, and not the lintels", () => {
@@ -149,14 +149,14 @@ describe('flat view of a door whose mural lets light through', () => {
   });
 
   it("is see-through while the picture doesn't draw its sight", () => {
-    expect(SD.isGlassDoor(wallDoc)).toBe(true);
-    expect(SD.senseOf(wallDoc).sight).toBe(0);
+    expect(host.isGlassDoor(wallDoc)).toBe(true);
+    expect(host.senseOf(wallDoc).sight).toBe(0);
   });
 
   it("is solid once the mural draws the door's sight (nothing more seen)", () => {
     murals.draws = true;
-    expect(SD.isGlassDoor(wallDoc)).toBe(false);
-    expect(SD.senseOf(wallDoc).sight).toBe(20);
+    expect(host.isGlassDoor(wallDoc)).toBe(false);
+    expect(host.senseOf(wallDoc).sight).toBe(20);
   });
 
   it("re-places a shut glass door's own edge on a mural change, without a Slow Doors flag change", () => {

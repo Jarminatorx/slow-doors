@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadHeights } from '../../support/heights.js';
 import { providers, registered, lightBounds } from '../../support/wall-profile.js';
+import { host } from '../../support/slow-doors.js';
 
 let door, SD, flags;
 
@@ -11,7 +12,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   door.reset();
-  for (const id of [...registered.keys()]) SD.deleteEdgeEverywhere(id);
+  for (const id of [...registered.keys()]) host.deleteEdgeEverywhere(id);
   door.setWall(0, 12);
 });
 
@@ -19,7 +20,7 @@ const placed = () => door.edges((e) => String(e.id).startsWith('slow-doors-'));
 const lit = () => placed().filter((e) => e.slowDoorsLight);
 const roleOf = (e) => {
   if (e.slowDoorsLight) return 'light';
-  const band = SD.pieceBand(e);
+  const band = host.pieceBand(e);
   if (!band) return 'other';
   return band.lintel ? 'lintel' : 'piece';
 };
@@ -70,7 +71,7 @@ describe('the edges Slow Doors registers with Wall Profile', () => {
 
   it('forgets an edge it deletes', () => {
     place('swing', 1);
-    for (const id of [...registered.keys()]) SD.deleteEdgeEverywhere(id);
+    for (const id of [...registered.keys()]) host.deleteEdgeEverywhere(id);
     expect(registered.size).toBe(0);
   });
 });

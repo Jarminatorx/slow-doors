@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadSlowDoors } from '../../support/slow-doors.js';
+import { loadSlowDoors, host } from '../../support/slow-doors.js';
 import { giveBand } from '../../support/heights.js';
 import { setEye } from '../../support/wall-profile.js';
 import { pointInPolygon } from '../../../scripts/core/segment.js';
@@ -49,8 +49,8 @@ afterAll(() => { delete globalThis.ui; });
 
 beforeEach(() => {
   setDoor('scifi', { fragmentRing: true, ringRoof: true });
-  SD.doors.ensure(door).clearPanel();
-  SD.doors.ensure(spare).clearPanel();
+  host.doors.ensure(door).clearPanel();
+  host.doors.ensure(spare).clearPanel();
   standRing(spare);
   game.user.isGM = false;
   ghost.active = false;

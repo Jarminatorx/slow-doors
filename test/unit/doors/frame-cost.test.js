@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
-import { loadFlags, loadSlowDoors } from '../../support/slow-doors.js';
+import { loadFlags, loadSlowDoors, host } from '../../support/slow-doors.js';
 
 // 1.47.16 Per-frame cost: door flags kept for the frame (and dropped on updateWall),
 // door icon answers kept while tokens stand still, no extra token hiding per frame.
@@ -64,33 +64,33 @@ describe('door icon answers', () => {
   beforeEach(() => {
     tok = { id: 't', x: 100, y: 100, document: { elevation: 0 } };
     refresh(tok);
-    SD.doors.ensure({ id: 'd' }).caches.icon = { at: 0, v: true };
+    host.doors.ensure({ id: 'd' }).caches.icon = { at: 0, v: true };
   });
 
   it('stay while a token refreshes in place', () => {
     refresh(tok);
     refresh(tok);
-    expect(SD.doors.get('d').caches.icon).toEqual({ at: 0, v: true });
+    expect(host.doors.get('d').caches.icon).toEqual({ at: 0, v: true });
   });
 
   it('drop when a token moves', () => {
     tok.x = 150;
     refresh(tok);
-    expect(SD.doors.get('d').caches.icon).toBeNull();
+    expect(host.doors.get('d').caches.icon).toBeNull();
   });
 
   it('drop when a token rises', () => {
     tok.document.elevation = 10;
     refresh(tok);
-    expect(SD.doors.get('d').caches.icon).toBeNull();
+    expect(host.doors.get('d').caches.icon).toBeNull();
   });
 
   it('drop on an unknown refresh', () => {
     refresh(undefined);
-    expect(SD.doors.get('d').caches.icon).toBeNull();
+    expect(host.doors.get('d').caches.icon).toBeNull();
   });
 });
 
 it('adds no extra token hiding each frame', () => {
-  expect(SD.refreshOptions.tickRestrictVisibility).toBe(false);
+  expect(host.refreshOptions.tickRestrictVisibility).toBe(false);
 });
