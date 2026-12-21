@@ -35,7 +35,7 @@ import { macroListHtml, wireMacroList } from "./scripts/ui/wall-window/macro-lis
 import { watchLiveChanges } from "./scripts/ui/wall-window/live-changes.js";
 import { namesInWallTab, refreshWallTabs, showNameInTitle } from "./scripts/ui/wall-window/names.js";
 import { defaultEcho, watchLockoutLength, watchRelevance } from "./scripts/ui/wall-window/relevance.js";
-import { buildHeightSection } from "./scripts/ui/wall-window/height-section.js";
+import { buildHeightSection, showDoorRows } from "./scripts/ui/wall-window/height-section.js";
 import { buildNameBlock } from "./scripts/ui/wall-window/name-block.js";
 import { pictureOf, showPicture } from "./scripts/ui/wall-window/picture-field.js";
 import { turnOnDefaults, turnOnNewDoor } from "./scripts/ui/wall-window/turn-on.js";
@@ -376,13 +376,13 @@ export function installWallConfigUI(deps) {
         else doorGroup.insertAdjacentElement("beforebegin", section);
         // Only meaningful on doors; follow the door type live.
         const NONE = CONST.WALL_DOOR_TYPES?.NONE ?? 0;
-        const sync = () => { section.hidden = Number(select.value) === NONE; controller.syncDoorRows(root); refit(app); };
+        const sync = () => { section.hidden = Number(select.value) === NONE; showDoorRows(app.document, root, heightSection); refit(app); };
         const signal = controller.watch("doorType");
         select.addEventListener("change", sync, { signal });
         select.addEventListener("change", () => turnOnNewDoor(app, app.document, section, deps), { signal });
         section.hidden = Number(select.value) === NONE;
-        section.querySelector(".slow-door-enabled-chk")?.addEventListener("change", () => controller.syncDoorRows(root));
-        controller.syncDoorRows(root);
+        section.querySelector(".slow-door-enabled-chk")?.addEventListener("change", () => showDoorRows(app.document, root, heightSection));
+        showDoorRows(app.document, root, heightSection);
       }
     }
 

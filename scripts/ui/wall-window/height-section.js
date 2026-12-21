@@ -2,7 +2,6 @@ import { DOOR_FULL } from "../../core/heights.js";
 import { doorFlags, writeFlags } from "../../host/flags.js";
 import { doorBand, getWallBounds, wallBoundsUpdate } from "../../host/heights.js";
 import { kit } from "../panel.js";
-import { controllerOf } from "./controller.js";
 import { text, unitsOf } from "./text.js";
 
 const { ui } = kit;
@@ -143,13 +142,14 @@ export function buildHeightSection(app, wallDoc) {
       save(key, true);
     });
   }
-  controllerOf(app).syncDoorRows = root => {
-    const select = root?.querySelector?.('select[name="door"]');
-    const isDoor = Number(select?.value ?? wallDoc.door) > 0;
-    const enabled = root?.querySelector?.(".slow-door-enabled-chk");
-    const on = enabled ? enabled.checked : !!doorFlags(wallDoc).enabled;
-    for (const el of fieldset.querySelectorAll("[data-sd-door]")) { el.hidden = !isDoor; el.classList.toggle("sd-na", !on); }
-  };
   sync();
   return fieldset;
+}
+
+// The door rows show on doors, dimmed while Slow Doors is off for the door.
+export function showDoorRows(wallDoc, root, heightSection) {
+  const isDoor = Number(root.querySelector('select[name="door"]')?.value ?? wallDoc.door) > 0;
+  const tick = root.querySelector(".slow-door-enabled-chk");
+  const on = tick ? tick.checked : !!doorFlags(wallDoc).enabled;
+  for (const el of heightSection.querySelectorAll("[data-sd-door]")) { el.hidden = !isDoor; el.classList.toggle("sd-na", !on); }
 }

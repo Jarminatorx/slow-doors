@@ -5,14 +5,11 @@ export function controllerOf(app) {
   return controllers.get(app);
 }
 
-const nothing = () => {};
-
 class WindowController {
   loop = null;
   rebuiltAt = -Infinity;
   // Outlives a close: Foundry reopens a wall's window with the same application and the width the user left it.
   widened = false;
-  syncDoorRows = nothing;
   #watches = new Map();
 
   /** A signal for listeners that outlive a render: it aborts when `name` is watched again, or when the window closes. */
@@ -33,6 +30,5 @@ class WindowController {
     this.stopLoop();
     for (const watch of this.#watches.values()) watch.abort();
     this.#watches.clear();
-    this.syncDoorRows = nothing;
   }
 }
