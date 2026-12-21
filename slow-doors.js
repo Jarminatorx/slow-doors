@@ -8,16 +8,16 @@ import { markDoorBusy } from "./scripts/host/busy-icon.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
 import { doorEvent, doorTiming, runListedMacro } from "./scripts/host/door-events.js";
 import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
-import { applyDestroyedLook, doorGraphicMode, drawImages, drawRestImages, peekImages, wantsDoorImages } from "./scripts/host/door-pictures.js";
+import { applyDestroyedLook, doorGraphicMode, drawRestImages, peekImages, wantsDoorImages } from "./scripts/host/door-pictures.js";
 import { deleteDoorEdgesOnly, doorPieces, placeShape } from "./scripts/host/door-pieces.js";
-import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, keepsClosedPanel, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
+import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
 import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
 import { doorEdgeCollections, doorInView, edgeClassOf, edgesGone, isGlassDoor, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, writeFlags } from "./scripts/host/flags.js";
 import { doorBand, doorHeightUnits, doorwayGap, edgeBounds, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenHeight, tokenSpan } from "./scripts/host/heights.js";
 import { doorMeshesOf, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
-import { movementRunner } from "./scripts/host/movement-runner.js";
+import { run } from "./scripts/host/movement.js";
 import { onMuralChange, touchesMural } from "./scripts/host/murals.js";
 import { RING_TAG } from "./scripts/host/panel.js";
 import { refreshOptions, refreshPerception } from "./scripts/host/perception.js";
@@ -853,59 +853,6 @@ Hooks.once("canvasReady", () => canvas.app.ticker.add(fadeOverheadDoors));
 Hooks.on("canvasReady", () => {
   resetAllAnimations();
   restoreDoorPanels();
-});
-
-// ---------------------------------------------------------------------------
-// Door transition
-// ---------------------------------------------------------------------------
-
-// The shape a moving door takes now. Every setting is read fresh each frame (type, strength, direction, double
-// door, bars), so a change shows at once; only the timing stays as the movement started. `push`: { s, side, at, gap,
-// walked } for a door pushed aside.
-function movingShape(door, motion, { openness, shapeArgs: push }) {
-  const doorDoc = door.doc;
-  const live = { ...doorAnimation(doorDoc), duration: motion.duration, slam: motion.slam };
-  const bars = doorBarLayout(doorDoc);
-  if (push) {
-    const shape = passThroughShape(doorDoc, motion.coords, push.s, push.side, live, bars, push.at, push.gap);
-    if (push.walked || isPassThroughDoor(doorDoc)) shape.passable = true;
-    return shape;
-  }
-  const progress = motion.targetState === 1 ? openness : 1 - openness;
-  const shape = doorPanelShape(doorDoc, motion.coords, progress, motion.targetState, live, bars);
-  if (typeOf(live.animType).passThrough.turns && isPassThroughDoor(doorDoc)) shape.passable = true; // turning, it still lets tokens through
-  return shape;
-}
-
-// A door that has finished closing. One that keeps no panel shut hands its blocking back to the real Edge first and
-// loses its panel second, so the doorway is never unblocked. Any other panel stays where it ended: it is the rest panel.
-function shutPanel(door) {
-  const doorDoc = door.doc;
-  if (keepsClosedPanel(doorDoc, doorBarLayout(doorDoc))) return;
-  try { setRealEdgeSense(doorDoc, closedSense(doorDoc)); }
-  catch (err) { console.error(`${MODULE_ID} | failed to restore the real edge after closing:`, err); }
-  deleteDoorEdgesOnly(doorDoc.id);
-  drawRestImages(doorDoc); // our closed pieces stay, if this door uses them
-}
-
-// A door pushed aside is back where it rests: shut, or turned once round.
-function backToRest(door) {
-  const doorDoc = door.doc;
-  if (!isOpen(doorDoc)) setRealEdgeSense(doorDoc, closedSense(doorDoc));
-  deleteDoorEdgesOnly(doorDoc.id);
-  if (keepsClosedPanel(doorDoc, doorBarLayout(doorDoc))) placeRestPanel(doorDoc);
-  else drawRestImages(doorDoc);
-}
-
-const { run } = movementRunner({
-  shape: movingShape,
-  lay: (door, shape) => placeShape(door, shape, senseOf(door.doc)),
-  draw: (door, shape) => drawImages(door, shape.images),
-  drawRest: door => drawRestImages(door.doc),
-  unseen: door => doorUnseen(door.doc),
-  busy: (door, on) => markDoorBusy(door.doc, on),
-  shut: shutPanel,
-  backToRest
 });
 
 // Animate a door transition in either direction using a synthetic panel —
