@@ -921,15 +921,15 @@ function arrangeSections(root, section) {
 // Foundry shows and hides Door Animation (Animation Type = None) by redrawing
 // that part of the window, which can put it back further down, or below us.
 // Watch the form and put things back whenever that happens.
-function keepSectionPlaced(root, section) {
+function keepSectionPlaced(app, root, section) {
   const form = section?.parentElement;
-  if (!form || section._sdObserver) return;
+  if (!form) return;
   const observer = new MutationObserver(() => {
     if (!section.isConnected) return observer.disconnect();
     placeDoorSections(root, section); // idempotent: only moves when out of place, so it settles
   });
   observer.observe(form, { childList: true });
-  section._sdObserver = observer;
+  controllerOf(app).watch("placement").addEventListener("abort", () => observer.disconnect());
 }
 
 /* ---------- Loop (preview while building a door's look) ---------- */
@@ -1162,7 +1162,7 @@ export function installWallConfigUI(deps) {
         const host = nameBlock.parentElement;
         if (host && host.firstElementChild !== nameBlock) host.prepend(nameBlock);
       }
-      keepSectionPlaced(root, section);
+      keepSectionPlaced(app, root, section);
       if (section) {
         watchLockoutLength(app, root, section, app.document);
         kit.followSelect(root, section, '[name="animation.type"]');
