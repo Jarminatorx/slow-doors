@@ -58,9 +58,14 @@ export function topElements(root, nameBlock) {
 
 function doorSections(root, section) {
   const doorFieldset = doorSelect(root)?.closest("fieldset");
-  const anim = root.querySelector('[name^="animation."]')?.closest("fieldset");
-  const animationFieldset = anim && anim !== section && anim !== doorFieldset && !anim.contains(doorFieldset) && !doorFieldset?.contains(anim) ? anim : null;
+  // Foundry draws the Animation Type inside Door Configuration and the other animation fields in Door Animation.
+  const animationFieldset = [...root.querySelectorAll('[name^="animation."]')].map(field => field.closest("fieldset"))
+    .find(fs => fs && fs !== section && !fs.contains(doorFieldset) && !doorFieldset?.contains(fs)) ?? null;
   return { doorFieldset, animationFieldset };
+}
+
+function putAfter(el, previous) {
+  if (previous.nextElementSibling !== el) previous.after(el);
 }
 
 // Door Configuration, Heights, Door Animation, Slow Doors. Moves only what is out of place, so the observer below settles.
@@ -71,10 +76,12 @@ export function placeDoorSections(root, section) {
   const own = root.querySelector("fieldset.sd-height");
   const theirs = own ? null : wallConfigSection(root);
   const height = own ?? (theirs && theirs !== doorFieldset && !theirs.contains(doorFieldset) && !doorFieldset.contains(theirs) ? theirs : null);
+  // Ours moves first, so Door Animation stays put: Foundry's file picker rebuilds itself when it is moved.
+  const ours = section?.isConnected ? section : null;
+  if (animationFieldset && ours) putAfter(ours, animationFieldset);
   let after = doorFieldset;
-  for (const el of [height, animationFieldset, section?.isConnected ? section : null]) {
-    if (!el) continue;
-    if (after.nextElementSibling !== el) after.after(el);
+  for (const el of [height, animationFieldset, ours].filter(Boolean)) {
+    putAfter(el, after);
     after = el;
   }
 }

@@ -7,6 +7,7 @@ export function controllerOf(app) {
 
 class WindowController {
   loop = null;
+  loopEnd = null;
   rebuiltAt = -Infinity;
   // Outlives a close: Foundry reopens a wall's window with the same application and the width the user left it.
   widened = false;

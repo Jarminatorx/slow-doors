@@ -5,22 +5,34 @@ import { doorSelect } from "./form-fields.js";
 const LOOP_PAUSE_MS = 500;
 const LOOP_REBUILD_MS = 400;
 
+// A loop that stops still has to put the door back, and the next one must read the door's state after that.
+function startLoop(app, box) {
+  const controller = controllerOf(app);
+  controller.stopLoop();
+  const loop = controller.loop = { on: true, abort: new AbortController() };
+  const before = controller.loopEnd;
+  controller.loopEnd = (async () => {
+    await before;
+    if (loop.on) await runLoop(app, loop);
+    if (controller.loop !== loop) return;
+    controller.loop = null;
+    if (box.isConnected) box.checked = false;
+  })();
+}
+
 // Opens and closes the door itself, for everyone and with its sounds, and puts it back as it was at the end.
-async function runLoop(app, box) {
+async function runLoop(app, loop) {
   const controller = controllerOf(app);
   const doc = app.document;
   const { OPEN, CLOSED, LOCKED } = CONST.WALL_DOOR_STATES;
   if (doc.ds === LOCKED) {
-    // The kit's `ui` has no notifications, so this warning has never shown; Foundry's `ui` would show it.
-    kit.ui.notifications?.warn(game.i18n.localize("SLOWDOORS.WallConfig.LoopLocked"));
-    box.checked = false;
+    ui.notifications.warn(game.i18n.localize("SLOWDOORS.WallConfig.LoopLocked"));
     return;
   }
-  controller.stopLoop();
-  const loop = controller.loop = { on: true, abort: new AbortController() };
   const original = doc.ds;
   const exists = () => !!doc.parent?.walls?.has?.(doc.id);
   const wait = ms => new Promise(resolve => {
+    if (!loop.on) return resolve();
     const t = setTimeout(resolve, ms);
     loop.abort.signal.addEventListener("abort", () => { clearTimeout(t); resolve(); }, { once: true });
   });
@@ -55,8 +67,6 @@ async function runLoop(app, box) {
   } catch (err) {
     console.warn("slow-doors | loop stopped:", err);
   } finally {
-    if (controller.loop === loop) controller.loop = null;
-    if (box.isConnected) box.checked = false;
     if (exists() && doc.ds !== original && doc.ds !== LOCKED) {
       try { await doc.update({ ds: original }, { render: false, slowDoorsLoop: true }); } catch { /* window or scene gone */ }
     }
@@ -68,7 +78,7 @@ export function addLoopSwitch(app, root) {
   const controller = controllerOf(app);
   const sw = kit.footerSwitch(root, { key: "loop", label: game.i18n.localize("SLOWDOORS.WallConfig.Loop"),
     hint: game.i18n.localize("SLOWDOORS.WallConfig.LoopHint"), checked: !!controller.loop?.on,
-    onChange: on => (on ? runLoop(app, sw.box) : controller.stopLoop()) });
+    onChange: on => (on ? startLoop(app, sw.box) : controller.stopLoop()) });
   if (!sw) return;
   const select = doorSelect(root);
   const NONE = CONST.WALL_DOOR_TYPES?.NONE ?? 0;
