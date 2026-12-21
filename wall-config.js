@@ -23,13 +23,14 @@
 // and re-rendering the sheet on every write makes other modules' injected
 // sections (Tagger) stack up. Other clients still get updateWall.
 
-import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
+import { FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
 import { changedFlags, doorFlags, fieldOfFlag, flagOfField, readFlag, storedFlags, writeFlags } from "./scripts/host/flags.js";
 import { MODULE_ID, isGloballyDisabled } from "./scripts/host/settings.js";
 import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
 import { controllerOf } from "./scripts/ui/wall-window/controller.js";
 import { keepSectionPlaced, placeDoorSections, pruneStalePin, retireWallProfileSection, topElements } from "./scripts/ui/wall-window/layout.js";
 import { addLoopSwitch } from "./scripts/ui/wall-window/loop-switch.js";
+import { macroListHtml, wireMacroList } from "./scripts/ui/wall-window/macro-list.js";
 import { watchLiveChanges } from "./scripts/ui/wall-window/live-changes.js";
 import { namesInWallTab, refreshWallTabs, showNameInTitle } from "./scripts/ui/wall-window/names.js";
 import { defaultEcho, watchLockoutLength, watchRelevance } from "./scripts/ui/wall-window/relevance.js";
@@ -44,34 +45,6 @@ const ui = kit.ui;
 
 /* ---------- Slow Doors section ---------- */
 
-// What a macro slot shows: the macro's name for a dropped macro (saved by
-// id), or whatever name was typed.
-function macroLabel(ref) {
-  if (!ref) return "";
-  try {
-    const doc = ref.includes(".") && globalThis.fromUuidSync ? fromUuidSync(ref) : null;
-    if (doc?.name) return doc.name;
-  } catch { /* not resolvable here */ }
-  return ref;
-}
-
-// One macro entry: the macro (dropped = its uuid, or a typed name), a remove
-// button, and a tick box per event it runs on.
-function macroEntryHtml(entry, events, t) {
-  const ticks = events.map(ev => `
-      <label class="sd-check" data-tooltip="${escapeAttr(t(`Event.${ev}Hint`))}">
-        <input type="checkbox" class="sd-macro-event" data-event="${ev}" ${entry.events?.includes(ev) ? "checked" : ""}>${t(`Event.${ev}`)}
-      </label>`).join("");
-  return `
-    <div class="sd-macro-entry">
-      <div class="sd-field">
-        <input type="text" class="slow-door-macro" data-ref="${escapeAttr(entry.macro ?? "")}"
-               value="${escapeAttr(macroLabel(entry.macro))}" placeholder="${escapeAttr(t("MacroPlaceholder"))}">
-        <button type="button" class="sd-macro-remove" data-tooltip="${escapeAttr(t("MacroRemove"))}" aria-label="${escapeAttr(t("MacroRemove"))}"><i class="fas fa-trash"></i></button>
-      </div>
-      <div class="sd-macro-events">${ticks}</div>
-    </div>`;
-}
 const typesWith = test => keysWhere(test).join(",");
 
 // Flags whose field shows another scale than the flag holds (Bar ratio: % in
@@ -223,10 +196,7 @@ function buildSection(app, wallDoc, deps) {
         row("PassThrough", checkbox("passThrough", f.passThrough ?? typeOf(wallDoc.animation?.type || DEFAULT_TYPE).passThrough.default), { types: typesWith(type => type.passThrough.allowed) })
         + row("Echo", slider("echo", 1, "", { placeholder: defaultEcho(wallDoc.animation?.type) }), { types: echoTypes })
         + row("ClosingEcho", slider("closingEcho", 1, f.closingEcho > 0 ? "" : t("Off")), { types: echoTypes }))}
-      ${group("sd:macros", "SectionMacros", `
-          <div class="sd-macro-list">${(f.macroList ?? []).map(e => macroEntryHtml(e, DOOR_EVENTS, t)).join("")}</div>
-          <p class="sd-macro-empty"${(f.macroList ?? []).length ? " hidden" : ""}>${t("MacroNone")}</p>
-          <button type="button" class="sd-macro-add"><i class="fas fa-plus"></i> ${t("MacroAdd")}</button>`, { hint: "MacrosHint" })}
+      ${group("sd:macros", "SectionMacros", macroListHtml(f.macroList ?? []), { hint: "MacrosHint" })}
     </div>
   `;
 
@@ -389,58 +359,7 @@ function buildSection(app, wallDoc, deps) {
     const changes = { destroyed, ...(destroyed && current !== SECRET ? { doorTypeBefore: current } : {}) };
     await writeFlags(wallDoc, changes, { render: false }, { door: doorType });
   });
-  // Macros: the whole list is saved whenever any entry changes (drop a macro
-  // from the sidebar onto a slot = saved by id; or type a name). Saving the
-  // list also retires the legacy one-macro-per-event flag.
-  const list = $(".sd-macro-list");
-  const saveMacros = async () => {
-    const entries = [...list.querySelectorAll(".sd-macro-entry")].map(el => ({
-      macro: el.querySelector(".slow-door-macro")?.dataset.ref ?? "",
-      events: [...el.querySelectorAll(".sd-macro-event:checked")].map(b => b.dataset.event)
-    }));
-    const empty = $(".sd-macro-empty");
-    if (empty) empty.hidden = entries.length > 0;
-    await writeFlags(wallDoc, { macroList: entries, macros: null }, { render: false });
-  };
-  const wireEntry = el => {
-    for (const box of el.querySelectorAll("input")) box.setAttribute("form", "sd-detached");
-    const input = el.querySelector(".slow-door-macro");
-    const setRef = ref => { input.dataset.ref = ref ?? ""; };
-    input.addEventListener("dragover", ev => ev.preventDefault());
-    input.addEventListener("drop", async ev => {
-      let data = null;
-      try { data = JSON.parse(ev.dataTransfer?.getData("text/plain") ?? ""); } catch { /* not a Foundry drag */ }
-      if (data?.type !== "Macro" || !data.uuid) return;
-      ev.preventDefault();
-      input.value = macroLabel(data.uuid);
-      setRef(data.uuid);
-      await saveMacros();
-    });
-    input.addEventListener("change", async () => {
-      const typed = input.value.trim();
-      // Unchanged label of a dropped macro: keep its id.
-      if (typed && typed === macroLabel(input.dataset.ref)) return;
-      setRef(typed);
-      await saveMacros();
-    });
-    for (const box of el.querySelectorAll(".sd-macro-event")) box.addEventListener("change", () => saveMacros());
-    el.querySelector(".sd-macro-remove")?.addEventListener("click", async () => {
-      el.remove();
-      refit(app);
-      await saveMacros();
-    });
-  };
-  if (list) {
-    for (const el of list.querySelectorAll(".sd-macro-entry")) wireEntry(el);
-    $(".sd-macro-add")?.addEventListener("click", async () => {
-      list.insertAdjacentHTML("beforeend", macroEntryHtml({ macro: "", events: [] }, DOOR_EVENTS, t));
-      const el = list.lastElementChild;
-      wireEntry(el);
-      refit(app);
-      el.querySelector(".slow-door-macro")?.focus?.();
-      await saveMacros();
-    });
-  }
+  wireMacroList(app, wallDoc, fieldset);
   // Reroll: a new seed, saved through the seed field itself.
   for (const button of fieldset.querySelectorAll(".sd-reroll")) {
     button.addEventListener("click", () => {
