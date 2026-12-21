@@ -12,12 +12,12 @@ import { closeEcho, passThroughDoor, rattleDoor, slamsShut, wantsCloseEcho } fro
 import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
 import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
-import { doorEdgeCollections, doorInView, edgeClassOf, edgesGone, isGlassDoor, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
+import { doorEdgeCollections, doorInView, edgeClassOf, edgesGone, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, writeFlags } from "./scripts/host/flags.js";
 import { doorBand, doorHeightUnits, doorwayGap, edgeBounds, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenHeight, tokenSpan } from "./scripts/host/heights.js";
 import { doorMeshesOf, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
 import { run } from "./scripts/host/movement.js";
-import { onMuralChange, touchesMural } from "./scripts/host/murals.js";
+import { touchesMural } from "./scripts/host/murals.js";
 import { RING_TAG } from "./scripts/host/panel.js";
 import { refreshOptions, refreshPerception } from "./scripts/host/perception.js";
 import { placeRestPanel, reapplyEdges, refreshRestPanel, resetAllAnimations, restoreDoorPanels } from "./scripts/host/rest-panels.js";
@@ -27,6 +27,7 @@ import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js"
 import { tokenCenterAt } from "./scripts/host/tokens.js";
 import { doorUnseen } from "./scripts/host/unseen.js";
 import { wrap } from "./scripts/host/wrap.js";
+import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
 // Terms used throughout (shared with heightmap-elevation and penumbra-sun):
@@ -261,28 +262,7 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
 
 Hooks.once("setup", registerHeightsProvider);
 
-// Wall Murals' Glass box (tintsLight) makes a door see-through, so a change
-// to it may change what the door blocks. Murals fire this with the
-// wall (document, placeable or id), or nothing for every wall; a door is
-// placed again only when its see-through answer changed.
-function seeThroughChanged(doc) {
-  const now = isGlassDoor(doc);
-  const { caches } = doors.ensure(doc);
-  const was = caches.seeThrough;
-  caches.seeThrough = now;
-  return was !== undefined && was !== now;
-}
-function onMuralGlassChanged(wall) {
-  const named = typeof wall === "string" ? canvas.walls?.get?.(wall)?.document
-    : wall?.document ?? (wall?.documentName === "Wall" || wall?.c ? wall : null);
-  const docs = named ? [named] : (canvas.walls?.placeables ?? []).map(w => w.document);
-  for (const doc of docs) {
-    if (!doc?.door || !seeThroughChanged(doc)) continue;
-    if (!doors.motions.has(doc.id) && !isGloballyDisabled()) refreshRestPanel(doc);
-  }
-}
-// A door whose sight Murals starts or stops drawing is swept again, so its pieces come back or go on the same frame.
-onMuralChange({ glassChanged: onMuralGlassChanged, doorSightChanged: () => refreshPerception() });
+for (const [hook, react] of Object.entries(glass.hooks)) Hooks.on(hook, react);
 
 // The tokens whose view decides what shows overhead: those controlled, or for a player those owned.
 const viewingTokens = () => (canvas.tokens?.controlled?.length ? canvas.tokens.controlled

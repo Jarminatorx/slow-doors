@@ -1,4 +1,5 @@
 const MODULE = "penumbra-wall-murals";
+const HOOKS = "penumbraWallMurals";
 
 // Read at each call: Murals is optional, it may load after this module, and older builds lack parts of its api.
 function mod() {
@@ -64,9 +65,7 @@ export function glassParts(wall) {
   try { return fn.call(m.api, wall) === "gaps" ? "gaps" : "bars"; } catch (err) { console.warn(`slow-doors | Wall Murals' glassParts failed:`, err); return "bars"; }
 }
 
-// `glassChanged(wall)`: a mural's Glass box changed; the wall is a document, a placeable or an id, or absent for every
-// wall. `doorSightChanged()`: Murals' eye shadow started or stopped drawing a door.
-export function onMuralChange({ glassChanged, doorSightChanged }) {
-  Hooks.on("penumbraWallMurals.glassChanged", glassChanged);
-  Hooks.on("penumbraWallMurals.doorSightChanged", doorSightChanged);
-}
+/** Fired when a mural's Glass box changes, with the wall as a document, a placeable or an id, or with none for every wall. */
+export const GLASS_CHANGED = `${HOOKS}.glassChanged`;
+/** Fired when Murals' eye shadow starts or stops drawing a door. */
+export const DOOR_SIGHT_CHANGED = `${HOOKS}.doorSightChanged`;
