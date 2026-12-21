@@ -11,13 +11,14 @@ import { deleteDoorEdgesOnly, doorPieces, placeShape } from "./scripts/host/door
 import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, keepsClosedPanel, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
 import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
-import { deleteEdgeEverywhere, doorEdgeCollections, doorInView, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
+import { doorEdgeCollections, doorInView, edgeClassOf, edgesGone, isGlassDoor, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, writeFlags } from "./scripts/host/flags.js";
 import { doorBand, doorHeightUnits, doorwayGap, edgeBounds, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenHeight, tokenSpan } from "./scripts/host/heights.js";
 import { doorMeshesOf, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
 import { onMuralChange, touchesMural } from "./scripts/host/murals.js";
 import { RING_TAG } from "./scripts/host/panel.js";
 import { lightSourcesNow, refreshOptions, refreshPerception, sourcesReach } from "./scripts/host/perception.js";
+import { placeRestPanel, reapplyEdges, refreshRestPanel, resetAllAnimations, restoreDoorPanels } from "./scripts/host/rest-panels.js";
 import { anyRoof, showRoofs } from "./scripts/host/roofs.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } from "./scripts/host/settings.js";
 import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
@@ -279,15 +280,6 @@ function onMuralGlassChanged(wall) {
 }
 // A door whose sight Murals starts or stops drawing is swept again, so its pieces come back or go on the same frame.
 onMuralChange({ glassChanged: onMuralGlassChanged, doorSightChanged: () => refreshPerception() });
-
-// Edges and images both (Foundry's door image comes back).
-function deleteDoorEdges(doorId) {
-  const door = doors.get(doorId);
-  if (!door) return;
-  const had = door.edges.length > 0;
-  door.strip();
-  if (had) edgesGone(doorId);
-}
 
 // The tokens whose view decides what shows overhead: those controlled, or for a player those owned.
 const viewingTokens = () => (canvas.tokens?.controlled?.length ? canvas.tokens.controlled
@@ -628,31 +620,6 @@ function sightLineBlocked3D(doc, ox, oy, eye, px, py, target) {
 }
 
 // ---------------------------------------------------------------------------
-// Perception refresh
-// ---------------------------------------------------------------------------
-
-// Cancel every running transition without its end-of-transition handoff and
-// remove all synthetic edges. Safe at any time: the only state is in-memory
-// canvas.edges entries and ticker callbacks.
-function cancelAllAnimations(reason) {
-  for (const anim of [...doors.motions.values()]) anim.cancel(reason);
-  for (const door of doors) door.motion = null;
-}
-
-function resetAllAnimations() {
-  cancelAllAnimations("cancelled");
-  if (canvas.ready && canvas.edges) {
-    for (const door of doors) door.strip();
-    for (const id of syntheticEdgeIds()) deleteEdgeEverywhere(id);
-    // Closed barred doors had their real Edge held open; give it back.
-    for (const wall of canvas.walls.placeables) {
-      if (wall.isDoor && !isOpen(wall.document)) setRealEdgeSense(wall.document, closedSense(wall.document));
-    }
-    refreshPerception();
-  }
-}
-
-// ---------------------------------------------------------------------------
 // Panel shape
 // ---------------------------------------------------------------------------
 
@@ -889,70 +856,6 @@ Hooks.once("init", () => {
 });
 
 installWallConfigUI({ isProximityDoor, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings, selectedDoors, typeTexture, doorDisplayName });
-
-function placeRestPanel(doorDoc) {
-  if (!doorDoc.door) return [];
-  if (!doorFlags(doorDoc).enabled) return [];
-  const open = isOpen(doorDoc);
-  // A destroyed door blocks nothing and has no panel, open or shut.
-  if (isDestroyedDoor(doorDoc)) {
-    if (!open) setRealEdgeSense(doorDoc, heldOpenSense());
-    removeDoorImages(doors.get(doorDoc.id));
-    return [];
-  }
-  const bars = doorBarLayout(doorDoc);
-  const { turns } = typeOf(doorAnimation(doorDoc).animType).passThrough;
-  const passable = (!open || turns) && isPassThroughDoor(doorDoc);
-  if (!open && !keepsClosedPanel(doorDoc, bars)) {
-    // Walk through: no movement block. Glass: no sight or light block.
-    if (passable || isGlassDoor(doorDoc)) setRealEdgeSense(doorDoc, closedSense(doorDoc));
-    drawRestImages(doorDoc); // no panel, but our pieces stay drawn
-    return [];
-  }
-  if (!edgeClassOf(doorDoc)) return [];
-  if (!open) setRealEdgeSense(doorDoc, heldOpenSense());
-  const shape = doorPanelShape(doorDoc, [...doorDoc.c], 1, open ? 1 : 0, doorAnimation(doorDoc), bars);
-  if (passable) shape.passable = true;
-  return placeShape(doors.ensure(doorDoc), shape, senseOf(doorDoc)); // open reveal door: no panel
-}
-
-// Remove a door's panel and give its real Edge back the Wall's sense if closed
-// (an open door's real Edge is core's, never touched).
-function clearRestPanel(doorDoc) {
-  deleteDoorEdges(doorDoc.id);
-  if (doorDoc.door && !isOpen(doorDoc)) setRealEdgeSense(doorDoc, closedSense(doorDoc));
-}
-
-// Rebuild one resting door after its settings or geometry changed.
-function refreshRestPanel(doorDoc) {
-  if (!canvas.ready || !canvas.edges) return;
-  clearRestPanel(doorDoc);
-  if (!isGloballyDisabled()) placeRestPanel(doorDoc);
-  refreshPerception(doorDoc);
-}
-
-function restoreDoorPanels({ refresh = true } = {}) {
-  const placed = [];
-  if (!canvas.ready || !canvas.edges || isGloballyDisabled()) return placed;
-  for (const wall of canvas.walls.placeables) {
-    if (!wall.isDoor) continue;
-    if (doors.motions.has(wall.id)) continue; // its own transition owns its edges
-    placed.push(...placeRestPanel(wall.document));
-  }
-  if (refresh) refreshPerception();
-  return placed;
-}
-
-// Re-apply everything this module keeps in the edge collections: resting
-// panels, each running transition's current leaves, and the held-open real
-// Edge for doors mid-close or closed-and-barred. Idempotent. Returns the
-// synthetic edge ids placed.
-function reapplyEdges() {
-  if (!canvas.ready || !canvas.edges || isGloballyDisabled()) return [];
-  const placed = restoreDoorPanels({ refresh: false });
-  for (const anim of doors.motions.values()) placed.push(...anim.reapply());
-  return placed;
-}
 
 // V14 rebuilds every Level's edges from Wall documents when edges are
 // initialized for a Scene, which drops our synthetic edges and recreates real edges with their
