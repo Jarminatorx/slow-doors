@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
-import { doorDoc, segLength } from '../../support/geometry.js';
+import { doorDoc, leavesOf, piecesOf, segLength } from '../../support/geometry.js';
 import { louvreSlats } from '../../../scripts/core/louvre.js';
 import { louvreSlatCount } from '../../../scripts/types/louvres.js';
 
@@ -31,7 +31,7 @@ describe('louvres', () => {
   it('take their slat count from Bars', () => {
     expect(louvreSlatCount(6, c)).toBe(6);
     flags.bars = 6;
-    expect(doorPanelShape(door, c, 0, 1, { animType: 'louvres', direction: 1 }, []).slats).toHaveLength(6);
+    expect(piecesOf(doorPanelShape(door, c, 0, 1, { animType: 'louvres', direction: 1 }, []), 'fabric')).toHaveLength(6);
   });
 
   it('lie flush along the doorway when closed', () => {
@@ -63,8 +63,8 @@ describe('louvres', () => {
 
   it('are slats only, with nothing blocking movement', () => {
     const shape = doorPanelShape(door, c, 1, 1, { animType: 'louvres', direction: 1 }, []);
-    expect(shape.leaves).toHaveLength(0);
-    expect(shape.slats).toHaveLength(10);
+    expect(shape.pieces.filter((p) => p.role !== 'fabric' && p.role !== 'lintel')).toHaveLength(0);
+    expect(piecesOf(shape, 'fabric')).toHaveLength(10);
   });
 });
 

@@ -95,7 +95,7 @@ describe('a door part-way open', () => {
     });
 
     it('give the Curtains animation type fold geometry', () => {
-      expect(shape(0.5, 1, { animType: 'curtains' }, []).curtain).toEqual(curtainFolds(c, 0.5, undefined, false, false, undefined));
+      expect(piecesOf(shape(0.5, 1, { animType: 'curtains' }, []), 'fabric').map((p) => p.segment)).toEqual(curtainFolds(c, 0.5, undefined, false, false, undefined).map((f) => f.segment));
     });
   });
 });

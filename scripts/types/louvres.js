@@ -2,7 +2,7 @@ import { FLAG_SCHEMA } from "../core/flag-schema.js";
 import { openSide } from "../core/leaves.js";
 import { louvrePart, louvreSlats } from "../core/louvre.js";
 import { segmentLength } from "../core/segment.js";
-import { lookAmount, pushOpenness, pushToward } from "../core/shape.js";
+import { lookAmount, pushOpenness, pushToward, slat } from "../core/shape.js";
 import { neverExplodes, plainTiming } from "../core/swing-timing.js";
 
 const SLAT_PX = 20;
@@ -21,8 +21,8 @@ const thinned = turned => 1 - (1 - OPEN_THICKNESS) * Math.min(turned, 1);
 function shape(door, openness, env) {
   const count = louvreSlatCount(door.flags.bars, door.coords, env.detail);
   const slats = louvreSlats(door.coords, openness, count, openSide(door.direction) < 0, door.isDoubleDoor, door.strength);
-  const pieces = slats.map((segment, i) => ({ segment, window: [i / count, (i + 1) / count] }));
-  return { leaves: [], bars: [], slats, images: { pieces, thickness: thinned(Math.max(openness, 0)) } };
+  const drawn = slats.map((segment, i) => ({ segment, window: [i / count, (i + 1) / count] }));
+  return { pieces: slats.map(slat), images: { pieces: drawn, thickness: thinned(Math.max(openness, 0)) } };
 }
 
 function passShape(door, push, env) {
@@ -39,8 +39,8 @@ function passShape(door, push, env) {
     ? (hit > 0 ? f * (hit - gap) / hit : f)
     : (hit < 1 ? 1 - (1 - f) * (1 - hit - gap) / (1 - hit) : f));
   const slats = louvreSlats(coords, part, count, pushToward(push) < 0, door.isDoubleDoor, door.strength, hit, moveTo);
-  const pieces = slats.map((segment, i) => ({ segment, window: [i / count, (i + 1) / count], thickness: thinned(part((i + 0.5) / count)) }));
-  return { leaves: [], bars: [], slats, images: { pieces } };
+  const drawn = slats.map((segment, i) => ({ segment, window: [i / count, (i + 1) / count], thickness: thinned(part((i + 0.5) / count)) }));
+  return { pieces: slats.map(slat), images: { pieces: drawn } };
 }
 
 function peek(door, look, env) {

@@ -76,7 +76,7 @@ describe('piece counts', () => {
   const shape = (animType) => SD.doorShapeBase(doc, door, 0.5, 1, { animType, strength: 1, direction: 1, isDoubleDoor: false }, []);
   const count = (level) => {
     settings.quality = level;
-    return { iris: shape('iris').images.pieces.length, air: shape('airlock').images.pieces.length, pleats: shape('curtains').curtain.length };
+    return { iris: shape('iris').images.pieces.length, air: shape('airlock').images.pieces.length, pleats: shape('curtains').pieces.length };
   };
 
   it('Low draws about half the pieces of Medium', () => {

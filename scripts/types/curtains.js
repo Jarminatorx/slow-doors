@@ -1,7 +1,8 @@
+import { barSegments } from "../core/bars.js";
 import { curtainGather, foldDepth } from "../core/curtain.js";
-import { doorwayLeaf, openSide } from "../core/leaves.js";
+import { openSide } from "../core/leaves.js";
 import { segmentLength } from "../core/segment.js";
-import { lookAmount, pushOpenness } from "../core/shape.js";
+import { fold, lookAmount, move, pushOpenness } from "../core/shape.js";
 import { neverExplodes, plainTiming } from "../core/swing-timing.js";
 
 const PLEAT_PX = 40;         // roughly one fold per this much curtain
@@ -79,22 +80,30 @@ function curtainBulge(coords, { at, depth, gap, isDoubleDoor, reversed, alwaysPa
 
 const foldsOf = (door, env) => ({ isDoubleDoor: door.isDoubleDoor, reversed: openSide(door.direction) < 0, strength: door.strength, detail: env.detail });
 
+// Fabric pieces onto `out`: each fold whole, or where the door has bars, each stretch of it a bar covers.
+function fabric(out, folds, bars) {
+  folds.forEach(({ segment, window }, n) => {
+    if (!bars.length) return out.push(fold(segment, n));
+    barSegments({ segment, window }, bars).forEach((cut, k) => out.push(fold(cut, n, k)));
+  });
+  return out;
+}
+
 function shape(door, openness, env) {
   const { coords, bars } = door;
   const settings = foldsOf(door, env);
   // The image is always cut into its pleats, so Tile shows the same pieces at rest as while moving.
-  const pieces = curtainFolds(coords, openness, { ...settings, alwaysPleated: true });
-  const out = { leaves: [], bars, curtain: curtainFolds(coords, openness, settings), images: { pieces } };
+  const drawn = curtainFolds(coords, openness, { ...settings, alwaysPleated: true });
   // The real Edge may be held open for a barred curtain, so the closed doorway still stops tokens here.
-  if (openness <= 0 && bars.length) out.leaves = [{ ...doorwayLeaf(coords), moveOnly: true }];
-  return out;
+  const pieces = openness <= 0 && bars.length ? [move([...coords], 0)] : [];
+  return { pieces: fabric(pieces, curtainFolds(coords, openness, settings), bars), images: { pieces: drawn } };
 }
 
 function passShape(door, push, env) {
   const { isDoubleDoor, reversed, detail } = foldsOf(door, env);
-  const { fabric, pieces } = curtainBulge(door.coords, { at: push.at, depth: push.s * push.side * BULGE_SQUARES * env.gridSize,
+  const { fabric: halves, pieces: drawn } = curtainBulge(door.coords, { at: push.at, depth: push.s * push.side * BULGE_SQUARES * env.gridSize,
     gap: push.gap * pushOpenness(push), isDoubleDoor, reversed, detail });
-  return { leaves: [], bars: door.bars, curtain: fabric, images: { pieces } };
+  return { pieces: fabric([], halves, door.bars), images: { pieces: drawn } };
 }
 
 function peek(door, look, env) {
