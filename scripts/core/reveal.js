@@ -248,3 +248,6 @@ export function revealIris(coords, radius, end = 0, limits = null) {
   }
   return segs;
 }
+
+// Reveal Distance in px.
+export const revealRadius = (door, env) => door.flags.revealDistance * (env.pixelsPerUnit ?? 0);

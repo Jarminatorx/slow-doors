@@ -48,3 +48,17 @@ export function spanThroughDoorway(span, frame, origin, edge) {
   if (span.b < frame.doorBottom && span.b >= frame.wallBottom) return { b: frame.doorBottom + eps, t: frame.doorBottom + eps };
   return span;
 }
+
+export const DOOR_HEIGHT_SQUARES = 1.6;
+
+// The wall under a raised doorway: { bottom, top }, or null. `band` is the doorway's band within its wall.
+export function wallBelow(band) {
+  const walled = Number.isFinite(band.wallBottom);
+  return band.bottom > (walled ? band.wallBottom : 0) + 1e-3 ? { bottom: walled ? band.wallBottom : -Infinity, top: band.bottom } : null;
+}
+
+// The height a rising door or a fragment moves by. A doorway as tall as a wall with no top moves by the Auto height.
+export function heightUnits(band, doorHeight, gridDistance) {
+  if (Number.isFinite(band.top - band.bottom)) return Math.max(band.top - band.bottom, 0);
+  return doorHeight ?? DOOR_HEIGHT_SQUARES * gridDistance;
+}

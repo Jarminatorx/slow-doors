@@ -17,10 +17,27 @@ export function passSwing(elapsed, firstMs, echo, amplitude, signed, fromHump = 
   return { s: 0, done: true };
 }
 
+const DEFAULT_MS = 1500;
+export const durationMs = duration => (Number(duration) > 0 ? Number(duration) : DEFAULT_MS);
+
 // A revolving door pushed through turns one wing over its own duration,
 // easing in and out (no echo).
 export function revolveTurn(elapsed, duration) {
-  const ms = Math.min(Math.max(Number(duration) > 0 ? Number(duration) : 1500, 400), 4000);
+  const ms = Math.min(Math.max(durationMs(duration), 400), 4000);
   const p = Math.min(Math.max(elapsed / ms, 0), 1);
   return { s: p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, done: p >= 1 };
 }
+
+const PUSH_MIN_MS = 300, PUSH_MAX_MS = 900;
+
+// The first swing of a pushed door: half the door's duration, within limits.
+export function pushMs(duration) {
+  return Math.min(Math.max(durationMs(duration) / 2, PUSH_MIN_MS), PUSH_MAX_MS);
+}
+
+// When things happen in a door's animation, in ms from its start: { duration, bashes: [{ at, strength }], blast }.
+export function plainTiming(door) {
+  return { duration: durationMs(door.duration), bashes: [], blast: null };
+}
+
+export const neverExplodes = () => null;

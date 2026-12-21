@@ -1,156 +1,91 @@
-// Compute this instant's leaf segment(s) for a door mid-transition.
-// `progress` runs 0 -> 1 over the transition's own duration; `targetState` is the
-// door state (0 closed / 1 open) being animated toward. ascend/descend doors
-// normally reveal instead (doorPanelShape); here they fall back to slide — a true vertical reveal has
-// no clean analog as a single 2D wall edge.
-function calculateLeafCoords(coords, progress, targetState, strength, animType, direction = 1, isDoubleDoor = false) {
-  const [x1, y1, x2, y2] = coords;
-  const mx = (x1 + x2) / 2;
-  const my = (y1 + y2) / 2;
-  const dx = x2 - x1, dy = y2 - y1;
-  const effectiveType = (animType === "ascend" || animType === "descend") ? "slide" : animType;
-  const t = targetState === 1 ? progress : 1 - progress;
-  const isReversed = Number(direction) === 2 || Number(direction) === -1;
+import { pushOpenness, pushToward } from "./shape.js";
 
-  // A slide door pins its anchor endpoint (touching whatever wall it's
-  // connected to) and moves only the free endpoint, past the anchor into the
-  // cavity. The free endpoint passes exactly through the anchor's position at
-  // the transition's midpoint, which would momentarily collapse the segment to
-  // zero length — never allow that: some vision modules crash outright on a
-  // truly zero-length edge. `anchorEnd` says which endpoint must never move.
-  function ensureNonDegenerate(seg, anchorEnd = "a") {
-    const [sx1, sy1, sx2, sy2] = seg;
-    const distSq = (sx2 - sx1) ** 2 + (sy2 - sy1) ** 2;
-    if (distSq >= 1) return seg;
-    const dirLenSq = dx * dx + dy * dy;
-    const pushX = dirLenSq > 0 ? dx / Math.sqrt(dirLenSq) : 1;
-    const pushY = dirLenSq > 0 ? dy / Math.sqrt(dirLenSq) : 0;
-    if (anchorEnd === "b") return [sx2 - pushX, sy2 - pushY, sx2, sy2];
-    return [sx1, sy1, sx1 + pushX, sy1 + pushY];
-  }
+// A leaf: { segment, window }. `window` is the stretch of the closed doorway (0 = the c[0] end, 1 = the c[2] end) the
+// segment shows, start to end, so bars stay on the physical door as it moves.
 
-  // windowA/windowB: which stretch of the closed doorway (0 = c[0..1] end,
-  // 1 = c[2..3] end) each leaf segment shows, start to end. Bars are laid out
-  // along the doorway, so this is what keeps them attached to the physical
-  // door as it moves — including the part of a sliding door hidden in the wall.
-  function finish(leafA, leafB, anchorA = "a", anchorB = "a", windowA = [0, 1], windowB = [0.5, 1]) {
-    return {
-      leafA: leafA ? ensureNonDegenerate(leafA, anchorA) : null,
-      leafB: leafB ? ensureNonDegenerate(leafB, anchorB) : null,
-      windowA,
-      windowB
-    };
-  }
-
-  if (!isDoubleDoor) {
-    if (effectiveType === "swing") {
-      const angle = (Math.PI / 2) * strength * t * (isReversed ? -1 : 1);
-      const rx = x1 + dx * Math.cos(angle) - dy * Math.sin(angle);
-      const ry = y1 + dx * Math.sin(angle) + dy * Math.cos(angle);
-      return finish([x1, y1, rx, ry], null);
-    }
-    if (effectiveType === "swivel") {
-      const angle = (Math.PI / 2) * strength * t * direction;
-      const dx1 = x1 - mx, dy1 = y1 - my;
-      const dx2 = x2 - mx, dy2 = y2 - my;
-      return finish([
-        mx + dx1 * Math.cos(angle) - dy1 * Math.sin(angle),
-        my + dx1 * Math.sin(angle) + dy1 * Math.cos(angle),
-        mx + dx2 * Math.cos(angle) - dy2 * Math.sin(angle),
-        my + dx2 * Math.sin(angle) + dy2 * Math.cos(angle)
-      ], null);
-    }
-    if (effectiveType === "slide") {
-      // Pocket door: keep the anchor endpoint (the one touching whatever wall
-      // this door is connected to) exactly fixed for the whole transition, and
-      // only move the free endpoint — past the anchor, into the cavity. This
-      // reaches the same final rest position as a pure rigid translation would,
-      // but the anchor endpoint never separates from its neighboring wall
-      // mid-transition, which a true translation does for the entire duration
-      // and which produces a visible gap/triangle artifact in the vision
-      // polygon against whatever wall it's connected to.
-      //
-      // The live animation is paced 1x — it reaches the anchor exactly when the
-      // visible transition ends, matching the door graphic's own pace. Nothing
-      // past the anchor is visually distinguishable (it's inside the wall
-      // cavity), so going the rest of the way to the true rest position happens
-      // as a single instantaneous step (extended=true) once the animation is
-      // already finished, not as part of the paced motion.
-      const reach = 1; // reach only the anchor — matches the door graphic's own pace exactly, one continuous phase, no snap
-      const factor = t * strength * reach;
-      const shown = Math.min(Math.max(factor, 0), 1); // doorway fraction slid out of view
-      if (isReversed) {
-        const freeX = x1 + factor * (x2 - x1);
-        const freeY = y1 + factor * (y2 - y1);
-        return finish([freeX, freeY, x2, y2], null, "b", "a", [0, 1 - shown]);
-      }
-      const freeX = x2 + factor * (x1 - x2);
-      const freeY = y2 + factor * (y1 - y2);
-      return finish([x1, y1, freeX, freeY], null, "a", "a", [shown, 1]);
-    }
-    return finish(coords, null);
-  }
-
-  // Double door
-  if (effectiveType === "swing") {
-    const baseAngle = (Math.PI / 2) * strength * t;
-    const angleA = isReversed ? -baseAngle : baseAngle;
-    const angleB = isReversed ? baseAngle : -baseAngle;
-    const ax2 = x1 + (mx - x1) * Math.cos(angleA) - (my - y1) * Math.sin(angleA);
-    const ay2 = y1 + (mx - x1) * Math.sin(angleA) + (my - y1) * Math.cos(angleA);
-    const bx1 = x2 + (mx - x2) * Math.cos(angleB) - (my - y2) * Math.sin(angleB);
-    const by1 = y2 + (mx - x2) * Math.sin(angleB) + (my - y2) * Math.cos(angleB);
-    return finish([x1, y1, ax2, ay2], [bx1, by1, x2, y2], "a", "a", [0, 0.5], [0.5, 1]);
-  }
-  if (effectiveType === "swivel") {
-    const angle = (Math.PI / 2) * strength * t * direction;
-    const ax = (x1 + mx) / 2, ay = (y1 + my) / 2;
-    const bx = (mx + x2) / 2, by = (my + y2) / 2;
-    return finish(
-      [
-        ax + (x1 - ax) * Math.cos(angle) - (y1 - ay) * Math.sin(angle),
-        ay + (x1 - ax) * Math.sin(angle) + (y1 - ay) * Math.cos(angle),
-        ax + (mx - ax) * Math.cos(angle) - (my - ay) * Math.sin(angle),
-        ay + (mx - ax) * Math.sin(angle) + (my - ay) * Math.cos(angle)
-      ],
-      [
-        bx + (mx - bx) * Math.cos(-angle) - (my - by) * Math.sin(-angle),
-        by + (mx - bx) * Math.sin(-angle) + (my - by) * Math.cos(-angle),
-        bx + (x2 - bx) * Math.cos(-angle) - (y2 - by) * Math.sin(-angle),
-        by + (x2 - bx) * Math.sin(-angle) + (y2 - by) * Math.cos(-angle)
-      ],
-      "a", "a", [0, 0.5], [0.5, 1]
-    );
-  }
-  if (effectiveType === "slide") {
-    // Each leaf pins its own outer endpoint (touching the wall on that side)
-    // and only its inner endpoint moves — past that anchor, into the cavity —
-    // for the same anti-gap-artifact reason as the single-leaf case above, and
-    // the same 1x-live-pace / instant-final-extension split as above.
-    const reach = 1; // reach only the anchor — matches the door graphic's own pace exactly, one continuous phase, no snap
-    const factor = t * strength * reach;
-    const shown = Math.min(Math.max(factor, 0), 1) * 0.5; // doorway fraction each leaf slid out of view
-    const freeAx = mx + factor * (x1 - mx), freeAy = my + factor * (y1 - my);
-    const freeBx = mx + factor * (x2 - mx), freeBy = my + factor * (y2 - my);
-    return finish(
-      [x1, y1, freeAx, freeAy],
-      [freeBx, freeBy, x2, y2],
-      "a", "b", [shown, 0.5], [0.5, 1 - shown]
-    );
-  }
-  return finish(coords, coords, "a", "a", [0, 1], [0, 1]);
-}
-
-// calculateLeafCoords() as a list of leaves: [{ segment, window }].
-export function doorLeaves(coords, progress, targetState, { strength, direction, animType, isDoubleDoor }) {
-  const { leafA, leafB, windowA, windowB } =
-    calculateLeafCoords(coords, progress, targetState, strength, animType, direction, isDoubleDoor);
-  const leaves = [{ segment: leafA, window: windowA }];
-  if (isDoubleDoor && leafB) leaves.push({ segment: leafB, window: windowB });
-  return leaves;
-}
+const isReversed = direction => Number(direction) === 2 || Number(direction) === -1;
 
 // Which side of the doorway Open Direction points to (+1 / -1).
 export function openSide(direction) {
-  return Number(direction) === 2 || Number(direction) === -1 ? -1 : 1;
+  return isReversed(direction) ? -1 : 1;
+}
+
+// Some vision modules crash on a zero-length edge. `anchorEnd` names the endpoint that must not move.
+function nonDegenerate(seg, [x1, y1, x2, y2], anchorEnd = "a") {
+  const [sx1, sy1, sx2, sy2] = seg;
+  if ((sx2 - sx1) ** 2 + (sy2 - sy1) ** 2 >= 1) return seg;
+  const dx = x2 - x1, dy = y2 - y1, lengthSq = dx * dx + dy * dy;
+  const pushX = lengthSq > 0 ? dx / Math.sqrt(lengthSq) : 1;
+  const pushY = lengthSq > 0 ? dy / Math.sqrt(lengthSq) : 0;
+  if (anchorEnd === "b") return [sx2 - pushX, sy2 - pushY, sx2, sy2];
+  return [sx1, sy1, sx1 + pushX, sy1 + pushY];
+}
+
+const leaf = (segment, window, coords, anchorEnd) => ({ segment: nonDegenerate(segment, coords, anchorEnd), window });
+
+const turnedAbout = (px, py, x, y, angle) => [
+  px + (x - px) * Math.cos(angle) - (y - py) * Math.sin(angle),
+  py + (x - px) * Math.sin(angle) + (y - py) * Math.cos(angle)
+];
+
+// `t` is the openness, 0 closed to 1 open.
+export function swingLeaves(coords, t, { strength, direction, isDoubleDoor }) {
+  const [x1, y1, x2, y2] = coords;
+  const quarter = (Math.PI / 2) * strength * t;
+  const angle = isReversed(direction) ? -quarter : quarter;
+  if (!isDoubleDoor) return [leaf([x1, y1, ...turnedAbout(x1, y1, x2, y2, angle)], [0, 1], coords)];
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  return [
+    leaf([x1, y1, ...turnedAbout(x1, y1, mx, my, angle)], [0, 0.5], coords),
+    leaf([...turnedAbout(x2, y2, mx, my, -angle), x2, y2], [0.5, 1], coords)
+  ];
+}
+
+export function swivelLeaves(coords, t, { strength, direction = 1, isDoubleDoor }) {
+  const [x1, y1, x2, y2] = coords;
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const angle = (Math.PI / 2) * strength * t * direction;
+  if (!isDoubleDoor) return [leaf([...turnedAbout(mx, my, x1, y1, angle), ...turnedAbout(mx, my, x2, y2, angle)], [0, 1], coords)];
+  const ax = (x1 + mx) / 2, ay = (y1 + my) / 2;
+  const bx = (mx + x2) / 2, by = (my + y2) / 2;
+  return [
+    leaf([...turnedAbout(ax, ay, x1, y1, angle), ...turnedAbout(ax, ay, mx, my, angle)], [0, 0.5], coords),
+    leaf([...turnedAbout(bx, by, mx, my, -angle), ...turnedAbout(bx, by, x2, y2, -angle)], [0.5, 1], coords)
+  ];
+}
+
+// A pocket door pins the endpoint that touches its wall and moves only the free one, past the anchor into the cavity.
+// A rigid translation would part the door from that wall for the whole transition and open a gap in the vision polygon.
+export function slideLeaves(coords, t, { strength, direction, isDoubleDoor }) {
+  const [x1, y1, x2, y2] = coords;
+  const factor = t * strength;
+  const hidden = Math.min(Math.max(factor, 0), 1);
+  if (isDoubleDoor) {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    return [
+      leaf([x1, y1, mx + factor * (x1 - mx), my + factor * (y1 - my)], [hidden * 0.5, 0.5], coords, "a"),
+      leaf([mx + factor * (x2 - mx), my + factor * (y2 - my), x2, y2], [0.5, 1 - hidden * 0.5], coords, "b")
+    ];
+  }
+  if (isReversed(direction)) return [leaf([x1 + factor * (x2 - x1), y1 + factor * (y2 - y1), x2, y2], [0, 1 - hidden], coords, "b")];
+  return [leaf([x1, y1, x2 + factor * (x1 - x2), y2 + factor * (y1 - y2)], [hidden, 1], coords, "a")];
+}
+
+// A type whose movement Slow Doors does not know: the doorway itself.
+export function stillLeaves(coords, isDoubleDoor) {
+  const whole = leaf(coords, [0, 1], coords);
+  return isDoubleDoor ? [whole, leaf(coords, [0, 1], coords)] : [whole];
+}
+
+// The closed doorway as one leaf.
+export const doorwayLeaf = coords => ({ segment: [...coords], window: [0, 1] });
+
+export function leavesShape(leaves, bars) {
+  return { leaves, bars, images: { pieces: leaves.map(l => ({ segment: l.segment, window: l.window })) } };
+}
+
+// Pushed through, the leaves open by the push: toward the side the token heads to when `signed`, else their own way.
+export function pushedLeaves(leavesOf, door, push, signed) {
+  const settings = signed ? { ...door, direction: pushToward(push) >= 0 ? 1 : -1 } : door;
+  return leavesShape(leavesOf(door.coords, pushOpenness(push), settings), door.bars);
 }
