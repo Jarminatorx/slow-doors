@@ -708,7 +708,7 @@ function buildHeightSection(app, wallDoc, deps) {
     });
   }
   // Door rows: on doors only; dimmed while Slow Doors is off for it.
-  fieldset._sdSyncDoor = root => {
+  controllerOf(app).syncDoorRows = root => {
     const select = root?.querySelector?.('select[name="door"]');
     const isDoor = Number(select?.value ?? wallDoc.door) > 0;
     const enabled = root?.querySelector?.(".slow-door-enabled-chk");
@@ -1136,12 +1136,13 @@ export function installWallConfigUI(deps) {
         else doorGroup.insertAdjacentElement("beforebegin", section);
         // Only meaningful on doors; follow the door type live.
         const NONE = CONST.WALL_DOOR_TYPES?.NONE ?? 0;
-        const sync = () => { section.hidden = Number(select.value) === NONE; heightSection._sdSyncDoor(root); refit(app); };
-        select.addEventListener("change", sync);
-        select.addEventListener("change", () => section._sdDoorTypeChanged?.(root));
+        const sync = () => { section.hidden = Number(select.value) === NONE; controller.syncDoorRows(root); refit(app); };
+        const signal = controller.watch("doorType");
+        select.addEventListener("change", sync, { signal });
+        select.addEventListener("change", () => section._sdDoorTypeChanged?.(root), { signal });
         section.hidden = Number(select.value) === NONE;
-        section.querySelector(".slow-door-enabled-chk")?.addEventListener("change", () => heightSection._sdSyncDoor(root));
-        heightSection._sdSyncDoor(root);
+        section.querySelector(".slow-door-enabled-chk")?.addEventListener("change", () => controller.syncDoorRows(root));
+        controller.syncDoorRows(root);
       }
     }
 
