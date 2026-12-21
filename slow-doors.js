@@ -23,6 +23,7 @@ import { placeRestPanel, reapplyEdges, refreshRestPanel, resetAllAnimations, res
 import { anyRoof, showRoofs } from "./scripts/host/roofs.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } from "./scripts/host/settings.js";
 import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
+import { tokenCenterAt } from "./scripts/host/tokens.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { movementRunner } from "./scripts/features/transition.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
@@ -1188,18 +1189,6 @@ const PASS_WAIT_MS = 6000;         // give up waiting for the token to arrive
 
 function passEcho(doorDoc) {
   return doorFlags(doorDoc).echo ?? typeOf(doorAnimation(doorDoc).animType).passThrough.echo;
-}
-
-// Centre of a token at a movement position (waypoint, origin...).
-function tokenCenterAt(tokenDoc, pos) {
-  if (!pos) return null;
-  try {
-    const c = tokenDoc.getCenterPoint?.(pos);
-    if (c && Number.isFinite(c.x) && Number.isFinite(c.y)) return { x: c.x, y: c.y };
-  } catch { /* fall through */ }
-  const size = canvas.dimensions?.size ?? 100;
-  const w = pos.width ?? tokenDoc.width ?? 1, h = pos.height ?? tokenDoc.height ?? 1;
-  return { x: pos.x + (w * size) / 2, y: pos.y + (h * size) / 2 };
 }
 
 // The centre-to-centre path of a movement: origin, then every passed waypoint.
