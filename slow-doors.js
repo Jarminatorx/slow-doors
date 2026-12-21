@@ -4,6 +4,7 @@ import { openSide } from "./scripts/core/leaves.js";
 import { crossingPoint, distanceToSegment, pointInPolygon, segmentLength, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
 import { TYPES, typeOf } from "./scripts/types/registry.js";
+import { markDoorBusy } from "./scripts/host/busy-icon.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
 import { doorEvent, doorTiming, runListedMacro } from "./scripts/host/door-events.js";
 import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
@@ -16,6 +17,7 @@ import { doorEdgeCollections, doorInView, edgeClassOf, edgesGone, isGlassDoor, r
 import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, writeFlags } from "./scripts/host/flags.js";
 import { doorBand, doorHeightUnits, doorwayGap, edgeBounds, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenHeight, tokenSpan } from "./scripts/host/heights.js";
 import { doorMeshesOf, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
+import { movementRunner } from "./scripts/host/movement-runner.js";
 import { onMuralChange, touchesMural } from "./scripts/host/murals.js";
 import { RING_TAG } from "./scripts/host/panel.js";
 import { lightSourcesNow, refreshOptions, refreshPerception, sourcesReach } from "./scripts/host/perception.js";
@@ -25,7 +27,6 @@ import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } fr
 import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
 import { tokenCenterAt } from "./scripts/host/tokens.js";
 import { wrap } from "./scripts/host/wrap.js";
-import { movementRunner } from "./scripts/host/movement-runner.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
 // Terms used throughout (shared with heightmap-elevation and penumbra-sun):
@@ -436,49 +437,7 @@ Hooks.on("deleteWall", doc => {
   const had = doors.get(doc.id)?.edges.length;
   forgetDoor(doc.id);
   if (had) refreshPerception(doc);
-});
-
-// ---------------------------------------------------------------------------
-// Door icon
-// ---------------------------------------------------------------------------
-
-// While a locked-out door is moving, its icon is greyed out: clicks are being
-// ignored. Done with a darkening filter rather than the icon's tint: other
-// modules own the tint (Perceptive's Vision Channels colour icons and reset
-// every icon to white each time vision is rebuilt, which a moving door does
-// every frame, so a tint flickers). Checked every frame (cheap, and survives
-// the icon redrawing itself).
-const BUSY_BRIGHTNESS = 0.25;          // the look of a 0x404040 tint
-let busyFilter;
-
-function doorBusyFilter() {
-  if (busyFilter !== undefined) return busyFilter;
-  const Filter = globalThis.PIXI?.ColorMatrixFilter ?? globalThis.PIXI?.filters?.ColorMatrixFilter;
-  busyFilter = null;
-  if (Filter) {
-    try { busyFilter = new Filter(); busyFilter.brightness(BUSY_BRIGHTNESS, false); } catch { busyFilter = null; }
-  }
-  return busyFilter;
-}
-
-function markDoorBusy(doorDoc, busy) {
-  const icon = doorDoc.object?.doorControl?.icon;
-  if (!icon) return;
-  const want = !!(busy && doorFlags(doorDoc).lockout);
-  const filter = doorBusyFilter();
-  if (!filter) { // no filters available: fall back to the tint
-    const tint = want ? 0x404040 : 0xffffff;
-    if (icon.tint !== tint) icon.tint = tint;
-    return;
-  }
-  const list = icon.filters ?? [];
-  const has = list.includes(filter);
-  if (want && !has) icon.filters = [...list, filter];
-  else if (!want && has) {
-    const rest = list.filter(f => f !== filter);
-    icon.filters = rest.length ? rest : null;
-  }
-}
+});          // the look of a 0x404040 tint
 
 // libWrapper WRAPPER on DoorControl#isVisible. Core shows a door icon to a
 // player if one of two points just either side of the door's middle is
