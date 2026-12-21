@@ -1,6 +1,6 @@
 import * as perceptive from "./scripts/features/peek/perceptive.js";
 import { DOOR_EVENTS } from "./scripts/core/flag-schema.js";
-import { TYPES, typeOf } from "./scripts/types/registry.js";
+import { typeOf } from "./scripts/types/registry.js";
 import { markDoorBusy } from "./scripts/host/busy-icon.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
 import { doorEvent, doorTiming, runListedMacro } from "./scripts/host/door-events.js";
@@ -22,6 +22,7 @@ import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } fr
 import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
 import { doorUnseen } from "./scripts/host/unseen.js";
 import { wrap } from "./scripts/host/wrap.js";
+import { animationTypes } from "./scripts/features/animation-types.js";
 import { ceilingStop, ceilings, heldCeilings, movesUnconstrained, onPreMoveToken, ringFootprint } from "./scripts/features/ceilings.js";
 import { doorImages, forgetDoor, keepDoorImagesCurrent, syncRestImages } from "./scripts/features/door-images.js";
 import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
@@ -422,18 +423,6 @@ Hooks.once("init", () => {
   console.log(`%c${mod?.title ?? "Slow Doors"} ${mod?.version ?? ""}`, "font-weight: bold; color: #c9a227;");
 });
 
-// The image of a type that snaps shut: closing applies Foundry's targets at once and animates nothing.
-function snapShutAnimate(animate) {
-  return function (open, ...rest) {
-    const attributes = animate.call(this, open, ...rest);
-    if (open || !Array.isArray(attributes)) return attributes;
-    for (const a of attributes) {
-      try { if (a?.parent && a.attribute) a.parent[a.attribute] = a.to; } catch { /* leave it to Foundry */ }
-    }
-    return [];
-  };
-}
-
 Hooks.once("init", () => {
   registerSettings(() => {
     resetAllAnimations();
@@ -444,16 +433,7 @@ Hooks.once("init", () => {
 
   // Door Animation Types this module adds (Door Configuration). The door
   // image borrows a core type's movement; the edges are this module's.
-  const types = CONFIG.Wall?.animationTypes;
-  for (const { key, imageFrom, label, snapsShut } of TYPES) {
-    if (!imageFrom) continue;
-    if (!types?.[imageFrom]) {
-      console.warn(`${MODULE_ID} | CONFIG.Wall.animationTypes.${imageFrom} not found; the ${key} animation type is unavailable.`);
-      continue;
-    }
-    if (!types[key]) types[key] = { ...types[imageFrom], label };
-    if (snapsShut && types[key].animate && types[imageFrom].animate) types[key].animate = snapShutAnimate(types[imageFrom].animate);
-  }
+  animationTypes.init();
   // Input lockout while a door is mid-transition (client-local, no socket).
   // MIXED because a locked-out click deliberately never reaches core.
   wrap("foundry.canvas.containers.DoorControl.prototype._onMouseDown", function (wrapped, event) {
