@@ -4,13 +4,14 @@ import { openSide } from "./scripts/core/leaves.js";
 import { crossingPoint, distanceToSegment, pointInPolygon, segmentLength, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
 import { ROLES } from "./scripts/core/shape.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
-import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
-import { autoDoorName, doorDisplayName, doorNamePrefix, escapeRegExp, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
+import { TYPES, typeOf } from "./scripts/types/registry.js";
+import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
+import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
 import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, keepsClosedPanel, passThroughShape, settingsNow, settingsOf, typeFrame } from "./scripts/host/door-shapes.js";
 import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
 import { deleteEdgeEverywhere, doorEdgeCollections, doorInView, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
-import { REMOVE, changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
+import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, writeFlags } from "./scripts/host/flags.js";
 import { doorBand, doorElevations, doorHeightUnits, doorwayGap, edgeBounds, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenHeight, tokenSpan } from "./scripts/host/heights.js";
 import { doorMeshesOf, drawShapeImages, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
 import { onMuralChange, touchesMural } from "./scripts/host/murals.js";
@@ -61,8 +62,8 @@ const api = {
   findWall: (name, scene) => findDoorByName(name, scene ?? canvas.scene), // any named wall; findDoor finds them too
   // Door settings: copyDoorSettings(door) -> what was copied; pasteDoorSettings(doors?) -> how many changed (default: the selected doors).
   copyDoorSettings: door => copyDoorSettings(door),
-  pasteDoorSettings: (doors, settings) => pasteDoorSettings(doors ?? null, settings ?? copiedDoor),
-  copiedDoorSettings: () => copiedDoor,
+  pasteDoorSettings: (doors, settings) => pasteDoorSettings(doors ?? null, settings ?? copiedDoorSettings()),
+  copiedDoorSettings,
   doorName: doorId => { const doc = canvas.walls.get(doorId)?.document; return doc ? doorFlags(doc).name : null; },
   refreshOptions,
   setRefreshOption(name, value) {
@@ -222,81 +223,7 @@ Hooks.once("ready", () => {
       try { await doc.update({ ds }); } catch (err) { console.error(`${MODULE_ID} | setDoorState for a player failed:`, err); }
     }
   });
-});
-
-// ---------------------------------------------------------------------------
-// Copy and paste a door's settings
-// ---------------------------------------------------------------------------
-
-// Right-click the Slow Doors section's title in the wall window (or the API):
-// copy one door's settings, paste them onto this door or onto every selected
-// door. Copied: every Slow Doors setting (type options, bars, glass, Door Top
-// / Bottom, Piece Scale, Ceiling, macros...) and the door's own animation
-// (type, image, duration, strength, direction, double, flip) and door sound.
-// Not copied: the door's name, Destroyed, and the wall's own height. A
-// pasted door keeps a typed name; an automatic one (or none) gets the new
-// type's next number. This client only; nothing saved until pasted.
-const NOT_COPIED = ["name", "destroyed", "doorTypeBefore", "wallBounds", "macros"];
-let copiedDoor = null; // { from, flags, animation, doorSound }
-
-const docOf = docOrId => (typeof docOrId === "string" ? canvas.walls?.get?.(docOrId)?.document ?? canvas.scene?.walls?.get?.(docOrId) : docOrId?.document ?? docOrId);
-const cloneData = v => (globalThis.foundry?.utils?.deepClone ? foundry.utils.deepClone(v) : JSON.parse(JSON.stringify(v ?? null)));
-
-function copyDoorSettings(docOrId) {
-  const doc = docOf(docOrId);
-  if (!doc?.door) return null;
-  const flags = cloneData(storedFlags(doc)) ?? {};
-  for (const k of NOT_COPIED) delete flags[k];
-  const raw = doc.animation?.toObject?.() ?? doc.animation ?? {};
-  copiedDoor = { from: doorDisplayName(doc) ?? doc.id, flags, animation: cloneData(raw) ?? {}, doorSound: doc.doorSound ?? null };
-  return copiedDoor;
-}
-
-// The doors selected on the canvas (Walls layer).
-function selectedDoors() {
-  return (canvas.walls?.controlled ?? []).map(w => w.document).filter(d => d?.door);
-}
-
-// Paste onto doors (default: the selected ones). Returns how many changed.
-async function pasteDoorSettings(targets = null, settings = copiedDoor) {
-  if (!settings || !game.user?.isGM) return 0;
-  const docs = (targets ?? selectedDoors()).map(docOf).filter(d => d?.door);
-  if (!docs.length) return 0;
-  const type = settings.animation?.type || DEFAULT_TYPE;
-  // Automatic names, numbered on from what each scene already has.
-  const prefix = doorNamePrefix(type);
-  const pattern = new RegExp(`^${escapeRegExp(prefix)} (\\d+)$`, "i");
-  const next = new Map();
-  const nameFor = doc => {
-    const scene = doc.parent;
-    if (!next.has(scene)) {
-      let highest = 0;
-      for (const w of scene?.walls ?? []) {
-        if (docs.includes(w)) continue;
-        const m = pattern.exec(doorFlags(w).name ?? "");
-        if (m) highest = Math.max(highest, Number(m[1]));
-      }
-      next.set(scene, highest);
-    }
-    const n = next.get(scene) + 1;
-    next.set(scene, n);
-    return `${prefix} ${String(n).padStart(2, "0")}`;
-  };
-  const writes = docs.map(doc => {
-    const fields = { animation: cloneData(settings.animation) };
-    if (settings.doorSound !== undefined) fields.doorSound = settings.doorSound;
-    const changes = {};
-    for (const [k, v] of Object.entries(settings.flags)) changes[k] = cloneData(v);
-    for (const k of Object.keys(storedFlags(doc))) {
-      if (!(k in settings.flags) && !NOT_COPIED.includes(k)) changes[k] = REMOVE;
-    }
-    const name = doorFlags(doc).name;
-    if (settings.flags.enabled === true && (!name || isAutoDoorName(name))) changes.name = nameFor(doc);
-    return { doc, changes, fields };
-  });
-  await writeFlagsOfMany(writes, { slowDoorsPaste: true });
-  return docs.length;
-}
+}); // { from, flags, animation, doorSound }
 
 // No image yet, or one of this module's (the plank door or a sample).
 function isModuleTexture(src) {
@@ -1118,7 +1045,7 @@ Hooks.once("init", () => {
   log("init complete");
 });
 
-installWallConfigUI({ isProximityDoor, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, typeTexture, doorDisplayName });
+installWallConfigUI({ isProximityDoor, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings, selectedDoors, typeTexture, doorDisplayName });
 
 function placeRestPanel(doorDoc) {
   if (!doorDoc.door) return [];
