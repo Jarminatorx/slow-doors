@@ -488,42 +488,17 @@ function lockOnlyChange(before, after) {
   return before !== undefined && before !== OPEN && after !== OPEN;
 }
 
-// React to `ds` changes replicated from whichever client toggled the door.
-// Every client runs this independently — nothing to coordinate beyond the
-// `ds` value Foundry already syncs. Other edits (our flags, geometry, senses)
-// rebuild the door's resting panel.
-Hooks.on("updateWall", (doc, change, options, userId) => {
-  if (isGloballyDisabled()) return;
-  const { enabled } = doorFlags(doc);
-
-  if (change.ds !== undefined) {
-    log(`updateWall: door=${doc.id} ds->${change.ds} enabled=${enabled}`);
-    const door = doors.ensure(doc);
-    const before = door.caches.seenState;
-    door.caches.seenState = change.ds;
-    if (!enabled) return;
-    if (lockOnlyChange(before, change.ds)) { log(`updateWall: door=${doc.id} locked / unlocked while shut, nothing moves`); return; }
-    door.peek = null; // opening ends a peek; the animation takes over
-    if (isDestroyedDoor(doc)) { // nothing to animate; it keeps blocking nothing
-      doors.motions.get(doc.id)?.cancel("cancelled");
-      refreshRestPanel(doc);
-      return;
-    }
-    const targetState = change.ds === CONST.WALL_DOOR_STATES.OPEN ? 1 : 0; // locked = closed
-    const runHere = userId === game.user?.id;
-    if (options?.slowDoorsProximity) doorEvent(doc, "proximity", { runHere, userId });
-    doorEvent(doc, targetState === 1 ? "opening" : "closing", { runHere, userId, detail: { timing: doorTiming(doc, targetState === 1) } });
-    animateDoorEdges(doc, targetState, { userId, loop: !!options?.slowDoorsLoop });
-    return;
-  }
-
-  // Perceptive's peek started or ended (or its gap moved).
+Hooks.on("updateWall", (doc, change) => {
+  if (isGloballyDisabled() || change.ds !== undefined) return;
   if (perceptive.touches(change)) updatePeek(doc);
+});
 
+Hooks.on("updateWall", (doc, change) => {
+  if (isGloballyDisabled() || change.ds !== undefined) return;
+  doorFlags(doc); // Kept as it was: every update reads the flags before the panel comes down. The hook traces hold this order.
   const touchesPanel = changesFlags(change) || heightsChanged(change)
     || PANEL_FIELDS.some(k => k in change)
-    // The door's mural changed: it may now draw the door's sight (no longer
-    // glass in the flat view), or cast its light, or stop.
+    // The door's mural may now draw the door's sight, or cast its light, or stop.
     || (!!doc.door && touchesMural(change));
   if (!touchesPanel) return;
   if (!doc.door && !doors.get(doc.id)?.pieces) return; // plain wall, nothing of ours on it
@@ -531,6 +506,28 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
   log(`updateWall: door=${doc.id} settings changed, rebuilding resting panel`);
   refreshRestPanel(doc);
   applyDestroyedLook(doc.object);
+});
+
+Hooks.on("updateWall", (doc, change, options, userId) => {
+  if (isGloballyDisabled() || change.ds === undefined) return;
+  const { enabled } = doorFlags(doc);
+  log(`updateWall: door=${doc.id} ds->${change.ds} enabled=${enabled}`);
+  const door = doors.ensure(doc);
+  const before = door.caches.seenState;
+  door.caches.seenState = change.ds;
+  if (!enabled) return;
+  if (lockOnlyChange(before, change.ds)) { log(`updateWall: door=${doc.id} locked / unlocked while shut, nothing moves`); return; }
+  door.peek = null; // opening ends a peek; the animation takes over
+  if (isDestroyedDoor(doc)) { // nothing to animate; it keeps blocking nothing
+    doors.motions.get(doc.id)?.cancel("cancelled");
+    refreshRestPanel(doc);
+    return;
+  }
+  const targetState = change.ds === CONST.WALL_DOOR_STATES.OPEN ? 1 : 0; // locked = closed
+  const runHere = userId === game.user?.id;
+  if (options?.slowDoorsProximity) doorEvent(doc, "proximity", { runHere, userId });
+  doorEvent(doc, targetState === 1 ? "opening" : "closing", { runHere, userId, detail: { timing: doorTiming(doc, targetState === 1) } });
+  animateDoorEdges(doc, targetState, { userId, loop: !!options?.slowDoorsLoop });
 });
 
 // Internals for the unit tests (test/unit); Foundry never reads this.
