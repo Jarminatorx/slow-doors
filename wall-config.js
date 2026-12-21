@@ -715,7 +715,6 @@ function buildHeightSection(app, wallDoc, deps) {
     const on = enabled ? enabled.checked : !!doorFlags(wallDoc).enabled;
     for (const el of fieldset.querySelectorAll("[data-sd-door]")) { el.hidden = !isDoor; el.classList.toggle("sd-na", !on); }
   };
-  fieldset._sdSync = sync;
   sync();
   return fieldset;
 }
