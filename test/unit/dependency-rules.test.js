@@ -10,8 +10,8 @@ describe('the runtime files and the dependency rules of docs/architecture.md', (
     expect(growth(findBreaches(readSources()), recorded)).toEqual([]);
   });
 
-  it('reads the entry file and both large files', () => {
-    expect(Object.keys(readSources())).toEqual(expect.arrayContaining(['slow-doors.js', 'wall-config.js', 'ui/panel.js']));
+  it('reads the entry file and the files of each layer', () => {
+    expect(Object.keys(readSources())).toEqual(expect.arrayContaining(['slow-doors.js', 'ui/panel.js', 'ui/wall-window/index.js']));
   });
 });
 
@@ -106,8 +106,7 @@ describe('the rule checker', () => {
 
   it('treats a file that still sits outside the layers as its planned home', () => {
     expect(breaches({
-      'compat/perceptive.js': 'export const MODULE = "perceptive";',
-      'wall-config.js': 'import "./node_modules/panel-kit/kit.js";'
+      'compat/perceptive.js': 'export const MODULE = "perceptive";'
     })).toEqual(clean);
   });
 

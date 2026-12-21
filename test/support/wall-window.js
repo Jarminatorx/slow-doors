@@ -20,7 +20,7 @@ export const DOOR_DEPS = {
 
 export const wallProfile = { active: true, api };
 
-// Stubs Foundry for the wall window, imports wall-config.js, installs it with
+// Stubs Foundry for the wall window, imports the wall window, installs it with
 // deps and runs its init hook. Each lang key looked up and missing from
 // lang/en.json lands in `missing`. `settings` is read live, so a test may
 // change it between renders.
@@ -47,7 +47,7 @@ export async function installWallWindow({ deps, settings, modules = new Map(), s
   globalThis.CONFIG = { Wall: { animationTypes: {} } };
   globalThis.canvas = { scene };
   globalThis.foundry = { applications: { instances: new Map() } };
-  const { installWallConfigUI } = await import('../../wall-config.js');
+  const { installWallConfigUI } = await import('../../scripts/ui/wall-window/index.js');
   installWallConfigUI(deps);
   hooks.init();
   return { hooks, missing, localize };

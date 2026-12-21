@@ -22,7 +22,7 @@ import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js"
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
-import { installWallConfigUI } from "./wall-config.js";
+import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
 // Terms used throughout (shared with heightmap-elevation and penumbra-sun):
 //   Wall    = WallDocument (persisted)
@@ -1399,7 +1399,6 @@ Hooks.once("init", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Wall Config dialog (wall-config.js)
 // ---------------------------------------------------------------------------
 
 installWallConfigUI({ isProximityDoor, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings: () => copiedDoor, selectedDoors, typeTexture, doorDisplayName });

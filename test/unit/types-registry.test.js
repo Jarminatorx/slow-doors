@@ -162,7 +162,6 @@ describe('the registry answers as the lookup tables did', () => {
   });
 });
 
-// What each single-type test in slow-doors.js and wall-config.js asked before step 4b.
 describe('the registry answers as the type tests did', () => {
   const where = (test) => sorted(keysWhere(test));
   const others = (members) => sorted(TYPES.map((t) => t.key).filter((key) => !members.split(',').includes(key)));
