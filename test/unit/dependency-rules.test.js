@@ -106,7 +106,6 @@ describe('the rule checker', () => {
 
   it('treats a file that still sits outside the layers as its planned home', () => {
     expect(breaches({
-      'compat/lib-wrapper.js': 'libWrapper.register();',
       'compat/perceptive.js': 'export const MODULE = "perceptive";',
       'wall-config.js': 'import "./panel.js";',
       'panel.js': 'import "./node_modules/panel-kit/kit.js";'

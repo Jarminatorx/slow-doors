@@ -1,5 +1,4 @@
 
-import * as libWrapperCompat from "./compat/lib-wrapper.js";
 import * as penumbraCompat from "./compat/penumbra.js";
 import * as perceptiveCompat from "./compat/perceptive.js";
 import * as wallMuralsCompat from "./compat/wall-murals.js";
@@ -20,6 +19,7 @@ import { Doors } from "./scripts/host/doors.js";
 import { LIGHT_TAG, REVEAL_TAG, RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
 import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
 import { MODULE_ID, appliesWallChanges, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
+import { wrap } from "./scripts/host/wrap.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
 import { installWallConfigUI } from "./wall-config.js";
 
@@ -2337,7 +2337,7 @@ Hooks.once("init", () => {
   }
   // Input lockout while a door is mid-transition (client-local, no socket).
   // MIXED because a locked-out click deliberately never reaches core.
-  libWrapperCompat.register(MODULE_ID, "foundry.canvas.containers.DoorControl.prototype._onMouseDown", function (wrapped, event) {
+  wrap("foundry.canvas.containers.DoorControl.prototype._onMouseDown", function (wrapped, event) {
     if (isGloballyDisabled()) return wrapped(event);
     const id = this.wall?.id || this.document?.id;
     // A click on a locked door: the Locked event, for the clicker's macros.
@@ -2357,27 +2357,15 @@ Hooks.once("init", () => {
     return wrapped(event);
   }, "MIXED");
 
-  libWrapperCompat.register(MODULE_ID, "foundry.canvas.containers.DoorControl.prototype.isVisible",
-    doorControlVisible, "WRAPPER");
+  wrap("foundry.canvas.containers.DoorControl.prototype.isVisible", doorControlVisible, "WRAPPER");
 
-  // The placeables tab (V14 Walls tab) lists a named Slow Doors door by its
-  // name instead of its id. MIXED: answers without asking further for those.
-  try {
-    libWrapperCompat.register(MODULE_ID, "foundry.applications.sidebar.tabs.WallTab.prototype._getEntryLabel",
-      function (wrapped, entry, ...args) { return doorDisplayName(entry) ?? wrapped(entry, ...args); }, "MIXED");
-  } catch (err) { log(`no Walls tab label to wrap: ${err?.message ?? err}`); }
+  // The Walls tab lists a named door by its name. MIXED: it answers for those without asking further.
+  wrap("foundry.applications.sidebar.tabs.WallTab.prototype._getEntryLabel",
+    function (wrapped, entry, ...args) { return doorDisplayName(entry) ?? wrapped(entry, ...args); }, "MIXED");
 
-  // MIXED, not WRAPPER: it deliberately answers "not included" without
-  // asking the next wrapper (our light-only edges, reveal edges on the
-  // viewer's own side). libWrapper requires a WRAPPER to always call through,
-  // and unregisters one that doesn't.
-  libWrapperCompat.register(MODULE_ID,
-    "foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._testEdgeInclusion",
-    revealEdgeInclusion, "MIXED", { perf_mode: "FAST" });
-  try {
-    libWrapperCompat.register(MODULE_ID, "foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._identifyEdges",
-      revealIdentifyEdges, "WRAPPER", { perf_mode: "FAST" });
-  } catch (err) { log(`no _identifyEdges to wrap: ${err?.message ?? err}`); }
+  // MIXED: it answers "not included" without asking the next wrapper, and libWrapper unregisters a WRAPPER that does.
+  wrap("foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._testEdgeInclusion", revealEdgeInclusion, "MIXED", { perf_mode: "FAST" });
+  wrap("foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._identifyEdges", revealIdentifyEdges, "WRAPPER", { perf_mode: "FAST" });
 
   log("init complete");
 });

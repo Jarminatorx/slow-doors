@@ -16,8 +16,9 @@ const quiet = {
 // 'real' to load the module itself (it then reads game.modules). Wall Profile
 // is always the real compat module over test/support/wall-profile.js.
 export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMurals = 'real', wallConfig } = {}) {
-  const pick = { libWrapper, penumbra, perceptive };
-  for (const [name, file] of [['libWrapper', 'lib-wrapper'], ['penumbra', 'penumbra'], ['perceptive', 'perceptive']]) {
+  globalThis.libWrapper = libWrapper ?? quiet.libWrapper;
+  const pick = { penumbra, perceptive };
+  for (const [name, file] of [['penumbra', 'penumbra'], ['perceptive', 'perceptive']]) {
     const stub = pick[name] ?? quiet[name];
     if (stub !== 'real') vi.doMock(path(`compat/${file}.js`), () => stub);
   }
