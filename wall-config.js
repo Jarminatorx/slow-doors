@@ -29,6 +29,7 @@ import { MODULE_ID, isGloballyDisabled } from "./scripts/host/settings.js";
 import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
 import { controllerOf } from "./scripts/ui/wall-window/controller.js";
 import { keepSectionPlaced, placeDoorSections, pruneStalePin, retireWallProfileSection, topElements } from "./scripts/ui/wall-window/layout.js";
+import { attachDoorMenu } from "./scripts/ui/wall-window/door-menu.js";
 import { addLoopSwitch } from "./scripts/ui/wall-window/loop-switch.js";
 import { macroListHtml, wireMacroList } from "./scripts/ui/wall-window/macro-list.js";
 import { watchLiveChanges } from "./scripts/ui/wall-window/live-changes.js";
@@ -368,48 +369,11 @@ function buildSection(app, wallDoc, deps) {
     });
   }
 
-  // Right-click: copy / paste one field, or (on the section's title) the
-  // whole door's settings, onto this door or every selected door.
   attachDoorMenu(app, wallDoc, fieldset, deps);
 
   // Collapsing (the section and its sub-groups), the legend's box dimming the body, sliders: the kit.
   ui.finish(app, fieldset, fieldset);
   return fieldset;
-}
-
-/* ---------- Right-click menu: copy and paste ---------- */
-
-function attachDoorMenu(app, wallDoc, fieldset, deps) {
-  const { copyDoorSettings, pasteDoorSettings, copiedDoorSettings, selectedDoors } = deps;
-  const m = key => game.i18n.localize(`SLOWDOORS.Menu.${key}`);
-  const f = (key, data) => game.i18n.format(`SLOWDOORS.Menu.${key}`, data);
-  const shownValue = el => (el.type === "checkbox" ? el.checked : el.value);
-  kit.menu.attach(fieldset, {
-    enabled: () => !!game.user?.isGM,
-    fields: () => [...fieldset.querySelectorAll(`[name^="${fieldOfFlag("")}"]`)],
-    fieldItems: el => [
-      kit.menu.copyItem(el, shownValue(el), m("CopyValue")),
-      kit.menu.pasteItem(el, { some: v => f("PasteValue", { value: v }), none: m("PasteNone") },
-        v => (typeof v === "boolean" ? (v ? "✓" : "✗") : String(v === "" ? "-" : v)))
-    ],
-    sectionItems: () => {
-      const copied = copiedDoorSettings();
-      const selected = selectedDoors();
-      return [
-        { info: true, label: m("DoorSettings") },
-        { label: m("CopyDoor"), icon: "fa-solid fa-copy",
-          action: () => { copyDoorSettings(wallDoc); globalThis.ui?.notifications?.info?.(f("Copied", { name: copiedDoorSettings()?.from ?? "" })); } },
-        { label: copied ? f("PasteDoor", { name: copied.from }) : m("PasteDoorNone"), icon: "fa-solid fa-paste", disabled: !copied,
-          action: async () => { await pasteDoorSettings([wallDoc]); app.render?.(); } },
-        { label: f("PasteSelected", { count: selected.length }), icon: "fa-solid fa-clone", disabled: !copied || !selected.length,
-          action: async () => {
-            const n = await pasteDoorSettings(selected);
-            globalThis.ui?.notifications?.info?.(f("Pasted", { count: n }));
-            if (selected.includes(wallDoc)) app.render?.();
-          } }
-      ];
-    }
-  });
 }
 
 /* ---------- Scroll position ---------- */
