@@ -2,23 +2,23 @@ import * as perceptiveCompat from "./compat/perceptive.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
 import { openSide } from "./scripts/core/leaves.js";
 import { crossingPoint, distanceToSegment, pointInPolygon, segmentLength, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
-import { ROLES } from "./scripts/core/shape.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
 import { TYPES, typeOf } from "./scripts/types/registry.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
 import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
 import { applyDestroyedLook, doorGraphicMode, drawImages, drawRestImages, peekImages, wantsDoorImages } from "./scripts/host/door-pictures.js";
-import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, keepsClosedPanel, passThroughShape, settingsNow, settingsOf, typeFrame } from "./scripts/host/door-shapes.js";
+import { deleteDoorEdgesOnly, doorPieces, placeShape } from "./scripts/host/door-pieces.js";
+import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, keepsClosedPanel, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
 import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
 import { deleteEdgeEverywhere, doorEdgeCollections, doorInView, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, writeFlags } from "./scripts/host/flags.js";
-import { doorBand, doorElevations, doorHeightUnits, doorwayGap, edgeBounds, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenHeight, tokenSpan } from "./scripts/host/heights.js";
+import { doorBand, doorHeightUnits, doorwayGap, edgeBounds, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenHeight, tokenSpan } from "./scripts/host/heights.js";
 import { doorMeshesOf, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
 import { onMuralChange, touchesMural } from "./scripts/host/murals.js";
-import { RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
+import { RING_TAG } from "./scripts/host/panel.js";
 import { lightSourcesNow, refreshOptions, refreshPerception, sourcesReach } from "./scripts/host/perception.js";
-import { anyRoof, showRoofs, syncRoof } from "./scripts/host/roofs.js";
+import { anyRoof, showRoofs } from "./scripts/host/roofs.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } from "./scripts/host/settings.js";
 import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
 import { wrap } from "./scripts/host/wrap.js";
@@ -280,96 +280,6 @@ function onMuralGlassChanged(wall) {
 // A door whose sight Murals starts or stops drawing is swept again, so its pieces come back or go on the same frame.
 onMuralChange({ glassChanged: onMuralGlassChanged, doorSightChanged: () => refreshPerception() });
 
-function deleteDoorEdgesOnly(doorId) {
-  if (doors.get(doorId)?.clearPanel()) edgesGone(doorId);
-}
-
-// api.doorPieces: where a door's pieces are right now, for Wall Murals.
-// { state, open, live, doorway: { bottom, top }, pieces: [{ segment, u: [u0, u1] | null, bottom?, top? }] }
-// for any door wall; null for a wall that isn't a door. doorway: the hole in
-// the wall (Door Bottom / Door Top, absolute scene units), moving or at rest
-// (Murals put the image on it and make the wall around it solid).
-// u: the slice of the door's width a piece carries (0 = end a); null = no
-// clean image mapping (don't cast). bottom/top: absolute elevations (scene
-// units) for a leaf that rises or sinks.
-// An open door's leaves are where they stand open (a swung glass door
-// still casts). A slid-away leaf is inside the
-// wall: its u range is empty (skip it).
-// live true: what Slow Doors has laid down for the door right now (moving,
-// or resting with a panel). live false: the door at rest, from its own
-// animation settings by the same layout Slow Doors' edges follow
-// (its type's shape): doors Slow Doors doesn't run, and resting doors it
-// holds no panel for. Core switches a door's state the moment it's clicked,
-// so a core door reports where it's going. A destroyed door: open, no pieces.
-// Slow Doors' own types report too, each drawn piece with its slice of the
-// door picture (the `window` it is drawn with), a fragment with its own height
-// band. Garage reports one rising panel, as Ascend does. Iris (blades
-// overhead) and Revolving (each wing shows half the picture) have no mapping.
-// [{ segment, u, bottom?, top? }] | null: what a shape draws for a type whose
-// `mural` is "pieces" (null: no clean mapping, e.g. the Foundry
-// door image, or Sci-fi pieces grown to float overhead).
-function muralPiecesOf(doorDoc, shape) {
-  const type = doorAnimation(doorDoc).animType;
-  if (typeOf(type).mural !== "pieces") return null;
-  const drawn = shape?.images?.pieces;
-  if (!Array.isArray(drawn) || drawn.some(p => p.mirror !== undefined || !Array.isArray(p.window))) return null;
-  if (typeOf(type).pieceScale && Number(doorFlags(doorDoc).pieceScale) > 1) return null;
-  const r = v => Math.round(v * 100) / 100;
-  return drawn.filter(p => !p.hidden && Array.isArray(p.segment) && segmentLength(p.segment) >= 0.5)
-    .map(p => ({ segment: [...p.segment], u: [...p.window],
-      ...(p.muralBand && Number.isFinite(p.muralBand.bottom) && Number.isFinite(p.muralBand.top) ? { bottom: r(p.muralBand.bottom), top: r(p.muralBand.top) } : {}) }));
-}
-function doorPieces(docOrId) {
-  return doorPiecesOf(docOrId);
-}
-function doorPiecesOf(docOrId) {
-  const doc = typeof docOrId === "string" ? canvas.walls?.get?.(docOrId)?.document : docOrId;
-  if (!doc?.door) return null;
-  const placed = doors.get(doc.id)?.pieces ?? null;
-  const info = placed?.info;
-  const r = v => Math.round(v * 100) / 100;
-  const rest = !info;
-  const animation = doorAnimation(doc);
-  const animType = info?.animType ?? animation.animType;
-  const open = rest ? (isOpen(doc) ? 1 : 0) : info.openness;
-  const coords = info?.coords ?? [...doc.c];
-  const state = open >= 1 ? "open" : open <= 0 ? "closed" : "moving";
-  const live = !rest;
-  // The doorway in its wall (Door Bottom / Door Top, absolute; top Infinity =
-  // as tall as a wall with no top), from the one height model (doorFrame).
-  const frame = typeFrame(doc, coords, { ...animationOf(doc), animType });
-  const doorway = { bottom: r(frame.doorBottom), top: r(frame.doorTop) };
-  if (rest && doorFlags(doc).enabled && isDestroyedDoor(doc)) return { state: "open", open: 1, live, doorway, pieces: [] };
-  const { mural } = typeOf(animType);
-  if (mural === "panel") {
-    // Garage: rolls up into the room like Ascend rises; what stands
-    // in the doorway is the panel's lower part, as Ascend's.
-    const { floor } = doorElevations(doc);
-    const H = doorHeightUnits(doc);
-    const shift = (typeOf(animType).sinks ? -1 : 1) * open * H;
-    return { state, open, live, doorway, pieces: [{ segment: [...coords], u: [0, 1], bottom: r(floor + shift), top: r(floor + H + shift) }] };
-  }
-  if (mural === "leaves") {
-    const all = rest ? typeOf(animType).shape(settingsOf(doc, coords, animation), open, new SceneEnv(doc, coords)).pieces : info.pieces;
-    const pieces = all.filter(p => ROLES[p.role].leaf).map(p => ({ segment: [...p.segment], u: [...p.window] }));
-    return { state, open, live, doorway, pieces };
-  }
-  // Slow Doors' own types that map: what it drew, each with its
-  // slice. Closed and resting with no panel: the whole picture in the doorway;
-  // open and resting with none: nothing.
-  if (mural === "pieces") {
-    const drawn = placed?.drawn;
-    if (drawn) return { state, open, live, doorway, pieces: drawn.map(p => ({ ...p, segment: [...p.segment], u: [...p.u] })) };
-    if (rest && !placed) return { state, open, live, doorway, pieces: state === "closed" ? [{ segment: [...coords], u: [0, 1] }] : [] };
-  }
-  // The rest (Iris, Revolving, and pieces that don't map): what it laid down,
-  // u null. Closed and resting with no panel: the doorway itself.
-  const laid = (placed?.laid ?? []).filter(g => !g.moveOnly);
-  const pieces = laid.length || !rest || state !== "closed" ? laid.map(g => ({ segment: [...g.segment], u: null }))
-    : [{ segment: [...coords], u: null }];
-  return { state, open, live, doorway, pieces };
-}
-
 // Edges and images both (Foundry's door image comes back).
 function deleteDoorEdges(doorId) {
   const door = doors.get(doorId);
@@ -377,16 +287,6 @@ function deleteDoorEdges(doorId) {
   const had = door.edges.length > 0;
   door.strip();
   if (had) edgesGone(doorId);
-}
-
-// Lays the shape's panel on the door's record, then its roof and its images. Answers the edge ids laid.
-function placeShape(door, shape, sense) {
-  if (door.edges.length) edgesGone(door.id);
-  shape.drawn = muralPiecesOf(door.doc, shape);
-  const ids = placeDoorPanel(door, edgeClassOf(door.doc), shape, sense); // the images are reused, not remade
-  syncRoof(door, shape.roof ?? null);
-  drawImages(door, shape.images);
-  return ids;
 }
 
 // The tokens whose view decides what shows overhead: those controlled, or for a player those owned.
