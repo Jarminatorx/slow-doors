@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DOOR_EVENTS, FLAG_SCHEMA } from '../../scripts/core/flag-schema.js';
-import { DOOR_DEPS, fire, installWallWindow, lang, mountWindow, tick, wallProfile } from '../support/wall-window.js';
+import { HOST_FAKES, fire, installWallWindow, lang, mountWindow, tick, wallProfile } from '../support/wall-window.js';
 
 const PAGE = `<div class="window-content"><form>
   <fieldset><legend>Door Configuration</legend>
@@ -43,7 +43,7 @@ const typeIn = async (key, value) => {
 const lastWrite = () => writes.pop()[0];
 
 beforeAll(async () => {
-  env = await installWallWindow({ settings, deps: DOOR_DEPS });
+  env = await installWallWindow({ settings, fakes: HOST_FAKES });
 });
 
 beforeEach(async () => {

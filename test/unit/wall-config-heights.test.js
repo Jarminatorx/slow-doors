@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { DOOR_DEPS, fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
+import { HOST_FAKES, fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
 
 const page = (door) => `<header class="window-header"><h1 class="window-title">Wall Configuration: w1</h1></header>
   <div class="window-content"><form>
@@ -80,8 +80,8 @@ beforeAll(async () => {
     settings,
     modules: new Map([['wall-profile', wallProfile]]),
     scene: { grid: { units: 'ft', distance: 5 } },
-    deps: {
-      ...DOOR_DEPS,
+    fakes: {
+      ...HOST_FAKES,
       autoDoorName: (doc, type = doc.animation.type) => `${type} door 01`,
       doorDisplayName: () => flags.name,
       copyDoorSettings: (doc) => (copied = { from: 'Sci-fi door 01', doc }),

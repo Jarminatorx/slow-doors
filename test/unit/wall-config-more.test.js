@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DOOR_DEPS, fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
+import { HOST_FAKES, fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
 
 const PAGE = `<div class="window-content"><form>
   <fieldset><legend>Door Configuration</legend>
@@ -41,7 +41,7 @@ const setBars = async (n) => {
 beforeAll(async () => {
   env = await installWallWindow({
     settings,
-    deps: DOOR_DEPS,
+    fakes: HOST_FAKES,
   });
   globalThis.ui = { notifications: { warn() {} } };
   globalThis.fromUuidSync = (uuid) => (uuid === 'Macro.abc' ? { name: 'Trap' } : null);

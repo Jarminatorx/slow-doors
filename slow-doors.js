@@ -1,10 +1,8 @@
-import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
 import { doorEvent, doorTiming, runListedMacro } from "./scripts/host/door-events.js";
-import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
+import { autoDoorName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
 import { applyDestroyedLook, drawRestImages, peekImages } from "./scripts/host/door-pictures.js";
 import { doorPieces, placeShape } from "./scripts/host/door-pieces.js";
 import { doorLightBlockers, doorPanelShape, doorShapeBase, doorTouchSegments, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
-import { isProximityDoor } from "./scripts/host/door-state.js";
 import { placeRestPanel, refreshRestPanel, restoreDoorPanels } from "./scripts/host/rest-panels.js";
 import { MODULE_ID, log } from "./scripts/host/settings.js";
 import { doorUnseen } from "./scripts/host/unseen.js";
@@ -102,7 +100,7 @@ Hooks.once("init", () => {
   log("init complete");
 });
 
-installWallConfigUI({ isProximityDoor, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings, selectedDoors, typeTexture, doorDisplayName });
+installWallConfigUI();
 
 Hooks.on("initializeEdges", restPanels.hooks.initializeEdges);
 

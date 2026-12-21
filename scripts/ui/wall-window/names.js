@@ -1,5 +1,7 @@
-export function showNameInTitle(app, root, displayName) {
-  const name = displayName?.(app.document);
+import { doorDisplayName } from "../../host/door-names.js";
+
+export function showNameInTitle(app, root) {
+  const name = doorDisplayName(app.document);
   const el = root.querySelector?.(".window-header .window-title");
   if (!el) return;
   const base = (typeof app.title === "string" && app.title) || el.dataset.sdBaseTitle || el.textContent;
@@ -9,13 +11,13 @@ export function showNameInTitle(app, root, displayName) {
   if (el.textContent !== text) el.textContent = text;
 }
 
-// A fallback for the wrapper of the Walls tab's labels in slow-doors.js.
-export function namesInWallTab(root, displayName) {
+// A fallback for features/walls-tab.js, for a Walls tab whose labels are drawn another way.
+export function namesInWallTab(root) {
   const walls = globalThis.canvas?.scene?.walls;
   if (!root?.querySelectorAll || !walls) return;
   for (const entry of root.querySelectorAll("[data-entry-id], [data-document-id]")) {
     const id = entry.dataset.entryId ?? entry.dataset.documentId;
-    const name = displayName?.(walls.get?.(id));
+    const name = doorDisplayName(walls.get?.(id));
     if (!name) continue;
     const walker = document.createTreeWalker(entry, 4 /* NodeFilter.SHOW_TEXT */);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {

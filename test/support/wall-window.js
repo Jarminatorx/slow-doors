@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { vi } from 'vitest';
 import { api } from './wall-profile.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 export const lang = JSON.parse(readFileSync(join(root, 'lang/en.json'), 'utf8'));
 
-export const DOOR_DEPS = {
+export const HOST_FAKES = {
   isProximityDoor: () => false,
   autoDoorName: () => '',
   typeTexture: () => 'modules/slow-doors/assets/door.webp',
@@ -18,13 +19,19 @@ export const DOOR_DEPS = {
   selectedDoors: () => [],
 };
 
+const FAKED = {
+  'door-state.js': ['isProximityDoor'],
+  'door-names.js': ['autoDoorName', 'typeTexture', 'doorDisplayName'],
+  'copied-door.js': ['copyDoorSettings', 'pasteDoorSettings', 'copiedDoorSettings', 'selectedDoors'],
+};
+
 export const wallProfile = { active: true, api };
 
 // Stubs Foundry for the wall window, imports it, installs it with
-// deps and runs its init hook. Each lang key looked up and missing from
+// `fakes` in place of the host functions it names, and runs its init hook. Each lang key looked up and missing from
 // lang/en.json lands in `missing`. `settings` is read live, so a test may
 // change it between renders.
-export async function installWallWindow({ deps, settings, modules = new Map(), scene = { grid: { units: 'ft' } } }) {
+export async function installWallWindow({ fakes = HOST_FAKES, settings, modules = new Map(), scene = { grid: { units: 'ft' } } }) {
   if (!modules.has('wall-profile')) modules.set('wall-profile', wallProfile);
   const hooks = {};
   const missing = new Set();
@@ -47,8 +54,12 @@ export async function installWallWindow({ deps, settings, modules = new Map(), s
   globalThis.CONFIG = { Wall: { animationTypes: {} } };
   globalThis.canvas = { scene };
   globalThis.foundry = { applications: { instances: new Map() } };
+  for (const [file, names] of Object.entries(FAKED)) {
+    const path = join(root, 'scripts/host', file);
+    vi.doMock(path, async () => ({ ...(await vi.importActual(path)), ...Object.fromEntries(names.map((name) => [name, fakes[name]])) }));
+  }
   const { installWallConfigUI } = await import('../../scripts/ui/wall-window/index.js');
-  installWallConfigUI(deps);
+  installWallConfigUI();
   hooks.init();
   return { hooks, missing, localize };
 }

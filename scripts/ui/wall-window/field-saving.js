@@ -66,7 +66,7 @@ function changedValue(section, el, fallback) {
  * Each field saves itself, without a render: the section shows the value already, and a render stacks another copy of the
  * sections other modules inject.
  */
-export function saveFieldsOnChange(app, wallDoc, section, deps) {
+export function saveFieldsOnChange(app, wallDoc, section) {
   const flagsShown = doorFlags(wallDoc);
   const timers = new Map(), lastWrites = new Map();
   const write = (changes, fields) => writeFlags(wallDoc, changes, { render: false }, fields);
@@ -97,7 +97,7 @@ export function saveFieldsOnChange(app, wallDoc, section, deps) {
     timers.delete(key);
     const { value, shown } = changedValue(section, el, flagsShown[key]);
     if (shown !== undefined) return kit.setFieldValue(el, shown);
-    const { fields, changes } = key === "enabled" && value ? turnOnDefaults(app, wallDoc, deps) : {};
+    const { fields, changes } = key === "enabled" && value ? turnOnDefaults(app, wallDoc) : {};
     await write({ [key]: value, ...changes }, fields);
   });
 }

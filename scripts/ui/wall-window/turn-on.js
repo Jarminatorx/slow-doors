@@ -1,5 +1,6 @@
-import { doorFlags, fieldOfFlag, readFlag, writeFlags } from "../../host/flags.js";
 import { DEFAULT_TYPE } from "../../types/registry.js";
+import { autoDoorName, typeTexture } from "../../host/door-names.js";
+import { doorFlags, fieldOfFlag, readFlag, writeFlags } from "../../host/flags.js";
 import { doorSelect, enabledTick } from "./form-fields.js";
 import { pictureOf, showPicture } from "./picture-field.js";
 
@@ -26,7 +27,7 @@ function defaultPicture(app, wallDoc, texture) {
   return { "animation.texture": texture };
 }
 
-function defaultName(app, wallDoc, type, autoDoorName) {
+function defaultName(app, wallDoc, type) {
   if (doorFlags(wallDoc).name) return {};
   const auto = autoDoorName(wallDoc, type);
   if (!auto) return {};
@@ -39,21 +40,21 @@ function defaultName(app, wallDoc, type, autoDoorName) {
  * What a door lacks when Slow Doors comes on for it: an Animation Type, that type's image and a name. Shows them in the
  * window, so Update Wall agrees, and answers the wall's fields and the flags to write.
  */
-export function turnOnDefaults(app, wallDoc, { typeTexture, autoDoorName }) {
+export function turnOnDefaults(app, wallDoc) {
   const typeNow = () => fieldIn(app, "animation.type")?.value || wallDoc.animation?.type || DEFAULT_TYPE;
   const texture = typeTexture(typeNow());
   const fields = { ...defaultType(app, wallDoc), ...defaultPicture(app, wallDoc, texture) };
-  return { fields, changes: defaultName(app, wallDoc, fields["animation.type"] ?? typeNow(), autoDoorName) };
+  return { fields, changes: defaultName(app, wallDoc, fields["animation.type"] ?? typeNow()) };
 }
 
 /**
  * A wall that becomes a door with the tick on, and no setting of its own, comes on as if ticked. The tick itself stays
  * unwritten, so the door keeps following the world's setting.
  */
-export async function turnOnNewDoor(app, wallDoc, section, deps) {
+export async function turnOnNewDoor(app, wallDoc, section) {
   const isDoor = Number(doorSelect(app.element)?.value) > 0;
   if (!isDoor || !enabledTick(section)?.checked) return;
   if (readFlag(wallDoc, "enabled") !== null) return;
-  const { fields, changes } = turnOnDefaults(app, wallDoc, deps);
+  const { fields, changes } = turnOnDefaults(app, wallDoc);
   await writeFlags(wallDoc, changes, { render: false }, fields);
 }

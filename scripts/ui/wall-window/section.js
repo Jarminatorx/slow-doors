@@ -1,6 +1,7 @@
+import { DEFAULT_TYPE, typeOf } from "../../types/registry.js";
+import { isProximityDoor } from "../../host/door-state.js";
 import { doorFlags, fieldOfFlag, readFlag, writeFlags } from "../../host/flags.js";
 import { MODULE_ID } from "../../host/settings.js";
-import { DEFAULT_TYPE, typeOf } from "../../types/registry.js";
 import { kit } from "../panel.js";
 import { attachDoorMenu } from "./door-menu.js";
 import { saveFieldsOnChange } from "./field-saving.js";
@@ -138,19 +139,19 @@ function wireRerolls(section) {
   }
 }
 
-export function buildSection(app, wallDoc, deps) {
+export function buildSection(app, wallDoc) {
   const section = document.createElement("fieldset");
   section.className = "slow-doors-config-fieldset sd-section";
   section.dataset.sdKey = "sd:main";
-  section.innerHTML = sectionHtml(wallDoc, deps.isProximityDoor(wallDoc));
+  section.innerHTML = sectionHtml(wallDoc, isProximityDoor(wallDoc));
   section.querySelector(":scope > legend > .sd-legend-toggle").classList.add("slow-door-enabled-chk");
   detachFields(section);
   followClosingEcho(section);
-  saveFieldsOnChange(app, wallDoc, section, deps);
+  saveFieldsOnChange(app, wallDoc, section);
   wireDestroyed(app, wallDoc, section);
   wireMacroList(app, wallDoc, section);
   wireRerolls(section);
-  attachDoorMenu(app, wallDoc, section, deps);
+  attachDoorMenu(app, wallDoc, section);
   ui.finish(app, section, section);
   return section;
 }

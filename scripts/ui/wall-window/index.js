@@ -36,13 +36,13 @@ function followWall(root, doc, change) {
   if (picture !== undefined && picker && pictureOf(picker) !== picture) showPicture(picker, picture);
 }
 
-function addSections(app, root, deps) {
+function addSections(app, root) {
   const select = doorSelect(root);
   const doorGroup = select?.closest(".form-group");
   if (!doorGroup) return {};
   root.querySelectorAll(".slow-doors-config-fieldset, .sd-name-block, fieldset.sd-height").forEach(el => el.remove());
   const wallDoc = app.document;
-  const nameBlock = buildNameBlock(app, wallDoc, deps);
+  const nameBlock = buildNameBlock(app, wallDoc);
   const heightSection = buildHeightSection(app, wallDoc);
   const doorFieldset = select.closest("fieldset");
   if (doorFieldset) {
@@ -50,20 +50,20 @@ function addSections(app, root, deps) {
     doorFieldset.before(nameBlock);
   } else doorGroup.before(heightSection, nameBlock);
   // Built once the name block is in the window, where turning a door on fills it.
-  const section = buildSection(app, wallDoc, deps);
+  const section = buildSection(app, wallDoc);
   if (doorFieldset) doorFieldset.after(section); else doorGroup.before(section);
-  followDoorType(app, root, select, { section, heightSection }, deps);
+  followDoorType(app, root, select, { section, heightSection });
   return { section, nameBlock, heightSection };
 }
 
-function followDoorType(app, root, select, { section, heightSection }, deps) {
+function followDoorType(app, root, select, { section, heightSection }) {
   const show = () => {
     section.hidden = Number(select.value) === CONST.WALL_DOOR_TYPES.NONE;
     showDoorRows(app.document, root, heightSection);
   };
   const signal = controllerOf(app).watch("doorType");
   select.addEventListener("change", () => { show(); kit.refit(app); }, { signal });
-  select.addEventListener("change", () => turnOnNewDoor(app, app.document, section, deps), { signal });
+  select.addEventListener("change", () => turnOnNewDoor(app, app.document, section), { signal });
   enabledTick(section).addEventListener("change", () => showDoorRows(app.document, root, heightSection));
   show();
 }
@@ -111,10 +111,10 @@ function arrangeWindow(app, root, { section, nameBlock, heightSection }, compact
   kit.keepScroll(app, root);
 }
 
-function drawWindow(app, root, deps) {
+function drawWindow(app, root) {
   const enabled = !isGloballyDisabled();
-  showNameInTitle(app, root, deps.doorDisplayName);
-  const parts = enabled && game.user.isGM ? addSections(app, root, deps) : {};
+  showNameInTitle(app, root);
+  const parts = enabled && game.user.isGM ? addSections(app, root) : {};
   if (game.settings.get(MODULE_ID, "liveWallConfig")) watchLiveChanges(app, root);
   if (enabled) addLoopSwitch(app, root);
   const compact = game.settings.get(MODULE_ID, "compactWallConfig");
@@ -122,14 +122,13 @@ function drawWindow(app, root, deps) {
   queueMicrotask(() => arrangeWindow(app, root, parts, compact));
 }
 
-/** `deps` holds the functions of slow-doors.js that the window calls. */
-export function installWallConfigUI(deps) {
+export function installWallConfigUI() {
   Hooks.once("init", () => kit.installStyles());
   Hooks.on("renderSettingsConfig", compactSettingsRows);
-  Hooks.on("renderWallTab", (app, html) => namesInWallTab(elementOf(html, app), deps.doorDisplayName));
+  Hooks.on("renderWallTab", (app, html) => namesInWallTab(elementOf(html, app)));
   Hooks.on("renderWallConfig", (app, html) => {
     const root = elementOf(html, app);
-    if (root) drawWindow(app, root, deps);
+    if (root) drawWindow(app, root);
   });
   Hooks.on("closeWallConfig", app => controllerOf(app).release());
   Hooks.on("updateWall", (doc, change) => {
@@ -137,7 +136,7 @@ export function installWallConfigUI(deps) {
     if (name !== undefined || enabled !== undefined) refreshWallTabs();
     for (const app of windowsOf(doc)) {
       followWall(app.element, doc, change);
-      if (name !== undefined) showNameInTitle(app, app.element, deps.doorDisplayName);
+      if (name !== undefined) showNameInTitle(app, app.element);
     }
   });
 }
