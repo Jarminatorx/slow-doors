@@ -6,7 +6,7 @@ Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b, 4a and 4b are done. The next step is
 
 - `docs/step-5-prompt.md` holds the full prompt for step 5. Start a session with it, and delete the file when step 5 lands.
 - Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch.
-- Steps 0 to 4a are committed; `main` stood at `533c765` when 4b was written. Step 4b sits in the working tree until it is committed. `npm test` passes 1,698 tests.
+- Steps 0 to 4b are pushed: `main` and `origin/main` matched at `d27e374` with a clean working tree. `npm test` passes 1,698 tests.
 - After step 5 the step table in Part 4 gives the order: 6, 7, 8, 9, 10, 11.
 
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.

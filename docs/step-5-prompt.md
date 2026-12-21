@@ -8,7 +8,7 @@ Carry out step 5 of the Slow Doors restructuring: the piece contract. A type's `
 - `test/unit/doors/type-shapes.test.js` and its snapshot file.
 
 ## State
-- Check `git status` and `git log origin/main..main` before you start, and report anything that is there. Step 4b was written on top of `533c765`.
+- Steps 0 to 4b are committed and pushed: `main` and `origin/main` matched at `d27e374` with a clean working tree. Check `git status` and `git log origin/main..main` before you start, and report anything that is there.
 - `slow-doors.js` is 3,881 lines at Code Health 1.20. `wall-config.js` is 1,270 lines at 2.72.
 - A type object holds 33 fields. `shape(door, openness, env)` and `passShape(door, push, env)` return the shape object of today: `leaves`, `bars`, `barBand`, `particles`, `particleBounds`, `slats`, `curtain`, `reveal`, `ringGaps`, `ringGapBounds`, `images`, `pieceInfo`, and the host adds `lights`, `lintels`, `roof`, `ceiling`, `passable`, `frame`, `doorLight` and `overheadPieces`.
 - `placeDoorPanel` reads each field by name and passes seven positional arguments to `add`, which infers a piece's role from its id suffix (`-move`, `-lit`) and from the arguments that are null, then registers the edge with Wall Profile as `piece`, `lintel`, `light` or `other`.
