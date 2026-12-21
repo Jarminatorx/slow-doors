@@ -100,6 +100,21 @@ export function doorHeightUnits(doorDoc) {
   return heightUnits(doorBand(doorDoc), doorFlags(doorDoc).doorHeight, gridDistance());
 }
 
+// The heights every edge of a door reads, and the door's line. `roofOf()` answers the roof of a type that has a ceiling.
+// A piece reaches down with its wall unless a raised Door Bottom leaves wall under it.
+export function doorFrame(doorDoc, coords, roofOf = null) {
+  const band = doorBand(doorDoc);
+  const [ax, ay, bx, by] = coords;
+  const frame = {
+    ax, ay, bx, by,
+    wallBottom: band.wallBottom, wallTop: band.wallTop, doorBottom: band.bottom, doorTop: band.top,
+    pieceBottom: wallBelowDoor(doorDoc) ? band.bottom : -Infinity,
+    roof: null
+  };
+  if (roofOf && doorFlags(doorDoc).ceiling && Number.isFinite(band.top)) frame.roof = roofOf();
+  return frame;
+}
+
 // The wall above and below the doorway, [{ segment, bottom, top }]: it blocks whenever the door's own Edge does not.
 export function doorLintels(doorDoc, coords) {
   const band = doorBand(doorDoc);

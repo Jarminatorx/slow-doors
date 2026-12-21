@@ -16,7 +16,7 @@ import { movementRunner } from "./scripts/features/transition.js";
 import { Doors } from "./scripts/host/doors.js";
 import { LIGHT_TAG, REVEAL_TAG, RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
 import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
-import { blocks, doorBand, doorElevations, doorHeightUnits, doorLintels, doorwayGap, edgeBounds, eyeOf, floorAt, getWallBounds, gridDistance, heightsApply, heightsChanged, managesDoc, managesWall, pushFactor, readsHeightBounds, registerHeightsProvider, sweepSpan, tokenHeight, tokenSpan, wallBelowDoor } from "./scripts/host/heights.js";
+import { blocks, doorBand, doorElevations, doorFrame, doorHeightUnits, doorLintels, doorwayGap, edgeBounds, eyeOf, floorAt, getWallBounds, gridDistance, heightsApply, heightsChanged, managesDoc, managesWall, pushFactor, readsHeightBounds, registerHeightsProvider, sweepSpan, tokenHeight, tokenSpan, wallBelowDoor } from "./scripts/host/heights.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
@@ -612,7 +612,7 @@ function doorPiecesOf(docOrId) {
   const live = !rest;
   // The doorway in its wall (Door Bottom / Door Top, absolute; top Infinity =
   // as tall as a wall with no top), from the one height model (doorFrame).
-  const frame = doorFrame(doc, coords, { ...animationOf(doc), animType });
+  const frame = typeFrame(doc, coords, { ...animationOf(doc), animType });
   const doorway = { bottom: r(frame.doorBottom), top: r(frame.doorTop) };
   if (rest && doorFlags(doc).enabled && isDestroyedDoor(doc)) return { state: "open", open: 1, live, doorway, pieces: [] };
   const { mural } = typeOf(animType);
@@ -1931,7 +1931,7 @@ function doorLights(doorDoc, coords, leafConfig, openness) {
 function framedShape(doorDoc, coords, bare, openness, leafConfig, closedBars) {
   const pieces = [...bare.pieces];
   const shape = { ...bare, pieces };
-  shape.frame = doorFrame(doorDoc, coords, leafConfig);
+  shape.frame = typeFrame(doorDoc, coords, leafConfig);
   if (shape.frame.roof) shape.roof = shape.frame.roof;
   // Closed, the door's own Edge stops light as it is. A roofed door stops it at every height.
   const lit = !shape.frame.roof && doorLightsWanted(doorDoc, leafConfig.animType, closedBars) ? doorLights(doorDoc, coords, leafConfig, openness) : null;
@@ -2014,51 +2014,10 @@ function doorLightsWanted(doorDoc, animType, closedBars = []) {
   return true;
 }
 
-// ---------------------------------------------------------------------------
-// Door heights: one model for every door type
-// ---------------------------------------------------------------------------
-//
-// A door is a hole in its wall. The wall runs from Wall Bottom to Wall Top,
-// the doorway from Door Bottom to Door Top. With Wall Profile's heights on
-// (compat/wall-profile.js), every edge a door places follows Wall Profile's own
-// rule (an eye within an edge's band is blocked by it), with these bands:
-//   1. Lintels: the wall above and below the doorway, on the door's line,
-//      whenever the door's own Edge isn't doing the blocking.
-//   2. Pieces (leaves, shells, folds, slats, bars, fragments, wings): the
-//      doorway's band (Door Bottom when the wall goes lower, Door Top), or a
-//      fragment's own (Height Scatter). Not the wall's: they carry no Wall,
-//      so Wall Profile doesn't give them its full height.
-//   3. Through the opening: a piece beyond the door's line, seen by an eye
-//      that is within the wall but above (below) the doorway, is reached only
-//      under (over) the lintel, so at most at Door Top (at least at Door
-//      Bottom). An eye above the whole wall sees over it all.
-//   4. Roof (Ceiling: Airlock pod, Revolving drum): over the footprint at
-//      Door Top. Drawn for eyes that see its top: above it on its side of the
-//      wall, or above the whole wall. It hides the doorway from above on its
-//      side (no looking down through it there).
-//   5. Looking down / seeing under (one rule): an eye within a
-//      piece's band above the ground sees under it to where its line of
-//      sight meets the ground (Wall Profile's floor): the wall above the
-//      doorway by Door Top, pieces in the door's line by Wall Bottom, the
-//      wall below a raised doorway by Wall Bottom, other pieces by their own
-//      bottom (revealIdentifyEdges).
-// Without Wall Profile's heights none of this applies: Foundry's own walls.
-
-function doorFrame(doorDoc, coords, leafConfig) {
-  const { animType } = leafConfig;
-  const band = doorBand(doorDoc);
-  const [ax, ay, bx, by] = coords;
-  const frame = {
-    ax, ay, bx, by,
-    wallBottom: band.wallBottom, wallTop: band.wallTop, doorBottom: band.bottom, doorTop: band.top,
-    // Pieces reach down with the wall unless a raised Door Bottom leaves wall under them.
-    pieceBottom: wallBelowDoor(doorDoc) ? band.bottom : -Infinity,
-    roof: null
-  };
-  if (doorFlags(doorDoc).ceiling && typeOf(animType).ceiling && Number.isFinite(band.top)) {
-    frame.roof = typeOf(animType).roof(settingsOf(doorDoc, coords, leafConfig), new SceneEnv(doorDoc, coords));
-  }
-  return frame;
+// A door's frame: a type with a ceiling brings the roof.
+function typeFrame(doorDoc, coords, leafConfig) {
+  const type = typeOf(leafConfig.animType);
+  return doorFrame(doorDoc, coords, type.ceiling ? () => type.roof(settingsOf(doorDoc, coords, leafConfig), new SceneEnv(doorDoc, coords)) : null);
 }
 
 // ---------------------------------------------------------------------------
