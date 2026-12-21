@@ -3,12 +3,13 @@ import { barGaps, barSegments } from "./bars.js";
 // Whose value a role takes for a sense it stops: the door's now, the door's before Walk Through opened it, or its wall's.
 export const DOOR = "door", HELD = "held", WALL = "wall";
 
-const role = rule => Object.freeze({ move: null, sight: null, light: null, sound: null, profile: null, laid: false, moveOnly: false, leaf: false, ...rule });
+const role = rule => Object.freeze({ move: null, sight: null, light: null, sound: null, profile: null, laid: false, moveOnly: false, leaf: false, ring: false, ...rule });
 
 // profile   what Wall Profile is told: "piece" its own band or the doorway's, "light", "lintel", "other" no heights; null lays no edge
 // laid      api.doorPieces counts it among the pieces laid down
 // moveOnly  api.doorPieces leaves it out while it stops movement
 // leaf      api.doorPieces reports it as a leaf
+// ring      its edges bound the footprint a Ring Roof covers
 export const ROLES = Object.freeze({
   leaf: role({ move: DOOR, sight: DOOR, light: DOOR, sound: DOOR, profile: "piece", laid: true, leaf: true }),
   drum: role({ move: HELD, sight: DOOR, light: DOOR, sound: DOOR, profile: "piece", laid: true, leaf: true }),
@@ -19,7 +20,7 @@ export const ROLES = Object.freeze({
   pane: role({ laid: true }),
   fabric: role({ sight: DOOR, light: DOOR, profile: "piece", laid: true }),
   fragment: role({ sight: DOOR, light: DOOR, sound: DOOR, profile: "piece", laid: true }),
-  ring: role({ move: WALL, profile: "piece", laid: true }),
+  ring: role({ move: WALL, profile: "piece", laid: true, ring: true }),
   light: role({ light: DOOR, profile: "light" }),
   reveal: role({ sight: DOOR, profile: "other" }),
   lintel: role({ sight: DOOR, profile: "lintel" })
@@ -85,25 +86,6 @@ export function piecesBox(pieces) {
     minX = Math.min(minX, ax, bx); maxX = Math.max(maxX, ax, bx);
     minY = Math.min(minY, ay, by); maxY = Math.max(maxY, ay, by);
   }
-  return Number.isFinite(minX) ? { minX: minX - 1, minY: minY - 1, maxX: maxX + 1, maxY: maxY + 1 } : null;
-}
-
-// The box around every segment of a door's shape (pieces, folds, lights,
-// reveal, lintels), or null.
-export function shapeBox(shape) {
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  const take = seg => {
-    if (!seg || seg.length < 4) return;
-    minX = Math.min(minX, seg[0], seg[2]); maxX = Math.max(maxX, seg[0], seg[2]);
-    minY = Math.min(minY, seg[1], seg[3]); maxY = Math.max(maxY, seg[1], seg[3]);
-  };
-  for (const l of shape?.leaves ?? []) take(l.segment);
-  for (const seg of shape?.particles ?? []) take(seg);
-  for (const seg of shape?.slats ?? []) take(seg);
-  for (const f of shape?.curtain ?? []) take(f.segment);
-  for (const l of shape?.lights ?? []) take(l.segment);
-  for (const r of shape?.reveal ?? []) take(r.segment);
-  for (const l of shape?.lintels ?? []) take(l.segment);
   return Number.isFinite(minX) ? { minX: minX - 1, minY: minY - 1, maxX: maxX + 1, maxY: maxY + 1 } : null;
 }
 

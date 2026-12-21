@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { installFoundry } from '../../support/foundry.js';
 import { loadSlowDoors } from '../../support/slow-doors.js';
-import { shapeBox } from '../../../scripts/core/shape.js';
+import { piecesBox } from '../../../scripts/core/shape.js';
 
 let SD;
 
@@ -80,13 +80,13 @@ describe('pieces placed in one pass', () => {
     lv.getEdges = () => { asked++; return new Set(); };
     w = new Edge('w', { x: 0, y: 0 }, { x: 100, y: 100 }); lv.set('w', w);
     f = new Edge('f', { x: 900, y: 900 }, { x: 1000, y: 900 }); lv.set('f', f);
-    box = shapeBox({ leaves: [{ segment: [0, 100, 100, 0] }, { segment: [0, 50, 100, 50] }] });
+    box = piecesBox([{ segment: [0, 100, 100, 0] }, { segment: [0, 50, 100, 50] }]);
     near = SD.nearEdges([lv], box);
     a = new Edge('a', { x: 0, y: 100 }, { x: 100, y: 0 }); lv.set('a', a); SD.linkEdgeCrossings(a, [lv], near);
     b = new Edge('b', { x: 0, y: 50 }, { x: 100, y: 50 }); lv.set('b', b); SD.linkEdgeCrossings(b, [lv], near);
   });
 
-  it('shapeBox boxes every piece', () => {
+  it('piecesBox boxes every piece', () => {
     expect(box).toMatchObject({ minX: -1, maxY: 101 });
   });
 

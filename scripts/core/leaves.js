@@ -75,9 +75,6 @@ export function stillLeaves(coords, isDoubleDoor) {
   return isDoubleDoor ? [whole, leafAt(1, coords, [0, 1], coords)] : [whole];
 }
 
-// The closed doorway as one leaf.
-export const doorwayLeaf = coords => ({ segment: [...coords], window: [0, 1] });
-
 // The closed doorway as one leaf piece.
 export const doorway = coords => leaf([...coords], [0, 1], 0);
 

@@ -5,14 +5,14 @@ import * as penumbraCompat from "./compat/penumbra.js";
 import * as perceptiveCompat from "./compat/perceptive.js";
 import * as wallMuralsCompat from "./compat/wall-murals.js";
 import * as wallProfile from "./compat/wall-profile.js";
-import { barGaps, barLayout, barSegments } from "./scripts/core/bars.js";
+import { barLayout } from "./scripts/core/bars.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
 import { DOOR_HEIGHT_SQUARES, fullFlag, heightUnits, onDoorLine, spanThroughDoorway, sweepEye, wallBelow } from "./scripts/core/heights.js";
 import { openSide } from "./scripts/core/leaves.js";
 import { risingLights } from "./scripts/core/lights.js";
-import { REVEAL_WALL_SNAP_PX, beyondWall, ringPartInRoom } from "./scripts/core/reveal.js";
+import { REVEAL_WALL_SNAP_PX } from "./scripts/core/reveal.js";
 import { clipHalfPlane, crossingPoint, distanceToSegment, onRoofSide, pointInPolygon, pointInRoof, segmentLength, segmentMeetsRect, segmentsCross, stepHitsSegment, underArea, unionBox } from "./scripts/core/segment.js";
-import { ROLES, light, lintel, pieceInfo, piecesBox, shapeBox } from "./scripts/core/shape.js";
+import { ROLES, light, lintel, pieceInfo, piecesBox } from "./scripts/core/shape.js";
 import { blastRadius } from "./scripts/core/spray.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
 import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, setEveryDoor, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
@@ -608,21 +608,6 @@ function heldOpenSense() {
   return Object.defineProperty(openSense(), "heldOpen", { value: true });
 }
 
-// A barred leaf splits its sense: one full-length Edge blocks movement (nobody
-// squeezes between bars), and each bar blocks sight/light/sound.
-function moveOnlySense(sense) {
-  return { ...openSense(), move: sense.move };
-}
-
-function barSense(sense) {
-  return { ...sense, move: CONST.EDGE_SENSE_TYPES.NONE };
-}
-
-// Curtain fabric stops sight and light; tokens push through and sound carries.
-function curtainSense(sense) {
-  return { ...openSense(), sight: sense.sight, light: sense.light };
-}
-
 // A door's light blocker (with its own heights) stops light only.
 function lightOnlySense(sense) {
   return { ...openSense(), light: sense.light };
@@ -631,11 +616,6 @@ function lightOnlySense(sense) {
 // A leaf whose light is left to the light blockers.
 function noLightSense(sense) {
   return { ...sense, light: CONST.EDGE_SENSE_TYPES.NONE };
-}
-
-// A reveal boundary only limits sight; light and sound pass as through an open door.
-function sightOnlySense(sense) {
-  return { ...openSense(), sight: sense.sight };
 }
 
 // V14 keeps one CanvasEdges collection per Level; canvas.edges is only the
@@ -855,7 +835,6 @@ function muralPiecesOf(doorDoc, shape) {
     .map(p => ({ segment: [...p.segment], u: [...p.window],
       ...(p.muralBand && Number.isFinite(p.muralBand.bottom) && Number.isFinite(p.muralBand.top) ? { bottom: r(p.muralBand.bottom), top: r(p.muralBand.top) } : {}) }));
 }
-const restLeaves = shape => shape.leaves ?? shape.pieces.filter(p => ROLES[p.role].leaf);
 function doorPieces(docOrId) {
   return doorPiecesOf(docOrId);
 }
@@ -886,9 +865,8 @@ function doorPiecesOf(docOrId) {
     return { state, open, live, doorway, pieces: [{ segment: [...coords], u: [0, 1], bottom: r(floor + shift), top: r(floor + H + shift) }] };
   }
   if (mural === "leaves") {
-    const leaves = rest ? restLeaves(typeOf(animType).shape(settingsOf(doc, coords, animation), open, new SceneEnv(doc, coords))) : info.leaves;
-    const pieces = leaves.filter(l => !l.moveOnly && l.segment)
-      .map(l => ({ segment: [...l.segment], u: Array.isArray(l.window) ? [...l.window] : [0, 1] }));
+    const all = rest ? typeOf(animType).shape(settingsOf(doc, coords, animation), open, new SceneEnv(doc, coords)).pieces : info.pieces;
+    const pieces = all.filter(p => ROLES[p.role].leaf).map(p => ({ segment: [...p.segment], u: [...p.window] }));
     return { state, open, live, doorway, pieces };
   }
   // Slow Doors' own types that map: what it drew, each with its
@@ -1060,149 +1038,6 @@ function showRoofs(tokens) {
   }
 }
 
-// Place a door's panel — the synthetic edges standing in for the physical door
-// — replacing whatever that door had before. Always fresh Edges rather than
-// mutated ones: the quadtree needs a genuine remove/re-add to follow a moving
-// edge. Each Edge instance is shared across the door's level collections, as
-// core does for the Wall's own Edge.
-//   shape.leaves: [{ segment, window, moveOnly? }] (doorPanelShape)
-//   shape.bars:   [[start, end], ...] doorway fractions from barLayout(); [] = solid
-//   shape.reveal: [{ segment, tag }] sight-only reveal boundary (optional)
-//   shape.lights: [{ segment, bottom, top }] light-only blockers with heights
-//                 (doorLightBlockers; Penumbra draws their finite shadows)
-//   leaf.noLight: the leaf leaves light to shape.lights
-//   shape.passable: nothing in it blocks movement (Walk through)
-//   shape.slats:   [segment] louvre slats, sight/light only (like fabric)
-//   shape.particles: [segment] blast/sci-fi fragments, block like bars (not movement)
-//   shape.images:  what to draw instead of Foundry's door image (optional):
-//                  { pieces: [{ segment, window, ... }], thickness, overhead, fade } (drawDoorPieces)
-//   shape.curtain: [{ segment, window }] curtain folds, sight/light only;
-//                  window = doorway fractions the fold covers when flat, so
-//                  bars become gaps in the fabric (optional)
-// Returns the edge ids placed.
-function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
-  if (shape.pieces) return layDoorPieces(EdgeClass, doorDoc, shape, sense);
-  // A door tokens walk through never blocks movement, moving or not (except
-  // leaves marked keepMove: a revolving door's drum).
-  const fullSense = sense;
-  const { barsSolid } = doorFlags(doorDoc);
-  if (shape.passable) sense = { ...sense, move: CONST.EDGE_SENSE_TYPES.NONE };
-  deleteDoorEdgesOnly(doorDoc.id); // the images are reused, not remade
-  const collections = doorEdgeCollections(doorDoc);
-  const ids = [];
-  let near = null; // the edges around this door, gathered on the first piece
-  const link = edge => linkEdgeCrossings(edge, collections, near ??= nearEdges(collections, shapeBox(shape)));
-  // shape.doorLight { bottom, top }: the door only stops light up to its own
-  // height (Door Height, with Penumbra). Every piece that stops light leaves
-  // light to a light-only copy carrying those heights.
-  const heightLight = shape.doorLight ?? null;
-  const laid = [];   // every piece's geometry, blocking or not (doorPieces)
-  // piece: { bottom, top } a fragment's own height band (Height Scatter, Piece Scale).
-  const frame = shape.frame ?? null;
-  // solid: a piece that isn't see-through on a see-through door (Gaps: the bars).
-  // light: { bottom, top } of a light-only copy.
-  const add = (id, segment, edgeSense, tag = null, light = null, piece = null, solid = false) => {
-    if (segmentLength(segment) < 1) return; // zero-length edges crash some vision modules
-    const NONE = CONST.EDGE_SENSE_TYPES.NONE;
-    if (!tag && !light && !solid && !id.endsWith("-lit")) {
-      const onlyMove = (edgeSense.move ?? NONE) !== NONE && [edgeSense.sight, edgeSense.light, edgeSense.sound].every(v => (v ?? NONE) === NONE);
-      laid.push({ segment: [...segment], moveOnly: onlyMove && id.endsWith("-move") });
-    }
-    if (heightLight && !tag && !light && (edgeSense.light ?? NONE) !== NONE) {
-      const band = piece ?? heightLight;
-      add(`${id}-lit`, segment, lightOnlySense(edgeSense), null, { bottom: band.bottom, top: band.top }, null, solid);
-      edgeSense = noLightSense(edgeSense);
-    }
-    if ([edgeSense.move, edgeSense.sight, edgeSense.light, edgeSense.sound].every(v => (v ?? NONE) === NONE)) return; // blocks nothing
-    // A piece (rule 2): the doorway's band, or a fragment's own; no Wall behind it.
-    const isPiece = !!frame && !tag && !light;
-    const edge = makeLeafEdge(EdgeClass, doorDoc, id, segment, edgeSense, isPiece);
-    if (tag) { edge[REVEAL_TAG] = tag; revealTagById.set(id, tag); }
-    const band = isPiece ? (piece ?? { bottom: frame.pieceBottom, top: frame.doorTop }) : null;
-    if (band && (Number.isFinite(band.top) || Number.isFinite(band.bottom))) {
-      setPieceBand(edge, { bottom: band.bottom, top: band.top, frame, ...(band.risen ? { risen: true } : {}) }, doorDoc.id);
-    }
-    else {
-      pieceBoundsById.delete(id);
-      wallProfile.registerEdge(id, light ? { ...light, role: "light", wallId: doorDoc.id } : { role: "other", wallId: doorDoc.id });
-    }
-    if (light) edge[LIGHT_TAG] = true;
-    for (const c of collections) c.set(id, edge);
-    link(edge);
-    ids.push(id);
-    if (!tag && !light) pieceDoorById.set(id, doorDoc.id);   // a door piece, for Murals' sight
-  };
-  const bars = shape.bars ?? [];
-  // A see-through barred door:
-  // the bars see-through too (default) or the gaps see-through with solid bars.
-  const gapsAreGlass = bars.length > 0 && isGlassDoor(doorDoc) && muralGlassParts(doorDoc) === "gaps";
-  const wallSense = { move: sense.move, sight: doorDoc.sight, light: doorDoc.light, sound: sense.sound };
-  shape.leaves.forEach((leaf, i) => {
-    const leafId = `${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-leaf${"ABCDEFGH"[i] ?? i}`;
-    const own = leaf.keepMove ? fullSense : sense;
-    if (leaf.moveOnly) return add(`${leafId}-move`, leaf.segment, moveOnlySense(own));
-    const leafSense = leaf.noLight ? noLightSense(own) : own;
-    if (!bars.length) return add(leafId, leaf.segment, leafSense);
-    if (barsSolid) add(`${leafId}-move`, leaf.segment, moveOnlySense(sense)); // not Solid: tokens slip between the bars
-    if (gapsAreGlass) {
-      // Gaps: the bars solid, as the wall says; see-through between them.
-      const solidSense = leaf.noLight ? noLightSense(wallSense) : wallSense;
-      barSegments(leaf, bars).forEach((segment, j) => add(`${leafId}-bar${j}`, segment, barSense(solidSense), null, null, null, true));
-      barSegments(leaf, barGaps(bars)).forEach((segment, j) => add(`${leafId}-pane${j}`, segment, openSense()));
-      return;
-    }
-    barSegments(leaf, bars).forEach((segment, j) => add(`${leafId}-bar${j}`, segment, barSense(leafSense), null, null, shape.barBand ?? null));
-  });
-  const fabricSense = curtainSense(sense);
-  // Fragments block as bars do (for a cage, Closed Ring).
-  const bitSense = barSense(sense);
-  const shut = shape.particles?.length ? fragmentWalls(doorDoc) : null;
-  // Closed Ring blocks movement only (the pieces and the gaps between them).
-  (shape.ringGaps ?? []).forEach((segment0, j) => {
-    const segment = shut ? ringPartInRoom(shut, segment0) : segment0;   // cut at a wall
-    if (!segment) return;
-    add(`${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-ring${j}`, segment, { ...moveOnlySense(sense), move: doorDoc.move ?? CONST.EDGE_SENSE_TYPES.NORMAL }, null, null, shape.ringGapBounds?.[j] ?? null);   // the wall's own Movement, even on a walk-through door
-  });
-  (shape.particles ?? []).forEach((segment, j) => {
-    // A piece out past a wall (seen from the doorway's middle) is in another
-    // room: it blocks nothing there. Otherwise Blast fragments and a Sci-fi
-    // ring at a Blast Radius bigger than the room cut sight in rooms next door.
-    if (shut && beyondWall(shut, segment)) return;
-    if (shape.overheadPieces) return;   // grown Sci-fi pieces float overhead and block nothing
-    add(`${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-bit${j}`, segment, bitSense, null, null, shape.particleBounds?.[j] ?? null);
-  });
-  (shape.slats ?? []).forEach((segment, j) =>
-    add(`${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-slat${j}`, segment, fabricSense));
-  (shape.curtain ?? []).forEach((fold, j) => {
-    const foldId = `${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-fold${j}`;
-    if (!bars.length) return add(foldId, fold.segment, fabricSense);
-    barSegments(fold, bars).forEach((segment, k) => add(`${foldId}-${k}`, segment, fabricSense));
-  });
-  (shape.lights ?? []).forEach(({ segment, bottom, top }, j) =>
-    add(`${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-light${j}`, segment, lightOnlySense(sense), null, { bottom, top }));
-  (shape.reveal ?? []).forEach(({ segment, tag }, j) =>
-    add(`${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-reveal${j}`, segment, sightOnlySense(sense), tag));
-  // Lintels: sight only, for eyes within their band (revealEdgeInclusion).
-  (shape.lintels ?? []).forEach(({ segment, bottom, top }, j) => {
-    if (segmentLength(segment) < 1 || (sense.sight ?? CONST.EDGE_SENSE_TYPES.NONE) === CONST.EDGE_SENSE_TYPES.NONE) return;
-    const id = `${SYNTHETIC_EDGE_PREFIX}${doorDoc.id}-lintel${j}`;
-    const edge = makeLeafEdge(EdgeClass, doorDoc, id, segment, sightOnlySense(sense));
-    setPieceBand(edge, { bottom, top, lintel: true, frame }, doorDoc.id);
-    for (const c of collections) c.set(id, edge);
-    link(edge);
-    ids.push(id);
-  });
-  placedEdges.set(doorDoc.id, ids);
-  syncRoof(doorDoc, shape.roof ?? null);
-  pieceGeometry.set(doorDoc.id, laid);
-  muralPieces.set(doorDoc.id, muralPiecesOf(doorDoc, shape));
-  if (shape.pieceInfo) doorPieceInfo.set(doorDoc.id, { ...shape.pieceInfo, leaves: shape.leaves.map(l => ({ ...l })) });
-  else doorPieceInfo.delete(doorDoc.id);
-  edgesChanged(doorDoc);
-  drawShapeImages(doorDoc, shape.images);
-  return ids;
-}
-
 const blocksNothing = s => [s.move, s.sight, s.light, s.sound].every(v => (v ?? CONST.EDGE_SENSE_TYPES.NONE) === CONST.EDGE_SENSE_TYPES.NONE);
 
 // What a role stops on this door: `stops` as its row says, `lit` the light it hands to a copy with heights, `kept` what
@@ -1243,9 +1078,11 @@ function layEdge(lay, id, segment, sense, profile, band, tag = null) {
   return edge;
 }
 
+// Lays a door's panel, the edges that stand in for the door, in place of what it had: one edge for each piece of
+// `shape.pieces` that its role (ROLES) makes block, and a light copy with heights where `shape.doorLight` says so.
 // Always fresh Edges: the quadtree needs a genuine remove and re-add to follow a moving edge. Each Edge instance is
-// shared across the door's level collections, as core does for the Wall's own Edge.
-function layDoorPieces(EdgeClass, doorDoc, shape, sense) {
+// shared across the door's level collections, as core does for the Wall's own Edge. Answers the edge ids laid.
+function placeDoorPanel(EdgeClass, doorDoc, shape, sense) {
   const NONE = CONST.EDGE_SENSE_TYPES.NONE;
   deleteDoorEdgesOnly(doorDoc.id); // the images are reused, not remade
   const from = {
@@ -1266,13 +1103,13 @@ function layDoorPieces(EdgeClass, doorDoc, shape, sense) {
     if (lit) layEdge(lay, `${base}${piece.id}-lit`, piece.segment, lit, "light", piece.band ?? lightBand);
     if (!kept) continue;
     const edge = layEdge(lay, base + piece.id, piece.segment, kept, rule.profile, piece.band, piece.tag);
-    if (piece.role === "ring") edge[RING_TAG] = true;
+    if (rule.ring) edge[RING_TAG] = true;
   }
   placedEdges.set(doorDoc.id, lay.ids);
   syncRoof(doorDoc, shape.roof ?? null);
   pieceGeometry.set(doorDoc.id, laid);
   muralPieces.set(doorDoc.id, muralPiecesOf(doorDoc, shape));
-  if (shape.pieceInfo) doorPieceInfo.set(doorDoc.id, { ...shape.pieceInfo, leaves: shape.pieces.filter(p => ROLES[p.role].leaf) });
+  if (shape.pieceInfo) doorPieceInfo.set(doorDoc.id, { ...shape.pieceInfo, pieces: shape.pieces });
   else doorPieceInfo.delete(doorDoc.id);
   edgesChanged(doorDoc);
   drawShapeImages(doorDoc, shape.images);
@@ -2378,43 +2215,6 @@ function doorPanelShape(doorDoc, coords, progress, targetState, leafConfig, clos
   return framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars);
 }
 
-// Heights for any shape a door places, however it moves (clicked, walked
-// through, settling): its frame, roof, lintels and light heights. Walk-through
-// shapes need them too, or a Revolving door's roof vanishes while a token
-// pushes it round.
-function framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars) {
-  if (shape.pieces) return framedPieces(doorDoc, coords, shape, openness, leafConfig, closedBars);
-  // Every edge the door places reads its heights from one frame:
-  // the wall, the doorway cut into it, the band its pieces stand in, and the
-  // roof over its footprint (Ceiling, Airlock and Revolving).
-  shape.frame = doorFrame(doorDoc, coords, leafConfig.animType);
-  if (shape.frame.roof) { shape.ceiling = true; shape.roof = shape.frame.roof; }
-  // The wall above and below the doorway, wherever the door's own Edge isn't
-  // standing in for it (open, moving, or a door that keeps a panel shut).
-  shape.lintels = doorLintels(doorDoc, coords);
-  // Closed, the door's own Edge (or its solid leaf) stops light as it is.
-  // Shut too (the last frame of closing, or a door that keeps a panel shut):
-  // the pieces carry no Wall, so without these heights a lighting module
-  // would see them as endlessly tall (a whole wall's shadow flashing as a
-  // door closes in a Penumbra light).
-  if (shape.ceiling || !doorLightsWanted(doorDoc, leafConfig.animType, closedBars)) return shape;
-  if (typeOf(leafConfig.animType).lightBlockers) {
-    shape.leaves = shape.leaves.map(leaf => (leaf.moveOnly ? leaf : { ...leaf, noLight: true }));
-    shape.lights = doorLightBlockers(doorDoc, coords, leafConfig.animType, openness);
-    return shape;
-  }
-  // Every other type: its moving pieces stop light only up to Door Height,
-  // and the wall above the doorway keeps stopping it.
-  const band = doorBand(doorDoc);
-  const floor = band.bottom, wallTop = band.wallTop, doorTop = band.top;
-  if (!(doorTop > floor)) return shape;
-  shape.doorLight = { bottom: floor, top: doorTop };   // top Infinity: as tall as its wall
-  if (!(wallTop <= doorTop)) shape.lights = [...(shape.lights ?? []), { segment: [...coords], bottom: doorTop, top: wallTop }];
-  const below = wallBelowDoor(doorDoc);
-  if (below) shape.lights = [...(shape.lights ?? []), { segment: [...coords], ...below }];
-  return shape;
-}
-
 // The light pieces a door needs beside its own, [{ segment, bottom, top }], with the height its pieces stop light to
 // (`doorLight`) or the word that it brings light pieces of its own (`ownLights`).
 function doorLights(doorDoc, coords, animType, openness) {
@@ -2429,7 +2229,8 @@ function doorLights(doorDoc, coords, animType, openness) {
 }
 
 // A shape's frame, roof, light pieces and lintels: every edge the door places reads its heights from one frame.
-function framedPieces(doorDoc, coords, shape, openness, leafConfig, closedBars) {
+// Walk-through shapes need them too, or a Revolving door's roof vanishes while a token pushes it round.
+function framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars) {
   const { pieces } = shape;
   shape.frame = doorFrame(doorDoc, coords, leafConfig.animType);
   if (shape.frame.roof) shape.roof = shape.frame.roof;

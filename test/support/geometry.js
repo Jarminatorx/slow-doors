@@ -46,4 +46,4 @@ export function doorLeaves(coords, progress, targetState, { animType, ...setting
 export const piecesOf = (shape, role) => shape.pieces.filter((p) => p.role === role);
 
 // The pieces api.doorPieces reports as leaves.
-export const leavesOf = (shape) => shape.leaves ?? shape.pieces.filter((p) => ROLES[p.role].leaf);
+export const leavesOf = (shape) => shape.pieces.filter((p) => ROLES[p.role].leaf);
