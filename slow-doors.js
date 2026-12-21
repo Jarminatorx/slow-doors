@@ -20,12 +20,13 @@ import { doorMeshesOf, fadeDoorImages, removeDoorImages } from "./scripts/host/i
 import { movementRunner } from "./scripts/host/movement-runner.js";
 import { onMuralChange, touchesMural } from "./scripts/host/murals.js";
 import { RING_TAG } from "./scripts/host/panel.js";
-import { lightSourcesNow, refreshOptions, refreshPerception, sourcesReach } from "./scripts/host/perception.js";
+import { refreshOptions, refreshPerception } from "./scripts/host/perception.js";
 import { placeRestPanel, reapplyEdges, refreshRestPanel, resetAllAnimations, restoreDoorPanels } from "./scripts/host/rest-panels.js";
 import { anyRoof, showRoofs } from "./scripts/host/roofs.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } from "./scripts/host/settings.js";
 import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
 import { tokenCenterAt } from "./scripts/host/tokens.js";
+import { doorUnseen } from "./scripts/host/unseen.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
@@ -845,40 +846,6 @@ Hooks.on("initializeEdges", () => {
     canvas.perception.update({ initializeVision: true, initializeLighting: true, initializeSounds: true });
   }, undefined, PIXI.UPDATE_PRIORITY.HIGH);
 });
-
-// Whether a moving door can be skipped this frame on this computer: token
-// vision is on, this client has vision sources, none of them can see any of
-// the area the door sweeps, and no light reaches that area (a light shining
-// through the door could carry its shadow into view). Reveal doors (Ascend,
-// Descend, Garage, Iris) are never skipped: their reveal reaches far beyond
-// the doorway. A GM with no token selected sees everything: never skipped.
-
-function doorUnseen(doorDoc) {
-  try {
-    if (!canvas.visibility?.tokenVision) return false;
-    if (typeOf(doorAnimation(doorDoc).animType).reveals) return false;
-    const sources = [...(canvas.effects?.visionSources?.values?.() ?? canvas.effects?.visionSources ?? [])].filter(v => v?.active !== false);
-    if (!sources.length) return false;
-    // The swept area: the door's box grown by its length (a swinging leaf, a revolving drum, an airlock pod).
-    const [x1, y1, x2, y2] = doorDoc.c;
-    const r = Math.hypot(x2 - x1, y2 - y1);
-    const box = { minX: Math.min(x1, x2) - r, minY: Math.min(y1, y2) - r, maxX: Math.max(x1, x2) + r, maxY: Math.max(y1, y2) + r };
-    if (sourcesReach(lightSourcesNow(), box)) return false;
-    for (const src of sources) {
-      const poly = src.los ?? src.shape;
-      if (!poly?.points) return false;                       // can't tell: animate
-      const b = poly.bounds;
-      if (b && (b.x > box.maxX || b.y > box.maxY || b.x + b.width < box.minX || b.y + b.height < box.minY)) continue;
-      const pts = poly.points;
-      for (let i = 0; i < pts.length; i += 2) {
-        if (pts[i] >= box.minX && pts[i] <= box.maxX && pts[i + 1] >= box.minY && pts[i + 1] <= box.maxY) return false;
-      }
-      const probes = [[(box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2], [box.minX, box.minY], [box.maxX, box.minY], [box.minX, box.maxY], [box.maxX, box.maxY]];
-      if (typeof poly.contains === "function" && probes.some(([x, y]) => poly.contains(x, y))) return false;
-    }
-    return true;
-  } catch { return false; }
-}
 
 // One cheap check per frame for all overhead doors (a few objects at most).
 Hooks.once("canvasReady", () => canvas.app.ticker.add(fadeOverheadDoors));
