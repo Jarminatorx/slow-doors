@@ -1,23 +1,20 @@
-import { DOOR_EVENT, DOOR_EVENTS } from "./scripts/core/flag-schema.js";
-import { typeOf } from "./scripts/types/registry.js";
-import { markDoorBusy } from "./scripts/host/busy-icon.js";
+import { DOOR_EVENTS } from "./scripts/core/flag-schema.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
 import { doorEvent, doorTiming, runListedMacro } from "./scripts/host/door-events.js";
 import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
 import { applyDestroyedLook, drawRestImages, peekImages } from "./scripts/host/door-pictures.js";
-import { deleteDoorEdgesOnly, doorPieces, placeShape } from "./scripts/host/door-pieces.js";
-import { closeEcho, rattleDoor, slamsShut, wantsCloseEcho } from "./scripts/host/door-pushes.js";
+import { doorPieces, placeShape } from "./scripts/host/door-pieces.js";
+import { rattleDoor } from "./scripts/host/door-pushes.js";
 import { doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
-import { animationOf, closedSense, doorAnimation, isOpen, isProximityDoor } from "./scripts/host/door-state.js";
+import { animationOf, doorAnimation, isOpen, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
-import { doorEdgeCollections, doorInView, edgeClassOf, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
-import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, solidChanges, writeFlags } from "./scripts/host/flags.js";
+import { doorEdgeCollections, realEdgeId, realEdgeOf, senseOf, syntheticEdgeIds } from "./scripts/host/edges.js";
+import { changesFlags, doorFlags, mayWriteFlags, solidChanges, writeFlags } from "./scripts/host/flags.js";
 import { doorHeightUnits, getWallBounds, heightsChanged, managesWall } from "./scripts/host/heights.js";
-import { run } from "./scripts/host/movement.js";
 import { touchesMural } from "./scripts/host/murals.js";
-import { refreshOptions, refreshPerception } from "./scripts/host/perception.js";
+import { refreshOptions } from "./scripts/host/perception.js";
 import { placeRestPanel, reapplyEdges, refreshRestPanel, resetAllAnimations, restoreDoorPanels } from "./scripts/host/rest-panels.js";
-import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } from "./scripts/host/settings.js";
+import { MODULE_ID, isGloballyDisabled, log, registerSettings } from "./scripts/host/settings.js";
 import { doorUnseen } from "./scripts/host/unseen.js";
 import { animationTypes } from "./scripts/features/animation-types.js";
 import { ceilingStop, ceilings, heldCeilings, movesUnconstrained, onPreMoveToken, ringFootprint } from "./scripts/features/ceilings.js";
@@ -31,6 +28,7 @@ import { firstPeek } from "./scripts/features/peek/first-peek.js";
 import { peeking } from "./scripts/features/peek/index.js";
 import { checkProximityDoors, proximity } from "./scripts/features/proximity.js";
 import { revealIdentifyEdges, sight } from "./scripts/features/sight.js";
+import { animateDoorEdges, transition } from "./scripts/features/transition.js";
 import { typeDefaults } from "./scripts/features/type-defaults.js";
 import { wallsTab } from "./scripts/features/walls-tab.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
@@ -346,121 +344,6 @@ Hooks.on("canvasReady", () => {
   restoreDoorPanels();
 });
 
-// Animate a door transition in either direction using a synthetic panel —
-// fully owned by this module, never derived from the real Wall — that traces
-// the moving leaf (or leaves) and keeps blocking throughout. A barred door's
-// panel is barred the whole way (see placeDoorPanel).
-//
-// Opening: the real Edge goes non-blocking the instant `ds` flips, so the
-// synthetic panel keeps the doorway blocked until the leaf has actually
-// finished moving. It is deliberately NOT deleted once opening completes — a
-// real door panel still physically exists (swung into the room, or resting at
-// the wall it's connected to for a slide door) and still blocks sight/light
-// along its own length. It stays until a close transition animates it back.
-//
-// Closing: the real Edge re-blocks instantly at the door's real (static)
-// position — positionally correct but too early relative to the visual close.
-// Its sense is held open for the duration (never its position) while the
-// synthetic panel animates back to closed. Once it arrives a solid door hands
-// blocking back to the real Edge and removes the panel; a barred door keeps
-// both as they are (the closed barred rest state).
-//
-// No documents are created; the only external effect is local canvas state,
-// so this needs no GM gating and no socket relay — every client runs its own
-// copy in response to the same replicated `ds` change.
-function animateDoorEdges(doorDoc, targetState, { userId = null, loop = false } = {}) {
-  const runHere = userId === game.user?.id;
-  const finishedEvent = () => doorEvent(doorDoc, targetState === 1 ? "opened" : "closed", { runHere, userId });
-  // The timing stays as the movement starts; a frame reads every other setting itself.
-  const { duration, strength, direction, animType } = doorAnimation(doorDoc);
-  log(`animateDoorEdges: door=${doorDoc.id} targetState=${targetState} duration=${duration} strength=${strength} animType=${animType} direction=${direction}`);
-
-  // A newer transition on the same door replaces the running one and reverses
-  // from wherever that one had got to (0 closed .. 1 open), over its own full duration.
-  const door = doors.ensure(doorDoc);
-  const interrupted = door.motion;
-  const toOpenness = targetState === 1 ? 1 : 0;
-
-  // Blast doors don't reassemble: closing is instant. The real Edge already
-  // blocks (the door is closed), so just clear what the blast left behind.
-  const type = typeOf(animType);
-  if (type.snapsShut && targetState === 0) {
-    interrupted?.cancel("superseded");
-    try { setRealEdgeSense(doorDoc, closedSense(doorDoc)); } catch { /* best-effort */ }
-    deleteDoorEdgesOnly(doorDoc.id);
-    drawRestImages(doorDoc);
-    if (!doors.motions.has(doorDoc.id)) markDoorBusy(doorDoc, false);
-    if (canvas.ready) refreshPerception(doorDoc);
-    log(`animateDoorEdges: blast door=${doorDoc.id} snapped closed`);
-    finishedEvent();
-    return;
-  }
-  // Nobody sees a door move on another scene or a level not being viewed:
-  // it goes straight to its end state (no per-frame work), and its Opened /
-  // Closed macro still fires when the animation would have finished.
-  if (!doorInView(doorDoc)) {
-    const ms = Number(duration) > 0 ? Number(duration) : 1500;
-    if (doorDoc.parent === canvas.scene) {
-      interrupted?.cancel("superseded");
-      refreshRestPanel(doorDoc);
-      markDoorBusy(doorDoc, false);
-    }
-    log(`animateDoorEdges: door=${doorDoc.id} not in view, jumped to its end state`);
-    setTimeout(finishedEvent, ms);
-    return;
-  }
-  const fromOpenness = Number.isFinite(interrupted?.openness) ? interrupted.openness : 1 - toOpenness;
-  // Before the slam is read: a pushed door's motion names the mode its picture is drawn in.
-  interrupted?.cancel("superseded");
-
-  // Closing with a Closing Echo on a door we draw: it speeds up into the
-  // frame (not while the wall window's Loop runs it: no echoes there).
-  const slams = targetState === 0 && !loop && slamsShut(doorDoc);
-
-  if (!edgeClassOf(doorDoc)) {
-    console.warn(`${MODULE_ID} | animateDoorEdges: no real edge found for door=${doorDoc.id}, aborting transition`);
-    return;
-  }
-
-  if (debugEnabled()) {
-    const { bottom, top } = getWallBounds(doorDoc);
-    const levels = doorEdgeCollections(doorDoc).map(c => c.level?.id ?? "(viewed)").join(",");
-    log(`animateDoorEdges: door=${doorDoc.id} bounds=${bottom}..${top} levels=${levels} bars=${doorBarLayout(doorDoc).length}`);
-  }
-
-  // The blast event fires once, as the explosion starts.
-  const explodesAt = targetState === 1 ? type.explodesAt({ duration }) : null;
-  let exploded = explodesAt === null || fromOpenness >= explodesAt;
-
-  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 1500;
-  const easeInOut = p => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
-  // A type that times its own phases takes plain elapsed time.
-  const ease = type.ease === "linear" ? (p => p) : slams ? (p => p * p) : easeInOut;
-
-  run(door, {
-    targetState,
-    duration,
-    slam: slams,
-    // Only closing needs the real Edge held open: opening, it stops blocking the instant `ds` flips.
-    holds: targetState === 0,
-    motion(elapsed) {
-      const linear = Math.min(elapsed / safeDuration, 1);
-      return { openness: fromOpenness + (toOpenness - fromOpenness) * ease(linear), done: linear >= 1 };
-    },
-    onFrame(openness) {
-      if (exploded || openness < explodesAt) return;
-      exploded = true;
-      doorEvent(doorDoc, DOOR_EVENT.blast, { runHere, userId });
-    },
-    onEnd(outcome) {
-      log(`animateDoorEdges: finishing door=${doorDoc.id} targetState=${targetState} outcome=${outcome}`);
-      if (outcome !== "complete") return;
-      finishedEvent();
-      if (targetState === 0 && !loop && !doors.motions.has(doorDoc.id) && wantsCloseEcho(doorDoc)) closeEcho(doorDoc);
-    }
-  });
-}
-
 Hooks.on("canvasReady", proximity.hooks.canvasReady);         // give up waiting for the token to arrive
 
 Hooks.on("moveToken", passThrough.hooks.moveToken);
@@ -468,24 +351,11 @@ Hooks.on("moveToken", passThrough.hooks.moveToken);
 // Wall fields that change a resting panel's shape or sense.
 const PANEL_FIELDS = ["c", "door", "dir", "threshold", "animation", "move", "sight", "light", "sound"];
 
-// Each door's last state seen on this computer, so a shut door being locked
-// or unlocked (closed <-> locked: nothing moves) doesn't replay its closing
-// animation or fire Closing / Closed. Filled when a scene is drawn
-// and on every state change; a door not seen yet animates on any change.
-function noteDoorStates() {
-  for (const w of canvas.walls?.placeables ?? []) if (w.document?.door) doors.ensure(w.document).caches.seenState = w.document.ds;
-}
-Hooks.on("canvasReady", noteDoorStates);
-Hooks.on("createWall", doc => { if (doc?.door) doors.ensure(doc).caches.seenState = doc.ds; });
-Hooks.on("deleteWall", doc => {
-  const door = doors.get(doc?.id);
-  if (door) door.caches.seenState = undefined;
-});
-// A change between closed and locked: no movement.
-function lockOnlyChange(before, after) {
-  const { OPEN } = CONST.WALL_DOOR_STATES;
-  return before !== undefined && before !== OPEN && after !== OPEN;
-}
+Hooks.on("canvasReady", transition.hooks.canvasReady);
+
+Hooks.on("createWall", transition.hooks.createWall);
+
+Hooks.on("deleteWall", transition.hooks.deleteWall);
 
 Hooks.on("updateWall", peeking.hooks.updateWall);
 
@@ -504,27 +374,7 @@ Hooks.on("updateWall", (doc, change) => {
   applyDestroyedLook(doc.object);
 });
 
-Hooks.on("updateWall", (doc, change, options, userId) => {
-  if (isGloballyDisabled() || change.ds === undefined) return;
-  const { enabled } = doorFlags(doc);
-  log(`updateWall: door=${doc.id} ds->${change.ds} enabled=${enabled}`);
-  const door = doors.ensure(doc);
-  const before = door.caches.seenState;
-  door.caches.seenState = change.ds;
-  if (!enabled) return;
-  if (lockOnlyChange(before, change.ds)) { log(`updateWall: door=${doc.id} locked / unlocked while shut, nothing moves`); return; }
-  door.peek = null; // opening ends a peek; the animation takes over
-  if (isDestroyedDoor(doc)) { // nothing to animate; it keeps blocking nothing
-    doors.motions.get(doc.id)?.cancel("cancelled");
-    refreshRestPanel(doc);
-    return;
-  }
-  const targetState = change.ds === CONST.WALL_DOOR_STATES.OPEN ? 1 : 0; // locked = closed
-  const runHere = userId === game.user?.id;
-  if (options?.slowDoorsProximity) doorEvent(doc, "proximity", { runHere, userId });
-  doorEvent(doc, targetState === 1 ? "opening" : "closing", { runHere, userId, detail: { timing: doorTiming(doc, targetState === 1) } });
-  animateDoorEdges(doc, targetState, { userId, loop: !!options?.slowDoorsLoop });
-});
+Hooks.on("updateWall", transition.hooks.updateWall);
 
 // Internals for the unit tests (test/unit); Foundry never reads this.
 export const _test = {
