@@ -28,6 +28,7 @@ import { tokenCenterAt } from "./scripts/host/tokens.js";
 import { doorUnseen } from "./scripts/host/unseen.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
+import { typeDefaults } from "./scripts/features/type-defaults.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
 // Terms used throughout (shared with heightmap-elevation and penumbra-sun):
@@ -231,30 +232,7 @@ Hooks.once("ready", () => {
   });
 }); // { from, flags, animation, doorSound }
 
-// No image yet, or one of this module's (the plank door or a sample).
-function isModuleTexture(src) {
-  return !src || String(src).startsWith(`modules/${MODULE_ID}/assets/`);
-}
-
-// A door's type changed: an automatic name and a module image follow it
-// (written by whoever changed it, in one update).
-Hooks.on("updateWall", (doc, change, options, userId) => {
-  if (change.animation?.type === undefined || userId !== game.user?.id) return;
-  if (options?.slowDoorsPaste) return; // pasted settings bring their own names (pasteDoorSettings)
-  const { enabled, name } = doorFlags(doc);
-  if (!enabled) return;
-  const type = doc.animation?.type;
-  const changes = {}, fields = {};
-  if (isAutoDoorName(name)) {
-    const next = autoDoorName(doc, type);
-    if (next !== name) changes.name = next;
-  }
-  if (type && isModuleTexture(doc.animation?.texture)) {
-    const texture = typeTexture(type);
-    if (texture !== doc.animation?.texture) fields["animation.texture"] = texture;
-  }
-  writeFlags(doc, changes, { render: false }, fields);
-});
+Hooks.on("updateWall", typeDefaults.hooks.updateWall);
 
 // ---------------------------------------------------------------------------
 // See-through doors
