@@ -10,7 +10,7 @@ import { clipHalfPlane, crossingPoint, distanceToSegment, onRoofSide, pointInPol
 import { ROLES, light, lintel, pieceInfo } from "./scripts/core/shape.js";
 import { blastRadius } from "./scripts/core/spray.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
-import { SYNTHETIC_EDGE_PREFIX, allEdgeCollections, deleteEdgeEverywhere, doorEdgeCollections, edgesChanged, isSyntheticEdgeId, leafThreshold, linkEdgeCrossings, makeLeafEdge, nearEdges, realEdgeId, realEdgeOf, syntheticEdgeIds } from "./scripts/host/edges.js";
+import { SYNTHETIC_EDGE_PREFIX, deleteEdgeEverywhere, doorEdgeCollections, doorInView, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, leafThreshold, linkEdgeCrossings, makeLeafEdge, nearEdges, openSense, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { movementRunner } from "./scripts/features/transition.js";
 import { Doors } from "./scripts/host/doors.js";
 import { LIGHT_TAG, REVEAL_TAG, RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
@@ -431,13 +431,6 @@ function doorAnimation(doc) {
   };
 }
 
-function senseOf(obj) {
-  const sense = { move: obj.move, sight: obj.sight, light: obj.light, sound: obj.sound };
-  // A glass door: seen and lit through, movement and sound as its wall says.
-  if (isGlassDoor(obj)) sense.sight = sense.light = CONST.EDGE_SENSE_TYPES.NONE;
-  return sense;
-}
-
 // ---------------------------------------------------------------------------
 // See-through doors
 // ---------------------------------------------------------------------------
@@ -449,23 +442,6 @@ function senseOf(obj) {
 
 Hooks.once("setup", registerHeightsProvider);
 
-function isGlassDoor(doc) {
-  try {
-    if (!doc?.door || typeof doc.getFlag !== "function") return false;
-    // See-through only by Wall Murals (the `glass` flag is ignored): a door
-    // whose mural lets
-    // light through (api.tintsLight) lets sight and light through, as Murals
-    // draws it; which parts, Murals says (glassParts). Without Murals a door's
-    // pieces and bars block as the wall says.
-    // A door whose mural draws its sight from the picture is never glass in
-    // Slow Doors' flat view: it blocks as a solid door (or by its
-    // classic bars) whenever Murals isn't drawing its sight for a token, and
-    // while Murals is, its pieces leave that token's sweep (dropMuralSightPieces).
-    // Nothing is ever more seen than without Murals.
-    return slowDoorOn(doc) && tintsLight(doc)
-      && !readFlag(doc, "destroyed") && !drawsDoorSight(doc);
-  } catch { return false; }
-}
 // Wall Murals' Glass box (tintsLight) makes a door see-through, so a change
 // to it may change what the door blocks. Murals fire this with the
 // wall (document, placeable or id), or nothing for every wall; a door is
@@ -488,46 +464,6 @@ function onMuralGlassChanged(wall) {
 }
 // A door whose sight Murals starts or stops drawing is swept again, so its pieces come back or go on the same frame.
 onMuralChange({ glassChanged: onMuralGlassChanged, doorSightChanged: () => refreshPerception() });
-
-function openSense() {
-  const NONE = CONST.EDGE_SENSE_TYPES.NONE;
-  return { move: NONE, sight: NONE, light: NONE, sound: NONE };
-}
-
-// The real Edge held open while Slow Doors' own pieces do the blocking: it
-// isn't the glass then, so it carries no light filter. A filter on it would
-// cover a barred glass door's whole doorway, gaps and all.
-function heldOpenSense() {
-  return Object.defineProperty(openSense(), "heldOpen", { value: true });
-}
-
-// Whether this door is on the scene and level this client is looking at.
-function doorInView(doorDoc) {
-  if (!canvas.ready || doorDoc?.parent !== canvas.scene) return false;
-  return !!canvas.edges?.has?.(realEdgeId(doorDoc));
-}
-
-// Set the sense on every copy of the real Edge perception might read: the
-// entry in each level collection and the Wall's own reference. If no
-// collection holds it, put the Wall's Edge into the viewed collection.
-function setRealEdgeSense(doorDoc, sense) {
-  const id = realEdgeId(doorDoc);
-  const own = doorDoc.object?.edge ?? null;
-  if (own) Object.assign(own, sense);
-  let found = false;
-  for (const c of allEdgeCollections()) {
-    const edge = c.get(id);
-    if (!edge) continue;
-    found = true;
-    if (edge !== own) Object.assign(edge, sense);
-    c.set(id, edge);
-  }
-  if (!found && own && canvas.edges) canvas.edges.set(id, own);
-  if (!found && !own) log(`setRealEdgeSense: no real edge found for door=${doorDoc.id}`);
-  edgesChanged(doorDoc);
-}
-
-const edgesGone = doorId => edgesChanged(canvas.walls?.get?.(doorId)?.document ?? null);
 
 function deleteDoorEdgesOnly(doorId) {
   if (doors.get(doorId)?.clearPanel()) edgesGone(doorId);
@@ -776,8 +712,6 @@ function showRoofs(tokens) {
     }
   }
 }
-
-const edgeClassOf = doorDoc => (doorDoc.object?.edge ?? realEdgeOf(doorDoc))?.constructor;
 
 // Lays the shape's panel on the door's record, then its roof and its images. Answers the edge ids laid.
 function placeShape(door, shape, sense) {

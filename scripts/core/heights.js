@@ -24,7 +24,7 @@ export function onDoorLine(frame, e) {
   return Math.abs(((frame.bx - frame.ax) * (my - frame.ay) - (frame.by - frame.ay) * (mx - frame.ax)) / len) < DOOR_LINE_TOL;
 }
 
-// Rule 3: the span a piece is seen with through the doorway.
+// The span a piece is seen with through the doorway.
 // A piece whose middle is within DOOR_LINE_TOL px of the door's line stands
 // in the doorway itself (a closed or sliding leaf, louvre slats turning on
 // their middles, an iris's aperture): it's reached through the doorway, like

@@ -1,8 +1,6 @@
-// Penumbra – Wall Murals is optional: every answer is read from its api at each call, since it may load after this
-// module and older builds lack parts of it. Murals draws every glass look and decides whether a door is see-through.
-
 const MODULE = "penumbra-wall-murals";
 
+// Read at each call: Murals is optional, it may load after this module, and older builds lack parts of its api.
 function mod() {
   const m = game.modules?.get?.(MODULE);
   return m?.active ? m : null;

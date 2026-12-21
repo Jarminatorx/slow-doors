@@ -1,5 +1,7 @@
+import { readFlag, slowDoorOn } from "./flags.js";
 import { unregisterEdge } from "./heights.js";
-import { MODULE_ID } from "./settings.js";
+import { drawsDoorSight, tintsLight } from "./murals.js";
+import { MODULE_ID, log } from "./settings.js";
 
 export const SYNTHETIC_EDGE_PREFIX = `${MODULE_ID}-`;
 
@@ -134,3 +136,59 @@ export function leafThreshold(doorDoc) {
   for (const k of ["light", "sight", "sound"]) if (Number.isFinite(out[k])) out[k] *= px;
   return out;
 }
+// What a wall or an edge blocks. A glass door is seen and lit through; movement and sound stay as its wall says.
+export function senseOf(obj) {
+  const sense = { move: obj.move, sight: obj.sight, light: obj.light, sound: obj.sound };
+  if (isGlassDoor(obj)) sense.sight = sense.light = CONST.EDGE_SENSE_TYPES.NONE;
+  return sense;
+}
+
+// See-through by Wall Murals alone: a door whose mural lets light through. A door whose mural draws its sight from the
+// picture stays solid in this flat view, so nothing is ever more seen than without Murals.
+export function isGlassDoor(doc) {
+  try {
+    if (!doc?.door || typeof doc.getFlag !== "function") return false;
+    return slowDoorOn(doc) && tintsLight(doc)
+      && !readFlag(doc, "destroyed") && !drawsDoorSight(doc);
+  } catch { return false; }
+}
+
+export function openSense() {
+  const NONE = CONST.EDGE_SENSE_TYPES.NONE;
+  return { move: NONE, sight: NONE, light: NONE, sound: NONE };
+}
+
+// For the real Edge while the door's own pieces do the blocking. It is not the glass then and carries no light filter,
+// which would cover a barred glass door's whole doorway, gaps and all.
+export function heldOpenSense() {
+  return Object.defineProperty(openSense(), "heldOpen", { value: true });
+}
+
+// Whether the door is on the scene and the level this client is looking at.
+export function doorInView(doorDoc) {
+  if (!canvas.ready || doorDoc?.parent !== canvas.scene) return false;
+  return !!canvas.edges?.has?.(realEdgeId(doorDoc));
+}
+
+// Sets the sense on every copy of the real Edge perception might read: the entry in each level collection and the
+// Wall's own reference. With no collection holding it, the Wall's Edge goes into the viewed collection.
+export function setRealEdgeSense(doorDoc, sense) {
+  const id = realEdgeId(doorDoc);
+  const own = doorDoc.object?.edge ?? null;
+  if (own) Object.assign(own, sense);
+  let found = false;
+  for (const c of allEdgeCollections()) {
+    const edge = c.get(id);
+    if (!edge) continue;
+    found = true;
+    if (edge !== own) Object.assign(edge, sense);
+    c.set(id, edge);
+  }
+  if (!found && own && canvas.edges) canvas.edges.set(id, own);
+  if (!found && !own) log(`setRealEdgeSense: no real edge found for door=${doorDoc.id}`);
+  edgesChanged(doorDoc);
+}
+
+export const edgesGone = doorId => edgesChanged(canvas.walls?.get?.(doorId)?.document ?? null);
+
+export const edgeClassOf = doorDoc => (doorDoc.object?.edge ?? realEdgeOf(doorDoc))?.constructor;
