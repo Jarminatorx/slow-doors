@@ -1,6 +1,5 @@
 import * as wallProfile from "../../compat/wall-profile.js";
-
-const MODULE_ID = "slow-doors";
+import { MODULE_ID } from "./settings.js";
 
 export const SYNTHETIC_EDGE_PREFIX = `${MODULE_ID}-`;
 

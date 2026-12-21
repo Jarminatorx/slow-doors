@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { movementRunner } from '../../scripts/features/transition.js';
 
+vi.mock('../../scripts/host/settings.js', () => ({ MODULE_ID: 'slow-doors' }));
+
 let clock, ticks, calls, seen, due, door, run;
 
 const flush = () => new Promise((r) => setTimeout(r, 0));

@@ -1,4 +1,5 @@
-const MODULE_ID = "slow-doors";
+import { MODULE_ID } from "../host/settings.js";
+
 const USUAL_FRAME_MS = 16.7;
 
 const frameMs = () => canvas.app.ticker.deltaMS ?? USUAL_FRAME_MS;

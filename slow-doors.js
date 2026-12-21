@@ -1,4 +1,3 @@
-const MODULE_ID = "slow-doors";
 
 import * as libWrapperCompat from "./compat/lib-wrapper.js";
 import * as penumbraCompat from "./compat/penumbra.js";
@@ -19,7 +18,8 @@ import { SYNTHETIC_EDGE_PREFIX, allEdgeCollections, deleteEdgeEverywhere, doorEd
 import { movementRunner } from "./scripts/features/transition.js";
 import { Doors } from "./scripts/host/doors.js";
 import { LIGHT_TAG, REVEAL_TAG, RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
-import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, setEveryDoor, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
+import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
+import { MODULE_ID, appliesWallChanges, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
 import { installWallConfigUI } from "./wall-config.js";
 
@@ -33,20 +33,6 @@ import { installWallConfigUI } from "./wall-config.js";
 // Nothing in this module writes documents except the Wall Config controls
 // (explicit GM action). All live state is client-local and derived from the
 // replicated Wall `ds` value plus this client's own clock.
-
-// ---------------------------------------------------------------------------
-// Logging
-// ---------------------------------------------------------------------------
-
-function debugEnabled() {
-  try { return game.settings.get(MODULE_ID, "debug") === true; } catch { return false; }
-}
-
-// Silent unless the client "debug" setting is on. Plain strings only, so the
-// console output copy-pastes cleanly.
-function log(message) {
-  if (debugEnabled()) console.log(`${MODULE_ID} | ${message}`);
-}
 
 // ---------------------------------------------------------------------------
 // State
@@ -268,16 +254,6 @@ Hooks.once("ready", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Small helpers
-// ---------------------------------------------------------------------------
-
-function isGloballyDisabled() {
-  return game.settings.settings.has(`${MODULE_ID}.globalDisable`)
-    ? game.settings.get(MODULE_ID, "globalDisable") === true
-    : false;
-}
-
-// ---------------------------------------------------------------------------
 // Door names
 // ---------------------------------------------------------------------------
 
@@ -487,7 +463,7 @@ function managesWall(wallId) {
 // Wall Profile attaches its api at init, before or after this module's own init.
 Hooks.once("setup", () => wallProfile.registerProvider(MODULE_ID, {
   seesUnder: managesWall,
-  appliesWallChanges: () => game.settings.get(MODULE_ID, "liveWallConfig") === true,
+  appliesWallChanges,
   ownsConfigField: el => !!el?.closest?.(".sd-section, .slow-doors-config-fieldset")
 }));
 
@@ -1601,7 +1577,6 @@ function doorBarLayout(doorDoc) {
   return barLayout(doorDoc.id, bars, barRatio, barRandomness, barSeed, segmentLength(doorDoc.c), 0);
 }
 
-
 // ---------------------------------------------------------------------------
 // Panel shape
 // ---------------------------------------------------------------------------
@@ -2052,40 +2027,6 @@ function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, close
 // wall's own top). Auto: 1.6 grid squares (8 ft on a 5 ft grid), no taller
 // than the wall.
 
-// Door motion quality (client setting, read fresh every frame). Three levels:
-//   edgeMs / manyEdgeMs: how often a moving door's edges move (doors with
-//     MANY_EDGES or more use the second); pictures always move every frame.
-//     0 = every frame. The ms sit just under a whole number of 60 Hz frames.
-//   lightMs / soundMs: how often the lights / sounds a moving door reaches are
-//     rebuilt while it moves (Infinity = only when it stops). Lights never wait
-//     for the end: with Penumbra redrawing its own shadows as edges move,
-//     Foundry's lighting frozen mid-swing would disagree with it.
-//   doorLight, irisStrips: light through moving doors (Penumbra).
-//   detail: piece size factor for many-piece doors (2 = half as many curtain
-//     pleats, iris blades, Blast / Sci-fi pieces, automatic louvre slats,
-//     revolving drum and Airlock pieces): fewer edges, cheaper sight.
-const QUALITY_LEVELS = {
-  low:    { edgeMs: 45, manyEdgeMs: 75, lightMs: 160,      soundMs: Infinity, doorLight: false, irisStrips: 0,  detail: 2 },
-  medium: { edgeMs: 30, manyEdgeMs: 30, lightMs: 0,        soundMs: 0,        doorLight: true,  irisStrips: 12, detail: 1 },
-  high:   { edgeMs: 0,  manyEdgeMs: 0,  lightMs: 0,        soundMs: 0,        doorLight: true,  irisStrips: 24, detail: 1 }
-};
-const DEFAULT_QUALITY = "medium";
-const QUALITY_ALIASES = { highest: "high" }; // a saved setting may hold the retired fourth level
-
-function quality() {
-  let level = DEFAULT_QUALITY;
-  try { level = game.settings.get(MODULE_ID, "quality") || DEFAULT_QUALITY; } catch { /* not registered yet */ }
-  level = QUALITY_ALIASES[level] ?? level;
-  return QUALITY_LEVELS[level] ?? QUALITY_LEVELS[DEFAULT_QUALITY];
-}
-
-// The piece size factor for this client (1 when quality can't be read, as in
-// tests that take single functions).
-function pieceDetail() {
-  try { return Math.max(Number(quality().detail) || 1, 1); } catch { return 1; }
-}
-
-
 function doorLightsWanted(doorDoc, animType, closedBars = []) {
   if (closedBars.length) return false;
   if (!penumbraCompat.readsHeightBounds()) return false;
@@ -2375,53 +2316,9 @@ function snapShutAnimate(animate) {
 }
 
 Hooks.once("init", () => {
-  game.settings.register(MODULE_ID, "globalDisable", {
-    name: "SLOWDOORS.Settings.GlobalDisable.Name",
-    hint: "SLOWDOORS.Settings.GlobalDisable.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-    onChange: () => {
-      resetAllAnimations();
-      restoreDoorPanels(); // no-op while disabled; brings panels back on re-enable
-    }
-  });
-  game.settings.register(MODULE_ID, "allDoors", {
-    name: "SLOWDOORS.Settings.AllDoors.Name",
-    hint: "SLOWDOORS.Settings.AllDoors.Hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: true,
-    onChange: value => {
-      setEveryDoor(value !== false);
-      resetAllAnimations();
-      restoreDoorPanels();   // door pictures follow within a moment (keepDoorImagesCurrent)
-    }
-  });
-  setEveryDoor(game.settings.get(MODULE_ID, "allDoors") !== false);
-  game.settings.register(MODULE_ID, "quality", {
-    name: "SLOWDOORS.Settings.Quality.Name",
-    hint: "SLOWDOORS.Settings.Quality.Hint",
-    scope: "client",
-    config: true,
-    type: String,
-    choices: {
-      low: "SLOWDOORS.Settings.Quality.Low",
-      medium: "SLOWDOORS.Settings.Quality.Medium",
-      high: "SLOWDOORS.Settings.Quality.High"
-    },
-    default: DEFAULT_QUALITY
-    // Read fresh every frame: a change shows on the next frame of a moving door.
-  });
-  game.settings.register(MODULE_ID, "debug", {
-    name: "SLOWDOORS.Settings.Debug.Name",
-    hint: "SLOWDOORS.Settings.Debug.Hint",
-    scope: "client",
-    config: true,
-    type: Boolean,
-    default: false
+  registerSettings(() => {
+    resetAllAnimations();
+    restoreDoorPanels(); // nothing while disabled; door pictures follow within a moment (keepDoorImagesCurrent)
   });
 
   game.modules.get(MODULE_ID).api = api;
