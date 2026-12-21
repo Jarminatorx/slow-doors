@@ -5,6 +5,7 @@ import { crossingPoint, distanceToSegment, pointInPolygon, segmentLength, segmen
 import { ROLES } from "./scripts/core/shape.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
+import { autoDoorName, doorDisplayName, doorNamePrefix, escapeRegExp, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
 import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, keepsClosedPanel, passThroughShape, settingsNow, settingsOf, typeFrame } from "./scripts/host/door-shapes.js";
 import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
@@ -224,57 +225,6 @@ Hooks.once("ready", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Door names
-// ---------------------------------------------------------------------------
-
-// Every Slow Doors door gets a name: its type plus a number ("Slide door 01",
-// "Garage Door 02"), numbered per scene and type. Given when Slow Doors is
-// ticked, when the GM opens an unnamed door's wall window, and again when its
-// type changes (only while the name is still one of these automatic ones).
-// The GM can type any name instead. Macros and the API find doors by name.
-function doorNamePrefix(type) {
-  const key = type || DEFAULT_TYPE;
-  const label = globalThis.CONFIG?.Wall?.animationTypes?.[key]?.label;
-  let text = label ? game.i18n.localize(label) : key;
-  if (text === label || !text) text = key.charAt(0).toUpperCase() + key.slice(1);
-  return /door$/i.test(text) ? text : `${text} door`;
-}
-
-const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-function autoDoorName(doorDoc, type = doorDoc?.animation?.type || DEFAULT_TYPE) {
-  const prefix = doorNamePrefix(type);
-  const pattern = new RegExp(`^${escapeRegExp(prefix)} (\\d+)$`, "i");
-  let highest = 0;
-  for (const wall of doorDoc?.parent?.walls ?? []) {
-    if (wall?.id === doorDoc.id) continue;
-    const match = pattern.exec(doorFlags(wall).name ?? "");
-    if (match) highest = Math.max(highest, Number(match[1]));
-  }
-  return `${prefix} ${String(highest + 1).padStart(2, "0")}`;
-}
-
-// Whether `name` is an automatic one (any type's), so a type change may replace it.
-function isAutoDoorName(name) {
-  if (!name) return true;
-  const types = new Set([DEFAULT_TYPE, ...Object.keys(globalThis.CONFIG?.Wall?.animationTypes ?? {})]);
-  return [...types].some(t => new RegExp(`^${escapeRegExp(doorNamePrefix(t))} \\d+$`, "i").test(name));
-}
-
-// The name a wall is shown by (window title, Walls tab): its Name, or null
-// (Foundry's own label). Any wall can be named; a door Slow Doors
-// no longer runs keeps a typed name but not an automatic one.
-function doorDisplayName(doc) {
-  if (!doc || typeof doc.getFlag !== "function") return null;
-  try {
-    const f = doorFlags(doc);
-    if (!f.name) return null;
-    if (doc.door && !f.enabled && isAutoDoorName(f.name)) return null;
-    return f.name;
-  } catch { return null; }
-}
-
-// ---------------------------------------------------------------------------
 // Copy and paste a door's settings
 // ---------------------------------------------------------------------------
 
@@ -346,20 +296,6 @@ async function pasteDoorSettings(targets = null, settings = copiedDoor) {
   });
   await writeFlagsOfMany(writes, { slowDoorsPaste: true });
   return docs.length;
-}
-
-function findDoorByName(name, scene = canvas.scene) {
-  const wanted = String(name ?? "").trim().toLowerCase();
-  if (!wanted) return null;
-  for (const wall of scene?.walls ?? []) if (doorFlags(wall).name?.toLowerCase() === wanted) return wall;
-  return null;
-}
-
-// Each type's own door image (assets/), used when Slow Doors is ticked on a
-// door without one and whenever the type changes while the door still shows
-// one of this module's images. A picture of the user's own is never replaced.
-function typeTexture(type) {
-  return `modules/${MODULE_ID}/assets/${typeOf(type).texture}`;
 }
 
 // No image yet, or one of this module's (the plank door or a sample).
