@@ -470,3 +470,178 @@ Fixed before recording: `fragmentLayout` repeated `openSide`; four places spelle
 | Moving door, curtains | 16,351 | 20,064 (18,361 to 21,235) | 18,340 (17,966 to 20,738) |
 
 Swing fell 2.1% within a 5% spread. Curtains fell 8.6% within a 14% spread, and the ranges overlap from 18,361 to 20,738. Scifi rose 5.0%. No moving-door row fell by more than the spread of its runs.
+
+## After step 5
+
+Recorded 2026-12-21 with every type returning a list of pieces and `placeDoorPanel` laying edges from the role table. No edge id changed, no piece blocks a different sense, and Wall Profile is told what it was told before. No file scores lower than its baseline.
+
+| File | Lines | Code Health | Before |
+|---|---|---|---|
+| `slow-doors.js` | 3,796 | 1.23 | 3,881 lines, 1.20 |
+| `wall-config.js` | 1,270 | 2.72 | 2.72 |
+| `scripts/core/shape.js` | 114 | 9.68 | 41 lines, 9.50 |
+| `scripts/core/leaves.js` | 91 | 9.68 | 9.68 |
+| `scripts/core/rise.js` | 36 | 9.68 | 9.38 |
+| `scripts/core/spray.js` | 81 | 10.00 | 10.00 |
+| `scripts/core/reveal.js` | 257 | 6.97 | 6.97 |
+| `scripts/core/fragments.js` | 203 | 8.81 | 183 lines, 8.59 |
+| `scripts/core/iris.js` | 73 | 9.38 | 9.38 |
+| `scripts/core/segment.js` | 102 | 9.68 | 9.68 |
+| `scripts/core/louvre.js`, `bars.js`, `lights.js`, `swing-timing.js` | | 9.38, 9.68, 10.00, 9.68 | the same |
+| `scripts/types/define.js` | 78 | 10.00 | new |
+| `scripts/types/registry.js` | 27 | 10.00 | 93 lines, 10.00 |
+| `scripts/types/airlock.js` | 80 | 10.00 | 96 lines, 10.00 |
+| `scripts/types/blast.js` | 78 | 10.00 | 92 lines, 10.00 |
+| `scripts/types/curtains.js` | 129 | 9.36 | 142 lines, 9.36 |
+| `scripts/types/descend.js` | 28 | 10.00 | 49 lines, 10.00 |
+| `scripts/types/garage.js` | 72 | 10.00 | 92 lines, 10.00 |
+| `scripts/types/iris.js` | 69 | 9.68 | 91 lines, 9.68 |
+| `scripts/types/louvres.js` | 77 | 10.00 | 97 lines, 10.00 |
+| `scripts/types/revolving.js` | 77 | 10.00 | 96 lines, 10.00 |
+| `scripts/types/scifi.js` | 50 | 10.00 | 65 lines, 10.00 |
+| `scripts/types/ascend.js`, `slide.js`, `swing.js`, `swivel.js` | 12 to 17 | 10.00 | 38 to 40 lines, no score |
+
+`scripts/host/panel.js` does not exist: the panel code stays in `slow-doors.js` until step 6 (see Decisions).
+
+`core/fragments.js` first scored 8.26 with `closedRing` building pieces. `closedRing` is now three functions and `fragmentPieces` gave its spiral sweep to `sweep`, which took the file to 8.81.
+
+| Measure | After step 4b | After step 5 |
+|---|---|---|
+| Fields of a shape | 20, each optional | 8: `pieces` and `images` from the type; `pieceInfo`, `frame`, `roof`, `doorLight`, `ownLights` and `passable` from the host |
+| Shape fields `placeDoorPanel` reads to lay edges | 14 | `pieces`, `frame`, `doorLight`, `ownLights`, `passable` |
+| Arguments of the edge-laying closure | 7 positional, role inferred from id suffix and nulls | The closure is gone; `layEdge` takes the role's Wall Profile word |
+| Tests of an edge id suffix | 3: `-lit`, `-move`, `/-ring\d+$/` | 0 |
+| Fields a type file states | 33 each | 7 to 18: the fields in which it differs from `FOUNDRY_TYPE` |
+| Rule 7 sites | `slow-doors.js` 2 | `slow-doors.js` 2; `test/unit/dependency-breaches.json` is unchanged |
+| Names in the `_test` export of `slow-doors.js` | 72 | 72 |
+| Unit tests | 1,698 | 1,938 |
+
+### Census before the change
+
+An AST script (acorn) read `slow-doors.js`, `scripts/core/` and `scripts/types/` at `4820f5f`.
+
+| Shape field | Written by | Read by |
+|---|---|---|
+| `leaves`, `bars`, `images` | Every type, `core/leaves.js`, `core/rise.js` | `placeDoorPanel`, `shapeBox`, `doorPiecesOf` (`leaves`), `muralPiecesOf`, `drawRestImages`, `drawLeaves`, `passThroughDoor` (`images`), Airlock's `touch` (`leaves`) |
+| `barBand` | `riseShape`, Garage | `placeDoorPanel` |
+| `reveal` | `riseShape`, Garage, Iris | `placeDoorPanel`, `shapeBox` |
+| `particles`, `particleBounds` | `fragmentBandsShape` | `placeDoorPanel`, `shapeBox`, `closedRing` |
+| `ringGaps`, `ringGapBounds` | `closedRing` | `placeDoorPanel` |
+| `slats`, `curtain` | Louvres, Curtains | `placeDoorPanel`, `shapeBox` |
+| `frame`, `roof`, `ceiling`, `lintels`, `lights`, `doorLight` | `framedShape` | `placeDoorPanel`, `shapeBox` |
+| `pieceInfo` | `doorPanelShape`, `pushedOpen` | `placeDoorPanel` |
+| `passable` | `placeRestPanel`, `placeLeaves`, `passThroughDoor` | `placeDoorPanel` |
+| `overheadPieces` | No writer | `placeDoorPanel` |
+
+Leaf markers: `moveOnly` (rise, Blast, Curtains, Garage, Iris, Sci-fi), `keepMove` (Revolving) and `noLight` (`framedShape`).
+
+`add` was called 14 times, and lintels were laid beside it:
+
+| Edge id ends | Stops | Wall Profile | Role now |
+|---|---|---|---|
+| `leafX` | The door's four senses | `piece` | `leaf`; `drum` where the leaf had `keepMove` |
+| `leafX-move` (two calls) | Movement | `piece` | `move` |
+| `leafX-barK` | Sight, light, sound | `piece`, with `barBand` where set | `bar` |
+| `leafX-barK`, see-through door set to Gaps | Sight and light as the wall has them, the door's sound | `piece` | `solidBar` |
+| `leafX-paneK` | Nothing; lays no edge | none | `pane` |
+| `ringN` | The wall's own movement | `piece`, own band | `ring` |
+| `bitN` | Sight, light, sound | `piece`, own band | `fragment` |
+| `slatN`, `foldN`, `foldN-K` | Sight, light | `piece` | `fabric` |
+| `lightN` | Light | `light` with heights | `light` |
+| `revealN` | Sight | `other` | `reveal` |
+| `lintelN` | Sight | `piece` band marked `lintel` | `lintel` |
+| any of the above with `-lit` | The light its piece gave up | `light` with heights | Derived by the panel |
+
+Tests of an edge id: `isSyntheticEdgeId`, `dropMuralSightPieces` and `revealIdentifyEdges` test the prefix `slow-doors-`, which asks whether an edge is this module's, and they stay. `placeDoorPanel` tested `-lit` and `-move`, and `heldCeilings` tested `/-ring\d+$/`; all three are gone.
+
+### Piece and role table
+
+A piece is `{ segment, role, window, band, id }`; a `reveal` piece also carries `tag`. `window` is the stretch of the closed doorway a leaf shows, `band` the piece's own height or `null` for the doorway's, and `id` the end of its edge id. `core/shape.js` holds `ROLES` and one constructor per role: `leaf`, `drum`, `move`, `slat`, `fold`, `fragment`, `ring`, `light`, `reveal`, `lintel`. `barredLeaves(leaves, door, band)` expands each leaf of a barred door into `barred`, `move`, and `bar` or `solidBar` and `pane` pieces.
+
+A role takes each sense from one of three sources: the door's sense now (door), the door's sense before Walk Through opened it (held), or the wall document's own (wall).
+
+| Role | Movement | Sight | Light | Sound | Height band | Wall Profile | Lays an edge | `api.doorPieces` |
+|---|---|---|---|---|---|---|---|---|
+| `leaf` | door | door | door | door | doorway | `piece` | yes | a leaf; counted as laid |
+| `drum` | held | door | door | door | doorway | `piece` | yes | a leaf; counted as laid |
+| `move` | door | | | | doorway | `piece` | yes | left out while it stops movement |
+| `barred` | | | | | | | no | a leaf |
+| `bar` | | door | door | door | its own while rising, else doorway | `piece` | yes | counted as laid |
+| `solidBar` | | wall | wall | door | doorway | `piece` | yes | |
+| `pane` | | | | | | | no | counted as laid |
+| `fabric` | | door | door | | doorway | `piece` | yes | counted as laid |
+| `fragment` | | door | door | door | its own | `piece` | yes | counted as laid |
+| `ring` | wall | | | | its own | `piece` | yes | counted as laid; its edges carry `RING_TAG` |
+| `light` | | | door | | its own | `light` | yes | |
+| `reveal` | | door | | | | `other` | yes | |
+| `lintel` | | door | | | its own | band marked `lintel` | yes | |
+
+Where the shape carries `doorLight`, each piece whose role stops light and is not itself `light` hands its light to a copy with the id `<id>-lit`, registered as `light` with the piece's band or the door's. Where the shape carries `ownLights` (Ascend, Descend, Garage, Iris), such a piece drops its light and the type's `light` pieces stop it.
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| No `solid` field; the role `solidBar` instead | A see-through door set to Gaps gives its bars the wall's sight and light. One row of the table states that. A flag would be a second axis the panel reads beside the role. |
+| The role `drum` | A Revolving door's drum keeps stopping tokens on a door they walk through. The old leaf marker `keepMove` said so; the role's movement column reads the held sense. |
+| The role `barred` | `api.doorPieces` reports the whole leaf of a barred door, which lays no edge of its own. The whole leaf stays in the list with a role that lays nothing. |
+| A piece carries `id` | Every edge id is kept. The constructors compose the ids (`leafA`, `leafA-bar2`, `fold3-1`, `bit7`), so the panel adds only the door's prefix. |
+| `tag` sits on `reveal` pieces only | No other role has a reveal tag. |
+| The panel derives the `-lit` copies | A copy follows from the role's light column and the shape's `doorLight`. A type that listed them would double its pieces and could list them wrongly. |
+| Columns `laid`, `moveOnly`, `leaf`, `ring` in the role table | `pieceGeometry`, `doorPiecesOf` and `heldCeilings` asked these by id suffix or leaf marker. The panel loop names no role. |
+| `RING_TAG` on a Closed Ring's edges | `heldCeilings` found ring edges by the regex `/-ring\d+$/`. It now reads the mark the panel sets from the role table. |
+| `env.roomWalls` and `door.glassGaps` | The panel cut ring pieces at walls, dropped fragments past a wall, and asked Wall Murals for Gaps. Blast and Sci-fi now apply the walls in `core/`, and `settingsOf` reads Gaps once. The panel does no geometry. |
+| `closedRing`, `fragmentBlockers`, `fabric` and `barredLeaf` push onto a list they are given | The piece list is built every frame. One list per shape replaces a list per helper. |
+| `pieceGeometry` and `doorPieceInfo` hold the shape's own arrays | The old path copied each segment and each leaf. A type builds a fresh shape every frame, so nothing else writes to them. The saved copies pay for the piece objects where the old shape held bare segments. |
+| `framedShape` adds `light` and `lintel` pieces to the type's list | The host knows the wall's heights. The `light` pieces go in before the first `reveal` piece and the lintels last, which keeps the order of the laid edges. |
+| `shapeBox` is `piecesBox(pieces)` | Lights, lintels and reveal boundaries are pieces, so the box covers what it covered. |
+| `muralPiecesOf` keeps reading `shape.images.pieces` | Wall Murals takes the drawn pieces with their slice of the picture. The blocking pieces differ: a fragment past a wall is drawn and blocks nothing, and a fold cut by bars is several pieces of one drawn fold. |
+| The panel code stays in `slow-doors.js` | `placeDoorPanel`, `layEdge` and `registerPieceEdge` write nine module maps (`placedEdges`, `pieceGeometry`, `muralPieces`, `doorPieceInfo`, `pieceDoorById`, `pieceBoundsById`, `revealTagById`, `roofs`, `doorImages`). A `host/panel.js` today would import all nine from the entry file. Step 6 folds them into the door record, and the panel moves with one argument then. |
+| `defineType` in `scripts/types/define.js` | A type file states the fields in which it differs from a Foundry type another module registered; `FOUNDRY_TYPE` is `defineType()`. `scripts/types/` fell from 1,067 lines to 819, `define.js` included. `defineType` throws on a field it does not know, and the field test still checks all 33 on every built type. A script compared every field of every type before and after: no difference. |
+| `clamp01` in `core/segment.js` | 22 sites spelled the clamp to 0..1. |
+| The doorway's unit vector stays written out | 13 sites in 10 functions, in three forms: guarded with `|| 1`, unguarded after an early return, and with the normal signed by a side. A helper would return an object each frame and force one guard on all. |
+| `explodesAt` stays beside `timing().blast` | Both call `blastExplodesAt`, which states the moment once. The driver needs the share unrounded and macros get rounded ms; merging the two would add a field to the public `timing` or round the driver's moment. With `defineType`, only Blast states `explodesAt`. |
+| `overheadPieces` and `shape.ceiling` are deleted | `overheadPieces` had a reader and no writer. `ceiling` was read only by the function that set it. |
+
+### Snapshots
+
+- `test/unit/doors/panel-edges.test.js` holds 238 snapshots recorded from the old `placeDoorPanel` before any type changed. Each records every edge a door lays (id, segment, senses, wall object, direction, reveal tag, light mark, height band, Wall Profile registration, `pieceDoorById`), with `api.doorPieces`, the roof and the drawn pieces. It covers the 13 types and an unknown type; plain, lit, tuned, ring, glass, low quality, full height and Gaps; opening and closing; single and double; solid, barred and slipped bars; passable; openness 0, 0.25, 0.5, 0.75 and 1; pushed through; and unframed. It guards what a door blocks and reports.
+- `test/unit/doors/type-shapes.test.js` holds 126 snapshots. Its shape digests were re-recorded one type at a time, each after the edge snapshot passed for that type, and now hash the piece list with the drawn pieces. It guards the piece list a type returns, its light blockers, touch segments, timing and peek. A peek lays no edge, so this file is its only guard.
+
+### Disagreements found, each kept as it was
+
+- **A passable door's movement block.** A `move` piece of a door tokens walk through blocks nothing, and `pieceGeometry` then counts it as laid with `moveOnly` false, so `api.doorPieces` includes it.
+- **Solid bars.** A `solidBar` is left out of `pieceGeometry` while the `pane` beside it, which lays no edge, is counted.
+- **Light under `ownLights`.** The old path dropped light from leaves and bars only. The role table drops it from every piece that stops light. The four types with light blockers lay leaves, bars, movement blocks and reveal boundaries, so every reachable shape lays the same edges.
+
+### C2 audit of the step
+
+Fixed before recording: the panel loop tested `piece.role === "ring"`, now the `ring` column; `closedRing` arrived at complexity 12 with five arguments, now three functions; an orphaned comment in `core/leaves.js`.
+
+- **Long Parameter List** `[local]`: `layEdge(lay, id, segment, sense, profile, band, tag)` and `registerPieceEdge(edge, profile, band, frame, wallId)`. Step 6 gives the door record the edge table and both shrink.
+- **Stringly Typed** `[local]`: `roleSenses` takes `"copy"`, `"own"` or `null` for the door's light.
+- **Action At A Distance** `[cross-cutting]`: `framedShape` splices into the `pieces` array a type returned, and `liftFragments` writes lift and elevation onto the drawn pieces. Both rely on a type building a fresh shape each call.
+- **Data Clump** `[cross-cutting]`: the optional `window`, `band` and `tag` of a piece are null on most roles.
+- **Flag Argument** `[local]`, carried: `riseShape(door, openness, env, sinks)` and `barBand(band, openness, sinks)`.
+- **Misleading Name** `[local]`, carried: Sci-fi's `passShape` sets `door.slam`.
+- **Temporary Field** `[cross-cutting]`, carried to step 6: `roof`, `touch` and `lightBlockers` receive a `door` with no animation settings.
+- **Lava Flow** `[local]`: `mirrorPieces`, `fragmentCount` and `irisBladeCount` are exported and used only in their own files.
+
+### Bench
+
+The old tree (`git archive HEAD`) and the new ran in turn, five times each, at the end. Before the first change the unchanged tree ran five times. Median in operations a second, with the range of the five runs.
+
+| Case | Start | Old tree, end | Step 5 |
+|---|---|---|---|
+| Every flag of one door, uncached | 7,678,108 | 7,306,959 | 7,315,987 |
+| Proximity check | 27,400 | 27,172 | 26,638 |
+| Keep images current | 148,686 | 141,490 | 140,662 |
+| Moving door, scifi | 5,875 (5,653 to 6,747) | 6,039 (5,480 to 6,086) | 6,027 (5,833 to 6,362) |
+| Moving door, scifi, a light nearby | 12,432 (9,309 to 15,676) | 11,726 (10,044 to 14,899) | 10,319 (7,298 to 10,805) |
+| Moving door, swing | 45,733 (40,942 to 47,728) | 45,334 (39,491 to 46,702) | 45,720 (41,818 to 47,728) |
+| Moving door, curtains | 18,369 (14,662 to 20,216) | 18,801 (16,640 to 19,647) | 19,961 (12,032 to 20,122) |
+| Penumbra reading heights, high, plain | 3,602 | 3,661 | 3,597 |
+| Penumbra reading heights, medium, plain | 8,972 | 8,752 | 8,036 |
+| Penumbra reading heights, low, plain | 46,924 | 44,787 | 46,116 |
+
+Swing rose 0.9% and curtains 6.2%; scifi fell 0.2%. Scifi with a light nearby fell 12.0%, within a spread of 41% in the old tree's runs and 34% in the new; the nine Penumbra rows, which move the same door beside a light, range from 8.2% down to 6.8% up. No moving-door row fell by more than the spread of its runs.

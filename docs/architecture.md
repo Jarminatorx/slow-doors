@@ -2,12 +2,13 @@
 
 ## Resume here
 
-Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b, 4a and 4b are done. The next step is 5: the piece contract. A type returns a list of pieces, each with a role, and the panel code registers from that list.
+Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b, 4a, 4b and 5 are done. The next step is 6: `host/doors.js`, one record per door in place of the per-door maps.
 
-- `docs/step-5-prompt.md` holds the full prompt for step 5. Start a session with it, and delete the file when step 5 lands.
+- `docs/step-6-prompt.md` holds the full prompt for step 6. Start a session with it, and delete the file when step 6 lands.
 - Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch.
-- Steps 0 to 4b are pushed: `main` and `origin/main` matched at `d27e374` with a clean working tree. `npm test` passes 1,698 tests.
-- After step 5 the step table in Part 4 gives the order: 6, 7, 8, 9, 10, 11.
+- Steps 0 to 5 are pushed. Step 5 is nine commits on `main`, from `dc8b7a5` (the edge snapshot) to the docs commit after `2bdfebf`. `npm test` passes 1,938 tests.
+- The panel code (`placeDoorPanel`, `layEdge`, `registerPieceEdge`) stays in `slow-doors.js` and moves to `scripts/host/panel.js` in step 6, once the maps it writes belong to the door record.
+- After step 6 the step table in Part 4 gives the order: 7, 8, 9, 10, 11.
 
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
 
@@ -284,15 +285,15 @@ The wall window reads row relevance from the registry and the flag schema. A row
 
 ### Shape contract
 
-A shape is `{ pieces, images, roof, pieceInfo }`. A piece is:
+A type returns `{ pieces, images }`, and the host adds `pieceInfo`, `frame`, `roof`, `doorLight`, `ownLights` and `passable`. A piece is:
 
 ```js
-{ segment, role, window, band, solid }
+{ segment, role, window, band, id }
 ```
 
-`role` is one of `leaf`, `move`, `bar`, `pane`, `fabric`, `fragment`, `ring`, `light`, `reveal`, `lintel`. Each role maps to one sense rule in a table (`fabric` stops sight and light, `move` stops movement, `light` stops light with a height band). `core/shape.js` exports constructors for each role and the function that expands a barred leaf into `move`, `bar` and `pane` pieces.
+`role` is one of `leaf`, `drum`, `move`, `barred`, `bar`, `solidBar`, `pane`, `fabric`, `fragment`, `ring`, `light`, `reveal`, `lintel`. `ROLES` in `core/shape.js` gives each role one row: the source of each sense it stops, the word Wall Profile is told, and its part in `api.doorPieces`. `core/shape.js` exports a constructor per role and `barredLeaves`, which expands a barred leaf into `barred`, `move`, and `bar` or `solidBar` and `pane` pieces. `id` is the end of the piece's edge id. `docs/code-health-baseline.md`, "After step 5", holds the table.
 
-`host/panel.js` (today's `placeDoorPanel`) then loops over pieces and knows no field by name. `shapeBox`, the Wall Murals export and the piece report for `api.doorPieces` read the same list.
+`placeDoorPanel` loops over the pieces, reads the role table, and names no role and no shape field beyond `pieces`, `frame`, `doorLight`, `ownLights` and `passable`. `piecesBox` and the piece report for `api.doorPieces` read the same list; the Wall Murals export reads `images.pieces`, the drawn pieces.
 
 ### Door runtime
 
@@ -429,8 +430,8 @@ Each step leaves the module releasable with all tests passing. The registry come
 | 3b | Done 2026-12-21. `wall-config.js` imports `FLAG_SCHEMA`, `DOOR_EVENTS` and `DOOR_FULL` from `scripts/core/`, and `deps` fell from 30 keys to 14. The arc slider runs to 300°, the seed boxes lost their ceiling of 9999, and the slider steps stay in the window. `docs/code-health-baseline.md` records each decision. The 11 write sites of `wall-config.js` stay until a step is given them. | 16 `deps` keys, the arc-limit disagreement | low |
 | 4a | Done 2026-12-21. `scripts/types/` holds one file per type and `registry.js`, which lists the 13 types in order, answers `typeOf(key)` and declares `FOUNDRY_TYPE`, the fallback for a key it does not know. A type object holds 19 capability fields. The 20 tables, the `addType` calls and the wall window's 16 row lists are registry queries, and `deps` fell from 14 keys to 13. `docs/code-health-baseline.md` records the fields, the decisions and the disagreements found. | 20 tables, `addType`, 46 rule 7 sites in `slow-doors.js` and 15 in `wall-config.js` | low: data only |
 | 4b | Done 2026-12-21. A type object holds 33 fields: its capabilities, `shape(door, openness, env)`, `passShape(door, push, env)`, `timing(door, opening)`, `explodesAt(door)`, and `lightBlockers`, `peek`, `roof` and `touch` where it has them. `doorShapeBase` and `passThroughBase` are one call each, the eight type constants are gone, and `slow-doors.js` fell from 4,528 lines to 3,881. `scripts/core/` gained `lights.js`, `rise.js` and `spray.js` for code two types share. `docs/code-health-baseline.md` records the arguments, the fields, the decisions and the bench. | `doorShapeBase`'s branches, the constants `CURTAINS` to `AIRLOCK`, 16 rule 7 sites in `slow-doors.js`, 1 in `wall-config.js`, 9 in `core/leaves.js`, 8 names from `_test` | medium |
-| 5 | The piece contract. Convert one type at a time to return pieces; `host/panel.js` accepts both forms until the last type converts. Each piece carries its Wall Profile role, and `host/panel.js` registers from the contract. | The 20-field shape object, the `add` closure, id-suffix role tests | high: every door's blocking passes through it |
-| 6 | `host/doors.js`. Fold the 17 maps into the record, one map per commit. `dispose` unregisters the door's edges from Wall Profile, and the record registers again for each scene drawn. | Three cleanup paths, both stale-state defects, 11 maps from `_test` | medium |
+| 5 | Done 2026-12-21. Every type's `shape` and `passShape` return `{ pieces, images }`, each piece with one of 13 roles, and `placeDoorPanel` lays edges and registers them with Wall Profile from the role table in `core/shape.js`. No edge id, blocked sense or Wall Profile registration changed: 238 edge snapshots recorded from the old code pass. `defineType` fills a type's defaults and `clamp01` replaces 22 spelled clamps. The panel code stays in `slow-doors.js` until step 6. `docs/code-health-baseline.md` records the census, the role table, the decisions and the bench. | The 20-field shape object, the `add` closure, id-suffix role tests | high: every door's blocking passes through it |
+| 6 | `host/doors.js`. Fold the 17 maps into the record, one map per commit. Move the panel code to `host/panel.js` once the maps it writes are in the record. `dispose` unregisters the door's edges from Wall Profile, and the record registers again for each scene drawn. | Three cleanup paths, both stale-state defects, 11 maps from `_test` | medium |
 | 7 | The movement runner. Convert the clicked transition first, then pass-through, then peek. | The second driver and the peek loop | high: timing and supersession |
 | 8 | Split the remaining host code into the services listed in Part 3, `host/sweep.js` last. Each service takes its `compat/` file, `host/heights.js` calls Wall Profile's API directly, and the vendored adapter and its comparison test go. Step 10 moves Perceptive into the peek feature and deletes `compat/`. | The complexity-82 wrapper | medium |
 | 9 | Split `wall-config.js` into `ui/wall-window/`. Replace the 12 expandos with one controller per open window held in a `WeakMap`. Move the CSS to a style sheet named in `module.json`. | `buildSection`, the expandos | medium |
@@ -476,7 +477,7 @@ Each finding carries a severity and a scope tag. `[local]` findings can land at 
 `slow-doors.js:4960`, `5678`, `1864`. Ticker, throttle, supersession and edge hand-back are written twice, and the peek adds a third ticker loop. Step 7.
 
 **M2. The shape object — Stringly Typed, Sequential Coupling** `[cross-cutting]`
-`slow-doors.js:1325`. Twenty optional fields; a piece's role is inferred from its id suffix and from which positional arguments are null. Step 5.
+`slow-doors.js:1325`. Twenty optional fields; a piece's role is inferred from its id suffix and from which positional arguments are null. Step 5. Done at step 5.
 
 **M3. Pure geometry inside the host file — Hard To Test, Hidden Dependencies** `[cross-cutting]`
 83 pure functions reachable only through `_test` and a full Foundry stub. Step 2.
