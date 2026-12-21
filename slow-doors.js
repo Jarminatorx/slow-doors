@@ -7,13 +7,14 @@ import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
 import { TYPES, typeOf } from "./scripts/types/registry.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
 import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
+import { applyDestroyedLook, doorGraphicMode, drawImages, drawRestImages, peekImages, wantsDoorImages } from "./scripts/host/door-pictures.js";
 import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, keepsClosedPanel, passThroughShape, settingsNow, settingsOf, typeFrame } from "./scripts/host/door-shapes.js";
 import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
 import { deleteEdgeEverywhere, doorEdgeCollections, doorInView, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, writeFlags } from "./scripts/host/flags.js";
 import { doorBand, doorElevations, doorHeightUnits, doorwayGap, edgeBounds, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenHeight, tokenSpan } from "./scripts/host/heights.js";
-import { doorMeshesOf, drawShapeImages, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
+import { doorMeshesOf, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
 import { onMuralChange, touchesMural } from "./scripts/host/murals.js";
 import { RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
 import { lightSourcesNow, refreshOptions, refreshPerception, sourcesReach } from "./scripts/host/perception.js";
@@ -388,41 +389,6 @@ function placeShape(door, shape, sense) {
   return ids;
 }
 
-// ---------------------------------------------------------------------------
-// Door images
-// ---------------------------------------------------------------------------
-
-function applyDestroyedLook(wall) {
-  const doc = wall?.document;
-  if (!doc?.door || doors.get(doc.id)?.images) return; // our pieces manage the meshes meanwhile
-  const hide = isDestroyedDoor(doc);
-  for (const m of doorMeshesOf(doc)) if (m.renderable === hide) m.renderable = !hide;
-}
-
-// Slow Doors draws Foundry's own animation types too (Door image Auto):
-// Swing, Swivel and Slide on the same leaves that do the blocking; Ascend and
-// Descend copy Foundry's own (hidden) door image every frame, so they look
-// exactly as Foundry animates them. Animation types added by other modules
-// are left to Foundry.
-
-// "core": Foundry's own door animation. "slice": the door texture cut into one piece per slat.
-// "tile": the whole texture on each slat.
-// `forced`: a Foundry-type door being pushed, which Foundry can't animate, has a motion that names the mode this module draws it in.
-function doorGraphicMode(doorDoc, forced = null) {
-  if (forced) return forced;
-  const chosen = doorFlags(doorDoc).graphic;
-  if (chosen) return chosen;
-  return typeOf(doorAnimation(doorDoc).animType).drawn ? "slice" : "core";
-}
-
-const drawImages = (door, images) => drawShapeImages(door, images, doorGraphicMode(door.doc, door.motion?.graphic));
-
-// Whether this door shows our pieces instead of Foundry's image.
-function wantsDoorImages(doorDoc) {
-  if (!doorDoc?.door || isGloballyDisabled() || !doorFlags(doorDoc).enabled || isDestroyedDoor(doorDoc)) return false;
-  return typeOf(doorAnimation(doorDoc).animType).drawn && doorGraphicMode(doorDoc, doors.get(doorDoc.id)?.motion?.graphic) !== "core";
-}
-
 // The tokens whose view decides what shows overhead: those controlled, or for a player those owned.
 const viewingTokens = () => (canvas.tokens?.controlled?.length ? canvas.tokens.controlled
   : game.user.isGM ? [] : (canvas.tokens?.placeables ?? []).filter(t => t.isOwner));
@@ -436,21 +402,6 @@ function fadeOverheadDoors() {
   fadeDoorImages(doors, viewers);
 }
 
-// The images of a door at rest (open or closed, not moving), without
-// touching its edges. Used for closed solid doors, which have no panel, and
-// when Foundry redraws a door's image.
-function drawRestImages(doorDoc) {
-  if (!canvas.ready || !wantsDoorImages(doorDoc)) return removeDoorImages(doors.get(doorDoc.id));
-  const door = doors.ensure(doorDoc);
-  const look = door.peek;
-  if (look?.amount > 0 && !isOpen(doorDoc)) {
-    const images = peekImages(doorDoc, look);
-    if (images) return drawImages(door, images);
-  }
-  const shape = doorPanelShape(doorDoc, [...doorDoc.c], 1, isOpen(doorDoc) ? 1 : 0, doorAnimation(doorDoc), doorBarLayout(doorDoc));
-  drawImages(door, shape.images);
-}
-
 // ---------------------------------------------------------------------------
 // Peeking (Perceptive)
 // ---------------------------------------------------------------------------
@@ -461,14 +412,6 @@ function drawRestImages(doorDoc) {
 // seeing is Perceptive's (the peeker sees through its gap, which matches
 // ours in place and width; everyone else's view stays blocked).
 const PEEK_MS = 300;
-
-function peekImages(doorDoc, look) {
-  const leafConfig = doorAnimation(doorDoc);
-  const { peek } = typeOf(leafConfig.animType);
-  if (typeof peek !== "function") return null;
-  const coords = [...doorDoc.c];
-  return peek(settingsOf(doorDoc, coords, leafConfig), look, new SceneEnv(doorDoc, coords));
-}
 
 // Which side of the door the first peeking token is on (+1 / -1).
 function peekSide(doorDoc, tokenIds) {
