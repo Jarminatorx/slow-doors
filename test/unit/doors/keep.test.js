@@ -14,7 +14,7 @@ beforeAll(async () => {
 
 // A fresh scene for every test: door A (wants our images) and door B (Slow Doors off).
 beforeEach(() => {
-  for (const door of SD.doors) { door.motion = null; SD.removeDoorImages(door.id); }
+  for (const door of SD.doors) { door.motion = null; SD.removeDoorImages(door); }
   for (const door of SD.doors) door.clearPanel();
   canvas.primary = new Container();
   canvas.edges = new Map();

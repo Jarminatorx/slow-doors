@@ -14,7 +14,8 @@ const moveBlocked = () => canvas.edges.has('slow-doors-door1-leafA-move');
 const sprites = () => SD.doors.get('door1').images.sprites;
 const animate = (type, open, duration, direction = 1) => {
   wallDoc.ds = open;
-  SD.animateDoorEdges(wallDoc, open, duration, 1, type, direction);
+  Object.assign(wallDoc.animation, { type, duration, direction });
+  SD.animateDoorEdges(wallDoc, open);
 };
 
 describe('blast, 3s', () => {

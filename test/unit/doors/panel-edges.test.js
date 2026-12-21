@@ -102,7 +102,7 @@ function bandOf(edge) {
 }
 
 function placed(shape, sense) {
-  const ids = SD.placeShape(Edge, doc, shape, { ...sense });
+  const ids = SD.placeShape(SD.doors.ensure(doc), shape, { ...sense });
   const edges = ids.map((id) => {
     const e = canvas.edges.get(id);
     return {

@@ -15,12 +15,13 @@ const atLevel = (level) => { settings.quality = level; return SD.quality(); };
 // How many of 60 frames (16 ms apart) move the edges, for a door with `n` edges at `level`.
 const moves = (level, n) => {
   settings.quality = level;
-  SD.doors.ensure({ id: 'd' }).edges = Array.from({ length: n }, (_, i) => `e${i}`);
-  SD.forgetFrameTimes('d');
+  const door = SD.doors.ensure({ id: 'd' });
+  door.edges = Array.from({ length: n }, (_, i) => `e${i}`);
+  door.caches.edgeFrame = undefined;
   let count = 0;
   for (let i = 0; i < 60; i++) {
     env.clock.now += 16;
-    if (SD.edgesDue('d', env.clock.now)) count++;
+    if (SD.edgesDue(door, env.clock.now)) count++;
   }
   return count;
 };

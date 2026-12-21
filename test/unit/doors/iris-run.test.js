@@ -16,11 +16,11 @@ describe('an iris clicked shut while opening', () => {
 
   beforeAll(async () => {
     ({ env, SD, wallDoc } = await bareDoor('iris'));
-    SD.animateDoorEdges(wallDoc, 1, 1000, 1, 'iris', 1);
+    SD.animateDoorEdges(wallDoc, 1);
     for (let i = 0; i < 4; i++) env.step(100);
     opennessBefore = SD.doors.motions.get('door1').openness;
     coverageBefore = coverage();
-    SD.animateDoorEdges(wallDoc, 0, 1000, 1, 'iris', 1);
+    SD.animateDoorEdges(wallDoc, 0);
     coverageAfter = coverage();
     opennessAfter = SD.doors.motions.get('door1').openness;
     for (let i = 0; i < 10; i++) { env.step(100); closing.push(coverage()); }

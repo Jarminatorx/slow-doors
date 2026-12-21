@@ -10,7 +10,10 @@ beforeAll(async () => {
 
 const deg = (r) => Math.round(r * 180 / Math.PI);
 const image = () => SD.doors.get('door1')?.images;
-const animate = (type, open, direction = 1) => SD.animateDoorEdges(wallDoc, open, 1000, 1, type, direction);
+const animate = (type, open, direction = 1) => {
+  Object.assign(wallDoc.animation, { type, direction });
+  SD.animateDoorEdges(wallDoc, open);
+};
 const near = (a, b, tol) => Math.abs(a - b) < tol;
 const SMALL = { size: 100 };
 const FULL = { size: 100, distance: 5, distancePixels: 20 };
@@ -35,7 +38,7 @@ describe('louvres', () => {
     seen.closedImage = image();
     seen.closedRenderable = mesh.renderable;
     seen.closedRotations = img.sprites.map((s) => s.rotation);
-    SD.removeDoorImages('door1');
+    SD.removeDoorImages(SD.doors.get('door1'));
     seen.removed = { baseGone: mesh.texture.baseTexture.gone, renderable: mesh.renderable };
   });
 
@@ -352,7 +355,7 @@ describe('loose pieces at their own height', () => {
 
   beforeAll(() => {
     reset();
-    SD.drawDoorPieces(wallDoc, pieces(), { byHeight: true });
+    SD.drawDoorPieces(SD.doors.ensure(wallDoc), pieces(), { byHeight: true });
     sprite = image().sprites[0];
     first = { alpha: sprite.alpha, own: sprite._sdAlpha };
   });
@@ -363,7 +366,7 @@ describe('loose pieces at their own height', () => {
 
   it('keeps the fade across redraws, with no compounding and no full-opacity frame', () => {
     sprite._sdFade = 0.25;
-    for (let k = 0; k < 5; k++) SD.drawDoorPieces(wallDoc, pieces(), { byHeight: true });
+    for (let k = 0; k < 5; k++) SD.drawDoorPieces(SD.doors.ensure(wallDoc), pieces(), { byHeight: true });
     expect(Math.abs(sprite.alpha - 0.25)).toBeLessThan(1e-9);
     expect(sprite._sdAlpha).toBe(1);
   });

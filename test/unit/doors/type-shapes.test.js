@@ -103,7 +103,7 @@ describe.each(KEYS)('the %s type', (key) => {
     const out = {};
     for (const quality of ['medium', 'high', 'low']) {
       settings.quality = quality;
-      for (const openness of [-0.2, ...OPENNESS, 1.3]) out[`lights ${quality} ${openness}`] = digest(SD.doorLightBlockers(doc, [...c], key, openness));
+      for (const openness of [-0.2, ...OPENNESS, 1.3]) out[`lights ${quality} ${openness}`] = digest(SD.doorLightBlockers(doc, [...c], { animType: key }, openness));
     }
     settings.quality = 'medium';
     for (const enabled of [true, false]) {

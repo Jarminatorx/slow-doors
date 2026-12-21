@@ -49,7 +49,7 @@ afterEach(async () => {
 describe('busy look', () => {
   beforeEach(() => {
     icon.filters = [other];
-    SD.animateDoorEdges(wallDoc, 1, 1000, 1, 'swivel', 1);
+    SD.animateDoorEdges(wallDoc, 1);
     env.step(100);
   });
 
@@ -77,7 +77,7 @@ describe('busy look', () => {
 
 it('does not darken the icon when lockout is off', () => {
   flags.lockout = false;
-  SD.animateDoorEdges(wallDoc, 0, 1000, 1, 'swivel', 1);
+  SD.animateDoorEdges(wallDoc, 0);
   env.step(100);
   expect(busy()).toBe(false);
 });
@@ -85,7 +85,7 @@ it('does not darken the icon when lockout is off', () => {
 describe('icon of an open door with a swivelled panel in place', () => {
   beforeEach(async () => {
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1, 1000, 1, 'swivel', 1);
+    SD.animateDoorEdges(wallDoc, 1);
     await finish();
   });
 

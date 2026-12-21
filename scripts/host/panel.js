@@ -82,8 +82,8 @@ export function placeDoorPanel(door, EdgeClass, shape, sense) {
     if (rule.ring) edge[RING_TAG] = true;
     layEdge(lay, edge, rule.profile, piece.band);
   }
-  // `laid`: every piece laid down, whatever it blocks. `drawn`: the drawn pieces with their slice of the picture, which the caller fills in.
-  door.pieces = { info: shape.pieceInfo ? { ...shape.pieceInfo, pieces: shape.pieces } : null, laid, drawn: null };
+  // `laid`: every piece laid down, whatever it blocks. `drawn`: the drawn pieces with their slice of the picture, as the shape brings them.
+  door.pieces = { info: shape.pieceInfo ? { ...shape.pieceInfo, pieces: shape.pieces } : null, laid, drawn: shape.drawn ?? null };
   edgesChanged(doorDoc);
   return door.edges;
 }

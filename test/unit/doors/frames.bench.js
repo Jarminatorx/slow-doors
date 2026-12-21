@@ -88,7 +88,7 @@ const moving = (type, { nearLight = false } = {}) => ({
     wallDoc.ds = 0;
     SD.restoreDoorPanels();
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1, 2000, 1, type, 1);
+    SD.animateDoorEdges(wallDoc, 1);
     env.step(FRAME_MS);
     perceptionCalls.length = 0;
     anim = [...env.tickers].pop();

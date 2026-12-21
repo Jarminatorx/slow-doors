@@ -8,7 +8,7 @@ beforeAll(async () => {
   listDoor(wallDoc);
 });
 
-const move = (type, open) => { wallDoc.ds = open; SD.animateDoorEdges(wallDoc, open, 1000, 1, type, 1); };
+const move = (type, open) => { wallDoc.ds = open; wallDoc.animation.type = type; SD.animateDoorEdges(wallDoc, open); };
 
 describe("the sweep wrapper's early exit", () => {
   const sweep = () => {

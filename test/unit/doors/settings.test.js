@@ -8,7 +8,7 @@ beforeAll(async () => {
   listDoor(wallDoc);
 });
 
-const settings = () => SD.settingsOf(wallDoc, [...wallDoc.c]);
+const settings = () => SD.settingsNow(wallDoc, [...wallDoc.c]);
 
 describe('the settings a roof, a touch shell and a light blocker are given', () => {
   it("hold the door's own animation settings at rest", () => {
@@ -17,9 +17,10 @@ describe('the settings a roof, a touch shell and a light blocker are given', () 
   });
 
   it("hold the running transition's duration while the door moves", () => {
-    reset({ animation: { type: 'swing', duration: 800 } });
+    reset({ animation: { type: 'swing', duration: 1000 } });
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1, 1000, 1, 'swing', 1);
+    SD.animateDoorEdges(wallDoc, 1);
+    wallDoc.animation.duration = 800;
     env.step(400);
     expect(settings()).toMatchObject({ duration: 1000, slam: false });
   });

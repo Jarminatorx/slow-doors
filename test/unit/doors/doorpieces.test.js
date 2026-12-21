@@ -12,7 +12,7 @@ beforeAll(async () => {
 });
 
 const dp = () => SD.api.doorPieces(wallDoc);
-const animate = (type, open) => { wallDoc.ds = open; SD.animateDoorEdges(wallDoc, open, 1000, 1, type, 1); };
+const animate = (type, open) => { wallDoc.ds = open; wallDoc.animation.type = type; SD.animateDoorEdges(wallDoc, open); };
 const mapped = (pieces) => pieces.filter((p) => !Array.isArray(p.u));
 
 describe('api.doorPieces with nothing placed yet (louvres)', () => {

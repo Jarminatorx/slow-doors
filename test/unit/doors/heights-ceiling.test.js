@@ -139,13 +139,13 @@ describe('roofed Airlock (1.44.7)', () => {
   it('lays a Roof Image over the roof, cut to it, and drops it when cleared (1.47.0)', async () => {
     foundry.canvas.loadTexture = async (src) => ({ src });
     flags.roofImage = 'room.webp';
-    SD.syncRoof(wallDoc, roof.roof);
+    SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
     await flush();
     expect(roof.image?.sprite?.texture?.src).toBe('room.webp');
     expect(roof.image.sprite.mask).toBe(roof.image.mask);
     expect(roof.image.sprite.width).toBeGreaterThan(50);
     delete flags.roofImage;
-    SD.syncRoof(wallDoc, roof.roof);
+    SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
     expect(roof.image).toBeFalsy();
   });
 
@@ -202,7 +202,7 @@ describe('roofed Airlock (1.44.7)', () => {
 
     beforeEach(() => {
       flags.roofOverhead = true;
-      SD.syncRoof(wallDoc, roof.roof);
+      SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
       const n = roof.roof.polygon.length;
       inside = roof.roof.polygon.reduce((a, [x, y]) => [a[0] + x / n, a[1] + y / n], [0, 0]);
     });
@@ -222,14 +222,14 @@ describe('roofed Airlock (1.44.7)', () => {
 
     it('keeps 40% while you are under it at Overhead Opacity 40%', () => {
       flags.overheadOpacity = 0.4;
-      SD.syncRoof(wallDoc, roof.roof);
+      SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
       SD.showRoofs([underIt()]);
       expect(Math.abs(roof.g.alpha - 0.4)).toBeLessThan(1e-9);
     });
 
     it('no longer reads the earlier Roof Opacity: the default 25% (1.47.42)', () => {
       flags.roofFade = 0;
-      SD.syncRoof(wallDoc, roof.roof);
+      SD.syncRoof(SD.doors.ensure(wallDoc), roof.roof);
       SD.showRoofs([underIt()]);
       expect(Math.abs(roof.g.alpha - 0.25)).toBeLessThan(1e-9);
     });

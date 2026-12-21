@@ -43,7 +43,8 @@ const restAt = (ds, type, c = [0, 0, 400, 0]) => {
 
 const startMoving = (ds, type) => {
   wallDoc.ds = ds;
-  SD.animateDoorEdges(wallDoc, ds, 500, 1, type, 1);
+  Object.assign(wallDoc.animation, { type, duration: 500 });
+  SD.animateDoorEdges(wallDoc, ds);
   env.step(16);
   calls.length = 0;
 };

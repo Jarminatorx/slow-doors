@@ -98,7 +98,7 @@ describe('light under and over a raised doorway (Penumbra)', () => {
   });
 
   it('an open Ascend stops light under 3 ft and over 9 ft', () => {
-    const blockers = SD.doorLightBlockers(wallDoc, coords, 'ascend', 1).sort((a, b) => a.bottom - b.bottom);
+    const blockers = SD.doorLightBlockers(wallDoc, coords, { animType: 'ascend' }, 1).sort((a, b) => a.bottom - b.bottom);
     expect(blockers.map((l) => [l.bottom, l.top])).toEqual([[0, 3], [9, 12]]);
   });
 

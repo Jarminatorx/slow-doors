@@ -12,11 +12,11 @@ describe('a swing door clicked shut while opening', () => {
 
   beforeAll(async () => {
     ({ env, SD, wallDoc } = await bareDoor('swing'));
-    SD.animateDoorEdges(wallDoc, 1, 1000, 1, 'swing', 1);
+    SD.animateDoorEdges(wallDoc, 1);
     for (let i = 0; i < 4; i++) env.step(100);
     opennessBefore = SD.doors.motions.get('door1').openness;
     angleBefore = angle();
-    SD.animateDoorEdges(wallDoc, 0, 1000, 1, 'swing', 1);
+    SD.animateDoorEdges(wallDoc, 0);
     angleAfter = angle();
     opennessAfter = SD.doors.motions.get('door1').openness;
     for (let i = 0; i < 10; i++) { env.step(100); closing.push(angle()); }

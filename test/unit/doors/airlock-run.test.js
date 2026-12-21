@@ -27,13 +27,13 @@ describe.each([{ double: false, tag: 'single' }, { double: true, tag: 'double' }
     seen.closed = leaves();
     seen.closedSight = doorSight();
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1, 1000, 1, 'airlock', 1);
+    SD.animateDoorEdges(wallDoc, 1);
     env.step(500);
     seen.mid = leaves();
     await play(env, 8);
     seen.open = leaves();
     wallDoc.ds = 0;
-    SD.animateDoorEdges(wallDoc, 0, 1000, 1, 'airlock', 1);
+    SD.animateDoorEdges(wallDoc, 0);
     await play(env, 12);
     seen.closedAgain = leaves();
     seen.closedAgainSight = doorSight();

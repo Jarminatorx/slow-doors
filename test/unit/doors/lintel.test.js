@@ -12,7 +12,7 @@ const penumbra = { active: true, api: {} };
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const lit = () => [...canvas.edges.values()].filter((e) => lightBounds(e));
 const others = () => [...canvas.edges.entries()].filter(([id, e]) => id !== 'door1' && !lightBounds(e)).map(([, e]) => e);
-const swing = (ds) => { wallDoc.ds = ds; SD.animateDoorEdges(wallDoc, ds, 1000, 1, 'swing', 1); };
+const swing = (ds) => { wallDoc.ds = ds; SD.animateDoorEdges(wallDoc, ds); };
 const finish = async () => { for (let i = 0; i < 8; i++) env.step(100); await flush(); };
 
 beforeAll(async () => {

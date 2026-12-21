@@ -45,7 +45,7 @@ beforeEach(async () => {
 describe('a swing door opening with the old glass tick and no Murals', () => {
   beforeEach(() => {
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1, 1000, 1, 'swing', 1);
+    SD.animateDoorEdges(wallDoc, 1);
     env.step(300);
   });
 

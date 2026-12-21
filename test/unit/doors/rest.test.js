@@ -46,7 +46,7 @@ it.each(cases)('$type door as $graphic draws one picture from rest through openi
   expect(mesh.renderable, "Foundry's image hidden at rest").toBe(false);
 
   wallDoc.ds = 1;
-  SD.animateDoorEdges(wallDoc, 1, 1000, 1, type, 1);
+  SD.animateDoorEdges(wallDoc, 1);
   expect(snap(), 'first frame of opening looks exactly like the resting door').toBe(rest);
   await run(1200);
   expect(!!SD.doors.get('door1')?.images, 'still ours when open').toBe(true);
@@ -58,7 +58,7 @@ it.each(cases)('$type door as $graphic draws one picture from rest through openi
   if (type === 'blast') return;
 
   wallDoc.ds = 0;
-  SD.animateDoorEdges(wallDoc, 0, 1000, 1, type, 1);
+  SD.animateDoorEdges(wallDoc, 0);
   expect(snap(), 'closing starts from the open picture').toBe(openRest);
   await run(1200);
   expect(snap(), 'closed again looks like it started').toBe(rest);
@@ -108,7 +108,7 @@ describe('a door Foundry redraws with a new image', () => {
 
 it('reports openness mid-way and at rest open', async () => {
   wallDoc.ds = 1;
-  SD.animateDoorEdges(wallDoc, 1, 1000, 1, 'louvres', 1);
+  SD.animateDoorEdges(wallDoc, 1);
   env.step(500);
   const o = SD.api.doorOpenness('door1');
   expect(o).toBeGreaterThan(0.3);

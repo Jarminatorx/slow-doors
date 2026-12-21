@@ -27,13 +27,13 @@ describe('a swing door drawn by Slow Doors', () => {
     const look = () => sp() && { rotation: deg(sp().rotation), x: sp().x, renderable: mesh.renderable };
     seen.closed = look();
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1, 1000, 1, 'swing', 1);
+    SD.animateDoorEdges(wallDoc, 1);
     await run(500);
     seen.half = look();
     await run(700);
     seen.open = look();
     wallDoc.ds = 0;
-    SD.animateDoorEdges(wallDoc, 0, 1000, 1, 'swing', 1);
+    SD.animateDoorEdges(wallDoc, 0);
     await run(1200);
     seen.closedAgain = look();
   });
@@ -248,10 +248,10 @@ describe('a closing echo', () => {
   beforeAll(async () => {
     atRest('swing', { closingEcho: 2 }); // 1.47.42: was the old closeEcho + echo pair
     wallDoc.ds = 1;
-    SD.animateDoorEdges(wallDoc, 1, 1000, 1, 'swing', 1);
+    SD.animateDoorEdges(wallDoc, 1);
     await run(1200);
     wallDoc.ds = 0;
-    SD.animateDoorEdges(wallDoc, 0, 1000, 1, 'swing', 1);
+    SD.animateDoorEdges(wallDoc, 0);
     await run(1050);
     seen.echoing = SD.doors.motions.has('door1');
     seen.min = 0;
