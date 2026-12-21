@@ -13,7 +13,7 @@ import { animationOf, closedSense, doorAnimation, isOpen, isProximityDoor } from
 import { doors } from "./scripts/host/doors.js";
 import { doorEdgeCollections, doorInView, edgeClassOf, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, solidChanges, writeFlags } from "./scripts/host/flags.js";
-import { doorBand, doorHeightUnits, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider } from "./scripts/host/heights.js";
+import { doorHeightUnits, getWallBounds, heightsChanged, managesWall, registerHeightsProvider } from "./scripts/host/heights.js";
 import { run } from "./scripts/host/movement.js";
 import { touchesMural } from "./scripts/host/murals.js";
 import { refreshOptions, refreshPerception } from "./scripts/host/perception.js";
@@ -25,6 +25,7 @@ import { wrap } from "./scripts/host/wrap.js";
 import { animationTypes } from "./scripts/features/animation-types.js";
 import { ceilingStop, ceilings, heldCeilings, movesUnconstrained, onPreMoveToken, ringFootprint } from "./scripts/features/ceilings.js";
 import { doorClicks } from "./scripts/features/door-clicks.js";
+import { doorIcon } from "./scripts/features/door-icon.js";
 import { doorImages, forgetDoor, keepDoorImagesCurrent, syncRestImages } from "./scripts/features/door-images.js";
 import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
 import { fadeOverheadDoors, overhead } from "./scripts/features/overhead.js";
@@ -254,146 +255,11 @@ Hooks.on("canvasReady", doorImages.hooks.canvasReady);
 
 Hooks.on("deleteWall", doorImages.hooks.deleteWall);          // the look of a 0x404040 tint
 
-// libWrapper WRAPPER on DoorControl#isVisible. Core shows a door icon to a
-// player if one of two points just either side of the door's middle is
-// visible. A swivelled leaf turns about that middle, so our panel can sit
-// right on those points and hide the icon from anyone at a slight angle.
-// When core says hidden and one of our panels is in the doorway, retest a few
-// points just off the panel. Never for secret doors seen by players, and only
-// for doors on the viewed level, so nothing hidden for other reasons shows.
-//
-// The retest also runs for every door Slow Doors runs, with or without a
-// panel, and leaves out the icon as the test's object. Core's test hands the
-// icon to the visibility test, which then judges the point at the icon's
-// (wall's) elevation; with wall heights that loses icons on shut doors in low
-// walls as a token rises above them. Seen from above, the door is in plain
-// view: the points are tested as plain places on the map, against your tokens'
-// sight as it stands.
-// The retest's answer is kept ICON_RECHECK_MS per door: a visibility refresh
-// asks for every door, every frame while any door moves.
-const ICON_RECHECK_MS = 200;
-function dropIconAnswers() {
-  for (const door of doors) door.caches.icon = null;
-}
-// Anything that can change what a token sees drops the kept answers.
-for (const hook of ["updateWall", "createWall", "deleteWall", "controlToken", "updateToken"]) Hooks.on(hook, dropIconAnswers);
-// refreshToken fires on every visibility refresh, every frame while a door
-// moves: the kept answers drop only when a token has actually moved.
-const iconTokenAt = new Map();
-Hooks.on("refreshToken", token => {
-  if (!token?.id) return dropIconAnswers();
-  const at = `${Math.round(token.x ?? 0)},${Math.round(token.y ?? 0)},${token.document?.elevation ?? 0}`;
-  if (iconTokenAt.get(token.id) === at) return;
-  iconTokenAt.set(token.id, at);
-  dropIconAnswers();
-});
-Hooks.on("canvasReady", () => iconTokenAt.clear());
-function doorControlVisible(wrapped, ...args) {
-  const visible = wrapped(...args);
-  if (visible) return visible;
-  const doc = this.wall?.document;
-  if (!doc || !canvas.visibility?.tokenVision) return visible;
-  const now = performance.now();
-  const { caches } = doors.ensure(doc);
-  const kept = caches.icon;
-  if (kept && now - kept.at < ICON_RECHECK_MS) return kept.v;
-  const v = doorControlRetest.call(this, doc, visible);
-  caches.icon = { at: now, v };
-  return v;
-}
+for (const hook of ["updateWall", "createWall", "deleteWall", "controlToken", "updateToken"]) Hooks.on(hook, doorIcon.hooks[hook]);
 
-function doorControlRetest(doc, visible) {
-  // Only doors Slow Doors runs. Plain Foundry doors lose their icon (and
-  // picture) the same way under wall heights; that's
-  // left to Wall Profile, which handles the look of every wall and door.
-  if (!doors.get(doc.id)?.edges.length && !doorFlags(doc).enabled) return visible;
-  if (doc.door === CONST.WALL_DOOR_TYPES?.SECRET && !game.user.isGM) return visible;
-  if (!canvas.edges?.has(realEdgeId(doc))) return visible;
-  const [x1, y1, x2, y2] = doc.c;
-  const L = Math.hypot(x2 - x1, y2 - y1);
-  if (L <= 0) return visible;
-  const ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
-  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  const offsets = [[8, 0], [-8, 0], [6, 6], [6, -6], [-6, 6], [-6, -6]]; // along, across the doorway
-  const points = offsets.map(([a, b]) => ({ x: mx + ux * a + nx * b, y: my + uy * a + ny * b }));
-  // An Airlock's shell stands out of the doorway: from the bulge side it hides
-  // the doorway's middle. Also try just outside the shell's middle pieces.
-  if (typeOf(doorAnimation(doc).animType).touch) {
-    const shell = doorTouchSegments(doc);
-    const mid = Math.floor(shell.length / 2);
-    for (const seg of shell.slice(Math.max(mid - 1, 0), mid + 1)) {
-      const [ax, ay, bx, by] = seg, sl = Math.hypot(bx - ax, by - ay) || 1;
-      const sx = (ax + bx) / 2, sy = (ay + by) / 2, px = -(by - ay) / sl, py = (bx - ax) / sl;
-      points.push({ x: sx + px * 8, y: sy + py * 8 }, { x: sx - px * 8, y: sy - py * 8 });
-    }
-  }
-  // Core's own two points, just either side of the middle, too.
-  const off = Math.min(3, L / 4);
-  points.push({ x: mx + nx * off, y: my + ny * off }, { x: mx - nx * off, y: my - ny * off });
-  // In line of sight counts, lit or not: seeing a door's place on the map
-  // needs sight alone, as with walls.
-  const los = losShapes();
-  const seen = points.filter(p => canvas.visibility.testVisibility(p, { tolerance: 0 }) || los.some(s => s.contains(p.x, p.y)));
-  if (!seen.length) return false;
-  // In 3D (Wall Profile's heights), the door must also be in sight at
-  // its own height: a sight line from a viewer's eye down to Door Top (or to
-  // eye level, for a door taller than the eye) mustn't pass through another
-  // wall's height on the way. Without heights, the plain test stands.
-  if (!heightsApply()) return true;
-  return seen.some(p => doorSeenIn3D(doc, p));
-}
+Hooks.on("refreshToken", doorIcon.hooks.refreshToken);
 
-// The line-of-sight shapes of this client's active vision sources (the
-// sweep each token sees out to, however dark it is).
-function losShapes() {
-  const sources = [...(canvas.effects?.visionSources?.values?.() ?? canvas.effects?.visionSources ?? [])];
-  return sources.filter(v => v?.active !== false && typeof v?.los?.contains === "function").map(v => v.los);
-}
-
-// Whether any of this client's vision sources sees `p` at the door's height
-// past every other wall's height band on the way (the door's own wall aside).
-function doorSeenIn3D(doc, p) {
-  const sources = [...(canvas.effects?.visionSources?.values?.() ?? canvas.effects?.visionSources ?? [])].filter(v => v?.active !== false);
-  if (!sources.length) return true;
-  const doorTop = doorBand(doc).top;
-  for (const src of sources) {
-    const tok = src.object;
-    const ox = Number(src.x ?? src.data?.x ?? tok?.center?.x), oy = Number(src.y ?? src.data?.y ?? tok?.center?.y);
-    if (!Number.isFinite(ox) || !Number.isFinite(oy)) return true;
-    const eye = eyeOf(tok) ?? Number(tok?.document?.elevation ?? src.elevation ?? 0);
-    const target = Number.isFinite(doorTop) ? Math.min(doorTop, eye) : eye;
-    if (!sightLineBlocked3D(doc, ox, oy, eye, p.x, p.y, target)) return true;
-  }
-  return false;
-}
-
-// Whether a sight line from (ox, oy) at height eye to (px, py) at height
-// target passes through a sight-blocking wall's height band (not the door's
-// own wall, not open doors).
-function sightLineBlocked3D(doc, ox, oy, eye, px, py, target) {
-  const rx = px - ox, ry = py - oy;
-  const box = { x: Math.min(ox, px), y: Math.min(oy, py), width: Math.abs(rx) || 1, height: Math.abs(ry) || 1 };
-  const rect = typeof PIXI?.Rectangle === "function" ? new PIXI.Rectangle(box.x, box.y, box.width, box.height) : box;
-  let walls = null;
-  try { walls = canvas.walls?.quadtree?.getObjects?.(rect); } catch { walls = null; }
-  walls = walls ? [...walls] : (canvas.walls?.placeables ?? []);
-  const NONE = CONST.EDGE_SENSE_TYPES?.NONE ?? 0;
-  for (const wall of walls) {
-    const w = wall?.document ?? wall;
-    if (!w?.c || w.id === doc.id || (w.sight ?? NONE) === NONE) continue;
-    if (w.door && w.ds === CONST.WALL_DOOR_STATES?.OPEN) continue;
-    const [x1, y1, x2, y2] = w.c, sx = x2 - x1, sy = y2 - y1;
-    const den = rx * sy - ry * sx;
-    if (Math.abs(den) < 1e-9) continue;
-    const t = ((x1 - ox) * sy - (y1 - oy) * sx) / den, u = ((x1 - ox) * ry - (y1 - oy) * rx) / den;
-    if (t <= 0 || t >= 1 || u < 0 || u > 1) continue;
-    const h = eye + (target - eye) * t;
-    const b = getWallBounds(w);
-    const bottom = Number.isFinite(b.bottom) ? b.bottom : -Infinity, top = Number.isFinite(b.top) ? b.top : Infinity;
-    if (h >= bottom && h <= top) return true;
-  }
-  return false;
-}
+Hooks.on("canvasReady", doorIcon.hooks.canvasReady);
 
 // ---------------------------------------------------------------------------
 // Panel shape
@@ -439,7 +305,7 @@ Hooks.once("init", () => {
   // MIXED because a locked-out click deliberately never reaches core.
   doorClicks.init();
 
-  wrap("foundry.canvas.containers.DoorControl.prototype.isVisible", doorControlVisible, "WRAPPER");
+  doorIcon.init();
 
   // The Walls tab lists a named door by its name. MIXED: it answers for those without asking further.
   wrap("foundry.applications.sidebar.tabs.WallTab.prototype._getEntryLabel",
