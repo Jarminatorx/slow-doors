@@ -1,6 +1,5 @@
 import * as perceptive from "./scripts/features/peek/perceptive.js";
 import { DOOR_EVENTS } from "./scripts/core/flag-schema.js";
-import { crossingPoint, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
 import { TYPES, typeOf } from "./scripts/types/registry.js";
 import { markDoorBusy } from "./scripts/host/busy-icon.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
@@ -8,26 +7,26 @@ import { doorEvent, doorTiming, runListedMacro } from "./scripts/host/door-event
 import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
 import { applyDestroyedLook, drawRestImages, peekImages } from "./scripts/host/door-pictures.js";
 import { deleteDoorEdgesOnly, doorPieces, placeShape } from "./scripts/host/door-pieces.js";
-import { closeEcho, passThroughDoor, rattleDoor, slamsShut, wantsCloseEcho } from "./scripts/host/door-pushes.js";
+import { closeEcho, rattleDoor, slamsShut, wantsCloseEcho } from "./scripts/host/door-pushes.js";
 import { doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
-import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
+import { animationOf, closedSense, doorAnimation, isOpen, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
 import { doorEdgeCollections, doorInView, edgeClassOf, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, solidChanges, writeFlags } from "./scripts/host/flags.js";
-import { doorBand, doorHeightUnits, doorwayGap, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenSpan } from "./scripts/host/heights.js";
+import { doorBand, doorHeightUnits, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider } from "./scripts/host/heights.js";
 import { run } from "./scripts/host/movement.js";
 import { touchesMural } from "./scripts/host/murals.js";
 import { refreshOptions, refreshPerception } from "./scripts/host/perception.js";
 import { placeRestPanel, reapplyEdges, refreshRestPanel, resetAllAnimations, restoreDoorPanels } from "./scripts/host/rest-panels.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } from "./scripts/host/settings.js";
 import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
-import { tokenCenterAt } from "./scripts/host/tokens.js";
 import { doorUnseen } from "./scripts/host/unseen.js";
 import { wrap } from "./scripts/host/wrap.js";
 import { ceilingStop, ceilings, heldCeilings, movesUnconstrained, onPreMoveToken, ringFootprint } from "./scripts/features/ceilings.js";
 import { doorImages, forgetDoor, keepDoorImagesCurrent, syncRestImages } from "./scripts/features/door-images.js";
 import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
 import { fadeOverheadDoors, overhead } from "./scripts/features/overhead.js";
+import { firstDoorContact, movementPath, passThrough } from "./scripts/features/pass-through.js";
 import { firstPeek } from "./scripts/features/peek/first-peek.js";
 import { updatePeek } from "./scripts/features/peek/look.js";
 import { checkProximityDoors, proximity } from "./scripts/features/proximity.js";
@@ -644,59 +643,7 @@ function animateDoorEdges(doorDoc, targetState, { userId = null, loop = false } 
 
 Hooks.on("canvasReady", proximity.hooks.canvasReady);         // give up waiting for the token to arrive
 
-// The centre-to-centre path of a movement: origin, then every passed waypoint.
-// Not assumed to be one straight line or one waypoint per square.
-function movementPath(tokenDoc, movement) {
-  const points = [movement?.origin, ...(movement?.passed?.waypoints ?? [])]
-    .map(p => tokenCenterAt(tokenDoc, p)).filter(Boolean);
-  const dest = tokenCenterAt(tokenDoc, movement?.destination);
-  if (dest && !points.some(p => Math.abs(p.x - dest.x) < 0.5 && Math.abs(p.y - dest.y) < 0.5)) points.push(dest);
-  return points;
-}
-
-// Where a movement path first meets a door: { at, side } or null. `side`:
-// which side of the door's own line the token is heading to there (+1 / -1).
-function firstDoorContact(path, doc) {
-  const touch = doorTouchSegments(doc);
-  const [x1, y1, x2, y2] = doc.c;
-  for (let i = 1; i < path.length; i++) {
-    const step = [path[i - 1].x, path[i - 1].y, path[i].x, path[i].y];
-    let best = null;
-    for (const seg of touch) {
-      // The doorway line: a strict crossing, as before. The shell's pieces
-      // meet end to end, so a path through a joint (a token moving square to
-      // square often hits one dead on) counts for the pieces it touches.
-      const t = touch.length > 1 ? stepHitsSegment(step, seg) : (segmentsCross(step, seg) ? 1 : null);
-      if (t === null) continue;
-      const at = crossingPoint(step, seg);
-      const along = Math.hypot(at.x - step[0], at.y - step[1]);
-      if (!best || along < best.along) best = { at, along, seg };
-    }
-    if (!best) continue;
-    // Heading: the crossed piece runs the same way as the doorway (c[0] to c[2]).
-    const [sx1, sy1, sx2, sy2] = best.seg;
-    const side = Math.sign((sx2 - sx1) * (step[3] - sy1) - (sy2 - sy1) * (step[2] - sx1))
-      || Math.sign((x2 - x1) * (step[3] - y1) - (y2 - y1) * (step[2] - x1)) || 1;
-    return { at: best.at, side };
-  }
-  return null;
-}
-
-Hooks.on("moveToken", (tokenDoc, movement, operation, user) => {
-  if (!canvas.ready || isGloballyDisabled() || tokenDoc.parent !== canvas.scene) return;
-  const path = movementPath(tokenDoc, movement);
-  if (path.length < 2) return;
-  const span = tokenSpan(tokenDoc, movement?.destination?.elevation ?? null);
-  for (const wall of canvas.walls.placeables) {
-    const doc = wall.document;
-    if (!wall.isDoor || !isPassThroughDoor(doc) || doors.motions.has(doc.id)) continue;
-    if (doorwayGap(doc, span) > 0) continue; // over or under the doorway (Use Elevation)
-    const contact = firstDoorContact(path, doc);
-    if (!contact) continue;
-    log(`moveToken: ${tokenDoc.name} passes through door=${wall.id} toward side ${contact.side}`);
-    passThroughDoor(doc, tokenDoc, contact.at, contact.side, user);
-  }
-});
+Hooks.on("moveToken", passThrough.hooks.moveToken);
 
 // Wall fields that change a resting panel's shape or sense.
 const PANEL_FIELDS = ["c", "door", "dir", "threshold", "animation", "move", "sight", "light", "sound"];
