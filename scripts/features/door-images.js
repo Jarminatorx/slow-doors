@@ -13,8 +13,6 @@ function isWallPreview(wall) {
 // Foundry redraws a door's image now and then, so ours goes back on top of the new one. A drag preview keeps Foundry's own.
 export function syncRestImages(wall) {
   const doc = wall?.document;
-  // A drag preview (a copy of the wall following the mouse) keeps Foundry's
-  // own image; ours stay with the real wall, like Foundry's do.
   if (isWallPreview(wall)) return;
   if (!doc?.door || !canvas.ready || doors.motions.has(doc.id)) return;
   const img = doors.get(doc.id)?.images;

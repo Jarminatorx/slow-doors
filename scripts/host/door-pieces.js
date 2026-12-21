@@ -30,10 +30,6 @@ function muralPiecesOf(doorDoc, shape) {
 // has no clean mapping. Heights are absolute, in scene units. `live`: what the panel laid, while the door moves or rests
 // with one. Otherwise the layout its type gives at rest, for doors this module does not run too.
 export function doorPieces(docOrId) {
-  return doorPiecesOf(docOrId);
-}
-
-function doorPiecesOf(docOrId) {
   const doc = typeof docOrId === "string" ? canvas.walls?.get?.(docOrId)?.document : docOrId;
   if (!doc?.door) return null;
   const placed = doors.get(doc.id)?.pieces ?? null;

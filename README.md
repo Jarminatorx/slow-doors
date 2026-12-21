@@ -134,7 +134,7 @@ In Game Settings, Slow Doors' rows are one compact line each: the full descripti
 ## Compatibility
 
 - **libWrapper** (required): Wall Profile needs it, and so do the click lock, the darkened icon, door icons staying visible past open panels, and the Iris/Ascend reveal.
-- **Wall Profile** (required, 0.8.0 or later): holds the height of every wall and of every edge a door places, and answers every height question. Slow Doors asks through `compat/wall-profile-adapter.js`, Wall Profile's own client adapter, vendored unchanged. It registers each piece, lintel and light copy with Wall Profile by edge id (`registerEdge`), and registers as the provider that looks under its own door walls (`registerProvider`). The wall window's Heights sliders save the wall's top and bottom through it, and Wall Profile's own two boxes are hidden. A door with Ceiling has no wall height, so it blocks at every elevation. Wall Profile conflicts with the Wall Height module, so a world that runs Wall Height cannot run Slow Doors.
+- **Wall Profile** (required, 0.8.0 or later): holds the height of every wall and of every edge a door places, and answers every height question. Slow Doors calls its API from `scripts/host/heights.js`. It registers each piece, lintel and light copy with Wall Profile by edge id (`registerEdge`), and registers as the provider that looks under its own door walls (`registerProvider`). The wall window's Heights sliders save the wall's top and bottom through it, and Wall Profile's own two boxes are hidden. A door with Ceiling has no wall height, so it blocks at every elevation. Wall Profile conflicts with the Wall Height module, so a world that runs Wall Height cannot run Slow Doors.
 - **Penumbra** (recommended): light through moving doors (above). Needs Penumbra 0.4.2 or later.
 - Scene Levels: door panels go on the same Levels as their door.
 - **Perceptive** (recommended, by Saibot393): lock peeking works with Slow Doors doors. Peek through a closed Curtain or Louvres and everyone sees it: the fabric pulled aside toward the peeker, or the slats at the peek tilted open, at Perceptive's own peek position and width. The seeing itself is Perceptive's (only the peeker sees through). Don't turn on Perceptive's door moving (mouse-wheel opening) for a Slow Doors door yet: the door picture would swing fully open while Perceptive's wall sits part-way. Wheel-driven Slow Doors doors are planned. Perceptive resets door icons' colour each time vision is rebuilt; since 1.31 the darkened icon of a locked-out moving door uses a filter instead, so it no longer flickers.
@@ -144,10 +144,8 @@ In Game Settings, Slow Doors' rows are one compact line each: the full descripti
 ```
 Data/modules/slow-doors/
   module.json
-  slow-doors.js
-  scripts/          (the module's source: core, types, host, features, ui)
+  scripts/          (the module's source: slow-doors.js, core, types, host, features, ui)
   styles/           (the wall window's style sheet)
-  compat/perceptive.js
   node_modules/panel-kit/  (panel kit 1.10.2, from npm install: kit.js, preview.js, fx.js, README.md, INSTALL.md; don't edit here)
   macros/           (the ready-made macros as .js files, README.md, RECIPES.md)
   packs/macros/     (the Slow Doors Macros compendium)
@@ -162,7 +160,7 @@ After changing `module.json`, return to Setup (not just reload) so Foundry resca
 
 Run `npm install` after cloning: Slow Doors loads the panel kit from `node_modules/panel-kit/`.
 
-- `npm test` runs the unit tests in `test/unit` with Vitest. They import `slow-doors.js` with Foundry stubbed (`test/support`) and reach its internals through its `_test` export; the wall-window tests run in Vitest's jsdom environment.
+- `npm test` runs the unit tests in `test/unit` with Vitest. They import each part from its own file with Foundry stubbed (`test/support`); the wall-window tests run in Vitest's jsdom environment.
 - `npm run bench` times door frames on a large scene (`test/unit/doors/frames.bench.js`).
 - `npm run test:e2e` runs `test/e2e` against a headless Foundry v14 through `foundry-test`. It needs a licensed Foundry and the shared test world, built once per machine with `npx foundry-test create-world`. Set `TEST_WORLD` to use another world.
 - `node tools/release.mjs` builds the release zip from the files listed under Install.

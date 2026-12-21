@@ -80,8 +80,6 @@ const handshake = {
 
 // The diagnostics keep their old names beside `debug` for one release line.
 export const api = {
-  // A named door's WallDocument, in this scene unless one is given, or null. findWall finds any named wall, and so does
-  // this.
   findDoor: (name, scene) => findDoorByName(name, scene ?? canvas.scene),
   findWall: (name, scene) => findDoorByName(name, scene ?? canvas.scene),
   doorName: doorId => { const doc = canvas.walls.get(doorId)?.document; return doc ? doorFlags(doc).name : null; },
@@ -102,7 +100,6 @@ export const api = {
     return doc ? doorTiming(doc, opening) : `No wall found with id ${doorId}`;
   },
   get doorEvents() { return DOOR_EVENTS; },
-  // Runs the macros a door lists for an event.
   runDoorMacro(doorId, event) {
     const doc = canvas.walls.get(doorId)?.document;
     if (!doc) return `No wall found with id ${doorId}`;
@@ -167,7 +164,7 @@ export const api = {
 // Every client shows a rattle. The active GM applies a player's requests: setSolid's two flags, and setDoorState's `ds` on a door.
 function listenForRequests() {
   game.socket?.on?.(SOCKET, async msg => {
-    if (msg?.action === "rattle") {   // everyone shows a rattle (api.rattle)
+    if (msg?.action === "rattle") {
       if (msg.sceneId !== canvas.scene?.id) return;
       const doc = canvas.walls?.get?.(msg.doorId)?.document;
       if (doc) rattleDoor(doc, msg.options ?? {});
