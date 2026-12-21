@@ -269,10 +269,10 @@ function buildSection(app, wallDoc, deps) {
   // world's Slow Doors for Every Door, no setting of its own) it comes on
   // as if ticked: undimmed, with an Animation Type and image. The tick
   // itself still isn't written, so the door keeps following the world.
-  fieldset._sdDoorTypeChanged = async root => {
+  controllerOf(app).becomeDoor = async root => {
     const select = root?.querySelector?.('select[name="door"]');
     const chk = fieldset.querySelector(".slow-door-enabled-chk");
-    if (!fieldset.isConnected || !(Number(select?.value) > 0) || !chk?.checked) return;   // a section from an earlier draw: not ours to answer
+    if (!(Number(select?.value) > 0) || !chk?.checked) return;
     const own = wallDoc.getFlag?.(MODULE_ID, "enabled");
     if (own === true || own === false) return;
     const defaults = turnOnDefaults();
@@ -1139,7 +1139,7 @@ export function installWallConfigUI(deps) {
         const sync = () => { section.hidden = Number(select.value) === NONE; controller.syncDoorRows(root); refit(app); };
         const signal = controller.watch("doorType");
         select.addEventListener("change", sync, { signal });
-        select.addEventListener("change", () => section._sdDoorTypeChanged?.(root), { signal });
+        select.addEventListener("change", () => controller.becomeDoor(root), { signal });
         section.hidden = Number(select.value) === NONE;
         section.querySelector(".slow-door-enabled-chk")?.addEventListener("change", () => controller.syncDoorRows(root));
         controller.syncDoorRows(root);
