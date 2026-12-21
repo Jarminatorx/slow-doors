@@ -868,8 +868,7 @@ function liveFieldValue(el) {
 }
 
 function watchLiveChanges(app, root) {
-  root._sdLiveWatch?.abort();
-  const watch = root._sdLiveWatch = new AbortController();
+  const signal = controllerOf(app).watch("live");
   root.addEventListener("change", async ev => {
     const el = ev.target;
     if (!el?.name || el.disabled || el.readOnly || el.closest?.(".sd-section")) return;
@@ -880,7 +879,7 @@ function watchLiveChanges(app, root) {
     } catch (err) {
       console.warn(`slow-doors | live update of ${el.name} failed (Update Wall will still save it):`, err);
     }
-  }, { signal: watch.signal });
+  }, { signal });
 }
 
 /* ---------- Section order ---------- */
