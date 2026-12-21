@@ -1,15 +1,14 @@
 import * as perceptive from "./scripts/features/peek/perceptive.js";
-import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
-import { openSide } from "./scripts/core/leaves.js";
-import { crossingPoint, distanceToSegment, pointInPolygon, segmentLength, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
-import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
+import { DOOR_EVENTS } from "./scripts/core/flag-schema.js";
+import { crossingPoint, distanceToSegment, pointInPolygon, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
 import { TYPES, typeOf } from "./scripts/types/registry.js";
 import { markDoorBusy } from "./scripts/host/busy-icon.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
 import { doorEvent, doorTiming, runListedMacro } from "./scripts/host/door-events.js";
 import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
-import { applyDestroyedLook, doorGraphicMode, drawRestImages, peekImages, wantsDoorImages } from "./scripts/host/door-pictures.js";
+import { applyDestroyedLook, drawRestImages, peekImages, wantsDoorImages } from "./scripts/host/door-pictures.js";
 import { deleteDoorEdgesOnly, doorPieces, placeShape } from "./scripts/host/door-pieces.js";
+import { closeEcho, passThroughDoor, rattleDoor, slamsShut, wantsCloseEcho } from "./scripts/host/door-pushes.js";
 import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
 import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
@@ -1040,29 +1039,7 @@ function checkProximityDoors() {
   }
 }
 
-Hooks.once("canvasReady", () => canvas.app.ticker.add(checkProximityDoors));
-
-// ---------------------------------------------------------------------------
-// Pass-through
-// ---------------------------------------------------------------------------
-
-// A door with Walk through on lets tokens through while it stays closed: its
-// Edge stops blocking movement (on every client, nothing saved), and when a
-// token crosses it every client plays the door being pushed aside in the
-// direction the token walks, then settling back. Echo (0-4) adds swings back
-// past closed, each smaller and quicker: saloon doors flapping, curtains
-// fluttering, louvres rocking. `ds` never changes. Each client starts it when
-// its own rendered token reaches the doorway.
-//   Swing / Swivel: the leaves swing away from the token (double: saloon doors).
-//   Curtains: the fabric bulges around the token; double curtains part around it.
-//   Louvres: the slats tilt away from the token.
-//   Everything else: opens partway and closes, Echo as smaller bounces.
-// Blast doors never pass through; nor do locked or secret doors.
-const PASS_WAIT_MS = 6000;         // give up waiting for the token to arrive
-
-function passEcho(doorDoc) {
-  return doorFlags(doorDoc).echo ?? typeOf(doorAnimation(doorDoc).animType).passThrough.echo;
-}
+Hooks.once("canvasReady", () => canvas.app.ticker.add(checkProximityDoors));         // give up waiting for the token to arrive
 
 // The centre-to-centre path of a movement: origin, then every passed waypoint.
 // Not assumed to be one straight line or one waypoint per square.
@@ -1117,98 +1094,6 @@ Hooks.on("moveToken", (tokenDoc, movement, operation, user) => {
     passThroughDoor(doc, tokenDoc, contact.at, contact.side, user);
   }
 });
-
-// Echo when closing: a door that has just shut rattles back past closed
-// (swing doors swing through to the other side, sliding and rising doors
-// bounce), Echo times, smaller each time. Same machinery as pass-through,
-// without a token and without the push.
-const CLOSE_ECHO_AMPLITUDE = 0.5;
-
-function wantsCloseEcho(doorDoc) {
-  const f = doorFlags(doorDoc);
-  const type = doorAnimation(doorDoc).animType;
-  return f.enabled && f.closingEcho > 0 && !f.destroyed && typeOf(type).passThrough.echoes
-    && doorDoc.ds !== CONST.WALL_DOOR_STATES.OPEN;
-}
-
-// Whether a closing door should accelerate into the frame: it echoes on
-// closing and its graphic is ours (Foundry's image, and the ascend/descend
-// copy of it, keep Foundry's ease).
-function slamsShut(doorDoc) {
-  return wantsCloseEcho(doorDoc) && wantsDoorImages(doorDoc) && typeOf(doorAnimation(doorDoc).animType).slams;
-}
-
-// A rattle (api.rattle): the closing echo's settle, small and quick, on a
-// shut door Slow Doors runs that isn't moving. Each client shows its own.
-const RATTLE_FIRST_MS = 110;
-function rattleDoor(doorDoc, { times = 2, strength = 0.25 } = {}) {
-  const f = doorFlags(doorDoc);
-  if (!f.enabled || f.destroyed || isOpen(doorDoc) || doors.motions.has(doorDoc.id)) return false;
-  const type = doorAnimation(doorDoc).animType;
-  if (!typeOf(type).passThrough.echoes) return false;
-  const n = Math.min(Math.max(Math.round(Number(times) || 2), 1), 6);
-  const a = Math.min(Math.max(Number(strength) || 0.25, 0.05), 1);
-  const [x1, y1, x2, y2] = doorDoc.c;
-  passThroughDoor(doorDoc, null, { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }, openSide(doorAnimation(doorDoc).direction), null,
-    { settle: true, echo: n, amplitude: a, firstMs: RATTLE_FIRST_MS });
-  return true;
-}
-
-function closeEcho(doorDoc) {
-  const [x1, y1, x2, y2] = doorDoc.c;
-  // It closes from its Open Direction side, so it carries on past to the other.
-  passThroughDoor(doorDoc, null, { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }, openSide(doorAnimation(doorDoc).direction), null, { settle: true });
-}
-
-function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null, { settle = false, echo: echoOver = null, amplitude: ampOver = null, firstMs: firstOver = null } = {}) {
-  const walkedThrough = () => doorEvent(doorDoc, "passThrough", { runHere: !!user && user.id === game.user?.id, token: tokenDoc, userId: user?.id ?? null });
-  if (!doorInView(doorDoc)) {
-    // Unseen: the door stays at rest, but the macro still runs for the mover.
-    if (!settle) walkedThrough();
-    return;
-  }
-  if (!edgeClassOf(doorDoc)) return;
-  const { animType, duration } = doorAnimation(doorDoc);
-  const type = typeOf(animType);
-  const pass = type.passThrough;
-  const coords = doorDoc.c;
-  const echo = Math.min(Math.max(Math.round(echoOver ?? (settle ? doorFlags(doorDoc).closingEcho : passEcho(doorDoc))), 0), FLAG_SCHEMA.echo.max);
-  const firstMs = firstOver ?? pass.firstMs ?? pushMs(duration);
-  const amplitude = ampOver ?? (settle ? CLOSE_ECHO_AMPLITUDE : pass.amplitude);
-  const size = canvas.dimensions?.size ?? 100;
-  const reach = size * 0.75;
-  const L = segmentLength(coords) || 1;
-  const push = {
-    side,
-    at: ((at.x - coords[0]) * (coords[2] - coords[0]) + (at.y - coords[1]) * (coords[3] - coords[1])) / (L * L),
-    gap: settle ? 0 : Math.max(Number(tokenDoc?.width) || 1, 0.5) * size * 0.35,
-    walked: !settle
-  };
-  // With Door image Foundry (opt-out), Foundry can't animate a door that
-  // doesn't open: this module draws it while it moves.
-  const drawOurs = doorGraphicMode(doorDoc) === "core" && type.drawn;
-  const arrived = () => {
-    const center = tokenDoc?.object?.center;
-    return !!center && Math.hypot(center.x - at.x, center.y - at.y) <= reach;
-  };
-
-  run(doors.ensure(doorDoc), {
-    duration,
-    holds: true, // the moving panel does the blocking
-    returns: true,
-    // A push waits for this client's token to reach the doorway; an echo or a rattle starts on its first tick.
-    waitFor: waited => settle || arrived() || waited >= PASS_WAIT_MS,
-    onStart(door) {
-      if (!settle) walkedThrough();
-      if (drawOurs) door.motion.graphic = "slice";
-    },
-    motion(elapsed) {
-      const { s, done } = pass.turns ? revolveTurn(elapsed, duration) : passSwing(elapsed, firstMs, echo, amplitude, pass.signed, settle ? 1 : 0);
-      // `|| 0`: an echo starts at -0.
-      return { openness: Math.abs(s), done, shapeArgs: { ...push, s: s || 0 } };
-    }
-  });
-}
 
 // Wall fields that change a resting panel's shape or sense.
 const PANEL_FIELDS = ["c", "door", "dir", "threshold", "animation", "move", "sight", "light", "sound"];
