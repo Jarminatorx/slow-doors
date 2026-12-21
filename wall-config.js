@@ -27,6 +27,7 @@ import * as wallProfile from "./scripts/host/heights.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
 import { DOOR_FULL } from "./scripts/core/heights.js";
 import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
+import { controllerOf } from "./scripts/ui/wall-window/controller.js";
 import { kit } from "./panel.js";
 
 const { escapeAttr, refit, helpIcon } = kit;
@@ -943,14 +944,8 @@ function keepSectionPlaced(root, section) {
 const LOOP_PAUSE_MS = 500;
 const LOOP_REBUILD_MS = 400; // after a change to the door's animation, before the next loop step
 
-function stopLoop(app) {
-  const loop = app?._sdLoop;
-  if (!loop) return;
-  loop.on = false;
-  loop.abort.abort();
-}
-
 async function runLoop(app, box) {
+  const controller = controllerOf(app);
   const doc = app.document;
   const { OPEN, CLOSED, LOCKED } = CONST.WALL_DOOR_STATES;
   if (doc.ds === LOCKED) {
@@ -958,8 +953,8 @@ async function runLoop(app, box) {
     box.checked = false;
     return;
   }
-  stopLoop(app);
-  const loop = app._sdLoop = { on: true, abort: new AbortController() };
+  controller.stopLoop();
+  const loop = controller.loop = { on: true, abort: new AbortController() };
   const original = doc.ds;
   const exists = () => !!doc.parent?.walls?.has?.(doc.id);
   const wait = ms => new Promise(resolve => {
@@ -1000,7 +995,7 @@ async function runLoop(app, box) {
   } catch (err) {
     console.warn("slow-doors | loop stopped:", err);
   } finally {
-    if (app._sdLoop === loop) app._sdLoop = null;
+    if (controller.loop === loop) controller.loop = null;
     if (box.isConnected) box.checked = false;
     if (exists() && doc.ds !== original && doc.ds !== LOCKED) {
       try { await doc.update({ ds: original }, { render: false, slowDoorsLoop: true }); } catch { /* window or scene gone */ }
@@ -1010,9 +1005,10 @@ async function runLoop(app, box) {
 
 function addLoopSwitch(app, root) {
   if (!game.user.isGM) return;
+  const controller = controllerOf(app);
   const sw = kit.footerSwitch(root, { key: "loop", label: game.i18n.localize("SLOWDOORS.WallConfig.Loop"),
-    hint: game.i18n.localize("SLOWDOORS.WallConfig.LoopHint"), checked: !!app._sdLoop?.on,
-    onChange: on => (on ? runLoop(app, sw.box) : stopLoop(app)) });
+    hint: game.i18n.localize("SLOWDOORS.WallConfig.LoopHint"), checked: !!controller.loop?.on,
+    onChange: on => (on ? runLoop(app, sw.box) : controller.stopLoop()) });
   if (!sw) return;
   // Only on doors; follow the door type live.
   const select = root.querySelector('select[name="door"]');
@@ -1020,7 +1016,7 @@ function addLoopSwitch(app, root) {
   const sync = () => {
     const isDoor = Number(select?.value ?? app.document.door) !== NONE;
     sw.label.hidden = !isDoor;
-    if (!isDoor && sw.box.checked) { sw.box.checked = false; stopLoop(app); }
+    if (!isDoor && sw.box.checked) { sw.box.checked = false; controller.stopLoop(); }
   };
   if (select && !select._sdLoopSync) { select._sdLoopSync = true; select.addEventListener("change", sync); }
   sync();
@@ -1080,7 +1076,7 @@ export function installWallConfigUI(deps) {
 
   Hooks.once("init", () => kit.installStyles());
 
-  Hooks.on("closeWallConfig", app => stopLoop(app));
+  Hooks.on("closeWallConfig", app => controllerOf(app).release());
   Hooks.on("renderWallTab", (app, html) => namesInWallTab(html instanceof HTMLElement ? html : html?.[0] ?? app.element, deps.doorDisplayName));
 
   // A door opened or closed while its window is open (proximity, the loop, a
