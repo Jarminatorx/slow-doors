@@ -34,6 +34,7 @@ import { firstPeek } from "./scripts/features/peek/first-peek.js";
 import { updatePeek } from "./scripts/features/peek/look.js";
 import { checkProximityDoors, proximity } from "./scripts/features/proximity.js";
 import { typeDefaults } from "./scripts/features/type-defaults.js";
+import { wallsTab } from "./scripts/features/walls-tab.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
 // Terms used throughout (shared with heightmap-elevation and penumbra-sun):
@@ -308,8 +309,7 @@ Hooks.once("init", () => {
   doorIcon.init();
 
   // The Walls tab lists a named door by its name. MIXED: it answers for those without asking further.
-  wrap("foundry.applications.sidebar.tabs.WallTab.prototype._getEntryLabel",
-    function (wrapped, entry, ...args) { return doorDisplayName(entry) ?? wrapped(entry, ...args); }, "MIXED");
+  wallsTab.init();
 
   // MIXED: it answers "not included" without asking the next wrapper, and libWrapper unregisters a WRAPPER that does.
   wrap("foundry.canvas.geometry.ClockwiseSweepPolygon.prototype._testEdgeInclusion", revealEdgeInclusion, "MIXED", { perf_mode: "FAST" });
