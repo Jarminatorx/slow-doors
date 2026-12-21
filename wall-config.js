@@ -69,7 +69,7 @@ const CSS = `
 /* Heights: door rows only on doors. */
 .sd-section .sd-row[data-sd-door][hidden] { display: none; }
 /* Name: one kit row, no frame (it sits in the kit's pinned block). */
-.sd-name-block { padding: 0.15rem 0.6rem 0; border: none; }
+.sd-section.sd-name-block { padding: 0.15rem 0.6rem 0; border: none; }
 
 /* Whole dialog (compact setting): extras for the wall sheet. */
 .application.sd-compact .window-content fieldset:first-child { margin-top: 0.25rem; }
