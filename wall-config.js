@@ -968,7 +968,7 @@ async function runLoop(app, box) {
   // each step waits until the last such change has settled and the door's
   // picture is back (at most 2 s, for doors that have none).
   const root = app.element;
-  const onAnimChange = ev => { if (ev.target?.name?.startsWith?.("animation.")) app._sdRebuildAt = performance.now(); };
+  const onAnimChange = ev => { if (ev.target?.name?.startsWith?.("animation.")) controller.rebuiltAt = performance.now(); };
   root?.addEventListener?.("change", onAnimChange, { signal: loop.abort.signal });
   const meshesReady = () => {
     const m = doc.object?.doorMeshes;
@@ -978,7 +978,7 @@ async function runLoop(app, box) {
   };
   const settled = async () => {
     for (let i = 0; i < 20 && loop.on; i++) {
-      const recent = performance.now() - (app._sdRebuildAt ?? -Infinity) < LOOP_REBUILD_MS;
+      const recent = performance.now() - controller.rebuiltAt < LOOP_REBUILD_MS;
       if (!recent && meshesReady()) return;
       await wait(100);
     }

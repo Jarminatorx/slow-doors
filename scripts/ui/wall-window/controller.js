@@ -7,6 +7,7 @@ export function controllerOf(app) {
 
 class WindowController {
   loop = null;
+  rebuiltAt = -Infinity;
 
   stopLoop() {
     if (!this.loop) return;
