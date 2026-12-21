@@ -6,16 +6,15 @@ import { markDoorBusy } from "./scripts/host/busy-icon.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
 import { doorEvent, doorTiming, runListedMacro } from "./scripts/host/door-events.js";
 import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeTexture } from "./scripts/host/door-names.js";
-import { applyDestroyedLook, drawRestImages, peekImages, wantsDoorImages } from "./scripts/host/door-pictures.js";
+import { applyDestroyedLook, drawRestImages, peekImages } from "./scripts/host/door-pictures.js";
 import { deleteDoorEdgesOnly, doorPieces, placeShape } from "./scripts/host/door-pieces.js";
 import { closeEcho, passThroughDoor, rattleDoor, slamsShut, wantsCloseEcho } from "./scripts/host/door-pushes.js";
 import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
 import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
-import { doorEdgeCollections, doorInView, edgeClassOf, edgesGone, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
+import { doorEdgeCollections, doorInView, edgeClassOf, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, writeFlags } from "./scripts/host/flags.js";
 import { doorBand, doorHeightUnits, doorwayGap, edgeBounds, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenHeight, tokenSpan } from "./scripts/host/heights.js";
-import { doorMeshesOf, removeDoorImages } from "./scripts/host/images.js";
 import { run } from "./scripts/host/movement.js";
 import { touchesMural } from "./scripts/host/murals.js";
 import { RING_TAG } from "./scripts/host/panel.js";
@@ -26,6 +25,7 @@ import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js"
 import { tokenCenterAt } from "./scripts/host/tokens.js";
 import { doorUnseen } from "./scripts/host/unseen.js";
 import { wrap } from "./scripts/host/wrap.js";
+import { doorImages, forgetDoor, keepDoorImagesCurrent, syncRestImages } from "./scripts/features/door-images.js";
 import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
 import { fadeOverheadDoors, overhead } from "./scripts/features/overhead.js";
 import { firstPeek } from "./scripts/features/peek/first-peek.js";
@@ -246,79 +246,11 @@ for (const [hook, react] of Object.entries(glass.hooks)) Hooks.on(hook, react);
 
 Hooks.on("canvasReady", firstPeek.hooks.canvasReady);
 
-// Foundry redraws a door's image now and then (texture change, scene
-// redraw, a texture that finished loading): keep ours on top of the new one.
-function syncRestImages(wall) {
-  const doc = wall?.document;
-  // A drag preview (a copy of the wall following the mouse) keeps Foundry's
-  // own image; ours stay with the real wall, like Foundry's do.
-  if (isWallPreview(wall)) return;
-  if (!doc?.door || !canvas.ready || doors.motions.has(doc.id)) return;
-  const img = doors.get(doc.id)?.images;
-  if (img && !img.container.destroyed && img.meshes[0] === doorMeshesOf(doc)[0] && img.coordsKey === doc.c.join()) {
-    for (const m of img.meshes) if (m.renderable) m.renderable = false;
-    return;
-  }
-  if (img || wantsDoorImages(doc)) drawRestImages(doc);
-}
+Hooks.on("refreshWall", doorImages.hooks.refreshWall); // about 3 times a second
 
-Hooks.on("refreshWall", wall => {
-  applyDestroyedLook(wall);
-  syncRestImages(wall);
-});
+Hooks.on("canvasReady", doorImages.hooks.canvasReady);
 
-function isWallPreview(wall) {
-  return !!(wall?.isPreview || wall?._original);
-}
-
-// A safety net, a few times a second: Foundry swaps a door's image (a
-// texture that finished loading, a settings change, another module moving a
-// wall's points without a redraw) at moments no hook reports. Any resting
-// door whose pieces are missing, stale or out of place is redrawn, and
-// pieces of walls that no longer exist are removed.
-const IMAGE_CHECK_FRAMES = 20; // about 3 times a second
-let imageCheckFrame = 0;
-
-function keepDoorImagesCurrent() {
-  if (!canvas.ready || ++imageCheckFrame % IMAGE_CHECK_FRAMES) return;
-  try {
-    // Deleted walls: the scene's own wall list is the source of truth.
-    const sceneWalls = canvas.scene?.walls;
-    if (sceneWalls?.has) {
-      const gone = [...doors].filter(door => (door.images || doors.motions.has(door.id)) && !sceneWalls.has(door.id));
-      for (const door of gone) forgetDoor(door.id);
-    }
-    for (const wall of canvas.walls?.doors ?? []) {
-      if (isWallPreview(wall) || wall.destroyed) continue;
-      const doc = wall.document;
-      if (doors.motions.has(doc.id)) continue;
-      const img = doors.get(doc.id)?.images;
-      if (!wantsDoorImages(doc)) { if (img) removeDoorImages(doors.get(doc.id)); continue; }
-      const meshes = doorMeshesOf(doc), mesh = meshes[0];
-      if (!mesh?.texture?.baseTexture?.valid) continue;
-      if (!img || img.container.destroyed || img.meshes[0] !== mesh || img.base !== mesh.texture.baseTexture
-          || img.coordsKey !== doc.c.join() || meshes.some(m => m.renderable)) drawRestImages(doc);
-    }
-  } catch (err) {
-    console.error(`${MODULE_ID} | door image check failed:`, err);
-  }
-}
-
-Hooks.once("canvasReady", () => canvas.app.ticker.add(keepDoorImagesCurrent));
-
-// A deleted door takes everything of ours with it, at once.
-function forgetDoor(id) {
-  const had = doors.get(id)?.edges.length;
-  doors.dispose(id);
-  if (had) edgesGone(id);
-}
-
-Hooks.on("deleteWall", doc => {
-  if (!canvas.ready || doc.parent !== canvas.scene) return;
-  const had = doors.get(doc.id)?.edges.length;
-  forgetDoor(doc.id);
-  if (had) refreshPerception(doc);
-});          // the look of a 0x404040 tint
+Hooks.on("deleteWall", doorImages.hooks.deleteWall);          // the look of a 0x404040 tint
 
 // libWrapper WRAPPER on DoorControl#isVisible. Core shows a door icon to a
 // player if one of two points just either side of the door's middle is
