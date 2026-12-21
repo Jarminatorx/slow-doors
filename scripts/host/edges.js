@@ -170,12 +170,8 @@ export function doorInView(doorDoc) {
   return !!canvas.edges?.has?.(realEdgeId(doorDoc));
 }
 
-// Sets the sense on every copy of the real Edge perception might read: the entry in each level collection and the
-// Wall's own reference. With no collection holding it, the Wall's Edge goes into the viewed collection.
-export function setRealEdgeSense(doorDoc, sense) {
-  const id = realEdgeId(doorDoc);
-  const own = doorDoc.object?.edge ?? null;
-  if (own) Object.assign(own, sense);
+// Sets the sense on the real Edge's entry in each level collection. Answers whether any held it.
+function senseInCollections(id, own, sense) {
   let found = false;
   for (const c of allEdgeCollections()) {
     const edge = c.get(id);
@@ -184,8 +180,19 @@ export function setRealEdgeSense(doorDoc, sense) {
     if (edge !== own) Object.assign(edge, sense);
     c.set(id, edge);
   }
-  if (!found && own && canvas.edges) canvas.edges.set(id, own);
-  if (!found && !own) log(`setRealEdgeSense: no real edge found for door=${doorDoc.id}`);
+  return found;
+}
+
+// Sets the sense on every copy of the real Edge perception might read: the entry in each level collection and the
+// Wall's own reference. With no collection holding it, the Wall's Edge goes into the viewed collection.
+export function setRealEdgeSense(doorDoc, sense) {
+  const id = realEdgeId(doorDoc);
+  const own = doorDoc.object?.edge ?? null;
+  if (own) Object.assign(own, sense);
+  if (!senseInCollections(id, own, sense)) {
+    if (!own) log(`setRealEdgeSense: no real edge found for door=${doorDoc.id}`);
+    else if (canvas.edges) canvas.edges.set(id, own);
+  }
   edgesChanged(doorDoc);
 }
 

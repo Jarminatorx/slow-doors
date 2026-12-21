@@ -1,7 +1,7 @@
 import { onDoorLine, spanThroughDoorway, sweepEye } from "../core/heights.js";
 import { clipHalfPlane, onRoofSide, segmentMeetsRect } from "../core/segment.js";
 import { doors } from "./doors.js";
-import { SYNTHETIC_EDGE_PREFIX } from "./edges.js";
+import { isSyntheticEdgeId } from "./edges.js";
 import { blocks, edgeBounds, floorAt, getWallBounds, heightsApply, managesDoc, pushFactor, sweepSpan } from "./heights.js";
 import { doorSightCover, hasMural, muralsActive } from "./murals.js";
 import { LIGHT_TAG, REVEAL_TAG } from "./panel.js";
@@ -37,7 +37,7 @@ function dropMuralSightPieces(sweep, edges, muralDraws) {
     // A door piece (not a lintel, a reveal boundary or a light copy), found by id: a sweep may hold a copy of the edge.
     const placed = doors.edge(e?.id);
     let wallId = placed?.piece ? placed.door.id : null;
-    if (!wallId && !String(e?.id ?? "").startsWith(SYNTHETIC_EDGE_PREFIX)) {
+    if (!wallId && !isSyntheticEdgeId(e?.id)) {
       const doc = edgeWallDoc(e);   // the shut door's own wall
       if (doc?.door && managesDoc(doc)) wallId = doc.id;
     }
@@ -95,7 +95,7 @@ function readEye(view, spanOf) {
 function seeUnderShutWall(view, e) {
   // Found by its Wall: in Foundry the edge's id can differ from the Wall's.
   const doc = edgeWallDoc(e);
-  if (!doc?.door || !e.a || !e.b || String(e.id ?? "").startsWith(SYNTHETIC_EDGE_PREFIX) || !managesDoc(doc)) return false;
+  if (!doc?.door || !e.a || !e.b || isSyntheticEdgeId(e.id) || !managesDoc(doc)) return false;
   const { sweep, edges } = view;
   if (passesThreshold(e, sweep)) return true;
   // The wall's own bottom and top alone: doorBand reads every door flag, too slow for every shut door in every sweep.
@@ -217,7 +217,7 @@ function pushEdge(edges, e, o, k, line = null) {
       light: e.light, sight: e.sight, sound: e.sound, move: e.move
     });
     edges.delete(e); edges.add(moved);
-    return moved;   // truthy: it moved
+    return moved;
   } catch { return false; }
 }
 

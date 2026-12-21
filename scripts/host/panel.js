@@ -1,7 +1,7 @@
-import { registerEdge } from "./heights.js";
 import { segmentLength } from "../core/segment.js";
 import { ROLES, piecesBox } from "../core/shape.js";
 import { SYNTHETIC_EDGE_PREFIX, doorEdgeCollections, edgesChanged, linkEdgeCrossings, makeLeafEdge, nearEdges } from "./edges.js";
+import { registerEdge } from "./heights.js";
 
 // On a reveal Edge, { ax, ay, bx, by, side }: the door line and which side of it (sign of the cross product) this piece of boundary is on.
 export const REVEAL_TAG = "slowDoorsReveal";

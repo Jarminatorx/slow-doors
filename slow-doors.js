@@ -1,4 +1,3 @@
-
 import * as perceptiveCompat from "./compat/perceptive.js";
 import { barLayout } from "./scripts/core/bars.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
@@ -55,7 +54,7 @@ const api = {
   leavesGlassViewToMurals: true,
   // Wall Profile handshake: true for every wall whose see-under /
   // look-down Slow Doors applies itself, in any state (its doors); Wall
-  // Profile then skips its own see-under there. A Set lookup.
+  // Profile then skips its own see-under there.
   managesWall: wallId => managesWall(wallId),
   doorPieces: (...a) => doorPieces(...a),
   // Doors by name: api.findDoor("Slide door 01") -> its WallDocument (this scene unless given), or null.
@@ -409,11 +408,6 @@ function doorAnimation(doc) {
 // See-through doors
 // ---------------------------------------------------------------------------
 
-// A see-through door stops movement (and sound, as its wall says) but not
-// sight or light. Slow Doors draws no glass look of its own (no tint, Frost or
-// light filter): every glass look is Wall Murals' (a door mural with Glass),
-// which draws the view through the door itself.
-
 Hooks.once("setup", registerHeightsProvider);
 
 // Wall Murals' Glass box (tintsLight) makes a door see-through, so a change
@@ -552,8 +546,6 @@ function placeShape(door, shape, sense) {
 // Door images
 // ---------------------------------------------------------------------------
 
-// The door texture is drawn on the same pieces the edges use, so the picture always matches the blocking.
-
 function applyDestroyedLook(wall) {
   const doc = wall?.document;
   if (!doc?.door || doors.get(doc.id)?.images) return; // our pieces manage the meshes meanwhile
@@ -577,7 +569,6 @@ function doorGraphicMode(doorDoc, forced = null) {
   return typeOf(doorAnimation(doorDoc).animType).drawn ? "slice" : "core";
 }
 
-// A Foundry-type door being pushed has a motion that names the mode it is drawn in.
 const drawImages = (door, images) => drawShapeImages(door, images, doorGraphicMode(door.doc, door.motion?.graphic));
 
 // Whether this door shows our pieces instead of Foundry's image.
