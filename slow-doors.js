@@ -26,6 +26,7 @@ import { firstDoorContact, movementPath, passThrough } from "./scripts/features/
 import { firstPeek } from "./scripts/features/peek/first-peek.js";
 import { peeking } from "./scripts/features/peek/index.js";
 import { checkProximityDoors, proximity } from "./scripts/features/proximity.js";
+import { records } from "./scripts/features/records.js";
 import { restPanels } from "./scripts/features/rest-panels.js";
 import { revealIdentifyEdges, sight } from "./scripts/features/sight.js";
 import { animateDoorEdges, transition } from "./scripts/features/transition.js";
@@ -33,24 +34,7 @@ import { typeDefaults } from "./scripts/features/type-defaults.js";
 import { wallsTab } from "./scripts/features/walls-tab.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
-// Terms used throughout (shared with heightmap-elevation and penumbra-sun):
-//   Wall    = WallDocument (persisted)
-//   Edge    = an entry in a Level's CanvasEdges (client-local); canvas.edges
-//             is only the viewed Level's collection
-//   Segment = plain line geometry — here a [x1, y1, x2, y2] array
-//   Sense   = the move/sight/light/sound values on a Wall or Edge
-//
-// Nothing in this module writes documents except the Wall Config controls
-// (explicit GM action). All live state is client-local and derived from the
-// replicated Wall `ds` value plus this client's own clock.
-
-// ---------------------------------------------------------------------------
-// State
-// ---------------------------------------------------------------------------
-
-// Ticker callbacks outlive the scene: every motion ends before the canvas it draws into goes away.
-// A scene starts with no record. This canvasReady listener comes before every other of this file.
-for (const hook of ["canvasTearDown", "canvasReady"]) Hooks.on(hook, () => doors.disposeAll());
+for (const hook of ["canvasTearDown", "canvasReady", "updateWall"]) Hooks.on(hook, records.hooks[hook]);
 
 // ---------------------------------------------------------------------------
 // Public API — game.modules.get("slow-doors").api

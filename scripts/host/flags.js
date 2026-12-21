@@ -76,7 +76,10 @@ export function readDoorFlags(doc) {
 // Shapes, icons, sweeps, proximity and pictures read a door's flags many times a frame. The answer is kept per door
 // for the frame the ticker's lastTime names and dropped when the wall changes. Before the canvas has a ticker nothing is kept.
 const flagCache = new WeakMap();
-Hooks.on("updateWall", doc => { if (doc && typeof doc === "object") flagCache.delete(doc); });
+
+export function forgetFlags(doc) {
+  flagCache.delete(doc);
+}
 
 export function doorFlags(doc) {
   const frame = globalThis.canvas?.app?.ticker?.lastTime;
