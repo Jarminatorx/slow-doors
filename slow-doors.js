@@ -8,20 +8,21 @@ import { crossingPoint, distanceToSegment, pointInPolygon, segmentLength, segmen
 import { ROLES, light, lintel, pieceInfo } from "./scripts/core/shape.js";
 import { blastRadius } from "./scripts/core/spray.js";
 import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
-import { deleteEdgeEverywhere, doorEdgeCollections, doorInView, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, openSense, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
-import { movementRunner } from "./scripts/features/transition.js";
+import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
+import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
-import { RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
+import { deleteEdgeEverywhere, doorEdgeCollections, doorInView, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
 import { REMOVE, changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
 import { doorBand, doorElevations, doorFrame, doorHeightUnits, doorLintels, doorwayGap, edgeBounds, eyeOf, getWallBounds, gridDistance, heightsApply, heightsChanged, managesWall, readsHeightBounds, registerHeightsProvider, tokenHeight, tokenSpan, wallBelowDoor } from "./scripts/host/heights.js";
 import { doorMeshesOf, drawShapeImages, fadeDoorImages, removeDoorImages } from "./scripts/host/images.js";
 import { glassParts, onMuralChange, touchesMural } from "./scripts/host/murals.js";
+import { RING_TAG, placeDoorPanel } from "./scripts/host/panel.js";
 import { lightSourcesNow, refreshOptions, refreshPerception, sourcesReach } from "./scripts/host/perception.js";
 import { anyRoof, showRoofs, syncRoof } from "./scripts/host/roofs.js";
-import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, pieceDetail, quality, registerSettings } from "./scripts/host/settings.js";
+import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js";
 import { wrap } from "./scripts/host/wrap.js";
-import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
+import { movementRunner } from "./scripts/features/transition.js";
 import { installWallConfigUI } from "./scripts/ui/wall-window/index.js";
 
 // Terms used throughout (shared with heightmap-elevation and penumbra-sun):
@@ -388,21 +389,6 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
   }
   writeFlags(doc, changes, { render: false }, fields);
 });
-
-function isOpen(doorDoc) {
-  return doorDoc.ds === CONST.WALL_DOOR_STATES.OPEN;
-}
-
-function doorAnimation(doc) {
-  const config = doc.animation || {};
-  return {
-    duration: config.duration !== undefined ? Number(config.duration) : 1500,
-    strength: config.strength !== undefined ? parseFloat(config.strength) : 1.0,
-    direction: config.direction !== undefined ? Number(config.direction) : 1,
-    animType: config.type || DEFAULT_TYPE,
-    isDoubleDoor: config.double === true
-  };
-}
 
 // ---------------------------------------------------------------------------
 // See-through doors
@@ -1114,13 +1100,6 @@ class SceneEnv {
   get roomWalls() { return fragmentWalls(this.#doc); }
 }
 
-// A door's animation settings now: its own, with the duration and slam of its running transition.
-function animationOf(doorDoc) {
-  const own = doorAnimation(doorDoc);
-  const motion = doors.get(doorDoc.id)?.motion;
-  return motion ? { ...own, duration: motion.duration ?? own.duration, slam: motion.slam } : own;
-}
-
 const settingsNow = (doorDoc, coords) => settingsOf(doorDoc, coords, animationOf(doorDoc));
 
 // A door's settings as its type's functions take them, read now. `leafConfig`: its animation settings, which a movement's frame holds.
@@ -1821,13 +1800,6 @@ let proximityElapsed = 0;
 // Counts the checks: a door acts on its `near` of the check before, so one that was no proximity door then starts afresh.
 let proximityCheck = 0;
 
-function isProximityDoor(doorDoc) {
-  if (!doorDoc?.door) return false;
-  const f = doorFlags(doorDoc);
-  if (!f.enabled || f.destroyed) return false;
-  return f.proximity ?? typeOf(doorAnimation(doorDoc).animType).proximity;
-}
-
 // --- 3D reach: Proximity and Walk-Through at the doorway's height ---
 // With Use Elevation on and Wall Profile's heights in play (heightsApply), a
 // token only reaches a door through its doorway's band (Door Bottom to Door
@@ -1901,30 +1873,8 @@ Hooks.once("canvasReady", () => canvas.app.ticker.add(checkProximityDoors));
 // Blast doors never pass through; nor do locked or secret doors.
 const PASS_WAIT_MS = 6000;         // give up waiting for the token to arrive
 
-function isPassThroughDoor(doorDoc) {
-  if (!doorDoc?.door) return false;
-  const f = doorFlags(doorDoc);
-  const type = typeOf(doorAnimation(doorDoc).animType);
-  const { CLOSED, OPEN } = CONST.WALL_DOOR_STATES;
-  // A door that turns looks the same open or shut: either way it turns (not locked).
-  const state = doorDoc.ds === CLOSED || (type.passThrough.turns && doorDoc.ds === OPEN);
-  if (!f.enabled || f.destroyed || !state) return false;
-  if (Number(doorDoc.door) === (CONST.WALL_DOOR_TYPES?.SECRET ?? 2)) return false; // walking through would give it away
-  if (!type.passThrough.allowed) return false;
-  if (type.ring && f.fragmentRing) return false; // a Closed Ring is a cage, shut too, until a macro lets go
-  return f.passThrough ?? type.passThrough.default;
-}
-
 function passEcho(doorDoc) {
   return doorFlags(doorDoc).echo ?? typeOf(doorAnimation(doorDoc).animType).passThrough.echo;
-}
-
-// What a closed door's real Edge should have: its Wall's sense, without
-// movement when it can be walked through.
-function closedSense(doorDoc) {
-  if (isDestroyedDoor(doorDoc)) return openSense(); // nothing left to block, until the GM unticks Destroyed
-  const sense = senseOf(doorDoc);
-  return isPassThroughDoor(doorDoc) ? { ...sense, move: CONST.EDGE_SENSE_TYPES.NONE } : sense;
 }
 
 // The door at push `s` (signed openness) toward side `side` (+1/-1):
