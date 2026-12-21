@@ -5,20 +5,16 @@ import * as penumbraCompat from "./compat/penumbra.js";
 import * as perceptiveCompat from "./compat/perceptive.js";
 import * as wallMuralsCompat from "./compat/wall-murals.js";
 import * as wallProfile from "./compat/wall-profile.js";
-import { airlockArcGeometry, airlockRoof } from "./scripts/core/airlock.js";
 import { barGaps, barLayout, barSegments } from "./scripts/core/bars.js";
-import { curtainGather, foldDepth } from "./scripts/core/curtain.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
-import { blastExplodesAt, blastKnocks, closedRing, fragmentPieces, fragmentSeeds, fragmentTargets } from "./scripts/core/fragments.js";
-import { DOOR_FULL, fullFlag, onDoorLine, spanThroughDoorway, sweepEye } from "./scripts/core/heights.js";
-import { irisAperture, irisBlades } from "./scripts/core/iris.js";
-import { doorLeaves, openSide } from "./scripts/core/leaves.js";
-import { louvrePart, louvreSlats } from "./scripts/core/louvre.js";
-import { seededRandom } from "./scripts/core/random.js";
-import { MIN_REVEAL_PX, REVEAL_ARC_STEPS, REVEAL_FUNNEL, REVEAL_WALL_SNAP_PX, beyondWall, revealEndBlend, revealFlat, revealIris, ringPartInRoom } from "./scripts/core/reveal.js";
+import { DOOR_HEIGHT_SQUARES, fullFlag, heightUnits, onDoorLine, spanThroughDoorway, sweepEye, wallBelow } from "./scripts/core/heights.js";
+import { openSide } from "./scripts/core/leaves.js";
+import { risingLights } from "./scripts/core/lights.js";
+import { REVEAL_WALL_SNAP_PX, beyondWall, ringPartInRoom } from "./scripts/core/reveal.js";
 import { clipHalfPlane, crossingPoint, distanceToSegment, onRoofSide, pointInPolygon, pointInRoof, segmentLength, segmentMeetsRect, segmentsCross, stepHitsSegment, underArea, unionBox } from "./scripts/core/segment.js";
-import { shapeBox } from "./scripts/core/shape.js";
-import { passSwing, revolveTurn } from "./scripts/core/swing-timing.js";
+import { pieceInfo, shapeBox } from "./scripts/core/shape.js";
+import { blastRadius } from "./scripts/core/spray.js";
+import { passSwing, pushMs, revolveTurn } from "./scripts/core/swing-timing.js";
 import { REMOVE, changesFlags, doorFlags, mayWriteFlags, readFlag, setEveryDoor, slowDoorOn, solidChanges, storedFlags, writeFlags, writeFlagsOfMany } from "./scripts/host/flags.js";
 import { DEFAULT_TYPE, TYPES, typeOf } from "./scripts/types/registry.js";
 import { installWallConfigUI } from "./wall-config.js";
@@ -302,16 +298,6 @@ function isGloballyDisabled() {
 function isSyntheticEdgeId(key) {
   return typeof key === "string" && key.startsWith(SYNTHETIC_EDGE_PREFIX);
 }
-
-// Door animation types this module adds to CONFIG.Wall.animationTypes.
-const CURTAINS = "curtains";
-const IRIS = "iris";
-const LOUVRES = "louvres";
-const GARAGE = "garage";
-const BLAST = "blast";
-const SCIFI = "scifi";
-const REVOLVING = "revolving";
-const AIRLOCK = "airlock";
 
 // ---------------------------------------------------------------------------
 // Door names
@@ -845,7 +831,7 @@ const doorPieceInfo = new Map();
 // live true: what Slow Doors has laid down for the door right now (moving,
 // or resting with a panel). live false: the door at rest, from its own
 // animation settings by the same layout Slow Doors' edges follow
-// (calculateLeafCoords): doors Slow Doors doesn't run, and resting doors it
+// (its type's shape): doors Slow Doors doesn't run, and resting doors it
 // holds no panel for. Core switches a door's state the moment it's clicked,
 // so a core door reports where it's going. A destroyed door: open, no pieces.
 // Slow Doors' own types report too, each drawn piece with its slice of the
@@ -861,7 +847,7 @@ function muralPiecesOf(doorDoc, shape) {
   if (typeOf(type).mural !== "pieces") return null;
   const drawn = shape?.images?.pieces;
   if (!Array.isArray(drawn) || drawn.some(p => p.mirror !== undefined || !Array.isArray(p.window))) return null;
-  if (type === "scifi" && Number(doorFlags(doorDoc).pieceScale) > 1) return null;
+  if (typeOf(type).pieceScale && Number(doorFlags(doorDoc).pieceScale) > 1) return null;
   const r = v => Math.round(v * 100) / 100;
   return drawn.filter(p => !p.hidden && Array.isArray(p.segment) && segmentLength(p.segment) >= 0.5)
     .map(p => ({ segment: [...p.segment], u: [...p.window],
@@ -893,11 +879,11 @@ function doorPiecesOf(docOrId) {
     // in the doorway is the panel's lower part, as Ascend's.
     const { floor } = doorElevations(doc);
     const H = doorHeightUnits(doc);
-    const shift = (animType === "descend" ? -1 : 1) * open * H;
+    const shift = (typeOf(animType).sinks ? -1 : 1) * open * H;
     return { state, open, live, doorway, pieces: [{ segment: [...coords], u: [0, 1], bottom: r(floor + shift), top: r(floor + H + shift) }] };
   }
   if (mural === "leaves") {
-    const leaves = rest ? doorLeaves(coords, open, 1, animation) : info.leaves;
+    const leaves = rest ? typeOf(animType).shape(settingsOf(doc, coords, animation), open, new SceneEnv(doc, coords)).leaves : info.leaves;
     const pieces = leaves.filter(l => !l.moveOnly && l.segment)
       .map(l => ({ segment: [...l.segment], u: Array.isArray(l.window) ? [...l.window] : [0, 1] }));
     return { state, open, live, doorway, pieces };
@@ -1076,7 +1062,7 @@ function showRoofs(tokens) {
 // mutated ones: the quadtree needs a genuine remove/re-add to follow a moving
 // edge. Each Edge instance is shared across the door's level collections, as
 // core does for the Wall's own Edge.
-//   shape.leaves: [{ segment, window, moveOnly? }] (doorLeaves / doorPanelShape)
+//   shape.leaves: [{ segment, window, moveOnly? }] (doorPanelShape)
 //   shape.bars:   [[start, end], ...] doorway fractions from barLayout(); [] = solid
 //   shape.reveal: [{ segment, tag }] sight-only reveal boundary (optional)
 //   shape.lights: [{ segment, bottom, top }] light-only blockers with heights
@@ -1352,23 +1338,11 @@ function doorImageSet(doorDoc, count) {
   return img;
 }
 
-// One piece per Foundry door mesh, copying it (Ascend, Descend): the mesh
-// stays hidden but Foundry keeps animating it; ours shows what it would.
-// `alpha` multiplies its own (pass-through fades).
-function mirrorPieces(doorDoc, alpha = 1) {
-  const n = Math.max(doorMeshesOf(doorDoc).length, 1);
-  return Array.from({ length: n }, (_, i) => ({ mirror: i, alpha, segment: [...doorDoc.c], window: [0, 1] }));
-}
-
 // Draw a shape's images, or put Foundry's image back when it has none.
 function drawShapeImages(doorDoc, images) {
   if (!images?.pieces?.length || isDestroyedDoor(doorDoc)) return removeDoorImages(doorDoc.id);
   drawDoorPieces(doorDoc, images.pieces, images);
 }
-
-// A louvre board turned edge-on is only as thick as the board: louvre pieces
-// thin across their width as they turn, to this share of the door's thickness.
-const LOUVRE_OPEN_THICKNESS = 0.15;
 
 // Draw the door texture on pieces of the doorway: [{ segment, window }] where
 // window is the stretch of the closed door (0 = c[0] end .. 1 = c[2] end) the
@@ -1569,40 +1543,14 @@ function drawRestImages(doorDoc) {
 // seeing is Perceptive's (the peeker sees through its gap, which matches
 // ours in place and width; everyone else's view stays blocked).
 const PEEK_MS = 300;
-const PEEK_CURTAIN_DEPTH = 0.15; // grid squares the fabric is pulled toward the peeker
-const PEEK_LOUVRE_TURN = 0.6;    // share of a quarter turn the peeked slats open
 const peekLooks = new Map();     // doorId -> { amount, target, at, size, side, ticking }
 
 function peekImages(doorDoc, look) {
+  const leafConfig = doorAnimation(doorDoc);
+  const { peek } = typeOf(leafConfig.animType);
+  if (typeof peek !== "function") return null;
   const coords = [...doorDoc.c];
-  const { animType, direction, isDoubleDoor, strength } = doorAnimation(doorDoc);
-  const L = segmentLength(coords) || 1;
-  const a = Math.min(Math.max(look.amount, 0), 1);
-  const eased = a * a * (3 - 2 * a);
-  if (animType === CURTAINS) {
-    const reversed = Number(direction) === 2 || Number(direction) === -1;
-    const size = canvas.dimensions?.size ?? 100;
-    const { pieces } = curtainBulge(coords, look.at, look.side * PEEK_CURTAIN_DEPTH * size * eased, (look.size * L / 2) * eased,
-      isDoubleDoor, reversed, true);
-    return { pieces };
-  }
-  if (animType === LOUVRES) {
-    const count = louvreSlatCount(doorDoc, coords);
-    const slat = 1 / count, half = look.size / 2;
-    // The slats over the peek open; the next one out, partly; the rest stay shut.
-    const weight = f => {
-      const d = Math.abs(f - look.at) - half;
-      if (d <= slat / 2) return 1;
-      const t = Math.min((d - slat / 2) / slat, 1);
-      return 1 - t * t * (3 - 2 * t);
-    };
-    const part = f => eased * PEEK_LOUVRE_TURN * weight(f);
-    const slats = louvreSlats(coords, part, count, look.side < 0, isDoubleDoor, strength, look.at);
-    const pieces = slats.map((segment, i) => ({ segment, window: [i / count, (i + 1) / count],
-      thickness: 1 - (1 - LOUVRE_OPEN_THICKNESS) * Math.min(part((i + 0.5) / count) / PEEK_LOUVRE_TURN, 1) }));
-    return { pieces, thickness: 1 };
-  }
-  return null;
+  return peek(settingsOf(doorDoc, coords, leafConfig), look, new SceneEnv(doorDoc, coords));
 }
 
 // Which side of the door the first peeking token is on (+1 / -1).
@@ -1844,7 +1792,7 @@ function doorControlRetest(doc, visible) {
   const points = offsets.map(([a, b]) => ({ x: mx + ux * a + nx * b, y: my + uy * a + ny * b }));
   // An Airlock's shell stands out of the doorway: from the bulge side it hides
   // the doorway's middle. Also try just outside the shell's middle pieces.
-  if (doorAnimation(doc).animType === AIRLOCK) {
+  if (typeOf(doorAnimation(doc).animType).touch) {
     const shell = doorTouchSegments(doc);
     const mid = Math.floor(shell.length / 2);
     for (const seg of shell.slice(Math.max(mid - 1, 0), mid + 1)) {
@@ -1994,8 +1942,7 @@ function resetAllAnimations() {
 // A door's bar layout from its flags and its length.
 function doorBarLayout(doorDoc) {
   const { bars, barRatio, barRandomness, barSeed } = doorFlags(doorDoc);
-  const type = doorAnimation(doorDoc).animType;
-  if (bars < 2 || type === LOUVRES || type === BLAST || type === SCIFI || type === AIRLOCK) return []; // louvres use Bars as their slat count
+  if (bars < 2 || !typeOf(doorAnimation(doorDoc).animType).barred) return [];
   return barLayout(doorDoc.id, bars, barRatio, barRandomness, barSeed, segmentLength(doorDoc.c), 0);
 }
 
@@ -2003,16 +1950,6 @@ function doorBarLayout(doorDoc) {
 // ---------------------------------------------------------------------------
 // Panel shape
 // ---------------------------------------------------------------------------
-
-function isRevealDoor(animType) {
-  return animType === "ascend" || animType === "descend";
-}
-
-function revealRadiusPx(doorDoc) {
-  const d = canvas.dimensions;
-  const perUnit = d?.distancePixels ?? (d ? d.size / d.distance : 0);
-  return doorFlags(doorDoc).revealDistance * perUnit;
-}
 
 // How far each funnel side may lean out: { [side]: { a, b } }, radians from
 // straight ahead (side ±1 as in revealFlat; a, b the door's two ends). A
@@ -2357,23 +2294,8 @@ function moveFeet(poly) {
 function doorPanelShape(doorDoc, coords, progress, targetState, leafConfig, closedBars) {
   const shape = doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, closedBars);
   const openness = targetState === 1 ? progress : 1 - progress;
-  shape.pieceInfo = { openness: Math.min(Math.max(openness, 0), 1), animType: leafConfig.animType, coords: [...coords] };
+  shape.pieceInfo = pieceInfo(leafConfig.animType, openness, coords);
   return framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars);
-}
-
-// The height band of a barred door's bars while it rises or sinks:
-// Ascend and Garage lift them off the doorway's bottom, Descend lowers their
-// top, by `openness` of the doorway's height. null (bars at the doorway's
-// full height) when the doorway has no finite height. `risen`:
-// they're off the doorway's floor, so the sweep sees under them by their own
-// bottom, not the wall's (README, Heights).
-function movingBarBand(doorDoc, animType, openness) {
-  const band = doorBand(doorDoc);
-  const bottom = Number(band.bottom), top = Number(band.top);
-  if (!Number.isFinite(bottom) || !Number.isFinite(top) || !(top > bottom)) return null;
-  const lift = (top - bottom) * Math.min(Math.max(openness, 0), 1);
-  if (animType === "descend") return { bottom, top: top - lift };
-  return { bottom: bottom + lift, top, risen: true };
 }
 
 // Heights for any shape a door places, however it moves (clicked, walked
@@ -2412,81 +2334,36 @@ function framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars) {
   return shape;
 }
 
+const gridDistance = () => Number(canvas.scene?.grid?.distance ?? canvas.dimensions?.distance) || 5;
+
+function pixelsPerUnit() {
+  const d = canvas.dimensions;
+  return d?.distancePixels ?? (d ? d.size / d.distance : null);
+}
+
+// What the scene supplies to a type's functions. Each field is read on first use: a frame needs two or three of them.
+class SceneEnv {
+  #doc; #coords; #band; #limits;
+  constructor(doorDoc, coords) { this.#doc = doorDoc; this.#coords = coords; }
+  get gridSize() { return canvas.dimensions?.size ?? 100; }
+  get gridDistance() { return gridDistance(); }
+  get pixelsPerUnit() { return pixelsPerUnit(); }
+  get detail() { return pieceDetail(); }
+  get lightStrips() { return quality().irisStrips; }
+  get band() { return this.#band ??= doorBand(this.#doc); }
+  get revealLimits() { return this.#limits ??= revealLimits(this.#doc, this.#coords); }
+  get meshCount() { return doorMeshesOf(this.#doc).length; }
+}
+
+// A door's settings as its type's functions take them, read now.
+function settingsOf(doorDoc, coords, leafConfig = {}, bars = [], closing = false) {
+  return { id: doorDoc.id, coords, flags: doorFlags(doorDoc), strength: leafConfig.strength, direction: leafConfig.direction,
+    isDoubleDoor: leafConfig.isDoubleDoor, duration: leafConfig.duration, slam: leafConfig.slam, bars, closing };
+}
+
 function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, closedBars) {
-  // Each click turns it one wing on, whichever state it goes to (both look the same).
-  if (leafConfig.animType === REVOLVING) return revolvingShape(coords, doorFlags(doorDoc).wings, progress * openSide(leafConfig.direction));
-  if (leafConfig.animType === AIRLOCK) {
-    const { airlockArc, airlockFlip } = doorFlags(doorDoc);
-    return airlockShape(coords, targetState === 1 ? progress : 1 - progress, airlockArc, airlockFlip, leafConfig.isDoubleDoor, openSide(leafConfig.direction));
-  }
-  if (leafConfig.animType === IRIS) {
-    const openness = targetState === 1 ? progress : 1 - progress;
-    const doorway = { segment: [...coords], window: [0, 1] };
-    const images = irisBlades(coords, openness, irisBladeCount(coords), openSide(leafConfig.direction), doorFlags(doorDoc).pieceScale);
-    if (openness >= 1) return { leaves: [], bars: [], images };
-    if (openness <= 0) return { leaves: [doorway], bars: closedBars, images };
-    const { leaves, radius } = irisAperture(coords, openness, revealRadiusPx(doorDoc));
-    // Until the circle is big enough to draw, an opening would have nothing
-    // limiting the view through it (a flash of full sight): stay solid.
-    if (radius < MIN_REVEAL_PX) return { leaves: [doorway], bars: closedBars, images };
-    return { leaves: [{ ...doorway, moveOnly: true }, ...leaves], bars: closedBars, images,
-      reveal: revealIris(coords, radius, revealEndBlend(openness), revealLimits(doorDoc, coords)) };
-  }
-  if (leafConfig.animType === CURTAINS) {
-    const openness = targetState === 1 ? progress : 1 - progress;
-    const reversed = Number(leafConfig.direction) === 2 || Number(leafConfig.direction) === -1;
-    const folds = curtainFolds(coords, openness, leafConfig.isDoubleDoor, reversed, false, leafConfig.strength);
-    // The image is always cut into its pleats, flat or not, so Tile shows the
-    // same pieces at rest as while moving.
-    const pieces = curtainFolds(coords, openness, leafConfig.isDoubleDoor, reversed, true, leafConfig.strength);
-    const shape = { leaves: [], bars: closedBars, curtain: folds, images: { pieces } };
-    // Fully closed, a closed door still stops tokens as its wall says (the
-    // real Edge may be held open for a barred curtain).
-    if (openness <= 0 && closedBars.length) shape.leaves = [{ segment: [...coords], window: [0, 1], moveOnly: true }];
-    return shape;
-  }
-  if (leafConfig.animType === BLAST) return blastShape(doorDoc, coords, targetState === 1 ? progress : 1 - progress, leafConfig, closedBars);
-  if (leafConfig.animType === SCIFI) return scifiShape(doorDoc, coords, targetState === 1 ? progress : 1 - progress, leafConfig, closedBars);
-  if (leafConfig.animType === LOUVRES) {
-    const openness = targetState === 1 ? progress : 1 - progress;
-    const reversed = Number(leafConfig.direction) === 2 || Number(leafConfig.direction) === -1;
-    const count = louvreSlatCount(doorDoc, coords);
-    const slats = louvreSlats(coords, openness, count, reversed, leafConfig.isDoubleDoor, leafConfig.strength);
-    const pieces = slats.map((segment, i) => ({ segment, window: [i / count, (i + 1) / count] }));
-    const thickness = 1 - (1 - LOUVRE_OPEN_THICKNESS) * Math.min(Math.max(openness, 0), 1);
-    return { leaves: [], bars: [], slats, images: { pieces, thickness } };
-  }
-  if (leafConfig.animType === GARAGE) {
-    const openness = targetState === 1 ? progress : 1 - progress;
-    const doorway = { segment: [...coords], window: [0, 1] };
-    const images = garagePanels(coords, openness, openSide(leafConfig.direction));
-    if (openness >= 1) return { leaves: [], bars: [], images }; // stays up on its tracks
-    const radius = revealRadiusPx(doorDoc) * Math.pow(openness, GARAGE_REVEAL_POWER);
-    if (openness <= 0) return { leaves: [doorway], bars: closedBars, images };
-    if (closedBars.length) return { leaves: [doorway], bars: closedBars, barBand: movingBarBand(doorDoc, GARAGE, openness), images };
-    if (radius < MIN_REVEAL_PX) {
-      return { leaves: [doorway], bars: closedBars, images };
-    }
-    // Tokens can duck under once the door is high enough.
-    const leaves = openness < GARAGE_PASSABLE_AT ? [{ ...doorway, moveOnly: true }] : [];
-    return { leaves, bars: [], reveal: revealFlat(coords, radius, revealEndBlend(openness), revealLimits(doorDoc, coords)), images };
-  }
-  if (!isRevealDoor(leafConfig.animType)) {
-    const leaves = doorLeaves(coords, progress, targetState, leafConfig);
-    return { leaves, bars: closedBars, images: { pieces: leaves.map(l => ({ segment: l.segment, window: l.window })) } };
-  }
-  const openness = targetState === 1 ? progress : 1 - progress;
-  const doorway = { segment: [...coords], window: [0, 1] };
-  const images = { pieces: mirrorPieces(doorDoc) };
-  if (openness >= 1) return { leaves: [], bars: [], images };
-  const radius = revealRadiusPx(doorDoc) * openness;
-  // Barred: the bars rise (sink) with the door, in the doorway's line, each
-  // with its own height band.
-  if (openness > 0 && closedBars.length) return { leaves: [doorway], bars: closedBars, barBand: movingBarBand(doorDoc, leafConfig.animType, openness), images };
-  if (openness <= 0 || closedBars.length || radius < MIN_REVEAL_PX) {
-    return { leaves: [doorway], bars: closedBars, images };
-  }
-  return { leaves: [{ ...doorway, moveOnly: true }], bars: [], reveal: revealFlat(coords, radius, revealEndBlend(openness), revealLimits(doorDoc, coords)), images };
+  const closing = targetState !== 1;
+  return typeOf(leafConfig.animType).shape(settingsOf(doorDoc, coords, leafConfig, closedBars, closing), closing ? 1 - progress : progress, new SceneEnv(doorDoc, coords));
 }
 
 // ---------------------------------------------------------------------------
@@ -2542,8 +2419,6 @@ function pieceDetail() {
   try { return Math.max(Number(quality().detail) || 1, 1); } catch { return 1; }
 }
 
-const DOOR_HEIGHT_SQUARES = 1.6;
-const IRIS_LIGHT_STRIPS = 12;
 
 function doorLightsWanted(doorDoc, animType, closedBars = []) {
   if (closedBars.length) return false;
@@ -2573,8 +2448,7 @@ function doorBand(doorDoc, over = null) {
   const wantBottom = fullFlag(given(pick("doorBottom", f.doorBottom)) ? Number(pick("doorBottom", f.doorBottom)) : null);
   let bottom = clamp(wantBottom !== null ? wantBottom : autoBottom, lo, wallTop);
   if (!Number.isFinite(bottom)) bottom = autoBottom;   // -∞ on a wall with no bottom: the floor
-  const grid = Number(canvas.scene?.grid?.distance ?? canvas.dimensions?.distance) || 5;
-  const autoH = f.doorHeight ?? DOOR_HEIGHT_SQUARES * grid;
+  const autoH = f.doorHeight ?? DOOR_HEIGHT_SQUARES * gridDistance();
   const autoTop = Math.round(clamp(bottom + autoH, bottom, wallTop) * 10) / 10;
   const wantTop = fullFlag(given(pick("doorTop", f.doorTop)) ? Number(pick("doorTop", f.doorTop)) : null);
   const top = clamp(wantTop !== null ? wantTop : autoTop, bottom, wallTop);   // ∞: the wall's top (∞ on a wall with none)
@@ -2591,10 +2465,7 @@ function doorElevations(doorDoc) {
 // it (a rising door, fragments). A door as tall as a wall with no top moves
 // by the Auto height (1.6 grid squares, or a legacy Door Height).
 function doorHeightUnits(doorDoc) {
-  const { bottom, top } = doorBand(doorDoc);
-  if (Number.isFinite(top - bottom)) return Math.max(top - bottom, 0);
-  const grid = Number(canvas.scene?.grid?.distance ?? canvas.dimensions?.distance) || 5;
-  return doorFlags(doorDoc).doorHeight ?? DOOR_HEIGHT_SQUARES * grid;
+  return heightUnits(doorBand(doorDoc), doorFlags(doorDoc).doorHeight, gridDistance());
 }
 
 // ---------------------------------------------------------------------------
@@ -2638,27 +2509,9 @@ function doorFrame(doorDoc, coords, animType) {
     roof: null
   };
   if (doorFlags(doorDoc).ceiling && typeOf(animType).ceiling && Number.isFinite(band.top)) {
-    frame.roof = doorRoof(doorDoc, coords, animType, band);
+    frame.roof = typeOf(animType).roof(settingsOf(doorDoc, coords), new SceneEnv(doorDoc, coords));
   }
   return frame;
-}
-
-// The roof over a door's footprint: { polygon, top, wallTop, outward | both }.
-// outward: the doorway's middle and the normal toward the footprint (an
-// Airlock's pod is on one side); both: it straddles the wall (a Revolving drum).
-function doorRoof(doorDoc, coords, animType, band) {
-  const [x1, y1, x2, y2] = coords, L = Math.hypot(x2 - x1, y2 - y1) || 1;
-  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  const angle = Math.atan2(y2 - y1, x2 - x1);
-  if (animType === REVOLVING) {
-    const n = 32, R = L / 2;
-    return { polygon: Array.from({ length: n }, (_, i) => [mx + R * Math.cos((2 * Math.PI * i) / n), my + R * Math.sin((2 * Math.PI * i) / n)]),
-      top: band.top, wallTop: band.wallTop, both: true, angle };
-  }
-  const { airlockArc, airlockFlip } = doorFlags(doorDoc);
-  const side = airlockFlip ? -1 : 1;
-  return { polygon: airlockRoof(coords, airlockArc, airlockFlip), top: band.top, wallTop: band.wallTop, angle,
-    outward: { x: mx, y: my, nx: -(y2 - y1) / L * side, ny: (x2 - x1) / L * side } };
 }
 
 // ---------------------------------------------------------------------------
@@ -2706,7 +2559,7 @@ function heldCeilings(scene = canvas?.scene) {
     if (!doc?.door || !slowDoorOn(doc)) continue;
     const f = doorFlags(doc);
     const type = doorAnimation(doc).animType;
-    if (type === SCIFI && f.fragmentRing && f.ringRoof) {
+    if (typeOf(type).ring && f.fragmentRing && f.ringRoof) {
       const ids = placedEdges.get(doc.id) ?? [];
       const ring = ids.filter(id => /-ring\d+$/.test(id)).map(id => canvas.edges?.get?.(id)).filter(Boolean);
       const fp = ringFootprint(doc, ring);
@@ -2714,7 +2567,7 @@ function heldCeilings(scene = canvas?.scene) {
     } else if (typeOf(type).ceiling && f.ceiling && f.ceilingHolds) {
       const band = doorBand(doc);
       if (!Number.isFinite(band.top)) continue;
-      const roof = doorRoof(doc, doc.c, type, band);
+      const roof = typeOf(type).roof(settingsOf(doc, doc.c), new SceneEnv(doc, doc.c));
       if (roof?.polygon?.length >= 3) out.push({ doorId: doc.id, polygon: roof.polygon, top: band.top });
     }
   }
@@ -2818,424 +2671,18 @@ function doorLintels(doorDoc, coords) {
 // The wall under a raised doorway (Door Bottom above the wall's bottom):
 // { bottom, top } for a light blocker below the door, or null.
 function wallBelowDoor(doorDoc) {
-  const { floor, wallBottom } = doorElevations(doorDoc);
-  const base = Number.isFinite(wallBottom) ? wallBottom : 0;
-  return floor > base + 1e-3 ? { bottom: Number.isFinite(wallBottom) ? wallBottom : -Infinity, top: floor } : null;
+  return wallBelow(doorBand(doorDoc));
 }
 
-// [{ segment, bottom, top }] for a door at `openness` (0..1).
+// [{ segment, bottom, top }] for a door at `openness` (0..1). A type with no blockers of its own answers as a rising door.
 function doorLightBlockers(doorDoc, coords, animType, openness) {
-  const o = Math.min(Math.max(openness, 0), 1);
-  const { floor, wallTop } = doorElevations(doorDoc);
-  const H = doorHeightUnits(doorDoc);
-  if (!(H > 0)) return [];
-  const out = [];
-  const push = (segment, bottom, top) => { if (top - bottom > 1e-3) out.push({ segment: [...segment], bottom, top }); };
-  const below = wallBelowDoor(doorDoc);
-  if (below) push(coords, below.bottom, below.top);
-  if (animType === "descend") {
-    push(coords, floor, floor + (1 - o) * H);
-    push(coords, floor + H, wallTop);
-    return out;
-  }
-  if (animType !== IRIS) {
-    push(coords, floor + o * H, wallTop);
-    return out;
-  }
-  // Iris: a circle in the doorway's plane, centred halfway up, reaching the
-  // doorway's corners when fully open. Strips the hole doesn't reach block
-  // full height; neighbours that block alike are merged.
-  const [x1, y1, x2, y2] = coords;
-  const d = canvas.dimensions;
-  const perUnit = d?.distancePixels ?? (d ? d.size / d.distance : 1);
-  const width = Math.hypot(x2 - x1, y2 - y1) / (perUnit || 1);
-  const rho = o * Math.hypot(width / 2, H / 2), mid = floor + H / 2;
-  const n = quality().irisStrips || IRIS_LIGHT_STRIPS;
-  const at = f => [x1 + (x2 - x1) * f, y1 + (y2 - y1) * f];
-  let run = null;
-  const flush = () => { if (run) for (const [b, t] of run.parts) push([...at(run.from), ...at(run.to)], b, t); };
-  for (let i = 0; i < n; i++) {
-    const x = ((i + 0.5) / n - 0.5) * width;
-    const h = rho > Math.abs(x) ? Math.sqrt(rho * rho - x * x) : 0;
-    const parts = h <= 0 ? [[floor, wallTop]]
-      : [[floor, mid - h], [Math.min(mid + h, floor + H), wallTop]].filter(([b, t]) => t - b > 1e-3);
-    const key = parts.map(p => p.map(v => (Number.isFinite(v) ? v.toFixed(3) : v)).join(":")).join("|");
-    if (run && run.key === key) { run.to = (i + 1) / n; continue; }
-    flush();
-    run = { key, parts, from: i / n, to: (i + 1) / n };
-  }
-  flush();
-  return out;
+  const blockers = typeOf(animType).lightBlockers ?? risingLights;
+  return blockers(settingsOf(doorDoc, coords), openness, new SceneEnv(doorDoc, coords));
 }
 
-// ---------------------------------------------------------------------------
-// Louvres
-// ---------------------------------------------------------------------------
-
-// The doorway is cut into slats that each turn on their own centre, like a
-// swivel door cut into strips: flush when closed, edge-on (90°) when open.
-// Like curtains they stop sight and light but not movement, and they part
-// briefly when a token walks through (curtain brush-through). On a double
-// door the two halves turn in opposite directions; Open Direction reverses
-// the turn. Bars sets the slat count; otherwise about one per 20px of door.
-const LOUVRE_SLAT_PX = 20;
-
-const LOUVRE_SLIDE = 1.2; // the gap slats slide open, x the token's half width
-
-function louvreSlatCount(doorDoc, coords) {
-  const { bars } = doorFlags(doorDoc);
-  if (bars >= 2) return bars;
-  return Math.min(Math.max(Math.round(segmentLength(coords) / (LOUVRE_SLAT_PX * pieceDetail())), 4), FLAG_SCHEMA.bars.max);
-}
-
-// ---------------------------------------------------------------------------
-// Blast and sci-fi doors
-// ---------------------------------------------------------------------------
-
-const FRAGMENT_PX = 12;
-
-const BLAST_BASH_MS = 90;
-const SCIFI_PASSABLE_AT = 0.5;
-
-// Fragments for a doorway: one per FRAGMENT_PX (fewer at a lower Door Motion
-// Quality), 6 to 40, times the door's Density (a quarter to 4x, so up to
-// 160; never fewer than 2).
-function fragmentCount(coords, density = 1) {
-  const limits = FLAG_SCHEMA.fragmentDensity;
-  const d = Math.min(Math.max(Number(density) || 1, limits.min), limits.max);
-  const base = Math.min(Math.max(Math.round(segmentLength(coords) / (FRAGMENT_PX * pieceDetail())), 6), 40);
-  return Math.max(2, Math.round(base * d));
-}
-
+// Sight-blocking walls near a door reach this far: its Blast Radius in px.
 function blastRadiusPx(doorDoc) {
-  const d = canvas.dimensions;
-  const perUnit = d?.distancePixels ?? (d ? d.size / d.distance : 0);
-  return doorFlags(doorDoc).blastRadius * perUnit;
-}
-
-// Which way fragments go: "inward" = all to the Open Direction side, "omni" =
-// both sides. Auto: Blast inward, Sci-fi all directions.
-function doorSpray(doorDoc, kind) {
-  return doorFlags(doorDoc).spray ?? (kind === BLAST ? "inward" : "omni");
-}
-
-// Height Scatter and Piece Scale: each fragment's own height band
-// (absolute elevations), or null when they all stand the doorway's height.
-// A piece is as tall as the doorway times its size (Piece Scale
-// shrinks or grows it upward too), and lifts as it flies by up to
-// Height Scatter x the doorway's height; about a third stay on the floor.
-// Seeded apart from the spray, so turning it on moves nothing sideways.
-// Pieces stay under the wall's top. Sight and light then pass under or over
-// them (fragmentBandsShape, revealEdgeInclusion).
-const FRAGMENT_FLOOR_SHARE = 0.3;
-function fragmentBands(doorDoc, kind, pieces) {
-  const { pieceScale, fragmentLift, fragmentSeed } = doorFlags(doorDoc);
-  const scaled = kind === SCIFI && pieceScale !== null && pieceScale !== 1;
-  if (!(fragmentLift > 0) && !scaled) return null;
-  const { floor, wallTop } = doorElevations(doorDoc);
-  const H = doorHeightUnits(doorDoc);
-  if (!(H > 0)) return null;
-  const random = seededRandom(`${doorDoc.id}:${kind}:${pieces.length}:${fragmentSeed}:lift`);
-  return pieces.map(p => {
-    const u = random();
-    const h = H * Math.max(p.thickness ?? 1, 0);
-    const lift = Math.max(0, (u - FRAGMENT_FLOOR_SHARE) / (1 - FRAGMENT_FLOOR_SHARE)) * fragmentLift * H * (p.flown ?? 0);
-    let bottom = floor + lift, top = bottom + h;
-    if (Number.isFinite(wallTop) && top > wallTop) { bottom = Math.max(floor, wallTop - h); top = Math.min(wallTop, bottom + h); }
-    return { bottom, top, thrown: lift };   // thrown: the lift before the wall's top held it down (its picture's size)
-  });
-}
-
-// The pieces' blocking segments, and their height bands (null = full height).
-// Each piece's image also learns its lift (drawn bigger the higher it is, as
-// seen from above) and its elevation (By height).
-function fragmentBandsShape(doorDoc, kind, pieces) {
-  const bands = fragmentBands(doorDoc, kind, pieces);
-  if (bands) {
-    const { floor } = doorElevations(doorDoc);
-    const H = doorHeightUnits(doorDoc) || 1;
-    pieces.forEach((p, i) => {
-      p.liftUnits = Math.max(bands[i].bottom - floor, 0);
-      // Picture size by how hard Height Scatter threw it, even where
-      // the wall's top holds it lower: looks only; blocking and elevation
-      // keep its real band. A low room's pieces still read as flung up.
-      p.liftShare = Math.max(bands[i].thrown ?? p.liftUnits, p.liftUnits) / H;
-      // Drawn at its top: seen from above a piece covers whatever
-      // is lower than its top under it, as an overhead tile at its elevation
-      // does (tall Piece Scale pieces standing on the floor cover tokens
-      // and fade when one stands among them).
-      p.elevation = bands[i].top;
-      p.muralBand = { bottom: bands[i].bottom, top: bands[i].top };   // doorPieces reports it
-    });
-  }
-  const particles = [], particleBounds = [];
-  pieces.forEach((p, i) => { if (!p.hidden) { particles.push(p.segment); particleBounds.push(bands ? bands[i] : null); } });
-  return bands ? { particles, particleBounds } : { particles };
-}
-
-// Blast is always chaotic; Randomness makes it wilder. Sci-fi goes from a
-// perfect ring (0) to a scattered swarm (1).
-function fragmentLayout(doorDoc, coords, kind, direction) {
-  const { fragmentRandomness: barRandomness, fragmentSeed: barSeed, fragmentDensity } = doorFlags(doorDoc);
-  const side = Number(direction) === 2 || Number(direction) === -1 ? -1 : 1;
-  const spray = doorSpray(doorDoc, kind);
-  const omni = spray === "omni";
-  const seeds = fragmentSeeds(doorDoc.id, fragmentCount(coords, fragmentDensity), kind, barSeed);
-  const chaos = kind === BLAST ? 0.6 + 0.4 * barRandomness : barRandomness;
-  const maxSpread = kind === BLAST ? 1.0 + 0.4 * barRandomness : 1.3;
-  const targets = fragmentTargets(coords, seeds, blastRadiusPx(doorDoc), side, omni, chaos, maxSpread, spray === "spiral");
-  return { seeds, targets, maxDelay: kind === BLAST ? 0.15 : 0.3 * barRandomness };
-}
-
-function blastShape(doorDoc, coords, openness, leafConfig, closedBars) {
-  const doorway = { segment: [...coords], window: [0, 1] };
-  const { seeds, targets, maxDelay } = fragmentLayout(doorDoc, coords, BLAST, leafConfig.direction);
-  // Blown open: nothing left to draw (but Foundry's image stays hidden too).
-  if (openness >= 1) return { leaves: [], bars: [], images: { pieces: fragmentPieces(seeds, targets, 1, true, maxDelay) } };
-  if (openness <= 0) return { leaves: [doorway], bars: closedBars, images: { pieces: fragmentPieces(seeds, targets, 0, true, maxDelay) } };
-  const duration = Number(leafConfig.duration) > 0 ? Number(leafConfig.duration) : 1500;
-  const pre = blastExplodesAt(duration); // openness at which it explodes
-  if (openness < pre) {
-    // Bashes: evenly spaced knocks, each briefly punching out more chunks.
-    const halfWidth = BLAST_BASH_MS / duration / 2;
-    const seed = doorFlags(doorDoc).fragmentSeed;
-    let knocked = null;
-    for (const [k, { at, strength }] of blastKnocks(duration).entries()) {
-      if (Math.abs(openness - at) > halfWidth) continue;
-      const random = seededRandom(`${doorDoc.id}:bash:${k}:${seed}`);
-      knocked = new Set(seeds.map((_, i) => i).filter(() => random() < strength));
-    }
-    const pieces = fragmentPieces(seeds, targets, 0, true, maxDelay).map((p, i) => ({ ...p, hidden: knocked?.has(i) ?? false }));
-    return { leaves: [{ ...doorway, moveOnly: true }], bars: [], ...fragmentBandsShape(doorDoc, BLAST, pieces), images: { pieces } };
-  }
-  const pieces = fragmentPieces(seeds, targets, (openness - pre) / (1 - pre), true, maxDelay);
-  return { leaves: [], bars: [], ...fragmentBandsShape(doorDoc, BLAST, pieces), images: { pieces, byHeight: true } };
-}
-
-function scifiShape(doorDoc, coords, openness, leafConfig, closedBars) {
-  const doorway = { segment: [...coords], window: [0, 1] };
-  const { seeds, targets, maxDelay } = fragmentLayout(doorDoc, coords, SCIFI, leafConfig.direction);
-  // Slamming shut (Closing Echo): every piece arrives together, at speed.
-  const grow = doorFlags(doorDoc).pieceScale ?? 1;
-  const pieces = fragmentPieces(seeds, targets, Math.max(openness, 0), false, leafConfig.slam ? 0 : maxDelay, !!leafConfig.slam, grow);
-  if (openness <= 0) return { leaves: [doorway], bars: closedBars, images: { pieces } };
-  const leaves = openness < SCIFI_PASSABLE_AT ? [{ ...doorway, moveOnly: true }] : [];
-  // Each piece at its own height: drawn
-  // among tokens by its elevation, fading while one of your lower tokens is
-  // under it, and blocking within its own height band.
-  const bands = fragmentBandsShape(doorDoc, SCIFI, pieces);
-  const ring = doorFlags(doorDoc).fragmentRing && !(grow > 1) ? closedRing(pieces, coords, bands) : null;
-  return { leaves, bars: [], ...bands, ...(ring ? ring : {}), images: { pieces, byHeight: true } };
-}
-
-// ---------------------------------------------------------------------------
-// Revolving door
-// ---------------------------------------------------------------------------
-
-// The wall is the drum's diameter. Wings (3 to 6) meet at its middle, and
-// two curved drum walls bulge out from the wall's ends on both sides, each a
-// little wider than the gap between wings, so a wing always seals it: you
-// never see straight through. Opening and closing each turn it one wing on
-// (Open Direction picks the way); walking through pushes it round one wing,
-// the way the token pushes. It doesn't carry tokens. `turn` is in wings
-// (signed). The drum always blocks movement; the wings don't when it can be
-// walked through.
-const REVOLVING_SEAL = 0.06;   // radians the drum reaches past a resting wing
-const REVOLVING_DRUM_STEPS = 6; // segments per drum wall
-const REVOLVING_DRUM_THICKNESS = 0.6; // x the door's thickness
-
-function revolvingShape(coords, wings, turn = 0) {
-  const [x1, y1, x2, y2] = coords;
-  const L = Math.hypot(x2 - x1, y2 - y1) || 1;
-  const ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
-  const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, R = L / 2;
-  const limits = FLAG_SCHEMA.wings;
-  const n = Math.min(Math.max(Math.round(wings) || limits.default, limits.min), limits.max);
-  const step = (2 * Math.PI) / n;
-  const at = a => [cx + R * (Math.cos(a) * ux + Math.sin(a) * nx), cy + R * (Math.cos(a) * uy + Math.sin(a) * ny)];
-  const leaves = [], pieces = [];
-  for (let k = 0; k < n; k++) {
-    const segment = [cx, cy, ...at(step / 2 + k * step + turn * step)];
-    leaves.push({ segment, window: [0.5, 1] });
-    pieces.push({ segment, window: [0.5, 1] });
-  }
-  const half = step / 2 + REVOLVING_SEAL;
-  for (const mid of [0, Math.PI]) {             // around the c[2] end, then the c[0] end
-    const steps = Math.max(2, Math.round(REVOLVING_DRUM_STEPS / pieceDetail()));
-    for (let j = 0; j < steps; j++) {
-      const a0 = mid - half + (2 * half * j) / steps, a1 = mid - half + (2 * half * (j + 1)) / steps;
-      const segment = [...at(a0), ...at(a1)];
-      const window = [j / steps, (j + 1) / steps];
-      leaves.push({ segment, window, keepMove: true });
-      pieces.push({ segment, window, thickness: REVOLVING_DRUM_THICKNESS });
-    }
-  }
-  return { leaves, bars: [], images: { pieces } };
-}
-
-// ---------------------------------------------------------------------------
-// Airlock
-// ---------------------------------------------------------------------------
-
-// A curved shell across the doorway: seen from above, an arc from one end of
-// the wall to the other, bulging `arcDeg` degrees (10 = nearly flat, 180 = a
-// half circle) to one side (`flip` = the other). It opens by turning along its
-// own circle into a pocket in the wall: a single shell toward one end (Open
-// Direction picks which), a double one splitting in the middle, each half
-// toward its own end. Whatever has passed the door's end is inside the wall:
-// neither drawn nor blocking. Closed, it blocks along its curve (not the
-// straight wall), so nothing stands inside the bulge. Pieces: short straight
-// chords of the arc, the same ones for blocking and the picture.
-const AIRLOCK_PIECE_DEG = 10;   // about one piece per this much arc
-const AIRLOCK_MIN_PIECES = 4;
-
-function airlockPieceCount(arcDeg, isDoubleDoor) {
-  const n = Math.max(AIRLOCK_MIN_PIECES, Math.round((Number(arcDeg) || FLAG_SCHEMA.airlockArc.default) / (AIRLOCK_PIECE_DEG * pieceDetail())));
-  return isDoubleDoor ? n + (n % 2) : n;
-}
-
-// `openness` 0..1. `dir` +1: a single shell turns toward the c[2] end, -1 toward c[0].
-function airlockShape(coords, openness, arcDeg, flip, isDoubleDoor, dir = 1) {
-  const o = Math.min(Math.max(openness, 0), 1);
-  const { point } = airlockArcGeometry(coords, arcDeg, flip);
-  const n = airlockPieceCount(arcDeg, isDoubleDoor);
-  // Stretches of the shell (t: 0 = its c[0] end .. 1 = its c[2] end) still in
-  // the doorway, each with where on the doorway's arc (u) its t lands.
-  const parts = isDoubleDoor
-    ? [{ from: o / 2, to: 0.5, shift: -o / 2, count: n / 2, full: 0.5 }, { from: 0.5, to: 1 - o / 2, shift: o / 2, count: n / 2, full: 0.5 }]
-    : dir >= 0 ? [{ from: 0, to: 1 - o, shift: o, count: n, full: 1 }] : [{ from: o, to: 1, shift: -o, count: n, full: 1 }];
-  const leaves = [], pieces = [];
-  for (const { from, to, shift, count, full } of parts) {
-    // What's left in the doorway keeps pieces of about the same arc (a
-    // sliver is one piece, not many too short to block); the rest are
-    // hidden, so the picture keeps its piece count.
-    const used = to - from > 1e-4 ? Math.min(Math.max(Math.ceil(count * (to - from) / full - 1e-9), 1), count) : 0;
-    for (let k = 0; k < count; k++) {
-      if (k >= used) { pieces.push({ segment: [...coords], window: [0, 1], hidden: true }); continue; }
-      const ta = from + (to - from) * (k / used), tb = from + (to - from) * ((k + 1) / used);
-      const segment = [...point(ta + shift), ...point(tb + shift)];
-      leaves.push({ segment, window: [ta, tb] });
-      pieces.push({ segment, window: [ta, tb] });
-    }
-  }
-  return { leaves, bars: [], images: { pieces } };
-}
-
-// ---------------------------------------------------------------------------
-// Garage door
-// ---------------------------------------------------------------------------
-
-// A door rolling up from the floor. Through the widening gap you first see
-// only the floor just past the door; the view reaches further ever faster as
-// the gap nears eye height — so the reveal (same boundary as ascend, out to
-// Reveal Distance) starts slow and accelerates. Tokens can duck under before
-// it is fully open.
-const GARAGE_REVEAL_POWER = 2;   // how late the view races out
-const GARAGE_PASSABLE_AT = 0.7;  // openness at which tokens fit underneath
-
-// The door image rolls up like a sectional garage door: GARAGE_PANELS
-// panels ride up the doorway and along ceiling tracks into the garage (Open
-// Direction picks the inside), top panel first. From above, a panel still
-// going up is edge-on (only the door's top edge shows, in the doorway); once
-// on the tracks it lies flat and shows its full depth. Fully open the panels
-// lie end to end, reaching GARAGE_REACH_FT in, drawn above tokens (fading
-// while your token is underneath). Slice: each panel shows its own band of
-// the texture; Tile: the whole texture on each.
-const GARAGE_REACH_FT = 11; // how far the raised door reaches into the garage
-const GARAGE_PANELS = 4;
-const GARAGE_STRIP_FADE = 0.25; // the doorway strip fades over the last 25% of opening
-
-function garagePanels(coords, openness, side) {
-  const [x1, y1, x2, y2] = coords;
-  const L = Math.hypot(x2 - x1, y2 - y1) || 1;
-  const ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy * side, ny = ux * side;
-  const d = canvas.dimensions;
-  const H = GARAGE_REACH_FT * (d?.distancePixels ?? (d ? d.size / d.distance : 20)); // the door's height, laid flat
-  const o = Math.min(Math.max(openness, 0), 1);
-  const n = GARAGE_PANELS, h = H / n, travel = o * H;
-  // The door's top edge, while any of it is still standing in the doorway.
-  // It fades over the last stretch (the bottom panel leaving the doorway)
-  // rather than vanishing the moment the door is up.
-  const strip = Math.min(Math.max((1 - o) / GARAGE_STRIP_FADE, 0), 1);
-  const pieces = [{ segment: [...coords], window: [0, 1], hidden: strip <= 0, alpha: strip }];
-  let deepest = 0;
-  for (let k = 0; k < n; k++) {                   // k = 0: the top panel
-    const lo = H - (k + 1) * h + travel;          // along the track: up H, then inward
-    const near = Math.max(lo - H, 0), far = Math.max(lo + h - H, 0);
-    const mid = (near + far) / 2;
-    deepest = Math.max(deepest, far);
-    pieces.push({
-      segment: [x1 + nx * mid, y1 + ny * mid, x2 + nx * mid, y2 + ny * mid],
-      window: [0, 1], heightPx: far - near, band: [k / n, (k + 1) / n], hidden: far - near < 0.5
-    });
-  }
-  const fade = deepest > 0
-    ? { x: (x1 + x2) / 2 + nx * deepest / 2, y: (y1 + y2) / 2 + ny * deepest / 2, ux, uy, halfLength: L / 2, halfDepth: deepest / 2 }
-    : null;
-  return { pieces, overhead: o > 0, fade };
-}
-
-// ---------------------------------------------------------------------------
-// Curtains
-// ---------------------------------------------------------------------------
-
-const CURTAIN_PLEAT_PX = 40;  // roughly one fold per this much curtain
-
-// The curtain's folds at `openness` (0 closed .. 1 open): [{ segment, window }]
-// where window is the stretch of doorway (0 = c[0] end, 1 = c[2] end) that
-// piece of fabric covers when the curtain is flat, start to end.
-function curtainFolds(coords, openness, isDoubleDoor, reversed, alwaysPleated = false, strength = 1) {
-  const [x1, y1, x2, y2] = coords;
-  const L = Math.hypot(x2 - x1, y2 - y1);
-  if (L <= 0) return [];
-  const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
-  const nx = -uy, ny = ux;
-  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  // [anchor x, anchor y, direction x, direction y, length, anchor's doorway fraction, fraction step sign]
-  const panels = isDoubleDoor
-    ? reversed
-      ? [[mx, my, -ux, -uy, L / 2, 0.5, -1], [mx, my, ux, uy, L / 2, 0.5, 1]]
-      : [[x1, y1, ux, uy, L / 2, 0, 1], [x2, y2, -ux, -uy, L / 2, 1, -1]]
-    : reversed ? [[x2, y2, -ux, -uy, L, 1, -1]] : [[x1, y1, ux, uy, L, 0, 1]];
-  const open = Math.min(Math.max(openness, 0), 1);
-  const folds = [];
-  for (const [ax, ay, dx, dy, len, f0, sign] of panels) {
-    const span = len * (1 - curtainGather(strength) * open);
-    const n = 2 * Math.max(2, Math.round(len / (CURTAIN_PLEAT_PX * pieceDetail())));
-    const depth = foldDepth(len, span, n);
-    const fracAt = fabric => f0 + sign * fabric / L; // doorway fraction of a point `fabric` px along
-    if (depth < 0.5 && !alwaysPleated) {             // flat: one straight edge
-      folds.push({ segment: [ax, ay, ax + dx * span, ay + dy * span], window: [fracAt(0), fracAt(len)] });
-      continue;
-    }
-    let prev = [ax, ay], used = 0;
-    for (let i = 1; i <= n; i++) {
-      const along = span * i / n;
-      const off = i === n || depth < 0.5 ? 0 : (i % 2 ? depth : -depth);
-      const pt = [ax + dx * along + nx * off, ay + dy * along + ny * off];
-      const piece = Math.hypot(pt[0] - prev[0], pt[1] - prev[1]);
-      folds.push({ segment: [...prev, ...pt], window: [fracAt(used), fracAt(used + piece)] });
-      used += piece;
-      prev = pt;
-    }
-  }
-  return folds;
-}
-
-// ---------------------------------------------------------------------------
-// Iris
-// ---------------------------------------------------------------------------
-
-// The door image, seen from above, opens like a camera iris: it is cut into
-// blades that peel away from the middle outward as the opening reaches them,
-// each swirling round the doorway's middle (Open Direction picks the way)
-// while turning and growing, until they overlap in a ring around the opening,
-// drawn overhead (fading while your token is underneath).
-const IRIS_BLADE_PX = 25;       // roughly one blade per this much door
-
-function irisBladeCount(coords) {
-  const n = 2 * Math.round(segmentLength(coords) / (IRIS_BLADE_PX * pieceDetail()) / 2);
-  return Math.min(Math.max(n, 4), 16);
+  return blastRadius(doorFlags(doorDoc), pixelsPerUnit());
 }
 
 // ---------------------------------------------------------------------------
@@ -3247,6 +2694,18 @@ Hooks.once("init", () => {
   const mod = game.modules.get(MODULE_ID);
   console.log(`%c${mod?.title ?? "Slow Doors"} ${mod?.version ?? ""}`, "font-weight: bold; color: #c9a227;");
 });
+
+// The image of a type that snaps shut: closing applies Foundry's targets at once and animates nothing.
+function snapShutAnimate(animate) {
+  return function (open, ...rest) {
+    const attributes = animate.call(this, open, ...rest);
+    if (open || !Array.isArray(attributes)) return attributes;
+    for (const a of attributes) {
+      try { if (a?.parent && a.attribute) a.parent[a.attribute] = a.to; } catch { /* leave it to Foundry */ }
+    }
+    return [];
+  };
+}
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "globalDisable", {
@@ -3303,28 +2762,15 @@ Hooks.once("init", () => {
   // Door Animation Types this module adds (Door Configuration). The door
   // image borrows a core type's movement; the edges are this module's.
   const types = CONFIG.Wall?.animationTypes;
-  for (const { key, imageFrom, label } of TYPES) {
+  for (const { key, imageFrom, label, snapsShut } of TYPES) {
     if (!imageFrom) continue;
     if (!types?.[imageFrom]) {
       console.warn(`${MODULE_ID} | CONFIG.Wall.animationTypes.${imageFrom} not found; the ${key} animation type is unavailable.`);
       continue;
     }
     if (!types[key]) types[key] = { ...types[imageFrom], label };
+    if (snapsShut && types[key].animate && types[imageFrom].animate) types[key].animate = snapShutAnimate(types[imageFrom].animate);
   }
-  // A blasted door doesn't reassemble on screen: closing snaps the image
-  // straight back. Apply the closing targets at once and animate nothing.
-  if (types?.[BLAST]?.animate && types.ascend?.animate) {
-    const ascendAnimate = types.ascend.animate;
-    types[BLAST].animate = function (open, ...rest) {
-      const attributes = ascendAnimate.call(this, open, ...rest);
-      if (open || !Array.isArray(attributes)) return attributes;
-      for (const a of attributes) {
-        try { if (a?.parent && a.attribute) a.parent[a.attribute] = a.to; } catch { /* leave it to Foundry */ }
-      }
-      return [];
-    };
-  }
-
   // Input lockout while a door is mid-transition (client-local, no socket).
   // MIXED because a locked-out click deliberately never reaches core.
   libWrapperCompat.register(MODULE_ID, "foundry.canvas.containers.DoorControl.prototype._onMouseDown", function (wrapped, event) {
@@ -3401,9 +2847,7 @@ function liveLeafConfig(doorDoc, duration) {
 }
 
 function keepsClosedPanel(doorDoc, bars) {
-  const type = doorAnimation(doorDoc).animType;
-  // A revolving door or a curved airlock is never just its wall.
-  return bars.length > 0 || type === REVOLVING || type === AIRLOCK;
+  return bars.length > 0 || typeOf(doorAnimation(doorDoc).animType).closedPanel;
 }
 
 function placeRestPanel(doorDoc) {
@@ -3417,8 +2861,8 @@ function placeRestPanel(doorDoc) {
     return [];
   }
   const bars = doorBarLayout(doorDoc);
-  const revolving = doorAnimation(doorDoc).animType === REVOLVING;
-  const passable = (!open || revolving) && isPassThroughDoor(doorDoc);
+  const { turns } = typeOf(doorAnimation(doorDoc).animType).passThrough;
+  const passable = (!open || turns) && isPassThroughDoor(doorDoc);
   if (!open && !keepsClosedPanel(doorDoc, bars)) {
     // Walk through: no movement block. Glass: no sight or light block.
     if (passable || isGlassDoor(doorDoc)) setRealEdgeSense(doorDoc, closedSense(doorDoc));
@@ -3698,7 +3142,8 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
 
   // Blast doors don't reassemble: closing is instant. The real Edge already
   // blocks (the door is closed), so just clear what the blast left behind.
-  if (animType === BLAST && targetState === 0) {
+  const type = typeOf(animType);
+  if (type.snapsShut && targetState === 0) {
     interrupted?.cancel("superseded");
     try { setRealEdgeSense(doorDoc, closedSense(doorDoc)); } catch { /* best-effort */ }
     deleteDoorEdgesOnly(doorDoc.id);
@@ -3757,12 +3202,12 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
     const progress = targetState === 1 ? openness : 1 - openness;
     const live = { ...liveLeafConfig(doorDoc, duration), slam: slams };
     const shape = doorPanelShape(doorDoc, originalCoords, progress, targetState, live, doorBarLayout(doorDoc));
-    if (live.animType === REVOLVING && isPassThroughDoor(doorDoc)) shape.passable = true; // turning, it still lets tokens through
+    if (typeOf(live.animType).passThrough.turns && isPassThroughDoor(doorDoc)) shape.passable = true; // turning, it still lets tokens through
     return placeDoorPanel(EdgeClass, doorDoc, shape, senseOf(doorDoc));
   }
 
   // The blast event fires once, as the explosion starts.
-  const explodesAt = animType === BLAST && targetState === 1 ? blastExplodesAt(duration) : null;
+  const explodesAt = targetState === 1 ? type.explodesAt({ duration }) : null;
   let exploded = explodesAt === null || fromOpenness >= explodesAt;
 
   // Between edge moves, a many-edge door only redraws its picture.
@@ -3814,9 +3259,8 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
 
   const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 1500;
   const easeInOut = p => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
-  // Blast and sci-fi doors time their own phases (bashes, explosion, drift),
-  // so their openness is plain elapsed time.
-  const ease = animType === BLAST || animType === SCIFI ? (p => p) : slams ? (p => p * p) : easeInOut;
+  // A type that times its own phases takes plain elapsed time.
+  const ease = type.ease === "linear" ? (p => p) : slams ? (p => p * p) : easeInOut;
 
   let anim = null;
   let outcome = "ended";
@@ -3914,13 +3358,7 @@ async function animateDoorEdges(doorDoc, targetState, duration, strength, animTy
 // `timing`; api.doorTiming(doorId, opening) gives it too.
 function doorTiming(doorDoc, opening = true) {
   const { duration, animType } = doorAnimation(doorDoc);
-  const ms = Number(duration) > 0 ? Number(duration) : 1500;
-  const blastOpening = opening && animType === BLAST;
-  return {
-    duration: animType === BLAST && !opening ? 0 : ms,
-    bashes: blastOpening ? blastKnocks(ms).map(k => ({ at: Math.round(k.at * ms), strength: Math.round(k.strength * 100) / 100 })) : [],
-    blast: blastOpening ? Math.round(blastExplodesAt(ms) * ms) : null
-  };
+  return typeOf(animType).timing({ duration }, opening);
 }
 
 async function resolveDoorMacro(ref) {
@@ -4002,7 +3440,7 @@ function isProximityDoor(doorDoc) {
   if (!doorDoc?.door) return false;
   const f = doorFlags(doorDoc);
   if (!f.enabled || f.destroyed) return false;
-  return f.proximity ?? doorAnimation(doorDoc).animType === SCIFI;
+  return f.proximity ?? typeOf(doorAnimation(doorDoc).animType).proximity;
 }
 
 // --- 3D reach: Proximity and Walk-Through at the doorway's height ---
@@ -4093,23 +3531,19 @@ Hooks.on("canvasReady", () => proximityNear.clear());
 //   Everything else: opens partway and closes, Echo as smaller bounces.
 // Blast doors never pass through; nor do locked or secret doors.
 const PASS_WAIT_MS = 6000;         // give up waiting for the token to arrive
-const PASS_FABRIC_MS = 500;        // curtains, louvres: a quick push
-const PASS_MIN_MS = 300, PASS_MAX_MS = 900;   // others: half the door's duration, within these
-
-const CURTAIN_BULGE_SQUARES = 0.6; // how far the fabric is pushed, in grid squares
 
 function isPassThroughDoor(doorDoc) {
   if (!doorDoc?.door) return false;
   const f = doorFlags(doorDoc);
-  const type = doorAnimation(doorDoc).animType;
+  const type = typeOf(doorAnimation(doorDoc).animType);
   const { CLOSED, OPEN } = CONST.WALL_DOOR_STATES;
-  // A revolving door looks the same open or shut: either way it turns (not locked).
-  const state = doorDoc.ds === CLOSED || (type === REVOLVING && doorDoc.ds === OPEN);
+  // A door that turns looks the same open or shut: either way it turns (not locked).
+  const state = doorDoc.ds === CLOSED || (type.passThrough.turns && doorDoc.ds === OPEN);
   if (!f.enabled || f.destroyed || !state) return false;
   if (Number(doorDoc.door) === (CONST.WALL_DOOR_TYPES?.SECRET ?? 2)) return false; // walking through would give it away
-  if (!typeOf(type).passThrough.allowed) return false;
-  if (type === SCIFI && f.fragmentRing) return false; // a Closed Ring is a cage, shut too, until a macro lets go
-  return f.passThrough ?? typeOf(type).passThrough.default;
+  if (!type.passThrough.allowed) return false;
+  if (type.ring && f.fragmentRing) return false; // a Closed Ring is a cage, shut too, until a macro lets go
+  return f.passThrough ?? type.passThrough.default;
 }
 
 function passEcho(doorDoc) {
@@ -4124,43 +3558,6 @@ function closedSense(doorDoc) {
   return isPassThroughDoor(doorDoc) ? { ...sense, move: CONST.EDGE_SENSE_TYPES.NONE } : sense;
 }
 
-function passFirstMs(animType, duration) {
-  if (animType === CURTAINS || animType === LOUVRES) return PASS_FABRIC_MS;
-  const d = Number(duration) > 0 ? Number(duration) : 1500;
-  return Math.min(Math.max(d / 2, PASS_MIN_MS), PASS_MAX_MS);
-}
-
-// Curtains pushed by a body at doorway fraction `at` (0..1): the fabric runs
-// from each end to the push point, `depth` px out (signed: + is the side
-// where cross(door, p) > 0); double curtains part `gap` px around it. The
-// image keeps its resting pleats, each moved onto the pushed shape.
-function curtainBulge(coords, at, depth, gap, isDoubleDoor, reversed, alwaysPart = false) {
-  const [x1, y1, x2, y2] = coords;
-  const L = Math.hypot(x2 - x1, y2 - y1) || 1;
-  const ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
-  const f = Math.min(Math.max(at, 0.15), 0.85);
-  const g = isDoubleDoor || alwaysPart ? Math.min(gap, f * L * 0.8, (1 - f) * L * 0.8) : 0; // a peek parts even a single curtain
-  const px = x1 + ux * L * f + nx * depth, py = y1 + uy * L * f + ny * depth;
-  const left = [px - ux * g, py - uy * g], right = [px + ux * g, py + uy * g];
-  const map = w => (w <= f
-    ? [x1 + (left[0] - x1) * (w / f), y1 + (left[1] - y1) * (w / f)]
-    : [right[0] + (x2 - right[0]) * ((w - f) / (1 - f)), right[1] + (y2 - right[1]) * ((w - f) / (1 - f))]);
-  const fabric = [
-    { segment: [x1, y1, ...left], window: [0, f] },
-    { segment: [...right, x2, y2], window: [f, 1] }
-  ];
-  // A pleat straddling the parting stays on the side holding most of it, so
-  // the gap stays open.
-  const pieces = curtainFolds(coords, 0, isDoubleDoor, reversed, true).map(p => {
-    const lo = Math.min(...p.window), hi = Math.max(...p.window);
-    if (!(g > 0) || lo >= f || hi <= f) return { ...p, segment: [...map(p.window[0]), ...map(p.window[1])] };
-    const ends = f - lo >= hi - f ? [map(lo), left] : [right, map(hi)];
-    const forward = p.window[1] >= p.window[0];
-    return { ...p, segment: forward ? [...ends[0], ...ends[1]] : [...ends[1], ...ends[0]] };
-  });
-  return { fabric, pieces };
-}
-
 // The door at push `s` (signed openness) toward side `side` (+1/-1):
 // the shape placeDoorPanel takes. `at` = where the token crosses (0..1),
 // `gapPx` = how wide the token parts double curtains.
@@ -4170,51 +3567,7 @@ function passThroughShape(doorDoc, coords, s, side, leafConfig, bars, at, gapPx)
 }
 
 function passThroughBase(doorDoc, coords, s, side, leafConfig, bars, at, gapPx) {
-  const type = leafConfig.animType;
-  const toward = side * (s < 0 ? -1 : 1);             // the side things move to right now
-  const o = Math.min(Math.abs(s), 1);
-  if (type === REVOLVING) {
-    // Pushed round one wing, the way the token pushes: a push on the c[2]
-    // half toward the + side turns it one way, on the c[0] half the other.
-    const turn = Math.sign((at - 0.5) * side) || openSide(leafConfig.direction);
-    return revolvingShape(coords, doorFlags(doorDoc).wings, o * turn);
-  }
-  if (type === CURTAINS) {
-    const d = canvas.dimensions;
-    const reversed = Number(leafConfig.direction) === 2 || Number(leafConfig.direction) === -1;
-    const { fabric, pieces } = curtainBulge(coords, at, s * side * CURTAIN_BULGE_SQUARES * (d?.size ?? 100), gapPx * o,
-      leafConfig.isDoubleDoor, reversed);
-    return { leaves: [], bars, curtain: fabric, images: { pieces } };
-  }
-  if (type === LOUVRES) {
-    const count = louvreSlatCount(doorDoc, coords);
-    // They part where the token hits, each side turning its own way: the
-    // slats against the token turn furthest, those further off less.
-    const L = segmentLength(coords) || 1;
-    const hit = Math.min(Math.max(at, 0), 1);
-    const part = f => o * louvrePart(Math.abs(f - hit) * L, gapPx, L);
-    // And they slide apart: each side squeezes toward its end of the doorway,
-    // opening a gap the token's width at the push point.
-    const gap = Math.min(o * gapPx * LOUVRE_SLIDE / L, hit * 0.6, (1 - hit) * 0.6);
-    const moveTo = f => (f <= hit
-      ? (hit > 0 ? f * (hit - gap) / hit : f)
-      : (hit < 1 ? 1 - (1 - f) * (1 - hit - gap) / (1 - hit) : f));
-    const slats = louvreSlats(coords, part, count, toward < 0, leafConfig.isDoubleDoor, leafConfig.strength, hit, moveTo);
-    const pieces = slats.map((segment, i) => {
-      const turned = part((i + 0.5) / count);
-      return { segment, window: [i / count, (i + 1) / count], thickness: 1 - (1 - LOUVRE_OPEN_THICKNESS) * Math.min(turned, 1) };
-    });
-    return { leaves: [], bars: [], slats, images: { pieces } };
-  }
-  // Sci-fi pieces move together while pushed or echoing (no stagger).
-  if (typeOf(type).imageFrom) return doorPanelShape(doorDoc, coords, o, 1, type === SCIFI ? { ...leafConfig, slam: true } : leafConfig, bars);
-  // Foundry's own types: the leaves, swinging toward `toward` for swing and swivel.
-  const cfg = typeOf(type).passThrough.signed ? { ...leafConfig, direction: toward >= 0 ? 1 : -1 } : leafConfig;
-  const leaves = doorLeaves(coords, o, 1, cfg);
-  const fade = isRevealDoor(type);                     // ascend / descend: the image fades as it goes
-  const pieces = fade ? mirrorPieces(doorDoc, 1 - 0.85 * o)
-    : leaves.map(l => ({ segment: l.segment, window: l.window }));
-  return { leaves, bars, images: { pieces } };
+  return typeOf(leafConfig.animType).passShape(settingsOf(doorDoc, coords, leafConfig, bars), { s, side, at, gap: gapPx }, new SceneEnv(doorDoc, coords));
 }
 
 // Centre of a token at a movement position (waypoint, origin...).
@@ -4244,9 +3597,10 @@ function movementPath(tokenDoc, movement) {
 // token meets it before, or after, the doorway line). Proximity measures to
 // it too.
 function doorTouchSegments(doc) {
-  if (doorAnimation(doc).animType === AIRLOCK && doorFlags(doc).enabled) {
-    const { airlockArc, airlockFlip } = doorFlags(doc);
-    const shell = airlockShape([...doc.c], 0, airlockArc, airlockFlip, false, 1).leaves.map(l => l.segment);
+  const { touch } = typeOf(doorAnimation(doc).animType);
+  if (touch && doorFlags(doc).enabled) {
+    const coords = [...doc.c];
+    const shell = touch(settingsOf(doc, coords), new SceneEnv(doc, coords));
     if (shell.length) return shell;
   }
   return [doc.c];
@@ -4313,8 +3667,7 @@ function wantsCloseEcho(doorDoc) {
 // closing and its graphic is ours (Foundry's image, and the ascend/descend
 // copy of it, keep Foundry's ease).
 function slamsShut(doorDoc) {
-  const type = doorAnimation(doorDoc).animType;
-  return wantsCloseEcho(doorDoc) && wantsDoorImages(doorDoc) && type !== "ascend" && type !== "descend";
+  return wantsCloseEcho(doorDoc) && wantsDoorImages(doorDoc) && typeOf(doorAnimation(doorDoc).animType).slams;
 }
 
 // A rattle (api.rattle): the closing echo's settle, small and quick, on a
@@ -4353,8 +3706,8 @@ function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null, { settle 
   const sense = senseOf(doorDoc);
   const coords = [...doorDoc.c];
   const echo = Math.min(Math.max(Math.round(echoOver ?? (settle ? doorFlags(doorDoc).closingEcho : passEcho(doorDoc))), 0), FLAG_SCHEMA.echo.max);
-  const firstMs = firstOver ?? passFirstMs(type, leafConfig.duration);
   const pass = typeOf(type).passThrough;
+  const firstMs = firstOver ?? pass.firstMs ?? pushMs(leafConfig.duration);
   const amplitude = ampOver ?? (settle ? CLOSE_ECHO_AMPLITUDE : pass.amplitude);
   const signed = pass.signed;
   const size = canvas.dimensions?.size ?? 100;
@@ -4418,7 +3771,7 @@ function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null, { settle 
       return;
     }
     markDoorBusy(doorDoc, true);
-    const { s, done: over } = type === REVOLVING ? revolveTurn(now - started, leafConfig.duration)
+    const { s, done: over } = pass.turns ? revolveTurn(now - started, leafConfig.duration)
       : passSwing(now - started, firstMs, echo, amplitude, signed, settle ? 1 : 0);
     if (!over && doorUnseen(doorDoc)) return; // unseen: skip until it's in view or done
     if (over || edgesDue(doorDoc.id, now)) {
@@ -4509,20 +3862,20 @@ Hooks.on("updateWall", (doc, change, options, userId) => {
 
 // Internals for the unit tests (test/unit); Foundry never reads this.
 export const _test = {
-  activeAnimations, airlockPieceCount, airlockShape, animateDoorEdges, api,
-  applyDestroyedLook, autoDoorName, BLAST, blastShape, ceilingStop,
-  checkProximityDoors, curtainFolds, deleteEdgeEverywhere,
+  activeAnimations, animateDoorEdges, api,
+  applyDestroyedLook, autoDoorName, ceilingStop,
+  checkProximityDoors, deleteEdgeEverywhere,
   doorBand, doorEvent, doorHeightUnits, doorImages, doorLightBlockers,
   doorLintels, doorPanelShape, doorPieces, doorShapeBase, doorTiming, doorTouchSegments, doorUnseen,
   drawDoorPieces, drawRestImages, edgesDue, fadeOverheadDoors, findDoorByName, firstDoorContact, forgetDoor,
-  forgetFrameTimes, heldCeilings, iconAnswers, irisBladeCount,
+  forgetFrameTimes, heldCeilings, iconAnswers,
   isAutoDoorName, isGlassDoor, keepDoorImagesCurrent, leafThreshold, LIGHT_TAG, linkEdgeCrossings,
-  louvreSlatCount, makeLeafEdge, movementPath,
+  makeLeafEdge, movementPath,
   movesUnconstrained, movingDoorRefresh, nearEdges, onMuralGlassChanged, onPreMoveToken,
-  passThroughShape, peekLooks, pieceBand, pieceDoorById, setPieceBand, placedEdges, placeDoorPanel, placeRestPanel,
+  passThroughShape, peekImages, peekLooks, pieceBand, pieceDoorById, setPieceBand, placedEdges, placeDoorPanel, placeRestPanel,
   quality, refreshOptions, refreshRestPanel, removeDoorImages, restoreDoorPanels,
   REVEAL_TAG, revealEdgeInclusion,
-  revealIdentifyEdges, revealTagById, revolvingShape, ringFootprint, roofs,
-  runListedMacro, scifiShape, seenDoorState, seeThroughSeen, senseOf,
+  revealIdentifyEdges, revealTagById, ringFootprint, roofs,
+  runListedMacro, seenDoorState, seeThroughSeen, senseOf,
   showRoofs, sourcesReach, syncRestImages, syncRoof, typeTexture
 };

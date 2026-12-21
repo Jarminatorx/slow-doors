@@ -1,3 +1,6 @@
+import { leavesShape, pushedLeaves, slideLeaves } from "../core/leaves.js";
+import { neverExplodes, plainTiming } from "../core/swing-timing.js";
+
 export const slide = {
   key: "slide",
   label: null,
@@ -5,9 +8,9 @@ export const slide = {
   texture: "samples/slide-shoji.webp",
   drawn: true,
   mural: "leaves",
-  peek: false,
+  peek: null,
   reveals: false,
-  lightBlockers: false,
+  lightBlockers: null,
   ceiling: false,
   overhead: false,
   strength: true,
@@ -17,5 +20,19 @@ export const slide = {
   ring: false,
   wings: false,
   arc: false,
-  passThrough: { allowed: true, default: false, signed: false, amplitude: 0.75, echoes: true, echo: 0 }
+  passThrough: { allowed: true, default: false, signed: false, amplitude: 0.75, echoes: true, echo: 0, turns: false, firstMs: null },
+  closedPanel: false,
+  proximity: false,
+  slams: true,
+  barred: true,
+  slats: false,
+  sinks: false,
+  snapsShut: false,
+  ease: "inOut",
+  shape: (door, openness) => leavesShape(slideLeaves(door.coords, openness, door), door.bars),
+  passShape: (door, push) => pushedLeaves(slideLeaves, door, push, false),
+  timing: plainTiming,
+  explodesAt: neverExplodes,
+  roof: null,
+  touch: null
 };

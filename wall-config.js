@@ -887,7 +887,7 @@ function watchRelevance(root, section, wallDoc, MODULE_ID) {
     // needs is ours ("light": Penumbra reading door heights).
     if (!section._sdDoorLight) for (const el of section.querySelectorAll('[data-sd-needs="light"]')) el.classList.add("sd-na");
     // Bar randomness only matters with 2+ bars (louvres turn bars into slats).
-    const noBars = barsOf() < 2 || type === "louvres";
+    const noBars = barsOf() < 2 || typeOf(type).slats;
     for (const key of ["barRandomness", "barSeed"]) field(key)?.closest(".sd-row")?.classList.toggle("sd-na", noBars);
     // Walk-through Echo left blank: show this type's default.
     const echo = field("echo");
