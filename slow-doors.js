@@ -9,12 +9,11 @@ import { doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doo
 import { animationOf, doorAnimation, isOpen, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
 import { doorEdgeCollections, realEdgeId, realEdgeOf, senseOf, syntheticEdgeIds } from "./scripts/host/edges.js";
-import { changesFlags, doorFlags, mayWriteFlags, solidChanges, writeFlags } from "./scripts/host/flags.js";
-import { doorHeightUnits, getWallBounds, heightsChanged, managesWall } from "./scripts/host/heights.js";
-import { touchesMural } from "./scripts/host/murals.js";
+import { doorFlags, mayWriteFlags, solidChanges, writeFlags } from "./scripts/host/flags.js";
+import { doorHeightUnits, getWallBounds, managesWall } from "./scripts/host/heights.js";
 import { refreshOptions } from "./scripts/host/perception.js";
 import { placeRestPanel, reapplyEdges, refreshRestPanel, resetAllAnimations, restoreDoorPanels } from "./scripts/host/rest-panels.js";
-import { MODULE_ID, isGloballyDisabled, log, registerSettings } from "./scripts/host/settings.js";
+import { MODULE_ID, log } from "./scripts/host/settings.js";
 import { doorUnseen } from "./scripts/host/unseen.js";
 import { animationTypes } from "./scripts/features/animation-types.js";
 import { ceilingStop, ceilings, heldCeilings, movesUnconstrained, onPreMoveToken, ringFootprint } from "./scripts/features/ceilings.js";
@@ -27,6 +26,7 @@ import { firstDoorContact, movementPath, passThrough } from "./scripts/features/
 import { firstPeek } from "./scripts/features/peek/first-peek.js";
 import { peeking } from "./scripts/features/peek/index.js";
 import { checkProximityDoors, proximity } from "./scripts/features/proximity.js";
+import { restPanels } from "./scripts/features/rest-panels.js";
 import { revealIdentifyEdges, sight } from "./scripts/features/sight.js";
 import { animateDoorEdges, transition } from "./scripts/features/transition.js";
 import { typeDefaults } from "./scripts/features/type-defaults.js";
@@ -282,10 +282,7 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("init", () => {
-  registerSettings(() => {
-    resetAllAnimations();
-    restoreDoorPanels(); // nothing while disabled; door pictures follow within a moment (keepDoorImagesCurrent)
-  });
+  restPanels.registerSettings();
 
   game.modules.get(MODULE_ID).api = api;
 
@@ -309,47 +306,15 @@ Hooks.once("init", () => {
 
 installWallConfigUI({ isProximityDoor, autoDoorName, copyDoorSettings, pasteDoorSettings, copiedDoorSettings, selectedDoors, typeTexture, doorDisplayName });
 
-// V14 rebuilds every Level's edges from Wall documents when edges are
-// initialized for a Scene, which drops our synthetic edges and recreates real edges with their
-// Wall senses (undoing a mid-close suppression). Same problem penumbra-sun had
-// with its light source; same fix — re-add in the matching initialize hook.
-//
-// No perception refresh here: a rebuild is itself part of a perception
-// (re)initialization, and refreshPerception() could re-enter it if
-// perception.initialize() is what triggered the rebuild.
-//
-// The hook docs don't say whether it fires before or after core re-adds the
-// wall edges, so check one frame later and re-apply if anything is missing.
-Hooks.on("initializeEdges", () => {
-  if (!canvas.ready) return; // the initial scene draw is handled by canvasReady
-  const placed = reapplyEdges();
-  if (!placed.length) return;
-  log(`initializeEdges: re-applied ${placed.length} synthetic edge(s)`);
-  canvas.app.ticker.addOnce(() => {
-    const present = new Set(syntheticEdgeIds());
-    const missing = placed.filter(id => !present.has(id));
-    if (!missing.length) return;
-    log(`initializeEdges: ${missing.length} synthetic edge(s) missing one frame later, re-applying (hook fired before the rebuild finished)`);
-    reapplyEdges();
-    // Perception already ran without these edges; queue a recompute so
-    // sources see them again.
-    canvas.perception.update({ initializeVision: true, initializeLighting: true, initializeSounds: true });
-  }, undefined, PIXI.UPDATE_PRIORITY.HIGH);
-});
+Hooks.on("initializeEdges", restPanels.hooks.initializeEdges);
 
 Hooks.on("canvasReady", overhead.hooks.canvasReady);
 
-Hooks.on("canvasReady", () => {
-  resetAllAnimations();
-  restoreDoorPanels();
-});
+Hooks.on("canvasReady", restPanels.hooks.canvasReady);
 
 Hooks.on("canvasReady", proximity.hooks.canvasReady);         // give up waiting for the token to arrive
 
 Hooks.on("moveToken", passThrough.hooks.moveToken);
-
-// Wall fields that change a resting panel's shape or sense.
-const PANEL_FIELDS = ["c", "door", "dir", "threshold", "animation", "move", "sight", "light", "sound"];
 
 Hooks.on("canvasReady", transition.hooks.canvasReady);
 
@@ -359,20 +324,7 @@ Hooks.on("deleteWall", transition.hooks.deleteWall);
 
 Hooks.on("updateWall", peeking.hooks.updateWall);
 
-Hooks.on("updateWall", (doc, change) => {
-  if (isGloballyDisabled() || change.ds !== undefined) return;
-  doorFlags(doc); // Kept as it was: every update reads the flags before the panel comes down. The hook traces hold this order.
-  const touchesPanel = changesFlags(change) || heightsChanged(change)
-    || PANEL_FIELDS.some(k => k in change)
-    // The door's mural may now draw the door's sight, or cast its light, or stop.
-    || (!!doc.door && touchesMural(change));
-  if (!touchesPanel) return;
-  if (!doc.door && !doors.get(doc.id)?.pieces) return; // plain wall, nothing of ours on it
-  if (doors.motions.has(doc.id)) return; // the running transition keeps its settings until it ends
-  log(`updateWall: door=${doc.id} settings changed, rebuilding resting panel`);
-  refreshRestPanel(doc);
-  applyDestroyedLook(doc.object);
-});
+Hooks.on("updateWall", restPanels.hooks.updateWall);
 
 Hooks.on("updateWall", transition.hooks.updateWall);
 
