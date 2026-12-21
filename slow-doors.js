@@ -1,6 +1,6 @@
 import * as perceptive from "./scripts/features/peek/perceptive.js";
 import { DOOR_EVENTS } from "./scripts/core/flag-schema.js";
-import { crossingPoint, distanceToSegment, pointInPolygon, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
+import { crossingPoint, distanceToSegment, segmentsCross, stepHitsSegment } from "./scripts/core/segment.js";
 import { TYPES, typeOf } from "./scripts/types/registry.js";
 import { markDoorBusy } from "./scripts/host/busy-icon.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "./scripts/host/copied-door.js";
@@ -9,15 +9,14 @@ import { autoDoorName, doorDisplayName, findDoorByName, isAutoDoorName, typeText
 import { applyDestroyedLook, drawRestImages, peekImages } from "./scripts/host/door-pictures.js";
 import { deleteDoorEdgesOnly, doorPieces, placeShape } from "./scripts/host/door-pieces.js";
 import { closeEcho, passThroughDoor, rattleDoor, slamsShut, wantsCloseEcho } from "./scripts/host/door-pushes.js";
-import { SceneEnv, doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
+import { doorBarLayout, doorLightBlockers, doorLightsWanted, doorPanelShape, doorShapeBase, doorTouchSegments, forgetNearbyWalls, passThroughShape, settingsNow } from "./scripts/host/door-shapes.js";
 import { animationOf, closedSense, doorAnimation, isOpen, isPassThroughDoor, isProximityDoor } from "./scripts/host/door-state.js";
 import { doors } from "./scripts/host/doors.js";
 import { doorEdgeCollections, doorInView, edgeClassOf, realEdgeId, realEdgeOf, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./scripts/host/edges.js";
-import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, slowDoorOn, solidChanges, writeFlags } from "./scripts/host/flags.js";
-import { doorBand, doorHeightUnits, doorwayGap, edgeBounds, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenHeight, tokenSpan } from "./scripts/host/heights.js";
+import { changesFlags, doorFlags, isDestroyedDoor, mayWriteFlags, solidChanges, writeFlags } from "./scripts/host/flags.js";
+import { doorBand, doorHeightUnits, doorwayGap, eyeOf, getWallBounds, heightsApply, heightsChanged, managesWall, registerHeightsProvider, tokenSpan } from "./scripts/host/heights.js";
 import { run } from "./scripts/host/movement.js";
 import { touchesMural } from "./scripts/host/murals.js";
-import { RING_TAG } from "./scripts/host/panel.js";
 import { refreshOptions, refreshPerception } from "./scripts/host/perception.js";
 import { placeRestPanel, reapplyEdges, refreshRestPanel, resetAllAnimations, restoreDoorPanels } from "./scripts/host/rest-panels.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log, registerSettings } from "./scripts/host/settings.js";
@@ -25,6 +24,7 @@ import { identifyEdgesWith, revealEdgeInclusion } from "./scripts/host/sweep.js"
 import { tokenCenterAt } from "./scripts/host/tokens.js";
 import { doorUnseen } from "./scripts/host/unseen.js";
 import { wrap } from "./scripts/host/wrap.js";
+import { ceilingStop, ceilings, heldCeilings, movesUnconstrained, onPreMoveToken, ringFootprint } from "./scripts/features/ceilings.js";
 import { doorImages, forgetDoor, keepDoorImagesCurrent, syncRestImages } from "./scripts/features/door-images.js";
 import { glass, onMuralGlassChanged } from "./scripts/features/glass.js";
 import { fadeOverheadDoors, overhead } from "./scripts/features/overhead.js";
@@ -408,149 +408,9 @@ const REVEAL_WALL_MARGIN = 0.03;     // radians the funnel side stays inside the
 
 for (const hook of ["createWall", "updateWall", "deleteWall"]) Hooks.on(hook, forgetNearbyWalls);
 
-const revealIdentifyEdges = identifyEdgesWith(doc => typeOf(doorAnimation(doc).animType).mural !== null);
+const revealIdentifyEdges = identifyEdgesWith(doc => typeOf(doorAnimation(doc).animType).mural !== null);   // stop this share of a grid square under a ceiling (0.1 ft on a 5 ft grid)
 
-// ---------------------------------------------------------------------------
-// Ceilings that hold tokens
-// ---------------------------------------------------------------------------
-// Foundry only checks sideways moves against edges; a change of elevation is
-// never checked, so no edge can be a ceiling. Instead, before a token moves
-// (preMoveToken, on the mover's client), a path that crosses a held ceiling inside its
-// footprint is cancelled and the token moved again as far as the ceiling,
-// with a warning: from below its head stops at it (feet at the
-// ceiling less its height; CEILING_GAP under it when the height isn't known;
-// either way its feet stay inside, so the ring's sides still hold it), from
-// above it lands on it.
-// Held ceilings: a Sci-fi door's landed Closed Ring with Ring Roof (flag
-// `ringRoof`; the ring's top), and an Airlock / Revolving door's Ceiling with
-// Ceiling Holds Tokens (flag `ceilingHolds`; Door Top, over the roof's
-// footprint, in every door state, as the roof is drawn). Everyone is held,
-// the GM too, unless the move is unconstrained (the GM's ghost tool).
-// Checked only when a token moves: no per-frame cost.
-const CEILING_GAP_SHARE = 0.02;   // stop this share of a grid square under a ceiling (0.1 ft on a 5 ft grid)
-
-// A landed ring's footprint from its placed ring edges: their ends in order of
-// angle round the doorway's middle (the order closedRing joins them in), and
-// its top (the highest band). null: no ring standing, or no finite top.
-function ringFootprint(doc, ringEdges) {
-  if (!ringEdges?.length) return null;
-  const [x1, y1, x2, y2] = doc.c;
-  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  const pts = [];
-  let top = -Infinity;
-  for (const e of ringEdges) {
-    if (e?.a && e?.b) pts.push([e.a.x, e.a.y], [e.b.x, e.b.y]);
-    const t = e ? edgeBounds(e).top : NaN;
-    if (Number.isFinite(t)) top = Math.max(top, t);
-  }
-  if (pts.length < 6 || !Number.isFinite(top)) return null;
-  pts.sort((p, q) => Math.atan2(p[1] - my, p[0] - mx) - Math.atan2(q[1] - my, q[0] - mx));
-  return { polygon: pts, top };
-}
-
-// The held ceilings on this client's scene: [{ doorId, polygon, top }].
-function heldCeilings(scene = canvas?.scene) {
-  const out = [];
-  for (const doc of scene?.walls ?? []) {
-    if (!doc?.door || !slowDoorOn(doc)) continue;
-    const f = doorFlags(doc);
-    const type = doorAnimation(doc).animType;
-    if (typeOf(type).ring && f.fragmentRing && f.ringRoof) {
-      const ids = doors.get(doc.id)?.edges ?? [];
-      const ring = ids.map(id => canvas.edges?.get?.(id)).filter(e => e?.[RING_TAG]);
-      const fp = ringFootprint(doc, ring);
-      if (fp) out.push({ doorId: doc.id, ...fp });
-    } else if (typeOf(type).ceiling && f.ceiling && f.ceilingHolds) {
-      const band = doorBand(doc);
-      if (!Number.isFinite(band.top)) continue;
-      const roof = typeOf(type).roof(settingsNow(doc, doc.c), new SceneEnv(doc, doc.c));
-      if (roof?.polygon?.length >= 3) out.push({ doorId: doc.id, polygon: roof.polygon, top: band.top });
-    }
-  }
-  return out;
-}
-
-// Where a path first meets a held ceiling: { index, waypoint } = keep the
-// path's waypoints before `index` and end at `waypoint` (the token's top-left
-// where it stops); null: no crossing. path: [origin, ...waypoints], each
-// { x, y, elevation, ... }. Rising from under a ceiling, the token's head
-// stops at it (a 5 ft token under an 8 ft roof rises 3 ft): feet at top − height, or
-// top − gap when its height isn't known; a token whose head is already at or
-// past it doesn't rise. Coming down from above, it lands on the ceiling.
-function ceilingStop(tokenDoc, path, ceilings, gap, height = null) {
-  if (!ceilings?.length || !(path?.length >= 2)) return null;
-  const tall = Number.isFinite(height) && height > 0 ? height : null;
-  for (let i = 1; i < path.length; i++) {
-    const p = path[i - 1], q = path[i];
-    const e0 = Number(p.elevation ?? 0), e1 = Number(q.elevation ?? e0);
-    if (!Number.isFinite(e0) || !Number.isFinite(e1) || e0 === e1) continue;
-    let best = null;
-    for (const c of ceilings) {
-      let stopAt;
-      if (e1 > e0 && e0 < c.top) {                       // rising from under it
-        const limit = tall !== null ? c.top - tall : c.top - gap;
-        if (e1 <= limit + 1e-6) continue;                 // stays under it
-        stopAt = Math.max(e0, limit);
-      } else if (e1 < e0 && e0 >= c.top && e1 < c.top) {  // coming down through it
-        stopAt = c.top;
-      } else continue;
-      const t = Math.min(Math.max((stopAt - e0) / (e1 - e0), 0), 1);
-      const x = Number(p.x) + (Number(q.x) - Number(p.x)) * t, y = Number(p.y) + (Number(q.y) - Number(p.y)) * t;
-      const centre = tokenCenterAt(tokenDoc, { ...q, x, y });   // the walk-through's helper
-      if (!centre || !pointInPolygon(c.polygon, centre.x, centre.y)) continue;
-      if (!best || t < best.t) best = { t, waypoint: { ...q, x, y, elevation: stopAt }, doorId: c.doorId };
-    }
-    if (best) return { index: i, waypoint: best.waypoint, doorId: best.doorId };
-  }
-  return null;
-}
-
-// The GM's unconstrained movement (the ghost tool in the token controls).
-function movesUnconstrained(movement) {
-  if (movement?.constrainOptions?.ignoreWalls === true) return true;
-  if (!game.user?.isGM) return false;
-  const controls = ui?.controls?.controls;
-  const tokens = controls?.tokens ?? (Array.isArray(controls) ? controls.find(c => c.name === "tokens" || c.name === "token") : null);
-  const tools = tokens?.tools;
-  const tool = tools?.unconstrainedMovement ?? (Array.isArray(tools) ? tools.find(t => t.name === "unconstrainedMovement") : null);
-  return tool?.active === true;
-}
-
-// The path a pending movement takes, as waypoints (top-left corners): [origin, ...waypoints].
-function ceilingPath(tokenDoc, movement) {
-  const origin = movement?.origin ?? { x: tokenDoc.x, y: tokenDoc.y, elevation: tokenDoc.elevation, width: tokenDoc.width, height: tokenDoc.height };
-  const wps = [...(movement?.passed?.waypoints ?? []), ...(movement?.pending?.waypoints ?? [])];
-  if (!wps.length && movement?.destination) wps.push(movement.destination);
-  return [origin, ...wps];
-}
-
-const WAYPOINT_KEYS = ["x", "y", "elevation", "width", "height", "shape", "action", "snapped", "explicit", "checkpoint"];
-function onPreMoveToken(tokenDoc, movement) {
-  if (movesUnconstrained(movement)) return;
-  if (tokenDoc?.parent && canvas?.scene && tokenDoc.parent !== canvas.scene) return;
-  const ceilings = heldCeilings();
-  if (!ceilings.length) return;
-  const path = ceilingPath(tokenDoc, movement);
-  const size = Number(canvas?.grid?.distance ?? tokenDoc?.parent?.grid?.distance) || 5;
-  const stop = ceilingStop(tokenDoc, path, ceilings, size * CEILING_GAP_SHARE, tokenHeight(tokenDoc));
-  if (!stop) return;
-  ui.notifications?.warn(game.i18n.format("SLOWDOORS.CeilingStop", { name: tokenDoc.name ?? "" }));
-  const keep = wp => Object.fromEntries(WAYPOINT_KEYS.filter(k => wp[k] !== undefined).map(k => [k, wp[k]]));
-  const waypoints = [...path.slice(1, stop.index), stop.waypoint].map(keep);
-  const o = path[0], last = waypoints[waypoints.length - 1];
-  const moves = last.x !== o.x || last.y !== o.y || last.elevation !== o.elevation;
-  if (moves) setTimeout(() => {
-    const go = typeof tokenDoc.move === "function"
-      ? tokenDoc.move(waypoints, { method: movement?.method ?? "api" })
-      : tokenDoc.update({ x: last.x, y: last.y, elevation: last.elevation });
-    Promise.resolve(go).catch(err => console.warn(`${MODULE_ID} | moving to the ceiling failed:`, err));
-  }, 0);
-  return false;
-}
-Hooks.on("preMoveToken", (tokenDoc, movement) => {
-  try { return onPreMoveToken(tokenDoc, movement); }
-  catch (err) { console.warn(`${MODULE_ID} | ceiling check failed:`, err); }
-});
+Hooks.on("preMoveToken", ceilings.hooks.preMoveToken);
 
 // ---------------------------------------------------------------------------
 // Init: settings, API, libWrapper patch
