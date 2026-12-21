@@ -2,13 +2,15 @@
 
 ## Resume here
 
-Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5 and 6 are done. The next step is 7: the movement runner, one driver for the clicked transition, the pass-through swing and the peek.
+Recorded 2026-12-21. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5, 6 and 7 are done. The next step is 8: the remaining host code of `slow-doors.js` moves into the services of `scripts/host/`, `host/sweep.js` last.
 
-- `docs/step-7-prompt.md` holds the full prompt for step 7. Start a session with it, and delete the file when step 7 lands.
+- `docs/step-8-prompt.md` holds the full prompt for step 8. Start a session with it, and delete the file when step 8 lands.
 - Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch.
-- Steps 0 to 6 are pushed. Step 6 is one commit on `main`, `071e3bc`. `npm test` passes 1,972 tests.
+- Steps 0 to 6 are pushed. Step 7 sits in the working tree, uncommitted. `npm test` passes 2,076 tests.
+- `scripts/features/transition.js` holds the movement runner. `slow-doors.js` builds it once and hands it twelve host functions, because a feature may not import the entry file; step 8 shrinks that list as each function gains a service.
+- Step 7 kept three differences between a clicked movement and a push as they were, each behind `spec.returns`. `docs/code-health-baseline.md` lists them under "After step 7"; unifying any of them changes a trace snapshot and needs a decision.
 - `scripts/host/` holds `doors.js` (the registry and the record), `edges.js` (the edge collections) and `panel.js` (the panel). `host/edges.js` and `host/panel.js` import `compat/wall-profile.js` from the root until step 8 gives it a home.
-- After step 7 the step table in Part 4 gives the order: 8, 9, 10, 11.
+- After step 8 the step table in Part 4 gives the order: 9, 10, 11.
 
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
 
@@ -314,10 +316,24 @@ The registry exposes `get(id)`, `ensure(doc)`, `edge(id)`, `edgeCount`, `motions
 `features/transition.js` owns one runner:
 
 ```js
-run(door, { motion, onStart, onEnd })
+const { run } = movementRunner(host)
+run(door, { motion, targetState, duration, slam, holds, returns, waitFor, picture, alive, onStart, onFrame, onEnd })
 ```
 
-`motion(elapsedMs)` returns `{ openness, done }` and an optional `shapeArgs`. The runner owns the ticker callback, the quality throttle, the unseen skip, supersession, cancellation, the hold and hand-back of the real edge, the busy icon and the final perception refresh. A clicked transition, a pass-through swing, a revolving turn, a closing echo, a rattle and a peek each supply a motion. The runner reads the door's settings itself each frame, so `animateDoorEdges`'s six positional arguments disappear.
+Built in step 7. `motion(elapsedMs, frameMs)` returns `{ openness, done }` and an optional `shapeArgs`. The runner owns the ticker callback, the quality throttle, the unseen skip, supersession, cancellation, the hold and hand-back of the real edge, the busy icon and the final perception refresh. A clicked transition, a pass-through swing, a revolving turn, a closing echo, a rattle and a peek each supply a motion. `host.shape` reads the door's settings each frame, so `animateDoorEdges` takes the door, the target state and `{ userId, loop }`.
+
+| Field | Meaning |
+|---|---|
+| `targetState`, `duration`, `slam` | What `door.motion` reports; a type's shape reads them |
+| `holds` | The real edge stays open while the door moves |
+| `returns` | The door's state stays as it was: the movement ends inside its last tick and the door goes back to rest |
+| `waitFor(waitedMs)` | The first frame waits for a tick on which this answers true |
+| `picture`, `alive()` | The movement draws the door at rest and lays nothing; it ends once `alive()` answers false |
+| `onStart(door)` | Before the hold and the first frame |
+| `onFrame(openness)` | After the frame's edges are laid and before its perception refresh; on a frame skipped unseen too |
+| `onEnd(reason)` | `complete`, `ended` (the door left the canvas, or a frame failed), `superseded`, `cancelled` |
+
+`run` answers the motion and puts it on the record: `{ targetState, duration, slam, coords, openness, cancel(reason), reapply() }`. `docs/code-health-baseline.md` records the contract's reasons under "After step 7".
 
 ### Host services
 
@@ -434,7 +450,7 @@ Each step leaves the module releasable with all tests passing. The registry come
 | 4b | Done 2026-12-21. A type object holds 33 fields: its capabilities, `shape(door, openness, env)`, `passShape(door, push, env)`, `timing(door, opening)`, `explodesAt(door)`, and `lightBlockers`, `peek`, `roof` and `touch` where it has them. `doorShapeBase` and `passThroughBase` are one call each, the eight type constants are gone, and `slow-doors.js` fell from 4,528 lines to 3,881. `scripts/core/` gained `lights.js`, `rise.js` and `spray.js` for code two types share. `docs/code-health-baseline.md` records the arguments, the fields, the decisions and the bench. | `doorShapeBase`'s branches, the constants `CURTAINS` to `AIRLOCK`, 16 rule 7 sites in `slow-doors.js`, 1 in `wall-config.js`, 9 in `core/leaves.js`, 8 names from `_test` | medium |
 | 5 | Done 2026-12-21. Every type's `shape` and `passShape` return `{ pieces, images }`, each piece with one of 13 roles, and `placeDoorPanel` lays edges and registers them with Wall Profile from the role table in `core/shape.js`. No edge id, blocked sense or Wall Profile registration changed: 238 edge snapshots recorded from the old code pass. `defineType` fills a type's defaults and `clamp01` replaces 22 spelled clamps. The panel code stays in `slow-doors.js` until step 6. `docs/code-health-baseline.md` records the census, the role table, the decisions and the bench. | The 20-field shape object, the `add` closure, id-suffix role tests | high: every door's blocking passes through it |
 | 6 | Done 2026-12-21. `scripts/host/doors.js` owns one record per door and the index of placed edges; 20 maps of `slow-doors.js` folded into it and 2 remain. `scripts/host/panel.js` holds `placeDoorPanel`, `layEdge`, `registerPieceEdge` and `roleSenses`, and `scripts/host/edges.js` the edge collections. `dispose` unregisters a door's edges from Wall Profile, `disposeAll` runs when a scene is torn down and when one is drawn, and the rest panels register again for each scene. The 238 edge snapshots and 126 shape snapshots pass unchanged. `docs/code-health-baseline.md` records the census, the record, the decisions and the bench. | Three cleanup paths, both stale-state defects, 10 maps from `_test` | medium |
-| 7 | The movement runner. Convert the clicked transition first, then pass-through, then peek. | The second driver and the peek loop | high: timing and supersession |
+| 7 | Done 2026-12-21. `scripts/features/transition.js` holds one runner, and `animateDoorEdges`, `passThroughDoor` and `updatePeek` each hand it a motion. 58 traces of the three drivers, recorded from the old code, pass unchanged beside the 238 edge snapshots and the 126 shape snapshots. `animateDoorEdges` lost its six positional arguments, the frame path takes the door's record, and a moving frame looks its record up at most once. Three differences between a clicked movement and a push are kept behind `spec.returns`. `docs/code-health-baseline.md` records the census, the contract and the decisions. | The second driver, the peek loop, `endMotion`, `liveLeafConfig`, three lookups by id | high: timing and supersession |
 | 8 | Split the remaining host code into the services listed in Part 3, `host/sweep.js` last. Each service takes its `compat/` file, `host/heights.js` calls Wall Profile's API directly, and the vendored adapter and its comparison test go. Step 10 moves Perceptive into the peek feature and deletes `compat/`. | The complexity-82 wrapper | medium |
 | 9 | Split `wall-config.js` into `ui/wall-window/`. Replace the 12 expandos with one controller per open window held in a `WeakMap`. Move the CSS to a style sheet named in `module.json`. | `buildSection`, the expandos | medium |
 | 10 | Feature objects and the hook table in `slow-doors.js`. `api.debug`. | Import-time side effects, scattered listeners | low |
@@ -476,7 +492,7 @@ Each finding carries a severity and a scope tag. `[local]` findings can land at 
 ### Major
 
 **M1. Two movement drivers and a peek loop — Once And Only Once** `[cross-cutting]`
-`slow-doors.js:4960`, `5678`, `1864`. Ticker, throttle, supersession and edge hand-back are written twice, and the peek adds a third ticker loop. Step 7.
+`slow-doors.js:4960`, `5678`, `1864`. Ticker, throttle, supersession and edge hand-back are written twice, and the peek adds a third ticker loop. Step 7. Done 2026-12-21: one runner in `scripts/features/transition.js`.
 
 **M2. The shape object — Stringly Typed, Sequential Coupling** `[cross-cutting]`
 `slow-doors.js:1325`. Twenty optional fields; a piece's role is inferred from its id suffix and from which positional arguments are null. Step 5. Done at step 5.

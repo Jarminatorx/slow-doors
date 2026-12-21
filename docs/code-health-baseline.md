@@ -823,3 +823,157 @@ The old tree (`git archive HEAD`) and the new ran in turn, five times each, at t
 Swing rose 7.5%. Curtains fell 1.6% and scifi 5.0%, each inside the range of the old tree's runs. Scifi with a light nearby fell 12.9%, within a spread of 41% in the old tree's runs; the nine Penumbra rows, which move the same door beside a light, range from 2.7% down to 8.9% up. No moving-door row fell by more than the spread of its runs. The proximity check rose 30%, and fading overhead doors fell 2.8%, where `anyRoof()` walks 150 records in place of one `size` read.
 
 A first run of the finished step showed two falls beyond the spread, and both were fixed before this table. The Penumbra rows fell by up to 20% because `linkEdgeCrossings` and `nearEdges` had been given a shared box test; a CPU profile named the two functions, and they are written as they were. The proximity check fell 19% because it looked up a record for each of 3,000 plain walls; `proximityCheck` removed the lookup.
+
+## After step 7
+
+Recorded 2026-12-21 with one movement runner in `scripts/features/transition.js`. A door of every type moves, blocks and reports as before: 58 traces of the three drivers, recorded from the code before the step, pass unchanged, as do the 238 edge snapshots and the 126 shape snapshots. No file scores lower than its baseline.
+
+| File | Lines | Code Health | Before |
+|---|---|---|---|
+| `slow-doors.js` | 3,423 | 1.28 | 3,550 lines, 1.28 |
+| `scripts/features/transition.js` | 171 | 10.00 | new |
+| `scripts/host/panel.js` | 89 | 9.15 | 9.15 |
+| `scripts/host/doors.js`, `edges.js` | 120, 137 | 10.00, 7.78 | untouched |
+| `wall-config.js` | 1,270 | 2.72 | untouched |
+
+| Measure | After step 6 | After step 7 |
+|---|---|---|
+| Functions that add a ticker callback for a movement | 3: `animateDoorEdges`, `passThroughDoor`, `updatePeek` | 1: `onTicks` in the runner |
+| Arguments of `animateDoorEdges` | 6 positional and an options object | `(doorDoc, targetState, { userId, loop })` |
+| Lookups of the record in one moving frame | 5 to 9, by type | at most 1, for all 13 types and 4 pushes (`frame-lookups.test.js`) |
+| Functions that look a record up by id and act on it | `removeDoorImages`, `removeRoof`, `forgetFrameTimes` | 0: the first takes the record, the other two are deleted |
+| Names in the `_test` export of `slow-doors.js` | 63 | 62: `forgetFrameTimes` left, and `settingsOf` became `settingsNow` |
+| Rule 7 sites | `slow-doors.js` 2 | `slow-doors.js` 1: the `"blast"` event name is written once, in `onFrame` |
+| Unit tests | 1,972 | 2,076: 58 traces, 29 of the runner, 17 of the frame's lookups |
+
+### Census before the change
+
+An AST script (acorn and eslint-scope) read the three drivers at `69bfb78`: each closure variable, each ticker added and removed, and each call that touches the real edge, the busy icon, perception, an event or the record.
+
+| | `animateDoorEdges` | `passThroughDoor` | `updatePeek` | |
+|---|---|---|---|---|
+| Ticker | `HIGH` | `HIGH` | default priority | accident |
+| Scene-gone test | `canvas.ready` and the wall still in its scene | the same | the same, and the look still the door's | shared |
+| First frame | at once, in the call | on the tick its token arrives, or after 3 s | on the next tick | intent |
+| Clock | starts after the first frame | starts before it | none: eases by the frame's length | accident; intent |
+| Quality throttle, unseen skip | `edgesDue`, `doorUnseen` | the same | neither: it lays no edge | shared |
+| A frame skipped unseen | openness advances, and the next seen frame lays edges | openness stays, and the next seen frame waits its turn | | accident |
+| Frame | lay edges or draw the picture | the same | draw the rest picture | shared |
+| A frame that throws | caught: the movement ends and the door is restored | uncaught | uncaught | accident |
+| `restrictVisibility` each frame | when `refreshOptions.tickRestrictVisibility` is on | never | never | accident; the switch is off |
+| Real edge | held open when closing; handed back on the last frame | held open; handed back if the door is shut | untouched | intent |
+| Busy icon | set each frame, cleared at the end | the same | untouched | shared |
+| Events | `blast` in a frame; `opened` or `closed` after the end | `passThrough` before the first frame | none | intent |
+| End | in a microtask after the last tick | inside the last tick | inside the last tick | accident |
+| Reasons | `complete`, `ended`, `superseded`, `cancelled` | the same four | ends when the look is replaced | shared |
+| `reapply` | lays the frame last drawn | lays the shut position | none | accident |
+| Record | `door.motion` | `door.motion`, with `graphic` for a Foundry-type door | `door.peek` | intent |
+
+The trace test showed that three of the accidents are observable: the end in a microtask or inside the tick decides whether `slowDoors.edgesChanged` fires once or twice around the last frame and on which side of `closed`; the openness a push reports after a skipped frame; and the openness a push reports after `api.reapplyEdges`. Each is kept. See the disagreements below.
+
+### Trace test
+
+`test/unit/doors/driver-trace.test.js` plays each driver beat by beat through the `updateWall` and `moveToken` hooks and the API, and snapshots one line per beat: the openness, the motion on the record, the busy state, the real edge's senses, the count of edges and a hash of the picture, then in order every event, macro, change of the real edge, edge removed and laid with its Wall Profile registration, perception refresh with its flags, and `slowDoors.edgesChanged`. The 58 traces cover an open and a close of each of the 13 types, an interruption both ways, a reset mid-move, an unseen door, each quality level, a many-edge door, a Blast door, a slam, a push through, a revolving turn, the closing echo, a rattle, and a peek easing in and out. They were recorded from the old code and never re-recorded.
+
+### Runner contract
+
+`movementRunner(host)` answers `{ run }`, and `run(door, spec)` answers the motion.
+
+| Part | As built | Change from the settled target, with its reason |
+|---|---|---|
+| `spec.motion(elapsedMs, frameMs)` | Returns `{ openness, done, shapeArgs? }` | `frameMs` is added: the peek eases by the frame's length toward a target that can flip. |
+| `spec.targetState`, `duration`, `slam` | Copied to `door.motion` | A type's shape and `api.activeAnimations` read them from the record. |
+| `spec.holds` | The real edge is held open from the first frame | Opening, the real edge stops blocking as `ds` flips, so only a close and a push hold it. |
+| `spec.returns` | The door's state stays as it was; it ends inside its last tick and goes back to rest | A push ends where it began. The flag also carries the three kept disagreements. |
+| `spec.waitFor(waitedMs)` | The first frame waits for a tick on which it answers true | A push starts when its token arrives. |
+| `spec.picture`, `spec.alive()` | The movement draws the door at rest and lays nothing | The peek puts no motion on the record, lays no edge and refreshes no perception. |
+| `onStart(door)` | Called before the hold and the first frame | `passThrough` fires there, and a Foundry-type door's motion gets its `graphic`. |
+| `onFrame(openness)` | Called after the frame's edges are laid and before its perception refresh, on a skipped frame too | `blast` fired at that point of the old frame. |
+| `onEnd(reason)` | `complete`, `ended`, `superseded`, `cancelled` | `ended` covers a door that left the canvas and a frame that threw. |
+| `door.motion` | `{ targetState, duration, slam, coords, openness, cancel(reason), reapply() }`, and `graphic` on a push | `openness` is a getter over the last frame. `coords` are the door's as the movement started. |
+| `host` | Twelve functions, each taking the record: `shape`, `lay`, `draw`, `drawRest`, `unseen`, `edgesDue`, `holdOpen`, `busy`, `refresh`, `refreshMoving`, `shut`, `backToRest` | A feature may not import the entry file. Step 8 gives each a service. |
+
+The settled target said the runner reads the door's settings each frame. `host.shape` does it: `movingShape` in `slow-doors.js` reads `doorAnimation` and `doorBarLayout` on every frame and takes the timing from the motion.
+
+### Drivers after the step
+
+| Driver | Now |
+|---|---|
+| `animateDoorEdges(doorDoc, targetState, { userId, loop })` | Reads the door's animation settings, keeps the Blast snap-shut and the not-in-view exits, cancels the interrupted motion before it reads the slam, and calls `run` with an eased motion, `holds` when closing, `onFrame` for `blast` and `onEnd` for `opened` or `closed` and the closing echo. No longer `async`; nothing awaited it. |
+| `passThroughDoor(...)`, arguments unchanged | Calls `run` with `holds`, `returns`, `waitFor` (its token arrived, or 3 s), `onStart` for `passThrough` and the forced picture, and a motion of `passSwing` or `revolveTurn`. The echo and the rattle are the same call with `settle`. |
+| `updatePeek(doorDoc, { instant })` | Decides the look as before and calls `run` with `picture`, `alive` (the look is still the door's) and a motion that steps the look by `frameMs / PEEK_MS`. |
+
+`endMotion` and `liveLeafConfig` are deleted. `movingShape`, `shutPanel`, `backToRest` and `movingRefresh` are the host functions the drivers' closures became.
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| The runner takes its host functions as an argument | `features/` may not import the entry file, and the functions have no service until step 8. The runner's own tests hand it a fake host, a stub ticker and a clock. |
+| The three kept differences sit behind `spec.returns` | Each is observable in a trace, and a snapshot that needs re-recording is a reason to stop and ask. One flag names the kind of movement that has them. |
+| The peek runs through `run` with `picture` | One function owns every ticker callback. The picture path shares the tick, the scene-gone test and the reasons, and nothing else. |
+| The peek ticks at `HIGH` | One priority for every movement. The peek draws a picture and lays no edge, so no trace changed. |
+| The clock starts after the first frame for a push too | The first frame lays every edge and runs the full refresh; its cost no longer shortens the swing. The traces step a manual clock and did not change. |
+| The motion is on the record before the first frame | A type's shape reads `door.motion` through `animationOf` on the first frame as on every other. |
+| A frame that throws ends a push and restores its door | The old push left its ticker running after a throw. A failed hold of the real edge is caught for both kinds. |
+| `restrictVisibility` runs on a push's frames when `tickRestrictVisibility` is on | One frame path. The switch is off, so nothing changes until step 1's open item settles it. |
+| `animateDoorEdges` cancels the interrupted motion itself, before `run` | `slamsShut` reads the picture mode, and a pushed door's motion forces that mode until it is cancelled. |
+| `animateDoorEdges` reads `doorAnimation` itself | The six positional arguments were what its one caller read from `doorAnimation`. Tests that passed other values now set them on the door. |
+| `placeShape(door, shape, sense)` reads the Edge class from the wall's own edge | Every caller passed the class of the same edge. |
+| `placeShape` sets `shape.drawn` before the panel, and `placeDoorPanel` writes it into `pieces` | `pieces` is written once, whole. |
+| `settingsOf` has no default for `leafConfig`; `settingsNow(doc, coords)` reads `animationOf` | The frame path hands its settings down: `doorFrame`, `doorLights` and `doorLightBlockers` take `leafConfig`. The rest callers (`heldCeilings`, the touch shell, `api.doorLightBlockers`) say that they read the record. |
+| `doorGraphicMode(doorDoc, forced)` | The caller with the record passes the motion's forced mode. |
+| `edgesDue(door, now)`, `movingDoorRefresh(door)`, `syncRoof(door, roof)`, `drawShapeImages(door, images)`, `drawDoorPieces(door, pieces, options)`, `removeDoorImages(door)` | The frame has the record. `drawRestImages(doorDoc)` and `placeRestPanel(doorDoc)` stay the entry points that look it up once. |
+| `forgetFrameTimes` and `removeRoof` are deleted | The first had no caller left but a test; `syncRoof` drops the roof itself. |
+
+### Disagreements found, each kept as it was
+
+- **The end of a movement.** A clicked movement ends in a microtask after its last tick; a push ends inside it. `slowDoors.edgesChanged` therefore fires twice around a clicked door's last frame, before `closed`, and once for a push.
+- **A push skipped unseen.** Its reported openness stays at the last frame drawn, and its next seen frame waits its turn for edges. A clicked movement advances its openness and lays edges on its next seen frame.
+- **`reapply` on a push.** It lays the shut position and reports openness 0 until the next frame. A clicked movement lays the frame it last drew.
+
+Unifying any of the three changes a trace snapshot, so each waits for a decision.
+
+### C2 audit of the step
+
+Fixed before recording: the frame function of the runner at complexity 13, split into `skip`, `paint` and `frame`; the two complex conditionals of the tick; the three lookups by id; the hidden lookup in `settingsOf`; `placeShape` writing `pieces.drawn` after the panel.
+
+- **Flag Arguments** `[cross-cutting]`: `spec.returns` selects the end inside the tick, the skip that leaves openness alone and the `reapply` that lays the shut position. It stands until the three disagreements are settled.
+- **Flag Arguments** `[local]`: `spec.picture` selects `easePicture`, which shares the tick and the reasons with `move` and nothing else.
+- **Interface Segregation** `[cross-cutting]`: the runner's `host` has twelve functions. Step 8 moves each to a service the runner imports.
+- **Temporary Field** `[local]`: `door.motion.graphic` is set by the push's `onStart` and read by `doorGraphicMode`.
+- **Long Method** `[local]`: `animateDoorEdges` is 110 lines with two early exits that end a movement without the runner: the Blast snap-shut and the door out of view.
+- **Once And Only Once** `[local]`: `animateDoorEdges` cancels the interrupted motion and `run` cancels again; the first call is needed before the slam is read.
+- **Mutable Global State** `[cross-cutting]`: the frame clocks of `movingDoorRefresh` stay module `let`s until `host/perception.js`.
+- **Lava Flow** `[local]`: `slow-doors.js` imports `isSyntheticEdgeId` and never uses it; so it did before the step.
+
+### Bench
+
+The old tree (`git archive HEAD`) and the new ran in turn, five times each, at the end. Before the first change the unchanged tree ran five times. Median in operations a second, with the range of the five runs.
+
+| Case | Start | Old tree, end | Step 7 |
+|---|---|---|---|
+| Every flag of one door, uncached | 7,590,929 | 7,222,814 (6,010,488 to 7,368,311) | 7,231,479 (7,158,691 to 7,472,261) |
+| Proximity check | 36,698 | 35,510 (34,370 to 35,769) | 35,008 (34,455 to 36,431) |
+| Keep images current | 147,837 | 139,103 (114,923 to 142,422) | 139,838 (135,402 to 141,058) |
+| Fade overhead doors | 209,653 | 198,220 (191,717 to 205,798) | 203,308 (197,122 to 209,868) |
+| Moving door, scifi | 5,956 (5,902 to 6,646) | 6,226 (5,494 to 6,270) | 5,248 (3,867 to 6,534) |
+| Moving door, scifi, a light nearby | 12,404 (10,474 to 12,946) | 11,214 (9,876 to 12,375) | 11,683 (8,003 to 11,841) |
+| Moving door, swing | 46,287 (44,578 to 48,890) | 45,704 (43,372 to 46,331) | 47,299 (45,914 to 48,734) |
+| Moving door, curtains | 19,583 (18,525 to 20,389) | 19,809 (18,912 to 20,741) | 19,148 (18,502 to 20,186) |
+| Penumbra reading heights, high, plain | 3,856 | 3,919 (3,502 to 4,055) | 3,622 (3,468 to 3,696) |
+| Penumbra reading heights, medium, plain | 9,634 | 9,244 (7,528 to 9,602) | 8,896 (7,702 to 9,310) |
+| Penumbra reading heights, low, plain | 50,089 | 44,042 (42,920 to 47,622) | 47,346 (45,877 to 48,837) |
+
+Swing rose 3.5% and scifi with a light nearby 4.2%; curtains fell 3.3%, inside the 9% range of the old tree's runs. The nine Penumbra rows range from 7.6% down to 12.1% up, each inside its range.
+
+Scifi fell 15.7% in this table, against a 12% range in the old tree's runs, with the new tree's five runs spread from 3,867 to 6,534. The moving-door file then ran eight more times on each tree in turn:
+
+| Case | Old tree, median of eight | Step 7, median of eight |
+|---|---|---|
+| Moving door, scifi | 6,289 (5,561 to 6,642) | 6,278 (5,049 to 6,565) |
+| Moving door, scifi, a light nearby | 12,675 (10,662 to 15,191) | 13,305 (9,855 to 15,033) |
+| Moving door, swing | 46,524 (33,196 to 47,756) | 48,040 (45,656 to 49,736) |
+| Moving door, curtains | 20,325 (18,115 to 20,772) | 20,325 (19,688 to 20,754) |
+
+The fall did not repeat, so no CPU profile was taken. A first end-of-step run, made while other work used the machine, is discarded: the old tree's own runs of one row ranged over 119% of their median.
