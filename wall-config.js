@@ -23,9 +23,7 @@
 // and re-rendering the sheet on every write makes other modules' injected
 // sections (Tagger) stack up. Other clients still get updateWall.
 
-import * as wallProfile from "./scripts/host/heights.js";
 import { DOOR_EVENTS, FLAG_SCHEMA } from "./scripts/core/flag-schema.js";
-import { DOOR_FULL } from "./scripts/core/heights.js";
 import { changedFlags, doorFlags, fieldOfFlag, flagOfField, readFlag, storedFlags, writeFlags } from "./scripts/host/flags.js";
 import { MODULE_ID, isGloballyDisabled } from "./scripts/host/settings.js";
 import { DEFAULT_TYPE, keysWhere, typeOf } from "./scripts/types/registry.js";
@@ -35,6 +33,9 @@ import { addLoopSwitch } from "./scripts/ui/wall-window/loop-switch.js";
 import { watchLiveChanges } from "./scripts/ui/wall-window/live-changes.js";
 import { namesInWallTab, refreshWallTabs, showNameInTitle } from "./scripts/ui/wall-window/names.js";
 import { defaultEcho, watchLockoutLength, watchRelevance } from "./scripts/ui/wall-window/relevance.js";
+import { buildHeightSection } from "./scripts/ui/wall-window/height-section.js";
+import { buildNameBlock } from "./scripts/ui/wall-window/name-block.js";
+import { text as t, unitsOf } from "./scripts/ui/wall-window/text.js";
 import { kit } from "./scripts/ui/panel.js";
 import { compactSettingsRows } from "./scripts/ui/settings-rows.js";
 
@@ -130,8 +131,7 @@ function buildSection(app, wallDoc, deps) {
   // for Every Door". doorFlags answers off for a wall that isn't a door yet,
   // and showing that would save an explicit "off" on a brand-new door.
   const enabledShown = readFlag(wallDoc, "enabled") ?? game.settings.get(MODULE_ID, "allDoors") !== false;
-  const t = key => game.i18n.localize(`SLOWDOORS.WallConfig.${key}`);
-  const units = wallDoc.parent?.grid?.units || canvas.scene?.grid?.units || "";
+  const units = unitsOf(wallDoc);
   const name = fieldOfFlag;
   const shown = key => f[key];
 
@@ -491,219 +491,6 @@ function attachDoorMenu(app, wallDoc, fieldset, deps) {
       ];
     }
   });
-}
-
-/* ---------- Name (any wall, pinned at the top) ---------- */
-
-// Any wall can have a Name: shown in the window title and the Walls
-// tab, found by api.findDoor / api.findWall. A Slow Doors door gets an
-// automatic one ("Slide door 01") when it has none; clearing the box gives it
-// a new automatic one. Other walls: cleared = no name.
-function buildNameBlock(app, wallDoc, deps) {
-  const { autoDoorName } = deps;
-  const t = key => game.i18n.localize(`SLOWDOORS.WallConfig.${key}`);
-  const f = doorFlags(wallDoc);
-  const isSlowDoor = () => {
-    const doorType = Number(app.element?.querySelector?.('select[name="door"]')?.value ?? wallDoc.door);
-    const enabled = app.element?.querySelector?.(".slow-door-enabled-chk");
-    return doorType > 0 && (enabled ? enabled.checked : doorFlags(wallDoc).enabled);
-  };
-  const placeholderNow = () => (isSlowDoor() ? autoDoorName(wallDoc) : t("NamePlaceholder"));
-  const block = document.createElement("div");
-  block.className = "sd-section sd-name-block";
-  block.dataset.sdKey = "sd:name";
-  block.innerHTML = `<div class="sd-grid">${ui.row(t("Name"), t("NameHint"),
-    `<input type="text" name="${fieldOfFlag("name")}" form="sd-detached" value="${escapeAttr(f.name ?? "")}" placeholder="${escapeAttr(f.enabled && wallDoc.door ? autoDoorName(wallDoc) : t("NamePlaceholder"))}">`)}</div>`;
-  const box = block.querySelector("input");
-  box.addEventListener("focus", () => { box.placeholder = placeholderNow(); });
-  box.addEventListener("change", async () => {
-    const typed = box.value.trim();
-    const value = typed || (isSlowDoor() ? autoDoorName(wallDoc) || null : null);
-    if (box.value !== (value ?? "")) box.value = value ?? "";
-    await writeFlags(wallDoc, { name: value }, { render: false });
-  });
-  // A Slow Doors door without a name gets one when its window opens.
-  if (f.enabled && wallDoc.door && !f.name) {
-    const auto = autoDoorName(wallDoc);
-    if (auto) {
-      box.value = auto;
-      writeFlags(wallDoc, { name: auto }, { render: false });
-    }
-  }
-  ui.finish(app, block, block);
-  return block;
-}
-
-/* ---------- Heights (the wall's, and the doorway's own top and bottom) ---------- */
-
-// Wall Top / Wall Bottom (any wall) and, on doors, Door Top / Door Bottom,
-// right under Door Configuration. All four are the kit's weighted
-// sliders (finer near the low end: halfway = a quarter of the range; the box
-// takes any value) and they save as you drag (at most one write per
-// HEIGHT_WRITE_MS, then one on release), so a looping door follows at once.
-// Wall heights are written through Wall Profile's api,
-// and its own two boxes are hidden and kept out of Update Wall; without it
-// the wall rows are dimmed and save nothing. Door Top and Bottom are kept within the
-// wall's (Slow Doors reads them that way too: doorBand). Blank = no limit
-// (wall: the slider's end) or Auto (door: its value greyed in the box, the
-// slider resting there). The saved value is each row's hidden named field.
-const WALL_SPAN_SQUARES = 40;      // the sliders reach this far above the floor (200 ft on a 5 ft grid; typed values may go further)
-const CURVE_MID_SQUARES = 4;       // at most this far up at halfway (20 ft), so low heights stay easy to set
-const HEIGHT_WRITE_MS = 120;       // while dragging, at most one save per this long
-const HEIGHT_KEYS = ["wallTop", "wallBottom", "doorTop", "doorBottom"];
-// Finer near the low end: halfway is a quarter of the way up the range, or
-// CURVE_MID_SQUARES above its bottom when that's lower (long ranges).
-const curveFor = (lo, hi, grid) => ({ mid: lo + Math.min((hi - lo) / 4, CURVE_MID_SQUARES * grid) });
-// A range that runs below 0 puts 0 a fifth of the
-// way along (the kit's zeroAt), the same weighting above it, gentler below.
-const NEGATIVE_SHARE = 0.2;
-const scaleFor = (lo, hi, grid) => (lo < 0 && hi > 0
-  ? { zeroAt: NEGATIVE_SHARE, curve: { mid: Math.min(hi / 4, CURVE_MID_SQUARES * grid) } }
-  : { curve: curveFor(lo, hi, grid) });
-// Steps finer near 0: on a 5 ft grid 0.1 under 2 ft, 0.5 under 20 ft, then 1.
-const heightSnap = grid => v => {
-  const a = Math.abs(v), unit = grid / 5;
-  const st = a < 2 * unit ? 0.1 * unit : a < 20 * unit ? 0.5 * unit : unit;
-  return Math.round(Math.round(v / st) * st * 1e6) / 1e6;
-};
-
-function buildHeightSection(app, wallDoc) {
-  const t = key => game.i18n.localize(`SLOWDOORS.WallConfig.${key}`);
-  const units = wallDoc.parent?.grid?.units || canvas.scene?.grid?.units || "";
-  const grid = Number(wallDoc.parent?.grid?.distance ?? canvas.scene?.grid?.distance) || 5;
-  // Door Top / Bottom at the slider's far end: as tall / as low as the wall.
-  const isFull = v => v !== "" && v !== null && v !== undefined && Math.abs(Number(v)) >= DOOR_FULL;
-  const step = grid >= 5 ? 0.1 : 0.01;
-  const tidy = heightSnap(grid);
-  const span = WALL_SPAN_SQUARES * grid;
-  const bounds = wallProfile.getWallBounds(wallDoc);
-  const f = doorFlags(wallDoc);
-  const fin = v => (Number.isFinite(v) ? v : "");
-  const fieldName = key => `sd-height-${key}`;
-  // First ranges (sync() keeps them up to date).
-  const floor0 = Number.isFinite(bounds.bottom) ? bounds.bottom : 0;
-  const low0 = Number.isFinite(bounds.bottom) ? bounds.bottom : -span;   // no bottom: the sliders reach below the floor
-  const ceil0 = Number.isFinite(bounds.top) ? bounds.top : floor0 + span;
-  const first = {
-    wallTop: [low0, floor0 + span, { end: { at: "max", value: null, label: "∞" } }],
-    wallBottom: [-span, Number.isFinite(bounds.top) ? bounds.top : span, { end: { at: "min", value: null, label: "-∞" } }],
-    doorTop: [low0, ceil0, { end: { at: "max", value: DOOR_FULL, label: "∞" } }],
-    doorBottom: [low0, ceil0, { end: { at: "min", value: -DOOR_FULL, label: "-∞" } }]
-  };
-  const flagValue = v => (v === Infinity ? DOOR_FULL : v === -Infinity ? -DOOR_FULL : v ?? "");
-  const values = { wallTop: fin(bounds.top), wallBottom: fin(bounds.bottom), doorTop: flagValue(f.doorTop), doorBottom: flagValue(f.doorBottom) };
-  const control = key => {
-    const [lo, hi, extra] = first[key];
-    return ui.range(fieldName(key), values[key], lo, hi, step, units, { ...scaleFor(lo, hi, grid), snap: heightSnap(grid), ...extra });
-  };
-  const row = (labelKey, key, door = false) => ui.row(t(labelKey), t(`${labelKey}Hint`), control(key))
-    .replace("<div ", `<div ${door ? "data-sd-door " : ""}data-sd-height-row="${key}" `);
-  const fieldset = document.createElement("fieldset");
-  fieldset.className = "sd-section sd-height";
-  fieldset.dataset.sdKey = "sd:height";
-  fieldset.innerHTML = `
-    <legend><i class="fas fa-arrows-up-down sd-icon"></i>${t("HeightLegend")}</legend>
-    <div class="sd-grid">
-      ${row("WallTop", "wallTop")}
-      ${row("WallBottom", "wallBottom")}
-      ${row("DoorTop", "doorTop", true)}
-      ${row("DoorBottom", "doorBottom", true)}
-    </div>`;
-  for (const el of fieldset.querySelectorAll("input")) el.setAttribute("form", "sd-detached");
-  ui.finish(app, fieldset, fieldset);   // wires the weighted rows
-  const field = key => fieldset.querySelector(`[name="${fieldName(key)}"]`);
-  const handle = key => kit.weightedOf(field(key));
-  const num = key => { const v = field(key)?.value; return v === "" || v === undefined ? null : Number(v); };
-  // What the fields say right now (blank wall = no limit).
-  const wallNow = () => {
-    const b = num("wallBottom"), tp = num("wallTop");
-    return { bottom: Number.isFinite(b) ? b : -Infinity, top: Number.isFinite(tp) ? tp : Infinity };
-  };
-  const bandNow = () => {
-    const w = wallNow();
-    const over = { wallBottom: w.bottom, wallTop: w.top, doorBottom: num("doorBottom"), doorTop: num("doorTop") };
-    return wallProfile.doorBand(wallDoc, over);
-  };
-  // Live ranges, the door's Auto values, and set door values kept within the
-  // wall (shown as they apply; saved only when the door row itself changes).
-  const sync = () => {
-    const w = wallNow(), band = bandNow();
-    const floor = Number.isFinite(w.bottom) ? w.bottom : 0;
-    const low = Number.isFinite(w.bottom) ? w.bottom : -span;
-    const ceiling = Number.isFinite(w.top) ? w.top : floor + span;
-    handle("wallTop")?.setRange(low, floor + span);
-    handle("wallBottom")?.setRange(-span, Number.isFinite(w.top) ? w.top : span);
-    handle("doorBottom")?.setRange(low, ceiling);
-    handle("doorTop")?.setRange(band.bottom, ceiling);
-    for (const [key, auto, now] of [["doorBottom", band.autoBottom, band.bottom], ["doorTop", band.autoTop, band.top]]) {
-      const h = handle(key), el = field(key);
-      if (!h || !el) continue;
-      const busy = document.activeElement === h.box || document.activeElement === h.slider;
-      if (el.value === "") {
-        h.box.placeholder = Number.isFinite(auto) ? String(tidy(auto)) : "";
-        const p = Number.isFinite(auto) ? h.position(auto) : null;
-        if (p !== null && !busy) h.slider.value = String(p);   // Auto: the slider rests at its value
-      } else if (!isFull(el.value) && Number(el.value) !== now && !busy) {
-        el.value = String(tidy(now));
-        h.refresh();
-      }
-    }
-  };
-  // Saving: wall bounds through the adapter, door values as flags.
-  const pending = new Set();
-  let timer = null, lastWrite = 0;
-  const write = async () => {
-    if (timer) { clearTimeout(timer); timer = null; }
-    lastWrite = performance.now();
-    const keys = [...pending]; pending.clear();
-    if (!keys.length) return;
-    let bounds = {};
-    if (keys.some(k => k.startsWith("wall"))) {
-      const w = wallNow();
-      bounds = wallProfile.wallBoundsUpdate(Math.min(w.bottom, w.top), Math.max(w.bottom, w.top));
-    }
-    const changes = {};
-    for (const key of keys.filter(k => k.startsWith("door"))) {
-      const v = num(key);
-      changes[key] = Number.isFinite(v) ? v : null;
-      const old = doorFlags(wallDoc).doorHeight;
-      if (old !== null && old !== undefined) changes.doorHeight = null; // the old single height retires
-    }
-    try { await writeFlags(wallDoc, changes, { render: false }, bounds); }
-    catch (err) { console.warn("slow-doors | height update failed:", err); }
-  };
-  const save = (key, now = false) => {
-    pending.add(key);
-    if (now) return write();
-    if (timer) return;
-    timer = setTimeout(write, Math.max(0, HEIGHT_WRITE_MS - (performance.now() - lastWrite)));
-  };
-  for (const key of HEIGHT_KEYS) {
-    const el = field(key);
-    // The kit sets the field with input while dragging and change on release
-    // or a typed value. Neither reaches the sheet (it would save the field).
-    el?.addEventListener("input", ev => { ev.stopPropagation(); sync(); save(key); });
-    el?.addEventListener("change", ev => {
-      ev.stopPropagation();
-      sync();
-      // A typed door value outside the wall: saved as it applies.
-      if (key.startsWith("door") && el.value !== "" && !isFull(el.value)) {
-        const band = bandNow(), now = key === "doorTop" ? band.top : band.bottom;
-        if (Number(el.value) !== now) { el.value = String(tidy(now)); kit.weightedOf(el)?.refresh(); }
-      }
-      save(key, true);
-    });
-  }
-  // Door rows: on doors only; dimmed while Slow Doors is off for it.
-  controllerOf(app).syncDoorRows = root => {
-    const select = root?.querySelector?.('select[name="door"]');
-    const isDoor = Number(select?.value ?? wallDoc.door) > 0;
-    const enabled = root?.querySelector?.(".slow-door-enabled-chk");
-    const on = enabled ? enabled.checked : !!doorFlags(wallDoc).enabled;
-    for (const el of fieldset.querySelectorAll("[data-sd-door]")) { el.hidden = !isDoor; el.classList.toggle("sd-na", !on); }
-  };
-  sync();
-  return fieldset;
 }
 
 /* ---------- Scroll position ---------- */
