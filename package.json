@@ -15,7 +15,7 @@
     "@playwright/test": "^1.66.1",
     "acorn": "^8.19.2",
     "eslint-scope": "^9.1.3",
-    "foundry-test": "github:rune-goblin/foundry-test#0.2.1",
+    "foundry-test": "github:rune-goblin/foundry-test#576a3a8e875729fc38f5042423dafa7b693be904",
     "jsdom": "^29.1.1",
     "vitest": "^4.1.12"
   }

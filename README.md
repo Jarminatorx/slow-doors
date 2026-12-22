@@ -163,6 +163,7 @@ Run `npm install` after cloning: Slow Doors loads the panel kit from `node_modul
 - `npm test` runs the unit tests in `test/unit` with Vitest. They import each part from its own file with Foundry stubbed (`test/support`); the wall-window tests run in Vitest's jsdom environment.
 - `npm run bench` times door frames on a large scene (`test/unit/doors/frames.bench.js`).
 - `npm run test:e2e` runs `test/e2e` against a headless Foundry v14 through `foundry-test`. It needs a licensed Foundry and the shared test world, built once per machine with `npx foundry-test create-world`. Set `TEST_WORLD` to use another world.
+- `npx foundry-test guide test/scenes/doors-check-macro.js` builds ten check scenes in the test world and opens the join page. A panel sets up each of the 22 checks, says where to look, and records Pass or Fail. `--report` prints the answers, and `--only <key>` builds one scene again.
 - `node tools/release.mjs` builds the release zip from the files listed under Install.
 
 ## Macros and hooks

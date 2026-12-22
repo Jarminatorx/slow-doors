@@ -17,7 +17,8 @@
 - The paths for a missing libWrapper are gone: the start-up warning, and doors that stayed solid in place of the reveal. Lights follow a moving door at the rate the Quality setting allows; the slower rate for Penumbra older than 0.11 is gone.
 - `scripts/core/` holds the module's pure geometry in 13 files, moved unchanged out of `slow-doors.js`, and the release zip ships `scripts/`.
 - `tools/dependency-rules.mjs` checks the dependency rules of `docs/architecture.md`, and a unit test fails when a file gains a breach beyond `test/unit/dependency-breaches.json`.
-- e2e runs on foundry-test 0.2.1, which can log in to Foundry 14, against the shared world `foundry-test` (`npx foundry-test create-world`).
+- `test/scenes/doors-check-macro.js` builds guided check scenes for a person to walk through: every door type, sight, light, walking through, proximity, locks, events, ceilings and the wall window.
+- e2e runs on foundry-test 0.9.0, which can log in to Foundry 14, against the shared world `foundry-test` (`npx foundry-test create-world`).
 - Tests sit in `test/unit` and `test/e2e`. `npm test` runs the unit tests under vitest (`node test/run-all.mjs` is gone); `npm run test:e2e` runs a smoke test against a real Foundry through `foundry-test`. Run `npm install` after pulling.
 - `node tools/release.mjs` builds the release zip from an allowlist and fails if `test/`, `package.json`, `package-lock.json` or any `node_modules` entry but `panel-kit` gets in.
 - The panel kit is the `panel-kit` npm package (`github:rune-goblin/panel-kit`, pinned in `package.json`), loaded from `node_modules/panel-kit/`; the `kit/` folder is gone. Run `npm install` after pulling. The release zip carries `node_modules/panel-kit/` and still leaves out the rest of `node_modules`.
