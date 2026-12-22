@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   test:
+    name: Unit tests
     # The geometry snapshots hash raw floats recorded on an arm64 Mac; the x64 ubuntu-latest gets different hashes.
     runs-on: ubuntu-24.04-arm
     steps:
