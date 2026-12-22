@@ -127,7 +127,7 @@ beforeAll(async () => {
   const env = installFoundry({ settings, modules: [['penumbra', { active: true, api: {} }]] });
   ({ wallDoc: doc, flags } = doorScene({ c }));
   for (const k of Object.keys(flags)) delete flags[k];
-  await loadSlowDoors({ penumbra: { MODULE: 'penumbra', isActive: () => true, readsHeightBounds: () => heights.read }, wallMurals });
+  await loadSlowDoors({ penumbra: { lightEdgesRead: () => heights.read }, wallMurals });
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5, distancePixels: 20 };
   canvas.scene = Object.assign(doc.parent, { levels: [], grid: { distance: 5 } });

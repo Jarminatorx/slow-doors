@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
 import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
@@ -139,6 +139,59 @@ it('draws no peek look on a swing door (a keyhole)', () => {
   restAs('swing');
   startPeek();
   expect(host.doors.get('door1')?.peek ?? null).toBeNull();
+});
+
+describe("Perceptive's door movement on a Slow Doors door", () => {
+  const told = [];
+  const save = (change) => { env.run('preUpdateWall', wallDoc, change, {}, 'gm'); return change; };
+  const moving = () => ({ flags: { perceptive: { DoorMovementFlag: 'swing' } } });
+
+  beforeAll(() => { globalThis.ui = { notifications: { info: (m) => told.push(m) } }; });
+  afterAll(() => { delete globalThis.ui; });
+  beforeEach(() => { told.length = 0; game.user.isGM = true; });
+  afterEach(() => { flags.enabled = true; wallDoc.flags = {}; game.user.isGM = false; });
+
+  it('is turned off in the same save, and the GM is told', () => {
+    expect(save({ ...moving(), dir: 1 })).toEqual({ flags: { perceptive: { DoorMovementFlag: 'none' } }, dir: 1 });
+    expect(told).toEqual(['SLOWDOORS.Perceptive.DoorMovingOff']);
+  });
+
+  it('is turned off for a player without a message', () => {
+    game.user.isGM = false;
+    expect(save(moving()).flags.perceptive.DoorMovementFlag).toBe('none');
+    expect(told).toEqual([]);
+  });
+
+  it('is turned off when Slow Doors is turned on for a door that moves', () => {
+    flags.enabled = false;
+    wallDoc.flags = { perceptive: { DoorMovementFlag: 'slide', LockPeekSizeFlag: 0.2 } };
+    expect(save({ flags: { 'slow-doors': { enabled: true } } }).flags.perceptive).toEqual({ DoorMovementFlag: 'none' });
+  });
+
+  it("stays as set on a plain Foundry door, and on a wall", () => {
+    flags.enabled = false;
+    expect(save(moving())).toEqual(moving());
+    flags.enabled = true;
+    wallDoc.door = 0;
+    expect(save(moving())).toEqual(moving());
+    wallDoc.door = 1;
+    expect(told).toEqual([]);
+  });
+
+  it('leaves a save that sets no movement as it is', () => {
+    expect(save({ dir: 1 })).toEqual({ dir: 1 });
+  });
+
+  it("locks Perceptive's field in the wall's window once every render hook ran", async () => {
+    const select = { value: 'swing', disabled: false };
+    const asked = [];
+    const element = { querySelector: (q) => { asked.push(q); return select; } };
+    env.run('renderWallConfig', { document: wallDoc, element }, element);
+    expect(select.disabled).toBe(false);
+    await Promise.resolve();
+    expect(asked).toContain('select[name="flags.perceptive.DoorMovementFlag"]');
+    expect(select).toEqual({ value: 'none', disabled: true, title: 'SLOWDOORS.Perceptive.DoorMovingHint' });
+  });
 });
 
 it('draws nothing with Perceptive off', () => {

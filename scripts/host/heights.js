@@ -5,7 +5,6 @@ import { MODULE_ID, appliesWallChanges } from "./settings.js";
 import { wallDocOf } from "./walls.js";
 
 const WALL_PROFILE = "wall-profile";
-const PENUMBRA = "penumbra";
 
 // Asked for at each call: Wall Profile attaches its api at init, and this module may load first.
 const call = name => (...args) => game.modules.get(WALL_PROFILE).api[name](...args);
@@ -21,6 +20,10 @@ export const blocks = call("blocks");
 export const pushFactor = call("pushFactor");
 export const registerEdge = call("registerEdge");
 export const unregisterEdge = call("unregisterEdge");
+// For an edge changed in place, a door's own Edge held open or handed back: registering and unregistering say so themselves.
+export const edgesChanged = call("edgesChanged");
+// Whether any module draws light from edges registered as "light".
+export const lightEdgesRead = call("lightEdgesRead");
 const eye = call("eye");
 const floor = call("floorAt");
 const registerProvider = call("registerProvider");
@@ -41,11 +44,6 @@ export function tokenHeight(tokenDoc) {
   const eye = eyeOf(tokenDoc);
   const height = eye === null ? NaN : eye - Number(tokenDoc?.elevation ?? 0);
   return height > 0 ? height : null;
-}
-
-// Whether any module draws light edges with heights. Penumbra does; Wall Profile has no answer to give yet.
-export function readsHeightBounds() {
-  return !!game.modules?.get?.(PENUMBRA)?.active;
 }
 
 // Called at setup: Wall Profile attaches its api at init, before or after this module's own.

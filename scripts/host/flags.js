@@ -14,10 +14,10 @@ export function setEveryDoor(on) {
 
 // A door's own tick decides when set. Otherwise the world setting "Every door" does,
 // so a plain Foundry door remains only where someone unticked Slow Doors.
-export function slowDoorOn(doc) {
+export function slowDoorOn(doc, door = doc?.door) {
   const own = doc?.getFlag?.(SCOPE, "enabled");
   if (own === true || own === false) return own;
-  return everyDoor && !!doc?.door;
+  return everyDoor && !!door;
 }
 
 /** One flag as a door uses it, read past the per-frame cache. */

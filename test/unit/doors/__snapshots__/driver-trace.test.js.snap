@@ -1982,7 +1982,7 @@ exports[`the clicked transition, frame by frame > stops at a reset 1`] = `
   "t=00160 | open=20.48% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=750dfbde tickers=4 | ",
   "t=00176 | open=24.78% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=f1991de3 tickers=4 | edges(-2 +2 #b7b61cc1), perceive VLS(9), changed",
   "t=00192 | open=29.49% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=1274a02d tickers=4 | ",
-  "reset | open=100% rest busy=0 real=0/0/0/0 edges=0 pic=foundry tickers=3 | edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict",
+  "reset | open=100% rest busy=0 real=0/0/0/0 edges=0 pic=foundry tickers=3 | edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00208 | open=100% rest busy=0 real=0/0/0/0 edges=0 pic=foundry tickers=3 | ",
   "t=00224 | open=100% rest busy=0 real=0/0/0/0 edges=0 pic=foundry tickers=3 | ",
   "t=00240 | open=100% rest busy=0 real=0/0/0/0 edges=0 pic=foundry tickers=3 | ",

@@ -1,6 +1,6 @@
 import { segmentLength } from "../core/segment.js";
 import { ROLES, piecesBox } from "../core/shape.js";
-import { SYNTHETIC_EDGE_PREFIX, doorEdgeCollections, edgesChanged, linkEdgeCrossings, makeLeafEdge, nearEdges } from "./edges.js";
+import { SYNTHETIC_EDGE_PREFIX, doorEdgeCollections, linkEdgeCrossings, makeLeafEdge, nearEdges } from "./edges.js";
 import { registerEdge } from "./heights.js";
 
 // On a reveal Edge, { ax, ay, bx, by, side }: the door line and which side of it (sign of the cross product) this piece of boundary is on.
@@ -84,6 +84,5 @@ export function placeDoorPanel(door, EdgeClass, shape, sense) {
   }
   // `laid`: every piece laid down, whatever it blocks. `drawn`: the drawn pieces with their slice of the picture, as the shape brings them.
   door.pieces = { info: shape.pieceInfo ? { ...shape.pieceInfo, pieces: shape.pieces } : null, laid, drawn: shape.drawn ?? null };
-  edgesChanged(doorDoc);
   return door.edges;
 }

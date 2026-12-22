@@ -54,16 +54,14 @@ describe('Wall Profile\'s answers as Slow Doors asks for them', () => {
 });
 
 describe('the modules heights need', () => {
-  it('requires libWrapper and Wall Profile from 0.8.0', () => {
+  it('requires libWrapper and Wall Profile from 0.9.0', () => {
     const { requires } = JSON.parse(readFileSync(new URL('../../module.json', import.meta.url), 'utf8')).relationships;
     expect(requires.map((r) => r.id)).toEqual(['lib-wrapper', 'wall-profile']);
-    expect(requires[1].compatibility.minimum).toBe('0.8.0');
+    expect(requires[1].compatibility.minimum).toBe('0.9.0');
   });
 
-  it('counts Penumbra as the reader of light edges with heights', () => {
-    expect(wp.readsHeightBounds()).toBe(false);
-    mods.set('penumbra', { active: true });
-    expect(wp.readsHeightBounds()).toBe(true);
-    mods.delete('penumbra');
+  it('asks Wall Profile whether a module reads light edges', () => {
+    api.lightEdgesRead = () => true;
+    expect(wp.lightEdgesRead()).toBe(true);
   });
 });

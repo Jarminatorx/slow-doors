@@ -1,5 +1,4 @@
 import { doors } from "../host/doors.js";
-import { edgesGone } from "../host/edges.js";
 import { doorMeshesOf, removeDoorImages } from "../host/images.js";
 import { refreshPerception } from "../host/perception.js";
 import { MODULE_ID } from "../host/settings.js";
@@ -54,9 +53,7 @@ export function keepDoorImagesCurrent() {
 }
 
 export function forgetDoor(id) {
-  const had = doors.get(id)?.edges.length;
   doors.dispose(id);
-  if (had) edgesGone(id);
 }
 
 function dropDeletedDoor(doc) {

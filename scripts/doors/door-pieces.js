@@ -2,7 +2,7 @@ import { segmentLength } from "../core/segment.js";
 import { ROLES } from "../core/shape.js";
 import { typeOf } from "../types/registry.js";
 import { doors } from "../host/doors.js";
-import { edgeClassOf, edgesGone } from "../host/edges.js";
+import { edgeClassOf } from "../host/edges.js";
 import { doorFlags, isDestroyedDoor } from "../host/flags.js";
 import { doorBand, doorHeightUnits } from "../host/heights.js";
 import { placeDoorPanel } from "../host/panel.js";
@@ -78,12 +78,11 @@ export function doorPieces(docOrId) {
 }
 
 export function deleteDoorEdgesOnly(doorId) {
-  if (doors.get(doorId)?.clearPanel()) edgesGone(doorId);
+  doors.get(doorId)?.clearPanel();
 }
 
 // Lays the shape's panel on the door's record, then its roof and its images. Answers the edge ids laid.
 export function placeShape(door, shape, sense) {
-  if (door.edges.length) edgesGone(door.id);
   const ids = placeDoorPanel(door, edgeClassOf(door.doc), { ...shape, drawn: muralPiecesOf(door.doc, shape) }, sense); // the images are reused, not remade
   syncRoof(door, shape.roof ?? null);
   drawImages(door, shape.images);

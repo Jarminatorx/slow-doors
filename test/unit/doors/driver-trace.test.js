@@ -52,7 +52,7 @@ beforeAll(async () => {
   Object.assign(game, { users: { activeGM: game.user, get: (id) => ({ id }) }, macros: { getName: () => macro } });
 
   Hooks.callAll = (name, doc, ctx) => {
-    if (name === 'slowDoors.edgesChanged') return note('changed');
+    if (name === 'wallProfile.edgesChanged') return note('changed');
     const { door, wall, event, token: by, user, ...detail } = ctx ?? {};
     note(`event ${event} user=${user?.id ?? '-'} token=${by?.name ?? '-'}${Object.keys(detail).length ? ` ${JSON.stringify(detail)}` : ''}`);
   };

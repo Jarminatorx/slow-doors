@@ -1,25 +1,12 @@
 import { readFlag, slowDoorOn } from "./flags.js";
-import { unregisterEdge } from "./heights.js";
+import { edgesChanged, unregisterEdge } from "./heights.js";
 import { drawsDoorSight, tintsLight } from "./murals.js";
 import { MODULE_ID, log } from "./settings.js";
-import { wallDocOf } from "./walls.js";
 
 export const SYNTHETIC_EDGE_PREFIX = `${MODULE_ID}-`;
 
 export function isSyntheticEdgeId(key) {
   return typeof key === "string" && key.startsWith(SYNTHETIC_EDGE_PREFIX);
-}
-
-// slowDoors.edgesChanged fires at most once per door per tick: every frame while it moves, once when it stops.
-const edgesChangedQueue = new Set();
-export function edgesChanged(doorDoc) {
-  if (!doorDoc) return;
-  if (!edgesChangedQueue.size) queueMicrotask(() => {
-    const docs = [...edgesChangedQueue];
-    edgesChangedQueue.clear();
-    for (const d of docs) Hooks.callAll("slowDoors.edgesChanged", d);
-  });
-  edgesChangedQueue.add(doorDoc);
 }
 
 // V14 keeps one CanvasEdges collection per Level, and canvas.edges is only the viewed one.
@@ -191,9 +178,7 @@ export function setRealEdgeSense(doorDoc, sense) {
     if (!own) log(`setRealEdgeSense: no real edge found for door=${doorDoc.id}`);
     else if (canvas.edges) canvas.edges.set(id, own);
   }
-  edgesChanged(doorDoc);
+  edgesChanged();
 }
-
-export const edgesGone = doorId => edgesChanged(wallDocOf(doorId) ?? null);
 
 export const edgeClassOf = doorDoc => (doorDoc.object?.edge ?? realEdgeOf(doorDoc))?.constructor;

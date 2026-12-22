@@ -119,20 +119,7 @@ exports[`startup > runs init, setup, ready and the first two scenes 1`] = `
     "revolving.caches.seenState=0",
     "airlock.caches.seenState=0",
     "portal.caches.seenState=0",
-    "changed swing",
-    "changed swivel",
-    "changed slide",
-    "changed ascend",
-    "changed descend",
-    "changed curtains",
-    "changed iris",
-    "changed louvres",
-    "changed garage",
-    "changed blast",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed portal",
+    "changed",
   ],
   "init": [
     "setting globalDisable",
@@ -255,20 +242,7 @@ exports[`startup > runs init, setup, ready and the first two scenes 1`] = `
     "revolving.caches.seenState=0",
     "airlock.caches.seenState=0",
     "portal.caches.seenState=0",
-    "changed swing",
-    "changed swivel",
-    "changed slide",
-    "changed ascend",
-    "changed descend",
-    "changed curtains",
-    "changed iris",
-    "changed louvres",
-    "changed garage",
-    "changed blast",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed portal",
+    "changed",
   ],
   "setup": [
     "provider slow-doors seesUnder,appliesWallChanges,ownsConfigField",
@@ -294,6 +268,7 @@ exports[`startup > runs init, setup, ready and the first two scenes 1`] = `
     "airlock.pieces=null",
     "airlock.images=null",
     "airlock.roof=null",
+    "changed",
   ],
 }
 `;
@@ -393,7 +368,7 @@ exports[`the airlock door > reacts to a setting changed while it moves, to a reb
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "airlock icon clear",
-    "changed airlock",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -427,12 +402,7 @@ exports[`the airlock door > reacts to a setting changed while it moves, to a reb
     "edges -0 +9 #fa1d30c5",
     "airlock.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed louvres",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -464,7 +434,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing airlock",
-    "changed airlock",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -485,7 +455,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed airlock",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -506,7 +476,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing airlock",
-    "changed airlock",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -527,7 +497,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed airlock",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -548,7 +518,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed airlock",
+    "changed",
   ],
   "new type": [
     "airlock flags read",
@@ -584,7 +554,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed airlock",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -605,7 +575,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed airlock",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -626,7 +596,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed airlock",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -651,7 +621,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening airlock",
-    "changed airlock",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -674,7 +644,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity airlock",
     "macro opening airlock",
-    "changed airlock",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -704,7 +674,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed airlock",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -726,7 +696,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed airlock",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -747,7 +717,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed airlock",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -772,7 +742,7 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed airlock",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -818,7 +788,7 @@ exports[`the ascend door > reacts to a setting changed while it moves, to a rebu
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "ascend icon clear",
-    "changed ascend",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -858,13 +828,7 @@ exports[`the ascend door > reacts to a setting changed while it moves, to a rebu
     "edges -0 +9 #40b7c13e",
     "ascend.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed louvres",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed ascend",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -896,7 +860,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing ascend",
-    "changed ascend",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -910,7 +874,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed ascend",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -931,7 +895,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing ascend",
-    "changed ascend",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -945,7 +909,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed ascend",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -959,7 +923,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed ascend",
+    "changed",
   ],
   "new type": [
     "ascend flags read",
@@ -988,7 +952,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed ascend",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -1002,7 +966,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed ascend",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -1016,7 +980,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed ascend",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -1039,7 +1003,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening ascend",
-    "changed ascend",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -1063,7 +1027,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity ascend",
     "macro opening ascend",
-    "changed ascend",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -1086,7 +1050,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed ascend",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -1101,7 +1065,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed ascend",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -1115,7 +1079,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed ascend",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -1133,7 +1097,7 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed ascend",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -1179,7 +1143,7 @@ exports[`the blast door > reacts to a setting changed while it moves, to a rebui
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "blast icon clear",
-    "changed blast",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -1220,13 +1184,7 @@ exports[`the blast door > reacts to a setting changed while it moves, to a rebui
     "edges -0 +36 #ed367164",
     "blast.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed louvres",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed blast",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -1255,7 +1213,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "event closed blast user=me token=- {}",
     "macro closing blast",
-    "changed blast",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -1269,7 +1227,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed blast",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -1287,7 +1245,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "event closed blast user=me token=- {}",
     "macro closing blast",
-    "changed blast",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -1301,7 +1259,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed blast",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -1315,7 +1273,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed blast",
+    "changed",
   ],
   "new type": [
     "blast flags read",
@@ -1344,7 +1302,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed blast",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -1358,7 +1316,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed blast",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -1372,7 +1330,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed blast",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -1395,7 +1353,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening blast",
-    "changed blast",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -1415,7 +1373,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity blast",
     "macro opening blast",
-    "changed blast",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -1438,7 +1396,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed blast",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -1453,7 +1411,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed blast",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -1467,7 +1425,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed blast",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -1485,7 +1443,7 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed blast",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -1531,7 +1489,7 @@ exports[`the curtains door > reacts to a setting changed while it moves, to a re
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "curtains icon clear",
-    "changed curtains",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -1569,12 +1527,7 @@ exports[`the curtains door > reacts to a setting changed while it moves, to a re
     "edges -0 +22 #bc16d15f",
     "curtains.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed louvres",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed curtains",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -1606,7 +1559,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing curtains",
-    "changed curtains",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -1620,7 +1573,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed curtains",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -1641,7 +1594,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing curtains",
-    "changed curtains",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -1655,7 +1608,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed curtains",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -1669,7 +1622,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed curtains",
+    "changed",
   ],
   "new type": [
     "curtains flags read",
@@ -1698,7 +1651,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed curtains",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -1712,7 +1665,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed curtains",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -1726,7 +1679,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed curtains",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -1750,7 +1703,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening curtains",
-    "changed curtains",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -1773,7 +1726,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity curtains",
     "macro opening curtains",
-    "changed curtains",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -1799,7 +1752,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed curtains",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -1814,7 +1767,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed curtains",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -1828,7 +1781,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed curtains",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -1846,7 +1799,7 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed curtains",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -1892,7 +1845,7 @@ exports[`the descend door > reacts to a setting changed while it moves, to a reb
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "descend icon clear",
-    "changed descend",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -1932,13 +1885,7 @@ exports[`the descend door > reacts to a setting changed while it moves, to a reb
     "edges -0 +10 #416b6786",
     "descend.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed louvres",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed descend",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -1970,7 +1917,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing descend",
-    "changed descend",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -1984,7 +1931,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed descend",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -2005,7 +1952,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing descend",
-    "changed descend",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -2019,7 +1966,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed descend",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -2033,7 +1980,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed descend",
+    "changed",
   ],
   "new type": [
     "descend flags read",
@@ -2062,7 +2009,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed descend",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -2076,7 +2023,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed descend",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -2090,7 +2037,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed descend",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -2113,7 +2060,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening descend",
-    "changed descend",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -2137,7 +2084,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity descend",
     "macro opening descend",
-    "changed descend",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -2160,7 +2107,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed descend",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -2175,7 +2122,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed descend",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -2189,7 +2136,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed descend",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -2207,7 +2154,7 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed descend",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -2253,7 +2200,7 @@ exports[`the garage door > reacts to a setting changed while it moves, to a rebu
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "garage icon clear",
-    "changed garage",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -2293,13 +2240,7 @@ exports[`the garage door > reacts to a setting changed while it moves, to a rebu
     "edges -0 +9 #a0414839",
     "garage.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed louvres",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed garage",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -2331,7 +2272,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing garage",
-    "changed garage",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -2345,7 +2286,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed garage",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -2366,7 +2307,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing garage",
-    "changed garage",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -2380,7 +2321,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed garage",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -2394,7 +2335,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed garage",
+    "changed",
   ],
   "new type": [
     "garage flags read",
@@ -2423,7 +2364,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed garage",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -2437,7 +2378,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed garage",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -2451,7 +2392,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed garage",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -2474,7 +2415,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening garage",
-    "changed garage",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -2498,7 +2439,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity garage",
     "macro opening garage",
-    "changed garage",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -2521,7 +2462,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed garage",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -2536,7 +2477,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed garage",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -2550,7 +2491,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed garage",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -2568,7 +2509,7 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed garage",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -2612,7 +2553,7 @@ exports[`the hooks of tokens, walls and other modules > answers Wall Murals 1`] 
     "revolving.caches.seeThrough=false",
     "airlock.caches.seeThrough=false",
     "portal.caches.seeThrough=false",
-    "changed iris",
+    "changed",
   ],
   "oneWall": [
     "swing.caches.seeThrough=true",
@@ -2625,7 +2566,7 @@ exports[`the hooks of tokens, walls and other modules > answers Wall Murals 1`] 
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
 }
 `;
@@ -2686,20 +2627,7 @@ exports[`the hooks of tokens, walls and other modules > answers a changed world 
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
-    "changed swivel",
-    "changed slide",
-    "changed ascend",
-    "changed descend",
-    "changed curtains",
-    "changed iris",
-    "changed louvres",
-    "changed garage",
-    "changed blast",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed portal",
+    "changed",
   ],
   "enabled": [
     "swing real 20/20/20/20",
@@ -2752,20 +2680,7 @@ exports[`the hooks of tokens, walls and other modules > answers a changed world 
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
-    "changed swivel",
-    "changed slide",
-    "changed ascend",
-    "changed descend",
-    "changed curtains",
-    "changed iris",
-    "changed louvres",
-    "changed garage",
-    "changed blast",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed portal",
+    "changed",
   ],
   "everyDoorOff": [
     "swing.images=null",
@@ -2838,20 +2753,7 @@ exports[`the hooks of tokens, walls and other modules > answers a changed world 
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
-    "changed swivel",
-    "changed slide",
-    "changed ascend",
-    "changed descend",
-    "changed curtains",
-    "changed iris",
-    "changed louvres",
-    "changed garage",
-    "changed blast",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed portal",
+    "changed",
   ],
   "everyDoorOn": [
     "swing.images=null",
@@ -2924,20 +2826,7 @@ exports[`the hooks of tokens, walls and other modules > answers a changed world 
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
-    "changed swivel",
-    "changed slide",
-    "changed ascend",
-    "changed descend",
-    "changed curtains",
-    "changed iris",
-    "changed louvres",
-    "changed garage",
-    "changed blast",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed portal",
+    "changed",
   ],
   "rattle": [
     "swing.motion=set",
@@ -2992,6 +2881,7 @@ exports[`the hooks of tokens, walls and other modules > answers each 1`] = `
     "airlock.images=null",
     "airlock flags read",
     "airlock.roof=null",
+    "changed",
   ],
   "controlToken": [
     "14 doors drop icon=null (14)",
@@ -3050,7 +2940,7 @@ exports[`the hooks of tokens, walls and other modules > answers each 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed wall",
+    "changed",
   ],
 }
 `;
@@ -3075,7 +2965,7 @@ exports[`the hooks of tokens, walls and other modules > draws the window parts a
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
   "renderSettingsConfig": [],
   "renderWallConfig": [],
@@ -3189,7 +3079,7 @@ exports[`the iris door > reacts to a setting changed while it moves, to a rebuil
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "iris icon clear",
-    "changed iris",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -3229,13 +3119,7 @@ exports[`the iris door > reacts to a setting changed while it moves, to a rebuil
     "edges -0 +40 #478322a4",
     "iris.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed louvres",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed iris",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -3267,7 +3151,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing iris",
-    "changed iris",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -3281,7 +3165,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed iris",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -3302,7 +3186,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing iris",
-    "changed iris",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -3316,7 +3200,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed iris",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -3330,7 +3214,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed iris",
+    "changed",
   ],
   "new type": [
     "iris flags read",
@@ -3359,7 +3243,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed iris",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -3373,7 +3257,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed iris",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -3387,7 +3271,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed iris",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -3410,7 +3294,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening iris",
-    "changed iris",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -3434,7 +3318,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity iris",
     "macro opening iris",
-    "changed iris",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -3457,7 +3341,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed iris",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -3472,7 +3356,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed iris",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -3486,7 +3370,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed iris",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -3504,7 +3388,7 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed iris",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -3550,7 +3434,7 @@ exports[`the louvres door > reacts to a setting changed while it moves, to a reb
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "louvres icon clear",
-    "changed louvres",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -3588,12 +3472,7 @@ exports[`the louvres door > reacts to a setting changed while it moves, to a reb
     "edges -0 +22 #3a9acfd3",
     "louvres.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed louvres",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -3625,7 +3504,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing louvres",
-    "changed louvres",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -3639,7 +3518,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed louvres",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -3660,7 +3539,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing louvres",
-    "changed louvres",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -3674,7 +3553,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed louvres",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -3688,7 +3567,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed louvres",
+    "changed",
   ],
   "new type": [
     "louvres flags read",
@@ -3717,7 +3596,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed louvres",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -3731,7 +3610,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed louvres",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -3745,7 +3624,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed louvres",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -3769,7 +3648,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening louvres",
-    "changed louvres",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -3792,7 +3671,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity louvres",
     "macro opening louvres",
-    "changed louvres",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -3818,7 +3697,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed louvres",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -3833,7 +3712,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed louvres",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -3847,7 +3726,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed louvres",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -3865,7 +3744,7 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed louvres",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -3910,7 +3789,7 @@ exports[`the portal door > reacts to a setting changed while it moves, to a rebu
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "portal icon clear",
-    "changed portal",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -3949,13 +3828,7 @@ exports[`the portal door > reacts to a setting changed while it moves, to a rebu
     "edges -0 +4 #1bbf67d6",
     "portal.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed louvres",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed portal",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -3987,7 +3860,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing portal",
-    "changed portal",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -3999,7 +3872,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed portal",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -4020,7 +3893,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing portal",
-    "changed portal",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -4032,7 +3905,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed portal",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -4044,7 +3917,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed portal",
+    "changed",
   ],
   "new type": [
     "portal flags read",
@@ -4071,7 +3944,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed portal",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -4083,7 +3956,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed portal",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -4095,7 +3968,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed portal",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -4118,7 +3991,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening portal",
-    "changed portal",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -4141,7 +4014,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity portal",
     "macro opening portal",
-    "changed portal",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -4162,7 +4035,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed portal",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -4175,7 +4048,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed portal",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -4187,7 +4060,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed portal",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -4203,7 +4076,7 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed portal",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -4249,7 +4122,7 @@ exports[`the revolving door > reacts to a setting changed while it moves, to a r
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "revolving icon clear",
-    "changed revolving",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -4283,12 +4156,7 @@ exports[`the revolving door > reacts to a setting changed while it moves, to a r
     "edges -0 +34 #cdd081b3",
     "revolving.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed louvres",
-    "changed scifi",
-    "changed airlock",
-    "changed revolving",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -4320,7 +4188,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing revolving",
-    "changed revolving",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -4339,7 +4207,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed revolving",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -4360,7 +4228,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing revolving",
-    "changed revolving",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -4379,7 +4247,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed revolving",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -4398,7 +4266,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed revolving",
+    "changed",
   ],
   "new type": [
     "revolving flags read",
@@ -4432,7 +4300,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed revolving",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -4451,7 +4319,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed revolving",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -4470,7 +4338,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed revolving",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -4495,7 +4363,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening revolving",
-    "changed revolving",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -4518,7 +4386,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity revolving",
     "macro opening revolving",
-    "changed revolving",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -4546,7 +4414,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed revolving",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -4566,7 +4434,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed revolving",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -4585,7 +4453,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed revolving",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -4608,7 +4476,7 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed revolving",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -4654,7 +4522,7 @@ exports[`the scifi door > reacts to a setting changed while it moves, to a rebui
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "scifi icon clear",
-    "changed scifi",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -4694,12 +4562,7 @@ exports[`the scifi door > reacts to a setting changed while it moves, to a rebui
     "edges -0 +37 #0bd80eae",
     "scifi.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed louvres",
-    "changed revolving",
-    "changed airlock",
-    "changed scifi",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -4733,7 +4596,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing scifi",
-    "changed scifi",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -4747,7 +4610,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed scifi",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -4770,7 +4633,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing scifi",
-    "changed scifi",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -4784,7 +4647,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed scifi",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -4798,7 +4661,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed scifi",
+    "changed",
   ],
   "new type": [
     "scifi flags read",
@@ -4827,7 +4690,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed scifi",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -4841,7 +4704,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed scifi",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -4855,7 +4718,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed scifi",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -4878,7 +4741,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening scifi",
-    "changed scifi",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -4903,7 +4766,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity scifi",
     "macro opening scifi",
-    "changed scifi",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -4926,7 +4789,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed scifi",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -4941,7 +4804,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed scifi",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -4955,7 +4818,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed scifi",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -4973,7 +4836,7 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed scifi",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -5019,7 +4882,7 @@ exports[`the slide door > reacts to a setting changed while it moves, to a rebui
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "slide icon clear",
-    "changed slide",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -5053,12 +4916,7 @@ exports[`the slide door > reacts to a setting changed while it moves, to a rebui
     "edges -0 +5 #be08e6d1",
     "slide.pieces=set",
     "ticker once 25",
-    "changed curtains",
-    "changed louvres",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed slide",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -5090,7 +4948,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing slide",
-    "changed slide",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -5109,7 +4967,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed slide",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -5130,7 +4988,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing slide",
-    "changed slide",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -5149,7 +5007,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed slide",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -5168,7 +5026,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed slide",
+    "changed",
   ],
   "new type": [
     "slide flags read",
@@ -5202,7 +5060,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed slide",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -5221,7 +5079,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed slide",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -5240,7 +5098,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed slide",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -5265,7 +5123,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening slide",
-    "changed slide",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -5288,7 +5146,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity slide",
     "macro opening slide",
-    "changed slide",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -5316,7 +5174,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed slide",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -5336,7 +5194,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed slide",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -5355,7 +5213,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed slide",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -5378,7 +5236,7 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed slide",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -5424,7 +5282,7 @@ exports[`the swing door > reacts to a setting changed while it moves, to a rebui
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "swing icon clear",
-    "changed swing",
+    "changed",
   ],
   "rebuilt": [
     "swivel flags read",
@@ -5463,13 +5321,7 @@ exports[`the swing door > reacts to a setting changed while it moves, to a rebui
     "edges -0 +4 #fc655dd4",
     "swing.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed louvres",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed swing",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -5501,7 +5353,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing swing",
-    "changed swing",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -5515,7 +5367,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -5536,7 +5388,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing swing",
-    "changed swing",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -5550,7 +5402,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -5564,7 +5416,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
   "new type": [
     "swing flags read",
@@ -5593,7 +5445,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -5607,7 +5459,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -5621,7 +5473,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -5644,7 +5496,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening swing",
-    "changed swing",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -5667,7 +5519,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity swing",
     "macro opening swing",
-    "changed swing",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -5690,7 +5542,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -5705,7 +5557,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -5719,7 +5571,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -5737,7 +5589,7 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swing",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",
@@ -5783,7 +5635,7 @@ exports[`the swivel door > reacts to a setting changed while it moves, to a rebu
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "swivel icon clear",
-    "changed swivel",
+    "changed",
   ],
   "rebuilt": [
     "swing flags read",
@@ -5822,13 +5674,7 @@ exports[`the swivel door > reacts to a setting changed while it moves, to a rebu
     "edges -0 +4 #5c3cb23a",
     "swivel.pieces=set",
     "ticker once 25",
-    "changed slide",
-    "changed curtains",
-    "changed louvres",
-    "changed scifi",
-    "changed revolving",
-    "changed airlock",
-    "changed swivel",
+    "changed",
   ],
   "refreshed": [],
   "setting": [
@@ -5860,7 +5706,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing swivel",
-    "changed swivel",
+    "changed",
   ],
   "heights": [
     "14 doors drop icon=null (14)",
@@ -5874,7 +5720,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swivel",
+    "changed",
   ],
   "locked from open": [
     "14 doors drop icon=null (14)",
@@ -5895,7 +5741,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro closing swivel",
-    "changed swivel",
+    "changed",
   ],
   "moved": [
     "14 doors drop icon=null (14)",
@@ -5909,7 +5755,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swivel",
+    "changed",
   ],
   "mural": [
     "14 doors drop icon=null (14)",
@@ -5923,7 +5769,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swivel",
+    "changed",
   ],
   "new type": [
     "swivel flags read",
@@ -5952,7 +5798,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swivel",
+    "changed",
   ],
   "new type by a paste": [
     "14 doors drop icon=null (14)",
@@ -5966,7 +5812,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swivel",
+    "changed",
   ],
   "new type by another user": [
     "14 doors drop icon=null (14)",
@@ -5980,7 +5826,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swivel",
+    "changed",
   ],
   "nothing of ours": [
     "14 doors drop icon=null (14)",
@@ -6003,7 +5849,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "visibility restrict",
     "ticker + tick 25",
     "macro opening swivel",
-    "changed swivel",
+    "changed",
   ],
   "opened by proximity": [
     "14 doors drop icon=null (14)",
@@ -6026,7 +5872,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "ticker + tick 25",
     "macro proximity swivel",
     "macro opening swivel",
-    "changed swivel",
+    "changed",
   ],
   "opened while disabled": [
     "14 doors drop icon=null (14)",
@@ -6049,7 +5895,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swivel",
+    "changed",
   ],
   "renamed": [
     "14 doors drop icon=null (14)",
@@ -6064,7 +5910,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swivel",
+    "changed",
   ],
   "sense": [
     "14 doors drop icon=null (14)",
@@ -6078,7 +5924,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swivel",
+    "changed",
   ],
   "setting while disabled": [
     "14 doors drop icon=null (14)",
@@ -6096,7 +5942,7 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "changed swivel",
+    "changed",
   ],
   "unlocked": [
     "14 doors drop icon=null (14)",

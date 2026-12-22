@@ -128,7 +128,7 @@ function installHooks() {
     on: add(false), once: add(true),
     onError: (where, err) => { throw err; },
     callAll(name, doc, context) {
-      if (name === 'slowDoors.edgesChanged') return note(`changed ${doc.id}`);
+      if (name === 'wallProfile.edgesChanged') return note('changed');
       const { door, wall, event, token, user, ...detail } = context ?? {};
       return note(`event ${event} ${doc.id} user=${user?.id ?? '-'} token=${token?.name ?? '-'} ${JSON.stringify(detail)}`);
     },

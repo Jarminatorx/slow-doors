@@ -169,6 +169,10 @@
     },
     "CeilingStop": "{name} is stopped by a ceiling.",
     "NeedsGM": "Slow Doors: a GM must be connected to change that door.",
+    "Perceptive": {
+      "DoorMovingOff": "Slow Doors: Perceptive's door movement is turned off for this door. Slow Doors moves it.",
+      "DoorMovingHint": "Slow Doors moves this door, so Perceptive's door movement stays off."
+    },
     "Menu": {
       "Hint": "(Right-click: copy and paste. On the Slow Doors title: the whole door's settings.)",
       "Error": "Slow Doors: that didn't work (see the console).",

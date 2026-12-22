@@ -52,6 +52,17 @@ export function lightBounds(edge) {
   return entry?.role === "light" ? entry : undefined;
 }
 
+// As Wall Profile does: wallProfile.edgesChanged once a tick, however many edges changed in it.
+let announced = false;
+function edgesChanged() {
+  if (announced) return;
+  announced = true;
+  queueMicrotask(() => {
+    announced = false;
+    globalThis.Hooks.callAll("wallProfile.edgesChanged");
+  });
+}
+
 export const api = {
   heightsApply: () => !!globalThis.WALL_HEIGHT_ON,
   getWallBounds: w => ({ bottom: -Infinity, top: Infinity, ...globalThis.WALL_BOUNDS?.[(w?.document ?? w)?.id] }),
@@ -68,9 +79,12 @@ export const api = {
   blocks: (span, bounds) => !(span.b < bounds.bottom || span.t > bounds.top),
   pushFactor: (eye, floor, h) => (Number.isFinite(eye) && Number.isFinite(floor) && Number.isFinite(h) && eye > h && h > floor ? (eye - floor) / (eye - h) : null),
   floorAt,
-  registerEdge: (id, entry) => { registered.set(id, { wallId: null, ...entry }); },
-  unregisterEdge: id => { registered.delete(id); },
-  registerProvider: (moduleId, answers) => { providers.set(moduleId, answers); }
+  registerEdge: (id, entry) => { registered.set(id, { wallId: null, ...entry }); edgesChanged(); },
+  unregisterEdge: id => { if (registered.delete(id)) edgesChanged(); },
+  registerProvider: (moduleId, answers) => { providers.set(moduleId, answers); },
+  edgesChanged,
+  // An active Penumbra stands for a provider that answers readsLightEdges.
+  lightEdgesRead: () => !!globalThis.game.modules.get("penumbra")?.active
 };
 
 // Puts the module in game.modules and returns host/heights.js.

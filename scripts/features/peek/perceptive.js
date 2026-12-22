@@ -45,3 +45,24 @@ export function peek(doorDoc) {
   } catch { /* defaults */ }
   return { at: unit(at), size: unit(size), tokenIds };
 }
+
+const MOVEMENT = "DoorMovementFlag", STILL = "none";
+
+// Perceptive's door moving ("swing" or "slide") keeps a wall of its own where the wheel left the door. A Slow Doors door
+// draws and blocks by its own movement, so the two would disagree.
+export function movesDoor(doc, change) {
+  return (change.flags?.[MODULE]?.[MOVEMENT] ?? rawFlag(doc, MOVEMENT) ?? STILL) !== STILL;
+}
+
+// Perceptive deletes its moving wall itself once the type is "none".
+export function stopDoorMoving(change) {
+  change.flags = { ...change.flags, [MODULE]: { ...change.flags?.[MODULE], [MOVEMENT]: STILL } };
+}
+
+export function lockMovementField(root, hint) {
+  const select = root.querySelector(`select[name="flags.${MODULE}.${MOVEMENT}"]`);
+  if (!select) return;
+  select.value = STILL;
+  select.disabled = true;
+  select.title = hint;
+}

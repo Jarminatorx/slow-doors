@@ -105,7 +105,7 @@ function move(host, door, spec) {
       if (restore) settle();
       onEnd?.(reason);
     };
-    // Kept as it was: a movement that changes the door's state ends once its tick's work is done, after that frame's slowDoors.edgesChanged.
+    // Kept as it was: a movement that changes the door's state ends once its tick's work is done, after that frame's edge changes.
     if (returns) finish();
     else queueMicrotask(finish);
   };

@@ -161,7 +161,7 @@ Five libWrapper registrations sit in the `init` hook and all pass through `compa
 | Surface | Size | Known consumers |
 |---|---|---|
 | `api` object | 28 keys | Shipped macros use 8. Wall Murals uses `doorPieces` and `leavesGlassViewToMurals`. `managesWall` has no caller left in Wall Profile. |
-| Custom hooks | `slowDoors.edgesChanged` and one per door event | Penumbra's edge clock listens for `edgesChanged`; user macros for the door events |
+| Custom hooks | One per door event | User macros. Edge changes go out through Wall Profile's `wallProfile.edgesChanged` |
 | Registrations with Wall Profile | `registerEdge` for every placed edge (roles `piece`, `lintel`, `light`, `other`); a provider answering `seesUnder`, `appliesWallChanges`, `ownsConfigField` | Wall Profile; Penumbra reads roles and heights from Wall Profile |
 | Flags | 40 keys under `flags.slow-doors` | Saved worlds; `closed-ring.js` reads `fragmentRing` |
 | Settings | 6 keys | Saved worlds |
@@ -350,7 +350,7 @@ Built in step 7. `motion(elapsedMs, frameMs)` returns `{ openness, done }` and a
 | `host/flags.js` | `readDoorFlags`, `doorFlags`, the per-frame cache, and one `writeFlags(doc, changes)` |
 | `host/settings.js` | Registration and reads of the six settings |
 | `host/wrap.js` | The five libWrapper registrations through one `wrap(target, fn, type)` that reports a missing target once, as Wall Profile's does; `compat/lib-wrapper.js` |
-| `host/heights.js` | `doorBand`, the provider registration, `readsHeightBounds`, and `eyeOf`, `floorAt`, `tokenHeight` from `compat/wall-profile.js`; the only file that calls Wall Profile's API, asked for at each call because Wall Profile attaches it at `init`. The frame and lintel arithmetic is `doorwayFrame` and `lintelsOf` in `core/heights.js` |
+| `host/heights.js` | `doorBand`, the provider registration, `edgesChanged`, `lightEdgesRead`, and `eyeOf`, `floorAt`, `tokenHeight` from `compat/wall-profile.js`; the only file that calls Wall Profile's API, asked for at each call because Wall Profile attaches it at `init`. The frame and lintel arithmetic is `doorwayFrame` and `lintelsOf` in `core/heights.js` |
 | `host/murals.js` | `compat/wall-murals.js` merged with the six `mural*` helpers that wrap it, and the two `penumbraWallMurals.*` listeners |
 
 ### Other modules
@@ -368,14 +368,14 @@ Three rules follow for Slow Doors:
 | `compat/wall-profile-adapter.js` | Required; Wall Profile's file | Deleted with its comparison test. It holds one line per API function and adds nothing the API lacks |
 | `compat/wall-profile.js` | Required | Folded into `host/heights.js` |
 | `compat/lib-wrapper.js` | Required | Folded into `host/wrap.js`. `isActive`, the `false` return, `lockoutAvailable`, the `ready` warning and its `NoLibWrapper` string go |
-| `compat/penumbra.js` | Optional, sibling | Deleted. `wantsLightThrottle` is false for every Penumbra since 0.11, and `module.json` names 0.56.0, so the throttle branch at `slow-doors.js:4795` goes with it. `readsHeightBounds` asks whether any module draws `light` edges; it stays as one function in `host/heights.js` until Wall Profile can answer it |
+| `compat/penumbra.js` | Optional, sibling | Deleted. `wantsLightThrottle` is false for every Penumbra since 0.11, and `module.json` names 0.56.0, so the throttle branch at `slow-doors.js:4795` goes with it. Whether any module draws `light` edges is Wall Profile's `lightEdgesRead`, asked through `host/heights.js`. |
 | `compat/wall-murals.js` | Optional, sibling | Merged into `host/murals.js` now. Murals is optional, so this file is the one recorded exception to the meaning of `host/`. Later a provider: Murals registers `{ tintsLight, drawsDoorSight, coversDoorSight, glassParts }` with Slow Doors and reports a change through one call, and `host/murals.js` goes |
 | `compat/perceptive.js` | Optional, third party | Moved into the peek feature's own directory at step 10: `features/peek/perceptive.js` |
 
-Three of these wait on another repository:
+Two of these were settled in Wall Profile on 2026-12-22, and one waits on another repository:
 
-- **Wall Profile:** a public way to hear its edge epoch. Penumbra's edge clock then drops `slowDoors.edgesChanged`, the one thing Penumbra knows about Slow Doors, and Slow Doors stops firing it.
-- **Wall Profile:** an answer to "some module reads `light` edges", which retires `readsHeightBounds`.
+- **Wall Profile:** done 2026-12-22. It fires `wallProfile.edgesChanged`, Penumbra's edge clock listens to that, and Slow Doors fires no edge hook of its own. Slow Doors calls Wall Profile's `edgesChanged()` when it changes a door's own Edge in place.
+- **Wall Profile:** done 2026-12-22. `lightEdgesRead()` answers "some module reads `light` edges", and `readsHeightBounds` is gone.
 - **Wall Murals:** provider registration. Its repository is absent from this machine, and its `api.doorPieces` use needs checking before `api.managesWall` goes.
 
 Wall Profile's plan names a later move of all wall geometry, lintels and door pieces included, into one home. The sweep wrapper's look-down and lintel rules are the code that would leave. Step 8 therefore isolates each rule behind its own function and stops there.

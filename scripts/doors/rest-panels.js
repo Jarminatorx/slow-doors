@@ -1,5 +1,5 @@
 import { doors } from "../host/doors.js";
-import { deleteEdgeEverywhere, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, senseOf, setRealEdgeSense, syntheticEdgeIds } from "../host/edges.js";
+import { deleteEdgeEverywhere, edgeClassOf, heldOpenSense, isGlassDoor, senseOf, setRealEdgeSense, syntheticEdgeIds } from "../host/edges.js";
 import { doorFlags, isDestroyedDoor } from "../host/flags.js";
 import { removeDoorImages } from "../host/images.js";
 import { refreshPerception } from "../host/perception.js";
@@ -37,9 +37,7 @@ export function placeRestPanel(doorDoc) {
 function deleteDoorEdges(doorId) {
   const door = doors.get(doorId);
   if (!door) return;
-  const had = door.edges.length > 0;
   door.strip();
-  if (had) edgesGone(doorId);
 }
 
 // Gives a shut door's real Edge back its sense. An open door's real Edge is core's, never touched.

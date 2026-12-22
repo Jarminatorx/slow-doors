@@ -5,7 +5,7 @@ import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 // 1.47.32: Slow Doors has no See-through tick: a door is see-through only
 // while Wall Murals says its mural lets light through (tintsLight), and which
 // parts while barred, Murals says too (glassParts: "bars" | "gaps"). No light
-// filter anywhere (1.47.29). slowDoors.edgesChanged still fires.
+// filter anywhere (1.47.29). Wall Profile still hears of the door's own Edge.
 let env, wallDoc, flags;
 const murals = { tints: false, parts: undefined };
 const wallMurals = {
@@ -59,11 +59,10 @@ describe('a swing door opening with the old glass tick and no Murals', () => {
     noLightFilter();
   });
 
-  it('fires slowDoors.edgesChanged for the door', async () => {
+  it('tells Wall Profile that the door\'s edges changed', async () => {
     await flush();
-    const changed = Hooks.callAll.mock.calls.filter(([n]) => n === 'slowDoors.edgesChanged').map(([, doc]) => doc);
+    const changed = Hooks.callAll.mock.calls.filter(([n]) => n === 'wallProfile.edgesChanged');
     expect(changed.length).toBeGreaterThanOrEqual(1);
-    for (const doc of changed) expect(doc).toBe(wallDoc);
   });
 });
 

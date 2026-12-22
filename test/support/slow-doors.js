@@ -7,20 +7,20 @@ const path = (p) => new URL(p, root).pathname;
 
 const quiet = {
   libWrapper: { register: () => {} },
-  penumbra: { readsHeightBounds: () => false },
+  penumbra: { lightEdgesRead: () => false },
   perceptive: { isActive: () => false, touches: () => false, peek: () => null },
 };
 
 // Imports slow-doors.js once per test file, then fills `host` and `features`.
 // Call installFoundry() first: the module registers hooks at import.
-// `libWrapper` stands for the global. `penumbra` is { readsHeightBounds() }, which the module in game.modules then
+// `libWrapper` stands for the global. `penumbra` is { lightEdgesRead() }, which the module in game.modules then
 // answers with, or 'real' to leave game.modules as the test set it. `perceptive` and `wallMurals` replace the file
 // that asks that module, or 'real' loads it. Wall Profile is test/support/wall-profile.js behind host/heights.js.
 export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMurals = 'real' } = {}) {
   globalThis.libWrapper = libWrapper ?? quiet.libWrapper;
   if (penumbra !== 'real') {
     const stub = penumbra ?? quiet.penumbra;
-    game.modules.set('penumbra', { get active() { return stub.readsHeightBounds(); } });
+    game.modules.set('penumbra', { get active() { return stub.lightEdgesRead(); } });
   }
   const stub = perceptive ?? quiet.perceptive;
   if (stub !== 'real') vi.doMock(path('scripts/features/peek/perceptive.js'), () => stub);

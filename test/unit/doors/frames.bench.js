@@ -21,7 +21,7 @@ performance.now = () => env.clock.now;
 Hooks.callAll = () => {};
 const { wallDoc, mesh, flags } = doorScene();
 await loadSlowDoors({
-  penumbra: { isActive: () => false, readsHeightBounds: () => heights.read },
+  penumbra: { lightEdgesRead: () => heights.read },
 });
 env.run('init');
 const { doorFlags } = await loadFlags();

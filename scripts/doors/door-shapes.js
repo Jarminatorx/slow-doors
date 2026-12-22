@@ -9,7 +9,7 @@ import { typeOf } from "../types/registry.js";
 import { doors } from "../host/doors.js";
 import { isGlassDoor } from "../host/edges.js";
 import { doorFlags } from "../host/flags.js";
-import { doorBand, gridDistance, readsHeightBounds } from "../host/heights.js";
+import { doorBand, gridDistance, lightEdgesRead } from "../host/heights.js";
 import { doorMeshesOf } from "../host/images.js";
 import { glassParts } from "../host/murals.js";
 import { pieceDetail, quality } from "../host/settings.js";
@@ -150,7 +150,7 @@ function roofOf({ type, settings, env, band }) {
 }
 
 // Light pieces are for Penumbra, which casts their shadows. A barred door's bars stop the light themselves.
-export const lightPiecesWanted = view => !view.bars.length && !!readsHeightBounds() && !!quality().doorLight;
+export const lightPiecesWanted = view => !view.bars.length && lightEdgesRead() && !!quality().doorLight;
 
 /** [{ segment, bottom, top }] for a door at `openness` (0..1). A type with no blockers of its own answers as a rising door. */
 export const lightBlockers = (view, openness) => (view.type.lightBlockers ?? risingLights)(view.settings, openness, view.env);
