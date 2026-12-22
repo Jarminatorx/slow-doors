@@ -159,6 +159,24 @@ function recordImport(breaches, file, target) {
 
 const ownsTypeKey = file => file.startsWith("types/");
 
+// Each counted rule: the breach list it fills, the count the scan found, and whether `file` may hold such sites.
+const SITE_RULES = [
+  ["moduleIds", found => found.moduleIds, file => MODULE_HOMES.has(file)],
+  ["wraps", found => found.wraps, file => file === WRAP_HOME],
+  ["rawFlags", found => found.flags, file => file === FLAG_HOME],
+  ["typeKeys", found => found.typeKeys, ownsTypeKey]
+];
+
+function recordSites(breaches, file, found) {
+  const layer = layerOf(file);
+  if (PURE_LAYERS.has(layer)) breaches.pureGlobals.push(...found.globals.map(name => `${file} uses ${name}`));
+  for (const [rule, count, isHome] of SITE_RULES) {
+    const sites = count(found);
+    if (sites && !isHome(file)) breaches[rule][file] = sites;
+  }
+  if (layer !== "ui" && [...found.imports].some(isPanelKit)) breaches.panelKit.push(file);
+}
+
 /** The breaches of each rule in `sources`, a map from a path under the module's source root to the file's text. */
 export function findBreaches(sources) {
   const known = new Set(Object.keys(sources));
@@ -171,34 +189,23 @@ export function findBreaches(sources) {
     for (const target of targets) recordImport(breaches, file, target);
     graph.set(file, new Set(targets));
 
-    const layer = layerOf(file);
-    if (PURE_LAYERS.has(layer)) breaches.pureGlobals.push(...found.globals.map(name => `${file} uses ${name}`));
-    if (found.moduleIds && !MODULE_HOMES.has(file)) breaches.moduleIds[file] = found.moduleIds;
-    if (found.wraps && file !== WRAP_HOME) breaches.wraps[file] = found.wraps;
-    if (found.flags && file !== FLAG_HOME) breaches.rawFlags[file] = found.flags;
-    if (found.typeKeys && !ownsTypeKey(file)) breaches.typeKeys[file] = found.typeKeys;
-    if (layer !== "ui" && [...found.imports].some(isPanelKit)) breaches.panelKit.push(file);
+    recordSites(breaches, file, found);
   }
 
   breaches.cycles = cyclesIn(graph);
   return breaches;
 }
 
+const newEntries = (rule, list, was = []) => list.filter(breach => !was.includes(breach)).map(breach => `${RULES[rule]} ${breach}`);
+
+const grownCounts = (rule, counts, was = {}) => Object.entries(counts)
+  .filter(([file, sites]) => sites > (was[file] ?? 0))
+  .map(([file, sites]) => `${RULES[rule]} ${file} has ${sites} sites, ${was[file] ?? 0} recorded`);
+
 /** The breaches in `found` that `recorded` lacks: a new entry, or a file with more sites than its recorded count. */
 export function growth(found, recorded) {
-  const grown = [];
-  for (const [rule, value] of Object.entries(found)) {
-    if (Array.isArray(value)) {
-      const was = recorded[rule] ?? [];
-      grown.push(...value.filter(breach => !was.includes(breach)).map(breach => `${RULES[rule]} ${breach}`));
-      continue;
-    }
-    for (const [file, sites] of Object.entries(value)) {
-      const was = recorded[rule]?.[file] ?? 0;
-      if (sites > was) grown.push(`${RULES[rule]} ${file} has ${sites} sites, ${was} recorded`);
-    }
-  }
-  return grown;
+  return Object.entries(found).flatMap(([rule, value]) =>
+    (Array.isArray(value) ? newEntries(rule, value, recorded[rule]) : grownCounts(rule, value, recorded[rule])));
 }
 
 /** The module's runtime files, keyed by their path under scripts/. */
