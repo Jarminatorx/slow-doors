@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2.0.1
+- `module.json` gives the install address of Wall Profile, so Foundry can install it with this module.
 - **Panel kit 2.0.0.** A menu closed by a choice drops its listeners, so the door menu in the wall window takes every choice; before, every second one was lost. The kit's form rows and rows built from field descriptions come with it, and Slow Doors uses none of what the kit removed.
 
 ## 2.0.0

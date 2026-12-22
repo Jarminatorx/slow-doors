@@ -76,6 +76,7 @@
       {
         "id": "wall-profile",
         "type": "module",
+        "manifest": "https://github.com/Jarminatorx/wall-profile/releases/latest/download/module.json",
         "reason": "Holds the height of every wall and door piece, and answers every height question.",
         "compatibility": {
           "minimum": "2.0.0"
