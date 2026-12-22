@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
+- **Penumbra, Wall Profile and Slow Doors release together as 2.0.0.** Penumbra and Slow Doors read every height and edge change through Wall Profile's new API, so both need Wall Profile 2.0.0, and Slow Doors works with Penumbra from 2.0.0. Update all three together.
 - **Perceptive's door movement stays off on a Slow Doors door.** Saving a door with both set turns Perceptive's swing or slide to None and tells the GM, and the field is locked in the wall window. A door with Slow Doors unticked keeps it.
 - The Slow Doors section of the wall window sits under Foundry's Door Animation.
 - Ticking Loop on a locked door says that the door must be unlocked first.
