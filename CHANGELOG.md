@@ -4,6 +4,9 @@
 - The Slow Doors section of the wall window sits under Foundry's Door Animation.
 - Ticking Loop on a locked door says that the door must be unlocked first.
 - Unticking Loop and ticking it again at once no longer leaves the door open.
+- **`api.debug` holds the diagnostics.** Their old names on `api` keep working for one release line.
+- An error in one part of Slow Doors no longer stops the parts that start after it.
+- The entry file is `scripts/slow-doors.js`. Return to Setup after updating so Foundry reads the new path.
 - **Wall Profile and libWrapper are required.** `module.json` moves both from `recommends` to `requires`, with Wall Profile 0.8.0 as the minimum. Wall Profile conflicts with the Wall Height module, so a world that runs Wall Height can no longer run Slow Doors. A scene with Advanced Vision off, and a wall with no height set, behave as before: full height.
 - **Wall Profile holds the heights of door edges.** Slow Doors registers each piece, lintel and light copy with Wall Profile by edge id and unregisters it when the edge goes, and registers as the provider that looks under its own door walls. Its sweep code reads a piece's bounds back from Wall Profile. Every other edge it places (a reveal funnel, a piece with no bounds of its own) is registered with the role `other`.
 - **No height markers on edges.** Slow Doors no longer writes `edge.slowDoorsPieceBounds` or `edge.heightBounds`; a reader asks Wall Profile (`edgeBounds`, `edgeRole`). Penumbra 0.56.0 is the first that does, and `module.json` names it as the minimum Penumbra. The `slowDoorsLight` and `slowDoorsReveal` tags, the `slowDoors.edgesChanged` hook and `api.managesWall` stay.

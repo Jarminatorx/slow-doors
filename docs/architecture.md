@@ -2,16 +2,14 @@
 
 ## Resume here
 
-Recorded 2026-12-22. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5, 6, 7, 8 and 9 are done. The next step is 10: feature objects and the hook table in `slow-doors.js`.
+Recorded 2026-12-22. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5, 6, 7, 8, 9 and 10 are done. The next step is 11: the macro review.
 
-- `docs/step-10-prompt.md` holds the full prompt for step 10. Start a session with it, and delete the file when step 10 lands.
+- `docs/step-11-prompt.md` holds the full prompt for step 11. Start a session with it, and delete the file when step 11 lands.
+- `scripts/slow-doors.js` is 35 lines: the list of 19 features and the call that registers each hook once. `docs/code-health-baseline.md` lists the features, the hook table, the decisions and the open C2 findings under "After step 10". `npm test` passes 2,231 tests.
+- Step 10 has not run in a live Foundry. The window of step 9 ran in Foundry 14.371 on 2026-12-22.
 - Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch. It lives in `scripts/host/perception.js`.
-- `scripts/ui/wall-window/` holds the wall window in 18 files, and `index.js` installs it. `docs/code-health-baseline.md` lists what each holds under "After step 9", with the decisions and the C2 findings left open. `npm test` passes 2,173 tests.
-- The window of step 9 ran in Foundry 14.371 on 2026-12-22, beside the old one. `docs/code-health-baseline.md` records the check.
-- `slow-doors.js` is 2,198 lines. What it still holds is bound to a type or a feature, and step 10 moves it. It hands the runner eight functions and the wall window eight.
-- `compat/` holds `perceptive.js` alone, until step 10 moves it into the peek feature.
-- The breach list holds one entry: the `"blast"` event name in `slow-doors.js`.
-- After step 10 comes step 11.
+- Still open from step 10: `api.activeAnimations` is the live map. A read-only view changes the public API and needs the owner's word.
+- `npm run bench` slows calls between files, which a browser does not. A step that moves code between files needs a native run too; "After step 10" explains it.
 
 Written 2026-12-20 against commit `b91ea19` (module 1.47.42). Part 1 describes the system as it stands. Part 2 lists the constraints any design must meet. Part 3 sets the target design. Part 4 orders the work to reach it. Part 5 lists the findings by their C2 names.
 
@@ -237,16 +235,16 @@ scripts/
     │
  features/           transition, rest, pass-through, proximity, peek, ceilings,
     │                events and macros, names, copy and paste, api
- types/              one file per door type, and the registry
-    │
  host/               Foundry, PIXI and the required modules
+    │
+ types/              one file per door type, and the registry
     │
  core/               pure geometry, the flag schema, the shape contract
 ```
 
-Each layer imports only from layers below it. The target has no `compat/` directory; the section Other modules gives each of its six files a home.
+Each layer imports only from layers below it. Step 10 put `types/` below `host/`: shared code that asks the registry also needs Foundry, and the type files import `core/` alone. The target has no `compat/` directory; the section Other modules gives each of its six files a home.
 
-The three modules share one layout. All source sits under `scripts/`: `core/`, `host/`, `ui/`, and an entry file with the API at the top. No module has a `compat/` directory or an adapter file. A required module is called through its API from the one `host/` file that needs it; an optional module is asked from the one file that uses the answer. `host/` is everything the module can rely on being there: Foundry, PIXI and the required modules. An optional module is outside it. Wall Profile and libWrapper are required, so heights and wrapping are host services. The layers between `host/` and `ui/` are each module's own: `types/` and `features/` here, `height-model/` and `vision/` in Wall Profile, `light/` and `effects/` in Penumbra. Paths in this document are relative to `scripts/`. To match, Wall Profile moves its source under `scripts/` while `client/` stays at its root, because that path is published.
+The three modules share one layout. All source sits under `scripts/`: `core/`, `host/`, `ui/`, and an entry file with the API at the top. No module has a `compat/` directory or an adapter file. A required module is called through its API from the one `host/` file that needs it; an optional module is asked from the one file that uses the answer. `host/` is everything the module can rely on being there: Foundry, PIXI and the required modules. An optional module is outside it. Wall Profile and libWrapper are required, so heights and wrapping are host services. The other layers are each module's own: `types/` and `features/` here, `height-model/` and `vision/` in Wall Profile, `light/` and `effects/` in Penumbra. Paths in this document are relative to `scripts/`. To match, Wall Profile moves its source under `scripts/` while `client/` stays at its root, because that path is published.
 
 | Layer | Contents | Globals permitted |
 |---|---|---|
@@ -369,7 +367,7 @@ Three rules follow for Slow Doors:
 | `compat/lib-wrapper.js` | Required | Folded into `host/wrap.js`. `isActive`, the `false` return, `lockoutAvailable`, the `ready` warning and its `NoLibWrapper` string go |
 | `compat/penumbra.js` | Optional, sibling | Deleted. `wantsLightThrottle` is false for every Penumbra since 0.11, and `module.json` names 0.56.0, so the throttle branch at `slow-doors.js:4795` goes with it. `readsHeightBounds` asks whether any module draws `light` edges; it stays as one function in `host/heights.js` until Wall Profile can answer it |
 | `compat/wall-murals.js` | Optional, sibling | Merged into `host/murals.js` now. Murals is optional, so this file is the one recorded exception to the meaning of `host/`. Later a provider: Murals registers `{ tintsLight, drawsDoorSight, coversDoorSight, glassParts }` with Slow Doors and reports a change through one call, and `host/murals.js` goes |
-| `compat/perceptive.js` | Optional, third party | Moves into the peek feature's own directory at step 10. Until then it stays where it is, the last file in `compat/` |
+| `compat/perceptive.js` | Optional, third party | Moved into the peek feature's own directory at step 10: `features/peek/perceptive.js` |
 
 Three of these wait on another repository:
 
@@ -405,12 +403,12 @@ Each part under `features/` and `ui/` exports one object:
 export const feature = {
   id: "proximity",
   registerSettings() {},
-  init(host) {},
+  init() {},
   hooks: { canvasReady() {}, updateWall(doc, change, options, userId) {} },
 };
 ```
 
-`slow-doors.js` holds the ordered list of features and registers each hook once, calling the features in list order. The order of the seven `updateWall` reactions becomes a property of that list. Importing a feature file has no side effect.
+`scripts/slow-doors.js` holds the ordered list of features, and `host/hook-table.js` registers each hook once and calls the features in list order. The order of the seven `updateWall` reactions becomes a property of that list. Importing a feature file has no side effect.
 
 ### Public API
 
@@ -434,7 +432,7 @@ The test starts with the list of current breaches and fails when the list grows.
 
 ### Testing under the target design
 
-Tests of `core/` and `types/` import the files directly and need no stub. Features receive `host` as an argument, so a test passes a small fake in place of global stubs and of the three compat mocks keyed by file path. The `_test` export shrinks at each step and disappears when the last host-bound internal has a home. The existing 1,424 tests and the frame bench pin behaviour throughout; each step moves tests to the new seam without changing what they assert.
+Tests of `core/` and `types/` import the files directly and need no stub. Features import their services from `host/`, and a test replaces a service by its file. The `_test` export went at step 10, when the last host-bound internal had a home. The existing 1,424 tests and the frame bench pin behaviour throughout; each step moves tests to the new seam without changing what they assert.
 
 ## Part 4: Gap and sequence
 
@@ -454,7 +452,7 @@ Each step leaves the module releasable with all tests passing. The registry come
 | 7 | Done 2026-12-21. `scripts/features/transition.js` holds one runner, and `animateDoorEdges`, `passThroughDoor` and `updatePeek` each hand it a motion. 58 traces of the three drivers, recorded from the old code, pass unchanged beside the 238 edge snapshots and the 126 shape snapshots. `animateDoorEdges` lost its six positional arguments, the frame path takes the door's record, and a moving frame looks its record up at most once. Three differences between a clicked movement and a push are kept behind `spec.returns`. `docs/code-health-baseline.md` records the census, the contract and the decisions. | The second driver, the peek loop, `endMotion`, `liveLeafConfig`, three lookups by id | high: timing and supersession |
 | 8 | Done 2026-12-21. `scripts/host/` holds twelve services, and `slow-doors.js` fell from 3,423 lines to 2,204. `host/heights.js` alone calls Wall Profile's API; the adapter, its comparison test and four more `compat/` files are deleted. The sweep wrapper is one function per rule in `host/sweep.js`. The runner imports four functions from services and is handed eight. The traces, the edge snapshots and the shape snapshots pass unchanged. `docs/code-health-baseline.md` records the census, the decisions and the bench. Step 10 moves Perceptive into the peek feature and deletes `compat/`. | The complexity-82 wrapper | medium |
 | 9 | Done 2026-12-22. `scripts/ui/wall-window/` holds the window in 18 files, and `wall-config.js` and the root `panel.js` are gone. One controller per window, held in a `WeakMap`, owns the loop, the time of the last picture change, the widening and every listener that outlives a render. `styles/wall-window.css` holds the CSS byte for byte. The window writes flags through `host/flags.js`, `host/settings.js` registers all six settings, and `deps` fell from 13 keys to 8. The 77 window snapshots recorded from the old code passed unchanged through the split. Three bugs found on the way were fixed after it, and 32 snapshots were recorded again for those fixes. `docs/code-health-baseline.md` records the census, the parts, the decisions and the bench. | `buildSection`, the 12 expandos, 16 rule 6 sites, 5 `deps` keys, the `_test` export of the window | medium |
-| 10 | Feature objects and the hook table in `slow-doors.js`. `api.debug`. | Import-time side effects, scattered listeners | low |
+| 10 | Done 2026-12-22. `scripts/features/` holds 18 features and the wall window is the nineteenth. The entry file is `scripts/slow-doors.js`, 35 lines, and registers each hook once. Fifteen files joined `scripts/host/` for code that several features share, and the runner moved there. `api` has three groups, with the diagnostics under `api.debug`. `compat/`, `_test`, the window's `deps` and the last breach are gone. Every snapshot passes unchanged, and so does the hook trace recorded from the old code. `docs/code-health-baseline.md` records the features, the hook table, the decisions and the bench. | Import-time side effects, scattered listeners | low |
 | 11 | Macro review. Add `api.resolveDoor` (the event's door, else the named door, else the selected door) and a getter for the solid flags. Move the open, close, toggle, lock and unlock rules of `macros/door-control.js` into the API. Cut the preamble from the 18 macros and rebuild the pack. Existing API names keep working, and macro ids stay as they are: doors point at compendium macros by id, and users hold copies in their worlds. | 18 copies of the door and version preamble, the two raw `getFlag` reads in `cage.js` and `closed-ring.js` | low |
 
 `tools/release.mjs` ships a named allowlist. Step 2 creates `scripts/` and names it in `SHIPPED` once, and each file leaves the root as its step moves it. The entry file moves last, at step 10, with the `esmodules` path in `module.json`. Step 9 added `styles` to the list.
@@ -521,7 +519,7 @@ Each finding carries a severity and a scope tag. `[local]` findings can land at 
 `slow-doors.js:74`, `110`. `refreshOptions` is marked temporary and is exported; `activeAnimations` is exported as the live map. Steps 1 and 10.
 
 **M10. Import-time side effects — Action At A Distance** `[cross-cutting]`
-30 top-level hook registrations and one install call run on import; the order of seven `updateWall` reactions follows file order. Step 10.
+30 top-level hook registrations and one install call run on import; the order of seven `updateWall` reactions follows file order. Step 10, done.
 
 ### Minor
 
@@ -535,7 +533,7 @@ Twelve in `slow-doors.js`, seven in `wall-config.js`. Several wrap calls that ca
 Twelve `_sd*` expandos on DOM nodes and on Foundry's application. Step 9, done.
 
 **m4. `doorPieces` — Middle Man** `[local]`
-`slow-doors.js:1093` only calls `doorPiecesOf`.
+`slow-doors.js:1093` only calls `doorPiecesOf`. Step 10, done.
 
 **m5. Edge management filed under "See-through doors" — Misleading Names** `[local]`
 39 functions and 470 lines; six concern glass. Step 8.

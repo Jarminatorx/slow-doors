@@ -1305,3 +1305,197 @@ The old tree (`git archive HEAD`) and the new ran in turn, five times each, then
 | Penumbra reading heights, low, Scatter + Piece Scale 50% | 44,272 (43,704 to 44,860) | 43,672 (42,722 to 44,253) | -1.4% | -2.7% |
 
 In round 1 the median of four rows fell outside the old tree's range: images +1.7%, medium with Scatter and Piece Scale -2.1%, low plain -2.6%, low with Scatter and Piece Scale -1.4%. In round 2 eight rows did, seven of them upward and the proximity check by -1.3%. Two of the slower rows, low plain and low with Scatter and Piece Scale, were slower in both rounds by 1.4% to 2.7%, with overlapping ranges. The two trees differ only in `slow-doors.js` (the window's import, its call and two comment rules), `host/flags.js` (three added functions), `host/settings.js` (two registrations) and `scripts/ui/`, so no frame path changed.
+
+## After step 10
+
+Recorded 2026-12-22 with the features in `scripts/features/` and the entry file at `scripts/slow-doors.js`. Doors move, block and report as before: the 58 traces, 238 edge snapshots, 126 shape snapshots and 77 window snapshots pass unchanged, and so does the hook trace recorded from the old code. No file that has a baseline scores lower than it.
+
+| File | Lines | Code Health | Before |
+|---|---|---|---|
+| `scripts/slow-doors.js` | 35 | 10.00 | `slow-doors.js`, 2,198 lines, 1.56 |
+| `scripts/host/busy-icon.js` | 35 | 9.63 | new, from `slow-doors.js` |
+| `scripts/host/copied-door.js` | 68 | 8.81 | new, from `slow-doors.js` |
+| `scripts/host/door-events.js` | 65 | 9.26 | new, from `slow-doors.js` |
+| `scripts/host/door-names.js` | 56 | 8.59 | new, from `slow-doors.js` |
+| `scripts/host/door-pictures.js` | 53 | 9.24 | new, from `slow-doors.js` |
+| `scripts/host/door-pieces.js` | 92 | 8.77 | new, from `slow-doors.js` |
+| `scripts/host/door-pushes.js` | 108 | 8.61 | new, from `slow-doors.js` |
+| `scripts/host/door-shapes.js` | 212 | 8.41 | new, from `slow-doors.js` |
+| `scripts/host/door-state.js` | 54 | 9.38 | new, from `slow-doors.js` |
+| `scripts/host/hook-table.js` | 50 | 10.00 | new |
+| `scripts/host/movement.js` | 59 | 10.00 | new, from `slow-doors.js` |
+| `scripts/host/rest-panels.js` | 101 | 8.19 | new, from `slow-doors.js` |
+| `scripts/host/ticker.js` | 9 | 10.00 | new |
+| `scripts/host/tokens.js` | 11 | 9.68 | new, from `slow-doors.js` |
+| `scripts/host/unseen.js` | 32 | 8.54 | new, from `slow-doors.js` |
+| `scripts/host/movement-runner.js` | 176 | 10.00 | `scripts/features/transition.js`, 10.00 |
+| `scripts/host/flags.js` | 169 | 9.38 | 9.38 |
+| `scripts/host/murals.js` | 71 | 9.38 | 9.38 |
+| `scripts/features/animation-types.js` | 33 | 9.38 | new, from `slow-doors.js` |
+| `scripts/features/api.js` | 194 | 7.92 | new, from `slow-doors.js` |
+| `scripts/features/ceilings.js` | 139 | 6.05 | new, from `slow-doors.js` |
+| `scripts/features/door-clicks.js` | 33 | 9.52 | new, from `slow-doors.js` |
+| `scripts/features/door-icon.js` | 150 | 7.40 | new, from `slow-doors.js` |
+| `scripts/features/door-images.js` | 81 | 8.15 | new, from `slow-doors.js` |
+| `scripts/features/glass.js` | 35 | 9.50 | new, from `slow-doors.js` |
+| `scripts/features/overhead.js` | 22 | 10.00 | new, from `slow-doors.js` |
+| `scripts/features/pass-through.js` | 67 | 8.81 | new, from `slow-doors.js` |
+| `scripts/features/proximity.js` | 67 | 9.09 | new, from `slow-doors.js` |
+| `scripts/features/records.js` | 12 | no score given | new, from `slow-doors.js` |
+| `scripts/features/rest-panels.js` | 64 | 9.66 | new, from `slow-doors.js` |
+| `scripts/features/sight.js` | 23 | 10.00 | new, from `slow-doors.js` |
+| `scripts/features/transition.js` | 166 | 8.59 | new, from `slow-doors.js` |
+| `scripts/features/type-defaults.js` | 32 | 9.40 | new, from `slow-doors.js` |
+| `scripts/features/walls-tab.js` | 14 | 10.00 | new, from `slow-doors.js` |
+| `scripts/features/peek/first-peek.js` | 13 | 10.00 | new, from `slow-doors.js` |
+| `scripts/features/peek/index.js` | 13 | 10.00 | new, from `slow-doors.js` |
+| `scripts/features/peek/look.js` | 59 | 9.18 | new, from `slow-doors.js` |
+| `scripts/features/peek/perceptive.js` | 45 | 9.19 | `compat/perceptive.js`, 9.19 |
+| `scripts/ui/wall-window/index.js` | 147 | 9.09 | 8.28 |
+| `scripts/ui/wall-window/names.js` | 34 | 8.93 | 8.88 |
+| `scripts/core/flag-schema.js` | 125 | 10.00 | 10.00 |
+| `tools/dependency-rules.mjs` | 212 | 7.90 | 7.90 |
+
+The code of `slow-doors.js` scored 1.56 as one file. Three of its new homes stay under 8: `ceilings.js`, `door-icon.js` and `api.js`. Their functions moved as they were. The name `scripts/features/transition.js` now holds the clicked door's transition; the runner that scored 10.00 under that name is `scripts/host/movement-runner.js` and still scores 10.00.
+
+| Measure | After step 9 | After step 10 |
+|---|---|---|
+| Lines of the entry file | 2,198 | 35 |
+| Top-level functions of the entry file | 98 | 0 |
+| Names in `_test` | 38 | none: the export is gone |
+| Keys in the wall window's `deps` | 8 | none: the window imports from `host/` |
+| Functions handed to the runner | 8 | 8, all from `host/` |
+| Files under `compat/` | 1 | none: the directory is gone |
+| Breach list | `typeKeys` 1 | empty |
+| Unit tests | 2,173 when the step 10 prompt was written | 2,231 |
+
+### Features in list order
+
+| # | Feature | File | Functions |
+|---|---|---|---|
+| 1 | `records` | `features/records.js` | none at the top level |
+| 2 | `api` | `features/api.js` | `doorStateValue`, `listenForRequests` |
+| 3 | `animation-types` | `features/animation-types.js` | `snapShutAnimate`, `addAnimationTypes` |
+| 4 | `door-clicks` | `features/door-clicks.js` | `clickDoor` |
+| 5 | `type-defaults` | `features/type-defaults.js` | `isModuleTexture`, `followType` |
+| 6 | `first-peek` | `features/peek/first-peek.js` | `showPeeks` |
+| 7 | `door-images` | `features/door-images.js` | `isWallPreview`, `syncRestImages`, `keepDoorImagesCurrent`, `forgetDoor`, `dropDeletedDoor`, `redrawImages` |
+| 8 | `door-icon` | `features/door-icon.js` | `dropIconAnswers`, `dropWhenMoved`, `doorControlVisible`, `doorControlRetest`, `losShapes`, `doorSeenIn3D`, `sightLineBlocked3D` |
+| 9 | `walls-tab` | `features/walls-tab.js` | `entryLabel` |
+| 10 | `ceilings` | `features/ceilings.js` | `ringFootprint`, `heldCeilings`, `ceilingStop`, `movesUnconstrained`, `ceilingPath`, `onPreMoveToken`, `holdToken` |
+| 11 | `sight` | `features/sight.js` | none at the top level |
+| 12 | `glass` | `features/glass.js` | `seeThroughChanged`, `onMuralGlassChanged` |
+| 13 | `wall-window` | `ui/wall-window/index.js` | `windowsOf`, `followWall`, `addSections`, `followDoorType`, `watchSection`, `putNameFirst`, `widenOnce`, `compactWindow`, `arrangeWindow`, `drawWindow`, `followWindows` |
+| 14 | `overhead` | `features/overhead.js` | `fadeOverheadDoors` |
+| 15 | `peek` | `features/peek/index.js` | `followPeek` |
+| 16 | `rest-panels` | `features/rest-panels.js` | `drawRest`, `layAfterRebuild`, `followSettings` |
+| 17 | `proximity` | `features/proximity.js` | `isProximityWriter`, `checkProximityDoors` |
+| 18 | `pass-through` | `features/pass-through.js` | `movementPath`, `firstDoorContact`, `pushCrossedDoors` |
+| 19 | `transition` | `features/transition.js` | `animateDoorEdges`, `noteDoorStates`, `noteNewDoor`, `forgetState`, `lockOnlyChange`, `followState` |
+
+`rest-panels` registers the settings. `api`, `animation-types`, `door-clicks`, `door-icon`, `sight`, `walls-tab` and `wall-window` act at `init`.
+
+### Hook table
+
+The entry file registers each hook once. `setup` and `ready` fire once. Each hook calls its features in this order.
+
+| Hook | Features |
+|---|---|
+| `canvasTearDown` | records |
+| `canvasReady` | records, first-peek, door-images, door-icon, overhead, rest-panels, proximity, transition |
+| `updateWall` | records, type-defaults, door-icon, sight, wall-window, peek, rest-panels, transition |
+| `ready` | api |
+| `refreshWall` | door-images |
+| `deleteWall` | door-images, door-icon, sight, transition |
+| `createWall` | door-icon, sight, transition |
+| `controlToken` | door-icon |
+| `updateToken` | door-icon |
+| `refreshToken` | door-icon |
+| `preMoveToken` | ceilings |
+| `setup` | sight |
+| `GLASS_CHANGED` of `host/murals.js` | glass |
+| `DOOR_SIGHT_CHANGED` of `host/murals.js` | glass |
+| `renderSettingsConfig` | wall-window |
+| `renderWallTab` | wall-window |
+| `renderWallConfig` | wall-window |
+| `closeWallConfig` | wall-window |
+| `initializeEdges` | rest-panels |
+| `moveToken` | pass-through |
+
+### Decisions
+
+| Decision | Reason |
+|---|---|
+| `types/` sits below `host/` | Shared code that asks the type registry also needs Foundry, and the type files import `core/` alone. |
+| What two features need is a file in `host/` | Features never import each other. |
+| The runner moved to `host/` | Three features run movements. |
+| The peek has two entries in the list, `first-peek` and `peek` | Its `canvasReady` reaction runs early and its `updateWall` reaction runs just before `rest-panels`. One entry could hold one of the two orders. |
+| The hook table guards each feature through `Hooks.onError` | Foundry guards a listener. One listener now stands for many features, so a failure in one would have stopped the rest. |
+| A `false` answer reaches Foundry after every feature has run | `preMoveToken` cancels a move this way. |
+| All features register their settings before any `init` runs | An `init` may read any setting. |
+| `followSettings` reads the flags and drops the answer | The hook trace holds the order of that read. It can go once the trace may change. |
+| `DOOR_EVENT` in `core/flag-schema.js` names the blast event | It was the last breach: the event shares its word with a door type. |
+| `PLANNED` left `tools/dependency-rules.mjs` | It was empty. |
+| `api.activeAnimations` stays the live map, and `refreshOptions` stays | Both are public. The read-only view and the removal in `docs/architecture.md` wait for the owner's word. |
+
+`api` has three groups. `api.debug` holds `activeAnimations`, `refreshOptions`, `setRefreshOption`, `syntheticEdges`, `getWallBounds`, `canSeeThrough`, `forceVisibilityRefresh`, `wallState`, `reapplyEdges` and `doorLightBlockers`, and each keeps its old name on `api` for one release line. The handshake members are `leavesGlassViewToMurals`, `managesWall` and `doorPieces`. The rest is the stable surface. `debug` is the only new name.
+
+### C2 audit of the step
+
+One audit and one Code Health comparison covered the whole step at its end; the prompt asked for both per planned commit. The audit found nothing critical. Fixed before recording: `doorPieces` only called `doorPiecesOf` (finding m4), a comment in `door-images.js` said the same thing twice, and three comments in `api.js` restated the code.
+
+- **Long Method** `[local]`, carried: `animateDoorEdges`, `doorPieces`, `revealLimits` and `doorControlRetest`.
+- **Once And Only Once** `[local]`, carried: `pasteDoorSettings` numbers automatic names with its own copy of the loop in `autoDoorName`.
+- **Once And Only Once** `[local]`, carried: `setSolid` and `setDoorState` each spell the check for a connected GM.
+- **Long Parameter List** `[cross-cutting]`, carried: `passThroughShape` takes eight parameters and `doorPanelShape` six.
+- **Leaky Abstraction** `[cross-cutting]`, carried: `api.activeAnimations` is the live map (M9).
+
+### Bench
+
+`npm run bench` ran on the old tree (`git archive 62aa460`) and the new in turn, five times each, then five times each again with the new tree first. Median in operations a second, with the range of the five runs of the first round.
+
+| Case | Old tree | Step 10 | Round 1 | Round 2 |
+|---|---|---|---|---|
+| keep images current (per frame) | 142,161 (138,964 to 145,604) | 139,373 (131,546 to 140,378) | -2.0% | -3.8% |
+| fade overhead doors (per frame) | 204,219 (201,639 to 208,352) | 207,819 (204,096 to 208,850) | +1.8% | +2.4% |
+| proximity check (every 200 ms) | 37,882 (37,629 to 39,043) | 21,441 (20,856 to 21,701) | -43.4% | -42.7% |
+| every flag of one door, uncached | 7,635,987 (7,495,528 to 7,788,371) | 7,631,014 (7,573,935 to 7,737,254) | -0.1% | +0.2% |
+| scifi | 6,455 (6,408 to 6,647) | 6,075 (5,750 to 6,397) | -5.9% | -4.3% |
+| scifi, a light nearby | 11,071 (9,762 to 14,787) | 11,582 (11,292 to 13,353) | +4.6% | +8.7% |
+| swing | 47,937 (46,486 to 48,621) | 40,293 (33,801 to 41,677) | -15.9% | -10.8% |
+| curtains | 20,515 (19,797 to 20,902) | 18,985 (18,802 to 19,966) | -7.5% | -3.1% |
+| high, plain | 3,718 (3,602 to 4,061) | 3,772 (3,555 to 3,978) | +1.4% | +2.3% |
+| high, Height Scatter 100% | 4,294 (4,070 to 4,647) | 4,432 (4,201 to 4,515) | +3.2% | +4.6% |
+| high, Scatter + Piece Scale 50% | 4,582 (4,346 to 4,746) | 4,498 (4,245 to 4,767) | -1.8% | -6.4% |
+| medium, plain | 9,423 (8,252 to 9,491) | 9,079 (8,526 to 9,331) | -3.6% | +8.4% |
+| medium, Height Scatter 100% | 8,826 (8,748 to 8,919) | 8,573 (8,320 to 8,709) | -2.9% | -4.0% |
+| medium, Scatter + Piece Scale 50% | 9,363 (9,248 to 9,434) | 9,059 (9,021 to 9,133) | -3.2% | -0.6% |
+| low, plain | 48,734 (46,552 to 51,717) | 46,405 (45,162 to 47,461) | -4.8% | -6.5% |
+| low, Height Scatter 100% | 43,337 (40,036 to 44,018) | 41,292 (37,471 to 43,107) | -4.7% | -4.2% |
+| low, Scatter + Piece Scale 50% | 41,708 (39,681 to 43,558) | 41,281 (40,338 to 41,985) | -1.0% | -3.3% |
+
+The proximity check fell by 43% and swing by 11% to 16%, in both rounds. Vitest causes this. It rewrites a call to an imported function as a property lookup on the module's object, and the step turned calls inside one file into calls between files. The proximity check asks `isProximityDoor` about each of 3,150 walls.
+
+The same bench file then ran on both trees as native modules under Node 24, the way a browser loads them, in the same order and number of runs:
+
+| Case | Old tree | Step 10 | Round 1 | Round 2 |
+|---|---|---|---|---|
+| keep images current (per frame) | 149,877 (147,812 to 150,822) | 151,991 (151,162 to 154,629) | +1.4% | +1.2% |
+| fade overhead doors (per frame) | 214,155 (210,779 to 216,579) | 217,727 (210,021 to 218,715) | +1.7% | -0.7% |
+| proximity check (every 200 ms) | 39,376 (38,664 to 39,572) | 39,885 (38,028 to 41,621) | +1.3% | +2.7% |
+| every flag of one door, uncached | 9,072,165 (8,944,783 to 9,145,489) | 9,112,374 (9,046,649 to 9,566,718) | +0.4% | -1.6% |
+| scifi | 16,985 (15,969 to 17,394) | 16,417 (16,272 to 16,993) | -3.3% | +1.0% |
+| scifi, a light nearby | 19,077 (17,916 to 19,363) | 19,056 (17,962 to 19,340) | -0.1% | +1.1% |
+| swing | 55,406 (53,858 to 58,613) | 55,635 (55,393 to 56,132) | +0.4% | +1.8% |
+| curtains | 26,109 (22,927 to 26,666) | 26,127 (24,129 to 26,952) | +0.1% | -0.1% |
+| high, plain | 5,477 (5,464 to 5,645) | 5,461 (5,422 to 5,594) | -0.3% | -1.9% |
+| high, Height Scatter 100% | 5,311 (5,288 to 5,465) | 5,406 (5,296 to 5,448) | +1.8% | -1.5% |
+| high, Scatter + Piece Scale 50% | 5,467 (5,257 to 5,542) | 5,303 (5,073 to 5,422) | -3.0% | +3.5% |
+| medium, plain | 10,454 (10,278 to 10,599) | 10,512 (10,283 to 10,692) | +0.6% | +0.7% |
+| medium, Height Scatter 100% | 10,259 (9,828 to 10,368) | 10,126 (9,988 to 10,277) | -1.3% | +0.1% |
+| medium, Scatter + Piece Scale 50% | 10,124 (9,946 to 10,250) | 9,897 (9,810 to 10,131) | -2.2% | -0.6% |
+| low, plain | 55,641 (54,020 to 57,931) | 56,151 (55,909 to 58,658) | +0.9% | -0.9% |
+| low, Height Scatter 100% | 47,863 (46,185 to 52,687) | 48,077 (46,910 to 51,510) | +0.4% | -0.1% |
+| low, Scatter + Piece Scale 50% | 51,394 (44,637 to 51,782) | 51,856 (48,572 to 54,317) | +0.9% | -1.9% |
+
+No row is slower in both rounds beyond the range of the old tree's runs. The proximity check rose by 1.3% and 2.7%, and swing by 0.4% and 1.8%. `npm run bench` still suits a comparison of two trees with the same file layout; a step that moves code between files needs the native run.
