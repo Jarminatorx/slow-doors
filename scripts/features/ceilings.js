@@ -144,12 +144,7 @@ export function onPreMoveToken(tokenDoc, movement) {
   return false;
 }
 
-function holdToken(tokenDoc, movement) {
-  try { return onPreMoveToken(tokenDoc, movement); }
-  catch (err) { console.warn(`${MODULE_ID} | ceiling check failed:`, err); }
-}
-
 export const ceilings = {
   id: "ceilings",
-  hooks: { preMoveToken: holdToken }
+  hooks: { preMoveToken: onPreMoveToken }
 };

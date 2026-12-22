@@ -22,6 +22,10 @@ export class Edge {
   }
 
   static identifyEdgeIntersections() {}
+
+  recordIntersections() {}
+
+  removeIntersections() {}
 }
 
 export class Container {

@@ -67,7 +67,7 @@ async function runLoop(app, loop) {
     console.warn(`${MODULE_ID} | loop stopped:`, err);
   } finally {
     if (exists() && doc.ds !== original && doc.ds !== LOCKED) {
-      try { await doc.update({ ds: original }, { render: false, slowDoorsLoop: true }); } catch { /* window or scene gone */ }
+      await doc.update({ ds: original }, { render: false, slowDoorsLoop: true });
     }
   }
 }

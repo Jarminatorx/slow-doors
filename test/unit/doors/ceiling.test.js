@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { installFoundry } from '../../support/foundry.js';
+import { Edge, installFoundry } from '../../support/foundry.js';
 import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 import { giveBand } from '../../support/heights.js';
 import { setEye } from '../../support/wall-profile.js';
@@ -12,6 +12,8 @@ const door = { id: 'd1', door: 1, c: [0, 0, 200, 0], animation: { type: 'scifi' 
 const scene = { walls: [door] };
 const ringEdges = [];
 const warnings = [], moves = [];
+// A 1x1 token on a 100 px grid, as TokenDocument#getCenterPoint answers.
+const getCenterPoint = (p) => ({ x: p.x + 50, y: p.y + 50 });
 const ghost = { active: false };
 
 const setDoor = (type, f) => {
@@ -34,12 +36,8 @@ beforeAll(async () => {
   // A ring of 8 edges round the door's middle (100, 0), radius 150, top 10 ft.
   for (let k = 0; k < 8; k++) {
     const a0 = (k / 8) * 2 * Math.PI, a1 = ((k + 0.7) / 8) * 2 * Math.PI;
-    const e = {
-      id: `slow-doors-d1-ring${k}`,
-      slowDoorsRing: true,
-      a: { x: 100 + 150 * Math.cos(a0), y: 150 * Math.sin(a0) },
-      b: { x: 100 + 150 * Math.cos(a1), y: 150 * Math.sin(a1) },
-    };
+    const e = new Edge({ x: 100 + 150 * Math.cos(a0), y: 150 * Math.sin(a0) }, { x: 100 + 150 * Math.cos(a1), y: 150 * Math.sin(a1) }, { id: `slow-doors-d1-ring${k}` });
+    e.slowDoorsRing = true;
     ringEdges.push(e);
   }
 });
@@ -111,7 +109,7 @@ describe('heldCeilings', () => {
 });
 
 describe('ceilingStop', () => {
-  const tok = { width: 1, height: 1, name: 'Ogre' };
+  const tok = { width: 1, height: 1, name: 'Ogre', getCenterPoint };
   // A 1x1 token's top-left is its centre - 50.
   const at = (cx, cy, elevation) => ({ x: cx - 50, y: cy - 50, elevation });
   const gap = 0.1;
@@ -183,7 +181,7 @@ describe('ceilingStop', () => {
 describe('onPreMoveToken', () => {
   const at = (cx, cy, elevation) => ({ x: cx - 50, y: cy - 50, elevation });
   const tokenDoc = {
-    width: 1, height: 1, name: 'Ogre', depth: 1, x: 50, y: -50, elevation: 0,
+    width: 1, height: 1, name: 'Ogre', depth: 1, x: 50, y: -50, elevation: 0, getCenterPoint,
     move: (wps, o) => { moves.push({ wps, o }); return Promise.resolve(); },
   };
   setEye(tokenDoc, 5);

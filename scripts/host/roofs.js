@@ -48,7 +48,11 @@ export function syncRoof(door, roof) {
 function syncRoofImage(entry, roof, src) {
   const old = entry.image;
   if (old && old.src === src) return placeRoofImage(entry, roof);
-  if (old) { try { old.sprite.destroy({ texture: false }); old.mask.destroy(); } catch { /* gone */ } entry.image = null; }
+  if (old) {
+    if (!old.sprite.destroyed) old.sprite.destroy({ texture: false });
+    if (!old.mask.destroyed) old.mask.destroy();
+    entry.image = null;
+  }
   if (!src || typeof PIXI?.Sprite !== "function") return;
   const load = foundry.canvas?.loadTexture ?? globalThis.loadTexture;
   if (typeof load !== "function") return;

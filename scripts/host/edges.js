@@ -17,7 +17,7 @@ export function edgesChanged(doorDoc) {
   if (!edgesChangedQueue.size) queueMicrotask(() => {
     const docs = [...edgesChangedQueue];
     edgesChangedQueue.clear();
-    for (const d of docs) { try { Hooks.callAll("slowDoors.edgesChanged", d); } catch (err) { console.error(`${MODULE_ID} | a slowDoors.edgesChanged hook failed:`, err); } }
+    for (const d of docs) Hooks.callAll("slowDoors.edgesChanged", d);
   });
   edgesChangedQueue.add(doorDoc);
 }
@@ -59,7 +59,7 @@ export function deleteEdgeEverywhere(id) {
     const edge = c.get(id);
     if (!edge) continue;
     // One Edge instance is shared across levels: its crossings leave the walls it crossed once.
-    if (!unlinked) { unlinked = true; try { edge.removeIntersections?.(); } catch { /* best-effort */ } }
+    if (!unlinked) { unlinked = true; edge.removeIntersections(); }
     c.delete(id);
   }
   unregisterEdge(id);
@@ -70,7 +70,6 @@ export function deleteEdgeEverywhere(id) {
 // `near` (from nearEdges) holds the edges around the whole door; pieces placed in the same pass are added as they go.
 // The box tests stay written out in both loops: a shared helper cost a moving door a fifth of its frame.
 export function linkEdgeCrossings(edge, collections, near = null) {
-  if (typeof edge?.recordIntersections !== "function") return;
   const minX = Math.min(edge.a.x, edge.b.x) - 1, maxX = Math.max(edge.a.x, edge.b.x) + 1;
   const minY = Math.min(edge.a.y, edge.b.y) - 1, maxY = Math.max(edge.a.y, edge.b.y) + 1;
   const seen = new Set([edge]);
@@ -81,7 +80,7 @@ export function linkEdgeCrossings(edge, collections, near = null) {
       seen.add(other);
       if (Math.max(other.a.x, other.b.x) < minX || Math.min(other.a.x, other.b.x) > maxX
         || Math.max(other.a.y, other.b.y) < minY || Math.min(other.a.y, other.b.y) > maxY) continue;
-      try { edge.recordIntersections(other); } catch { /* best-effort */ }
+      edge.recordIntersections(other);
     }
     if (list) list.push(edge);
   }
@@ -147,11 +146,9 @@ export function senseOf(obj) {
 // See-through by Wall Murals alone: a door whose mural lets light through. A door whose mural draws its sight from the
 // picture stays solid in this flat view, so nothing is ever more seen than without Murals.
 export function isGlassDoor(doc) {
-  try {
-    if (!doc?.door || typeof doc.getFlag !== "function") return false;
-    return slowDoorOn(doc) && tintsLight(doc)
-      && !readFlag(doc, "destroyed") && !drawsDoorSight(doc);
-  } catch { return false; }
+  // An Edge has no `door`: only a door's own WallDocument is glass.
+  if (!doc.door) return false;
+  return slowDoorOn(doc) && tintsLight(doc) && !readFlag(doc, "destroyed") && !drawsDoorSight(doc);
 }
 
 export function openSense() {

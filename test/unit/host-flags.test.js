@@ -87,13 +87,8 @@ describe('mayWriteFlags', () => {
     expect(doc.canUserModify).toHaveBeenCalledWith(game.user, 'update', { _id: 'w1', flags: { 'slow-doors': { barsSolid: false } } });
   });
 
-  it('answers no unless Foundry answers yes, and falls back to the GM when the question throws', () => {
-    expect(flags.mayWriteFlags({ ...wall(), canUserModify: () => undefined }, { barsSolid: true })).toBe(false);
-    const broken = { ...wall(), canUserModify: () => { throw new Error('no'); } };
-    expect(flags.mayWriteFlags(broken, { barsSolid: true })).toBe(false);
-    game.user.isGM = true;
-    expect(flags.mayWriteFlags(broken, { barsSolid: true })).toBe(true);
-    game.user.isGM = false;
+  it('answers no when Foundry answers no', () => {
+    expect(flags.mayWriteFlags({ ...wall(), canUserModify: () => false }, { barsSolid: true })).toBe(false);
   });
 });
 

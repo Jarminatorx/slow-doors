@@ -34,10 +34,4 @@ describe('a token walking past a vertical doorway', () => {
     const path = movementPath(tok, { origin: { x: 300, y: 650 }, destination: { x: 700, y: 650 }, passed: { waypoints: [{ x: 700, y: 650 }] } });
     expect(segmentsCross(step(path, 0), door)).toBeFalsy();
   });
-
-  it('falls back to the centre of a large token without getCenterPoint', () => {
-    const path = movementPath({ width: 2, height: 2 }, { origin: { x: 0, y: 0 }, destination: { x: 100, y: 0 }, passed: { waypoints: [] } });
-    expect(path[0]).toEqual({ x: 100, y: 100 });
-    expect(path[1].x).toBe(200);
-  });
 });

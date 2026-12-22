@@ -80,10 +80,7 @@ function move(host, door, spec) {
   const begin = () => {
     onStart?.(door);
     motion.graphic = spec.graphic ?? null;
-    if (holds) {
-      try { holdOpen(door); }
-      catch (err) { console.error(`${MODULE_ID} | failed to hold the real edge open:`, err); }
-    }
+    if (holds) holdOpen(door);
     shut = at(0, 0);
     frame(shut, performance.now(), true);
     begunAt = performance.now();

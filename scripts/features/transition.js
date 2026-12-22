@@ -76,7 +76,7 @@ function startOpenness(interrupted, opens) {
 // A Blast door stays in pieces until it shuts, and shuts at once. The real Edge already blocks.
 function snapShut(doorDoc, interrupted, finished) {
   interrupted?.cancel("superseded");
-  try { setRealEdgeSense(doorDoc, closedSense(doorDoc)); } catch { /* best-effort */ }
+  setRealEdgeSense(doorDoc, closedSense(doorDoc));
   deleteDoorEdgesOnly(doorDoc.id);
   drawRestImages(doorDoc);
   if (!doors.motions.has(doorDoc.id)) markDoorBusy(doorDoc, false);

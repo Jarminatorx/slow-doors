@@ -128,10 +128,8 @@ function updateData(changes, fields = {}) {
 // Asked with the change itself: V14 lets a player update a door's ds, so a bare "update" check says yes
 // and Foundry then refuses the flag write for Trusted players and below.
 export function mayWriteFlags(doc, changes) {
-  try {
-    const data = foundry.utils.expandObject({ ...updateData(changes), _id: doc.id });
-    return doc.canUserModify?.(game.user, "update", data) === true;
-  } catch { return game.user?.isGM === true; }
+  const data = foundry.utils.expandObject({ ...updateData(changes), _id: doc.id });
+  return doc.canUserModify(game.user, "update", data);
 }
 
 /**

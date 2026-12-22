@@ -85,7 +85,7 @@ function widenOnce(app) {
   if (controller.widened) return;
   controller.widened = true;
   if (Number(app.position?.width) >= WALL_WINDOW_WIDTH) return;
-  try { app.setPosition({ width: WALL_WINDOW_WIDTH }); } catch { /* closing */ }
+  app.setPosition({ width: WALL_WINDOW_WIDTH });
 }
 
 function compactWindow(app, root, nameBlock) {

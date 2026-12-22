@@ -14,8 +14,7 @@ const within = (n, lo, hi) => Math.min(Number.isFinite(hi) ? hi : Infinity, Math
 
 // A weighted row shows its value times `scale`, and its range is on that scale.
 function withinWeightedRange(el, value) {
-  let range = {};
-  try { range = JSON.parse(el.closest("[data-sd-weighted]")?.dataset.sdWeighted || "{}"); } catch { /* no range */ }
+  const range = JSON.parse(el.closest("[data-sd-weighted]")?.dataset.sdWeighted || "{}");
   const scale = Number(range.scale) || 1;
   return within(Number(value) * scale, Number(range.min), Number(range.max)) / scale;
 }

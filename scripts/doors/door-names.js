@@ -36,12 +36,10 @@ export function isAutoDoorName(name) {
 // not an automatic one.
 export function doorDisplayName(doc) {
   if (!doc || typeof doc.getFlag !== "function") return null;
-  try {
-    const f = doorFlags(doc);
-    if (!f.name) return null;
-    if (doc.door && !f.enabled && isAutoDoorName(f.name)) return null;
-    return f.name;
-  } catch { return null; }
+  const f = doorFlags(doc);
+  if (!f.name) return null;
+  if (doc.door && !f.enabled && isAutoDoorName(f.name)) return null;
+  return f.name;
 }
 
 export function findDoorByName(name, scene = canvas.scene) {

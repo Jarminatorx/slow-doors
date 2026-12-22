@@ -6,9 +6,7 @@ function snapShutAnimate(animate) {
   return function (open, ...rest) {
     const attributes = animate.call(this, open, ...rest);
     if (open || !Array.isArray(attributes)) return attributes;
-    for (const a of attributes) {
-      try { if (a?.parent && a.attribute) a.parent[a.attribute] = a.to; } catch { /* leave it to Foundry */ }
-    }
+    for (const a of attributes) a.parent[a.attribute] = a.to;
     return [];
   };
 }

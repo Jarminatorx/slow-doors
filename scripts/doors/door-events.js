@@ -43,8 +43,7 @@ export function runListedMacro(macro, context) {
 // Fires slowDoors.<event> on every client, and with `runHere` the macros listed for it, once, for whoever caused it.
 export function doorEvent(doorDoc, event, { runHere = false, token = null, userId = null, detail = null } = {}) {
   const context = { door: doorDoc, wall: doorDoc.object ?? null, event, token, user: game.users?.get?.(userId) ?? null, ...(detail ?? {}) };
-  try { Hooks.callAll(`slowDoors.${event}`, doorDoc, context); }
-  catch (err) { console.error(`${MODULE_ID} | a slowDoors.${event} hook failed:`, err); }
+  Hooks.callAll(`slowDoors.${event}`, doorDoc, context);
   if (!runHere) return;
   // Every macro listening for this event, started in list order (none waits
   // for the one before to finish: a macro timing sounds to the door would

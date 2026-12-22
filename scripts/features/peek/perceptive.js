@@ -13,7 +13,7 @@ function flagsApi() {
 }
 
 function rawFlag(doc, key) {
-  try { return doc?.getFlag?.(MODULE, key) ?? doc?.flags?.[MODULE]?.[key]; } catch { return doc?.flags?.[MODULE]?.[key]; }
+  return doc.flags[MODULE]?.[key];
 }
 
 const unit = v => clamp01(Number(v) || 0);

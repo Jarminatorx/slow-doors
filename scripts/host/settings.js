@@ -3,7 +3,7 @@ import { setEveryDoor } from "./flags.js";
 export const MODULE_ID = "slow-doors";
 
 export function debugEnabled() {
-  try { return game.settings.get(MODULE_ID, "debug") === true; } catch { return false; }
+  return game.settings.get(MODULE_ID, "debug") === true;
 }
 
 // Plain strings only, so the console output pastes cleanly.
@@ -42,15 +42,11 @@ const QUALITY_ALIASES = { highest: "high" }; // a saved setting may hold the ret
 
 // Read on every frame: a change shows on the next frame of a moving door.
 export function quality() {
-  let level = DEFAULT_QUALITY;
-  try { level = game.settings.get(MODULE_ID, "quality") || DEFAULT_QUALITY; } catch { /* not registered yet */ }
-  level = QUALITY_ALIASES[level] ?? level;
-  return QUALITY_LEVELS[level] ?? QUALITY_LEVELS[DEFAULT_QUALITY];
+  const level = game.settings.get(MODULE_ID, "quality");
+  return QUALITY_LEVELS[QUALITY_ALIASES[level] ?? level] ?? QUALITY_LEVELS[DEFAULT_QUALITY];
 }
 
-export function pieceDetail() {
-  try { return Math.max(Number(quality().detail) || 1, 1); } catch { return 1; }
-}
+export const pieceDetail = () => quality().detail;
 
 // Registered in the order Game Settings lists them. `worldChanged()` runs after a world setting changes.
 export function registerSettings(worldChanged) {

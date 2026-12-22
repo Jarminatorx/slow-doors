@@ -1,5 +1,4 @@
 import { senseOf, setRealEdgeSense } from "../host/edges.js";
-import { MODULE_ID } from "../host/settings.js";
 import { markDoorBusy } from "./busy-icon.js";
 import { drawImages, drawRestImages } from "./door-pictures.js";
 import { deleteDoorEdgesOnly, placeShape } from "./door-pieces.js";
@@ -28,8 +27,7 @@ function movingShape(door, motion, { openness, shapeArgs }) {
 function shutPanel(door) {
   const doorDoc = door.doc;
   if (keepsClosedPanel(doorDoc, doorBarLayout(doorDoc))) return;
-  try { setRealEdgeSense(doorDoc, closedSense(doorDoc)); }
-  catch (err) { console.error(`${MODULE_ID} | failed to restore the real edge after closing:`, err); }
+  setRealEdgeSense(doorDoc, closedSense(doorDoc));
   deleteDoorEdgesOnly(doorDoc.id);
   drawRestImages(doorDoc); // our closed pieces stay, if this door uses them
 }

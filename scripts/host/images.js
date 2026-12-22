@@ -22,12 +22,10 @@ export function dropImages(door) {
   door.images = null;
   const destroyed = isDestroyedDoor(wallDocOf(door.id));
   for (const m of img.meshes) if (!m.destroyed) m.renderable = !destroyed;
-  try {
-    for (const sp of img.loose) { try { sp.parent?.removeChild(sp); sp.destroy({ texture: false }); } catch { /* gone */ } }
-    img.container.parent?.removeChild(img.container);
-    img.container.destroy({ children: true, texture: false });
-    for (const t of img.textures) t.destroy(false); // slice textures only, never the shared base
-  } catch { /* canvas already torn down */ }
+  // A canvas teardown destroys what it holds before the door's record goes.
+  for (const sprite of img.loose) if (!sprite.destroyed) sprite.destroy({ texture: false });
+  if (!img.container.destroyed) img.container.destroy({ children: true, texture: false });
+  for (const t of img.textures) t.destroy(false); // slice textures only, never the shared base
 }
 
 // The layer a container had before it was first sorted: what it goes back to from overhead when its mesh names no layer.
