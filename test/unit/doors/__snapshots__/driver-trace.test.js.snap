@@ -2,7 +2,7 @@
 
 exports[`the clicked transition, frame by frame > at quality high > opens and closes a curtains door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=c3532ea7 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #053f8ca4), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=c3532ea7 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #053f8ca4), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=a16aead2 tickers=4 | edges(-2 +11 #bc5e924d), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=ffff06da tickers=4 | edges(-11 +11 #965b61b8), perceive VLS(9), changed",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=bf2edd21 tickers=4 | edges(-11 +11 #77e4e947), perceive VLS(9), changed",
@@ -34,12 +34,12 @@ exports[`the clicked transition, frame by frame > at quality high > opens and cl
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=f796bc74 tickers=4 | edges(-11 +11 #5388ebba), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=b786c25a tickers=4 | edges(-11 +11 #3a78096f), perceive VLS(9), changed",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=f84f866a tickers=4 | edges(-11 +11 #37b9ee31), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | edges(-11 +11 #7d10fe4b), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | edges(-11 +11 #7d10fe4b), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=11 pic=259b6d91 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-11 +11 #7d10fe4b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=11 pic=259b6d91 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-11 +11 #7d10fe4b), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=64315117 tickers=4 | edges(-11 +11 #c0869f5d), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=d4f1ca9c tickers=4 | edges(-11 +11 #4bc781ec), perceive VLS(9), changed",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=4ecd00c4 tickers=4 | edges(-11 +11 #de1f6123), perceive VLS(9), changed",
@@ -71,7 +71,7 @@ exports[`the clicked transition, frame by frame > at quality high > opens and cl
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=3a207e93 tickers=4 | edges(-11 +11 #94101054), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=2a97b4fd tickers=4 | edges(-11 +11 #130ea2d9), perceive VLS(9), changed",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=acdf296c tickers=4 | edges(-11 +2 #39fea520), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-2 +2 #6824a4b2), perceive VLS(9), changed, real 0/20/20/20, edges(-2 +0 #b09aea09), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-2 +2 #6824a4b2), perceive VLS(9), changed, real 0/20/20/20, edges(-2 +0 #b09aea09), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
@@ -81,7 +81,7 @@ exports[`the clicked transition, frame by frame > at quality high > opens and cl
 
 exports[`the clicked transition, frame by frame > at quality high > opens and closes a scifi door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=bdc743cb tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=bdc743cb tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=3.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=19 pic=bdc743cb tickers=4 | edges(-2 +19 #43fe1b8d), perceive VLS(9), changed",
   "t=00032 | open=6.4% motion=1/500/-/- busy=1 real=0/20/20/20 edges=19 pic=bdc743cb tickers=4 | edges(-19 +19 #0c3d79e9), perceive VLS(9), changed",
   "t=00048 | open=9.6% motion=1/500/-/- busy=1 real=0/20/20/20 edges=19 pic=bdc743cb tickers=4 | edges(-19 +19 #0c3d79e9), perceive VLS(9), changed",
@@ -113,12 +113,12 @@ exports[`the clicked transition, frame by frame > at quality high > opens and cl
   "t=00464 | open=92.8% motion=1/500/-/- busy=1 real=0/20/20/20 edges=18 pic=bdc743cb tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
   "t=00480 | open=96% motion=1/500/-/- busy=1 real=0/20/20/20 edges=18 pic=bdc743cb tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
   "t=00496 | open=99.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=18 pic=bdc743cb tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=18 pic=bdc743cb tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-18 +18 #719bf4a0), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=18 pic=bdc743cb tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-18 +18 #719bf4a0), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=96.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=18 pic=bdc743cb tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
   "t=00608 | open=93.6% motion=0/500/-/- busy=1 real=0/0/0/0 edges=18 pic=bdc743cb tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
   "t=00624 | open=90.4% motion=0/500/-/- busy=1 real=0/0/0/0 edges=18 pic=bdc743cb tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
@@ -150,7 +150,7 @@ exports[`the clicked transition, frame by frame > at quality high > opens and cl
   "t=01040 | open=7.2% motion=0/500/-/- busy=1 real=0/0/0/0 edges=19 pic=bdc743cb tickers=4 | edges(-19 +19 #0c3d79e9), perceive VLS(9), changed",
   "t=01056 | open=4% motion=0/500/-/- busy=1 real=0/0/0/0 edges=19 pic=bdc743cb tickers=4 | edges(-19 +19 #0c3d79e9), perceive VLS(9), changed",
   "t=01072 | open=0.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=19 pic=bdc743cb tickers=4 | edges(-19 +19 #0c3d79e9), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=bdc743cb tickers=3 | edges(-19 +2 #a5fc6d70), perceive VLS(9), changed, real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=bdc743cb tickers=3 | edges(-19 +2 #a5fc6d70), perceive VLS(9), changed, real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
@@ -160,7 +160,7 @@ exports[`the clicked transition, frame by frame > at quality high > opens and cl
 
 exports[`the clicked transition, frame by frame > at quality high > opens and closes a swing door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=50cf2d9d tickers=4 | edges(-2 +2 #eef73512), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=c1663a94 tickers=4 | edges(-2 +2 #c00ab126), perceive VLS(9), changed",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=da53f094 tickers=4 | edges(-2 +2 #9aee7b7b), perceive VLS(9), changed",
@@ -192,12 +192,12 @@ exports[`the clicked transition, frame by frame > at quality high > opens and cl
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=9e076702 tickers=4 | edges(-2 +2 #14c9e5ac), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=bd547f5e tickers=4 | edges(-2 +2 #40eedee6), perceive VLS(9), changed",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=8a1aa3eb tickers=4 | edges(-2 +2 #37fd9204), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=1dbcacfa tickers=4 | edges(-2 +2 #da967032), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=8cf7794d tickers=4 | edges(-2 +2 #f83c84ae), perceive VLS(9), changed",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=f1ffe46b tickers=4 | edges(-2 +2 #67f8cc39), perceive VLS(9), changed",
@@ -229,7 +229,7 @@ exports[`the clicked transition, frame by frame > at quality high > opens and cl
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=69ac1537 tickers=4 | edges(-2 +2 #d784bb7c), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=5fa0ca9c tickers=4 | edges(-2 +2 #2698fa0a), perceive VLS(9), changed",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=bd6ea9ca tickers=4 | edges(-2 +2 #3febafd4), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -239,7 +239,7 @@ exports[`the clicked transition, frame by frame > at quality high > opens and cl
 
 exports[`the clicked transition, frame by frame > at quality low > opens and closes a curtains door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=d3ea5849 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #053f8ca4), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=d3ea5849 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #053f8ca4), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=7 pic=97ece250 tickers=4 | edges(-2 +7 #0b1a2c6f), perceive V(3), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=0/20/20/20 edges=7 pic=d76008a6 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=0/20/20/20 edges=7 pic=eaf17096 tickers=4 | ",
@@ -271,12 +271,12 @@ exports[`the clicked transition, frame by frame > at quality low > opens and clo
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=0/20/20/20 edges=7 pic=8719a5ea tickers=4 | ",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=0/20/20/20 edges=7 pic=087032d8 tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=0/20/20/20 edges=7 pic=6e51e968 tickers=4 | edges(-7 +7 #424da2c3), perceive V(3), changed",
-  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=7 pic=1d8ba127 tickers=3 | edges(-7 +7 #e1721ad7), perceive V(3), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=7 pic=1d8ba127 tickers=3 | edges(-7 +7 #e1721ad7), perceive V(3), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=0/20/20/20 edges=7 pic=1d8ba127 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=0/20/20/20 edges=7 pic=1d8ba127 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/20/20/20 edges=7 pic=1d8ba127 tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=0/20/20/20 edges=7 pic=1d8ba127 tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=7 pic=1d8ba127 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-7 +7 #e1721ad7), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=7 pic=1d8ba127 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-7 +7 #e1721ad7), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=7 pic=4cf57da8 tickers=4 | edges(-7 +7 #10765139), perceive V(3), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=7 pic=936d0312 tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=7 pic=ce666a02 tickers=4 | ",
@@ -308,7 +308,7 @@ exports[`the clicked transition, frame by frame > at quality low > opens and clo
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=7 pic=ed3f0f7c tickers=4 | ",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=7 pic=7486851d tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=620c55ce tickers=4 | edges(-7 +2 #8ede17c0), perceive V(3), changed",
-  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=d3ea5849 tickers=3 | edges(-2 +2 #6824a4b2), perceive V(3), changed, real 0/20/20/20, edges(-2 +0 #b09aea09), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=d3ea5849 tickers=3 | edges(-2 +2 #6824a4b2), perceive V(3), changed, real 0/20/20/20, edges(-2 +0 #b09aea09), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=d3ea5849 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=d3ea5849 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=d3ea5849 tickers=3 | ",
@@ -318,7 +318,7 @@ exports[`the clicked transition, frame by frame > at quality low > opens and clo
 
 exports[`the clicked transition, frame by frame > at quality low > opens and closes a scifi door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=e19b4f3c tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=e19b4f3c tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=3.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=10 pic=e19b4f3c tickers=4 | edges(-2 +10 #46d3346e), perceive V(3), changed",
   "t=00032 | open=6.4% motion=1/500/-/- busy=1 real=0/20/20/20 edges=10 pic=e19b4f3c tickers=4 | ",
   "t=00048 | open=9.6% motion=1/500/-/- busy=1 real=0/20/20/20 edges=10 pic=e19b4f3c tickers=4 | ",
@@ -350,12 +350,12 @@ exports[`the clicked transition, frame by frame > at quality low > opens and clo
   "t=00464 | open=92.8% motion=1/500/-/- busy=1 real=0/20/20/20 edges=9 pic=e19b4f3c tickers=4 | ",
   "t=00480 | open=96% motion=1/500/-/- busy=1 real=0/20/20/20 edges=9 pic=e19b4f3c tickers=4 | ",
   "t=00496 | open=99.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=9 pic=e19b4f3c tickers=4 | edges(-9 +9 #d9fc09eb), perceive V(3), changed",
-  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=9 pic=e19b4f3c tickers=3 | edges(-9 +9 #d9fc09eb), perceive V(3), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=9 pic=e19b4f3c tickers=3 | edges(-9 +9 #d9fc09eb), perceive V(3), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=0/20/20/20 edges=9 pic=e19b4f3c tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=0/20/20/20 edges=9 pic=e19b4f3c tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/20/20/20 edges=9 pic=e19b4f3c tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=0/20/20/20 edges=9 pic=e19b4f3c tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=9 pic=e19b4f3c tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-9 +9 #d9fc09eb), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=9 pic=e19b4f3c tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-9 +9 #d9fc09eb), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=96.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=9 pic=e19b4f3c tickers=4 | edges(-9 +9 #d9fc09eb), perceive V(3), changed",
   "t=00608 | open=93.6% motion=0/500/-/- busy=1 real=0/0/0/0 edges=9 pic=e19b4f3c tickers=4 | ",
   "t=00624 | open=90.4% motion=0/500/-/- busy=1 real=0/0/0/0 edges=9 pic=e19b4f3c tickers=4 | ",
@@ -387,7 +387,7 @@ exports[`the clicked transition, frame by frame > at quality low > opens and clo
   "t=01040 | open=7.2% motion=0/500/-/- busy=1 real=0/0/0/0 edges=10 pic=e19b4f3c tickers=4 | ",
   "t=01056 | open=4% motion=0/500/-/- busy=1 real=0/0/0/0 edges=10 pic=e19b4f3c tickers=4 | ",
   "t=01072 | open=0.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=10 pic=e19b4f3c tickers=4 | edges(-10 +10 #0eaa8606), perceive V(3), changed",
-  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=e19b4f3c tickers=3 | edges(-10 +2 #529519e4), perceive V(3), changed, real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=e19b4f3c tickers=3 | edges(-10 +2 #529519e4), perceive V(3), changed, real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=e19b4f3c tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=e19b4f3c tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=e19b4f3c tickers=3 | ",
@@ -397,7 +397,7 @@ exports[`the clicked transition, frame by frame > at quality low > opens and clo
 
 exports[`the clicked transition, frame by frame > at quality low > opens and closes a swing door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=50cf2d9d tickers=4 | edges(-2 +2 #eef73512), perceive VS(5), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=c1663a94 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=da53f094 tickers=4 | ",
@@ -429,12 +429,12 @@ exports[`the clicked transition, frame by frame > at quality low > opens and clo
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=9e076702 tickers=4 | ",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=bd547f5e tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=8a1aa3eb tickers=4 | edges(-2 +2 #37fd9204), perceive V(3), changed",
-  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VL(7), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VL(7), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=1dbcacfa tickers=4 | edges(-2 +2 #da967032), perceive V(3), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=8cf7794d tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=f1ffe46b tickers=4 | ",
@@ -466,7 +466,7 @@ exports[`the clicked transition, frame by frame > at quality low > opens and clo
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=69ac1537 tickers=4 | ",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=5fa0ca9c tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=bd6ea9ca tickers=4 | edges(-2 +2 #3febafd4), perceive VL(7), changed",
-  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive V(3), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive V(3), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -476,7 +476,7 @@ exports[`the clicked transition, frame by frame > at quality low > opens and clo
 
 exports[`the clicked transition, frame by frame > at quality medium > opens and closes a curtains door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=c3532ea7 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #053f8ca4), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=c3532ea7 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #053f8ca4), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=a16aead2 tickers=4 | edges(-2 +11 #bc5e924d), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=ffff06da tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=bf2edd21 tickers=4 | edges(-11 +11 #77e4e947), perceive VLS(9), changed",
@@ -508,12 +508,12 @@ exports[`the clicked transition, frame by frame > at quality medium > opens and 
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=f796bc74 tickers=4 | edges(-11 +11 #5388ebba), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=b786c25a tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=f84f866a tickers=4 | edges(-11 +11 #37b9ee31), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | edges(-11 +11 #7d10fe4b), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | edges(-11 +11 #7d10fe4b), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=11 pic=259b6d91 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-11 +11 #7d10fe4b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=11 pic=259b6d91 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-11 +11 #7d10fe4b), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=64315117 tickers=4 | edges(-11 +11 #c0869f5d), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=d4f1ca9c tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=4ecd00c4 tickers=4 | edges(-11 +11 #de1f6123), perceive VLS(9), changed",
@@ -545,7 +545,7 @@ exports[`the clicked transition, frame by frame > at quality medium > opens and 
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=3a207e93 tickers=4 | edges(-11 +11 #94101054), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=2a97b4fd tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=acdf296c tickers=4 | edges(-11 +2 #39fea520), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-2 +2 #6824a4b2), perceive VLS(9), changed, real 0/20/20/20, edges(-2 +0 #b09aea09), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-2 +2 #6824a4b2), perceive VLS(9), changed, real 0/20/20/20, edges(-2 +0 #b09aea09), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
@@ -555,7 +555,7 @@ exports[`the clicked transition, frame by frame > at quality medium > opens and 
 
 exports[`the clicked transition, frame by frame > at quality medium > opens and closes a scifi door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=bdc743cb tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=bdc743cb tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=3.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=19 pic=bdc743cb tickers=4 | edges(-2 +19 #43fe1b8d), perceive VLS(9), changed",
   "t=00032 | open=6.4% motion=1/500/-/- busy=1 real=0/20/20/20 edges=19 pic=bdc743cb tickers=4 | ",
   "t=00048 | open=9.6% motion=1/500/-/- busy=1 real=0/20/20/20 edges=19 pic=bdc743cb tickers=4 | edges(-19 +19 #0c3d79e9), perceive VLS(9), changed",
@@ -587,12 +587,12 @@ exports[`the clicked transition, frame by frame > at quality medium > opens and 
   "t=00464 | open=92.8% motion=1/500/-/- busy=1 real=0/20/20/20 edges=18 pic=bdc743cb tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
   "t=00480 | open=96% motion=1/500/-/- busy=1 real=0/20/20/20 edges=18 pic=bdc743cb tickers=4 | ",
   "t=00496 | open=99.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=18 pic=bdc743cb tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=0/20/20/20 edges=18 pic=bdc743cb tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=18 pic=bdc743cb tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-18 +18 #719bf4a0), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=18 pic=bdc743cb tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-18 +18 #719bf4a0), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=96.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=18 pic=bdc743cb tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
   "t=00608 | open=93.6% motion=0/500/-/- busy=1 real=0/0/0/0 edges=18 pic=bdc743cb tickers=4 | ",
   "t=00624 | open=90.4% motion=0/500/-/- busy=1 real=0/0/0/0 edges=18 pic=bdc743cb tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
@@ -624,7 +624,7 @@ exports[`the clicked transition, frame by frame > at quality medium > opens and 
   "t=01040 | open=7.2% motion=0/500/-/- busy=1 real=0/0/0/0 edges=19 pic=bdc743cb tickers=4 | edges(-19 +19 #0c3d79e9), perceive VLS(9), changed",
   "t=01056 | open=4% motion=0/500/-/- busy=1 real=0/0/0/0 edges=19 pic=bdc743cb tickers=4 | ",
   "t=01072 | open=0.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=19 pic=bdc743cb tickers=4 | edges(-19 +19 #0c3d79e9), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=bdc743cb tickers=3 | edges(-19 +2 #a5fc6d70), perceive VLS(9), changed, real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=bdc743cb tickers=3 | edges(-19 +2 #a5fc6d70), perceive VLS(9), changed, real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
@@ -634,7 +634,7 @@ exports[`the clicked transition, frame by frame > at quality medium > opens and 
 
 exports[`the clicked transition, frame by frame > at quality medium > opens and closes a swing door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=50cf2d9d tickers=4 | edges(-2 +2 #eef73512), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=c1663a94 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=da53f094 tickers=4 | edges(-2 +2 #9aee7b7b), perceive VLS(9), changed",
@@ -666,12 +666,12 @@ exports[`the clicked transition, frame by frame > at quality medium > opens and 
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=9e076702 tickers=4 | edges(-2 +2 #14c9e5ac), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=bd547f5e tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=8a1aa3eb tickers=4 | edges(-2 +2 #37fd9204), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=1dbcacfa tickers=4 | edges(-2 +2 #da967032), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=8cf7794d tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=f1ffe46b tickers=4 | edges(-2 +2 #67f8cc39), perceive VLS(9), changed",
@@ -703,7 +703,7 @@ exports[`the clicked transition, frame by frame > at quality medium > opens and 
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=69ac1537 tickers=4 | edges(-2 +2 #d784bb7c), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=5fa0ca9c tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=bd6ea9ca tickers=4 | edges(-2 +2 #3febafd4), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -713,7 +713,7 @@ exports[`the clicked transition, frame by frame > at quality medium > opens and 
 
 exports[`the clicked transition, frame by frame > blasts a Blast door open and snaps it shut 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":0}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":0}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=3.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=18 pic=e46a27df tickers=4 | edges(-2 +18 #29407834), perceive VLS(9), changed",
   "t=00032 | open=6.4% motion=1/500/-/- busy=1 real=20/20/20/20 edges=18 pic=33a12e00 tickers=4 | ",
   "t=00048 | open=9.6% motion=1/500/-/- busy=1 real=20/20/20/20 edges=18 pic=238b98f1 tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
@@ -745,12 +745,12 @@ exports[`the clicked transition, frame by frame > blasts a Blast door open and s
   "t=00464 | open=92.8% motion=1/500/-/- busy=1 real=20/20/20/20 edges=1 pic=972a20df tickers=4 | edges(-2 +1 #122b5b33), perceive VLS(9), changed",
   "t=00480 | open=96% motion=1/500/-/- busy=1 real=20/20/20/20 edges=1 pic=972a20df tickers=4 | ",
   "t=00496 | open=99.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=1 pic=972a20df tickers=4 | edges(-1 +1 #05739983), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=972a20df tickers=3 | edges(-1 +1 #05739983), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=972a20df tickers=3 | edges(-1 +1 #05739983), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=972a20df tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=972a20df tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=972a20df tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=972a20df tickers=3 | ",
-  "close | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=bdc743cb tickers=3 | event closing user=me token=- {"timing":{"duration":0,"bashes":[],"blast":null}}, real 20/20/20/20, edges(-1 +0 #f773b969), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, macro closing, changed, macro closed",
+  "close | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=bdc743cb tickers=3 | event closing user=me token=- {"timing":{"duration":0,"bashes":[],"blast":null}}, real 20/20/20/20, edges(-1 +0 #f773b969), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, macro closing, changed, macro closed",
   "t=00592 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
   "t=00608 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
   "t=00624 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
@@ -760,7 +760,7 @@ exports[`the clicked transition, frame by frame > blasts a Blast door open and s
 
 exports[`the clicked transition, frame by frame > closes a door clicked while it opens 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro opening, changed",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, macro opening, changed",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=50cf2d9d tickers=4 | edges(-2 +2 #eef73512), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=c1663a94 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=da53f094 tickers=4 | edges(-2 +2 #9aee7b7b), perceive VLS(9), changed",
@@ -773,7 +773,7 @@ exports[`the clicked transition, frame by frame > closes a door clicked while it
   "t=00160 | open=20.48% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=750dfbde tickers=4 | ",
   "t=00176 | open=24.78% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=f1991de3 tickers=4 | edges(-2 +2 #b7b61cc1), perceive VLS(9), changed",
   "t=00192 | open=29.49% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=1274a02d tickers=4 | ",
-  "close | open=29.49% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=1274a02d tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #ddf6e188), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=29.49% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=1274a02d tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #ddf6e188), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00208 | open=29.43% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=f44229f5 tickers=4 | edges(-2 +2 #db89f471), perceive VLS(9), changed",
   "t=00224 | open=29.25% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=297f42ed tickers=4 | ",
   "t=00240 | open=28.95% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=dd9b9159 tickers=4 | edges(-2 +2 #fad3d554), perceive VLS(9), changed",
@@ -805,7 +805,7 @@ exports[`the clicked transition, frame by frame > closes a door clicked while it
   "t=00656 | open=0.31% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=d6e9713c tickers=4 | edges(-2 +2 #c0709713), perceive VLS(9), changed",
   "t=00672 | open=0.09% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=ac4794f2 tickers=4 | ",
   "t=00688 | open=0% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=67cffbff tickers=4 | edges(-2 +2 #a2d38613), perceive VLS(9), changed",
-  "t=00704 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=00704 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=00720 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00736 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00752 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -815,7 +815,7 @@ exports[`the clicked transition, frame by frame > closes a door clicked while it
 
 exports[`the clicked transition, frame by frame > closes a looped door with no slam and no echo 1`] = `
 [
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro closing",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro closing",
   "t=00016 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=1dbcacfa tickers=4 | edges(-2 +2 #da967032), perceive VLS(9), changed",
   "t=00032 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=8cf7794d tickers=4 | ",
   "t=00048 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=f1ffe46b tickers=4 | edges(-2 +2 #67f8cc39), perceive VLS(9), changed",
@@ -847,7 +847,7 @@ exports[`the clicked transition, frame by frame > closes a looped door with no s
   "t=00464 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=69ac1537 tickers=4 | edges(-2 +2 #d784bb7c), perceive VLS(9), changed",
   "t=00480 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=5fa0ca9c tickers=4 | ",
   "t=00496 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=bd6ea9ca tickers=4 | edges(-2 +2 #3febafd4), perceive VLS(9), changed",
-  "t=00512 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=00512 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=00528 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00544 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00560 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -857,7 +857,7 @@ exports[`the clicked transition, frame by frame > closes a looped door with no s
 
 exports[`the clicked transition, frame by frame > closes a swing door 1`] = `
 [
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro closing",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro closing",
   "t=00016 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=1dbcacfa tickers=4 | edges(-2 +2 #da967032), perceive VLS(9), changed",
   "t=00032 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=8cf7794d tickers=4 | ",
   "t=00048 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=f1ffe46b tickers=4 | edges(-2 +2 #67f8cc39), perceive VLS(9), changed",
@@ -889,7 +889,7 @@ exports[`the clicked transition, frame by frame > closes a swing door 1`] = `
   "t=00464 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=69ac1537 tickers=4 | edges(-2 +2 #d784bb7c), perceive VLS(9), changed",
   "t=00480 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=5fa0ca9c tickers=4 | ",
   "t=00496 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=bd6ea9ca tickers=4 | edges(-2 +2 #3febafd4), perceive VLS(9), changed",
-  "t=00512 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=00512 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=00528 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00544 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00560 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -899,7 +899,7 @@ exports[`the clicked transition, frame by frame > closes a swing door 1`] = `
 
 exports[`the clicked transition, frame by frame > ends when its wall is deleted 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro opening, changed",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, macro opening, changed",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=50cf2d9d tickers=4 | edges(-2 +2 #eef73512), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=c1663a94 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=da53f094 tickers=4 | edges(-2 +2 #9aee7b7b), perceive VLS(9), changed",
@@ -912,7 +912,7 @@ exports[`the clicked transition, frame by frame > ends when its wall is deleted 
   "t=00160 | open=20.48% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=750dfbde tickers=4 | ",
   "t=00176 | open=24.78% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=f1991de3 tickers=4 | edges(-2 +2 #b7b61cc1), perceive VLS(9), changed",
   "t=00192 | open=29.49% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=1274a02d tickers=4 | ",
-  "delete | open=100% rest busy=0 real=20/20/20/20 edges=0 pic=foundry tickers=3 | edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "delete | open=100% rest busy=0 real=20/20/20/20 edges=0 pic=foundry tickers=3 | edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00208 | open=100% rest busy=0 real=20/20/20/20 edges=0 pic=foundry tickers=3 | ",
   "t=00224 | open=100% rest busy=0 real=20/20/20/20 edges=0 pic=foundry tickers=3 | ",
   "t=00240 | open=100% rest busy=0 real=20/20/20/20 edges=0 pic=foundry tickers=3 | ",
@@ -922,7 +922,7 @@ exports[`the clicked transition, frame by frame > ends when its wall is deleted 
 
 exports[`the clicked transition, frame by frame > lays its edges again when asked to 1`] = `
 [
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro closing",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro closing",
   "t=00016 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=1dbcacfa tickers=4 | edges(-2 +2 #da967032), perceive VLS(9), changed",
   "t=00032 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=8cf7794d tickers=4 | ",
   "t=00048 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=f1ffe46b tickers=4 | edges(-2 +2 #67f8cc39), perceive VLS(9), changed",
@@ -945,7 +945,7 @@ exports[`the clicked transition, frame by frame > lays its edges again when aske
 
 exports[`the clicked transition, frame by frame > opens a door another player clicked 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event proximity user=gm2 token=-, event opening user=gm2 token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event proximity user=gm2 token=-, event opening user=gm2 token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=50cf2d9d tickers=4 | edges(-2 +2 #eef73512), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=c1663a94 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=da53f094 tickers=4 | edges(-2 +2 #9aee7b7b), perceive VLS(9), changed",
@@ -977,7 +977,7 @@ exports[`the clicked transition, frame by frame > opens a door another player cl
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=9e076702 tickers=4 | edges(-2 +2 #14c9e5ac), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=bd547f5e tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=8a1aa3eb tickers=4 | edges(-2 +2 #37fd9204), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=gm2 token=-",
+  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=gm2 token=-",
   "t=00528 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
@@ -987,7 +987,7 @@ exports[`the clicked transition, frame by frame > opens a door another player cl
 
 exports[`the clicked transition, frame by frame > opens a door clicked while it closes 1`] = `
 [
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro closing",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro closing",
   "t=00016 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=1dbcacfa tickers=4 | edges(-2 +2 #da967032), perceive VLS(9), changed",
   "t=00032 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=8cf7794d tickers=4 | ",
   "t=00048 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=f1ffe46b tickers=4 | edges(-2 +2 #67f8cc39), perceive VLS(9), changed",
@@ -1000,7 +1000,7 @@ exports[`the clicked transition, frame by frame > opens a door clicked while it 
   "t=00160 | open=79.52% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=798a5b73 tickers=4 | ",
   "t=00176 | open=75.22% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=b1cbd3f7 tickers=4 | edges(-2 +2 #c9a6768b), perceive VLS(9), changed",
   "t=00192 | open=70.51% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=e6eff820 tickers=4 | ",
-  "open | open=70.51% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=e6eff820 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-2 +2 #4824c866), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro opening, changed",
+  "open | open=70.51% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=e6eff820 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-2 +2 #4824c866), initialize, perceive VLSO(10), apply, visibility, restrict, macro opening, changed",
   "t=00208 | open=70.57% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=7d85dbb8 tickers=4 | edges(-2 +2 #80e8abff), perceive VLS(9), changed",
   "t=00224 | open=70.75% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=7306450c tickers=4 | ",
   "t=00240 | open=71.05% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=5e38f0bc tickers=4 | edges(-2 +2 #f03de322), perceive VLS(9), changed",
@@ -1032,7 +1032,7 @@ exports[`the clicked transition, frame by frame > opens a door clicked while it 
   "t=00656 | open=99.69% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=507e306d tickers=4 | edges(-2 +2 #66d95ab7), perceive VLS(9), changed",
   "t=00672 | open=99.91% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=7f420853 tickers=4 | ",
   "t=00688 | open=100% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=6ae11540 tickers=4 | edges(-2 +2 #e636e2eb), perceive VLS(9), changed",
-  "t=00704 | open=100% rest busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00704 | open=100% rest busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00720 | open=100% rest busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00736 | open=100% rest busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00752 | open=100% rest busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=3 | ",
@@ -1042,7 +1042,7 @@ exports[`the clicked transition, frame by frame > opens a door clicked while it 
 
 exports[`the clicked transition, frame by frame > opens a swing door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro opening, changed",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, macro opening, changed",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=2 pic=50cf2d9d tickers=4 | edges(-2 +2 #eef73512), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=0/20/20/20 edges=2 pic=c1663a94 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=0/20/20/20 edges=2 pic=da53f094 tickers=4 | edges(-2 +2 #9aee7b7b), perceive VLS(9), changed",
@@ -1074,7 +1074,7 @@ exports[`the clicked transition, frame by frame > opens a swing door 1`] = `
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=0/20/20/20 edges=2 pic=9e076702 tickers=4 | edges(-2 +2 #14c9e5ac), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=0/20/20/20 edges=2 pic=bd547f5e tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=0/20/20/20 edges=2 pic=8a1aa3eb tickers=4 | edges(-2 +2 #37fd9204), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=0/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=0/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
@@ -1084,7 +1084,7 @@ exports[`the clicked transition, frame by frame > opens a swing door 1`] = `
 
 exports[`the clicked transition, frame by frame > opens and closes a airlock door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/0/0/0 edges=10 pic=790773b3 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-10 +10 #a1870c80), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/0/0/0 edges=10 pic=790773b3 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-10 +10 #a1870c80), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=0/0/0/0 edges=10 pic=923af80b tickers=4 | edges(-10 +10 #d35fb488), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=0/0/0/0 edges=10 pic=6f2c14ff tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=0/0/0/0 edges=10 pic=87824414 tickers=4 | edges(-10 +10 #23ae3c4e), perceive VLS(9), changed",
@@ -1116,12 +1116,12 @@ exports[`the clicked transition, frame by frame > opens and closes a airlock doo
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=eaa811fa tickers=4 | edges(-2 +2 #a6ba6460), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=ca8fdc42 tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=0/0/0/0 edges=1 pic=1c2c067a tickers=4 | edges(-2 +1 #256ff17b), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=0/0/0/0 edges=1 pic=788261f1 tickers=3 | edges(-1 +1 #05739983), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=0/0/0/0 edges=1 pic=788261f1 tickers=3 | edges(-1 +1 #05739983), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=0/0/0/0 edges=1 pic=788261f1 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=0/0/0/0 edges=1 pic=788261f1 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/0/0/0 edges=1 pic=788261f1 tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=0/0/0/0 edges=1 pic=788261f1 tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=1 pic=788261f1 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-1 +1 #05739983), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=1 pic=788261f1 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-1 +1 #05739983), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=1 pic=cd0a1133 tickers=4 | edges(-1 +1 #05739983), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=1 pic=9c69c7f0 tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=b477a598 tickers=4 | edges(-1 +2 #0d230e00), perceive VLS(9), changed",
@@ -1153,7 +1153,7 @@ exports[`the clicked transition, frame by frame > opens and closes a airlock doo
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=10 pic=e3459358 tickers=4 | edges(-10 +10 #f6f10f52), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=10 pic=2cfe661d tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=10 pic=f7167d74 tickers=4 | edges(-10 +10 #2b11a028), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=0/0/0/0 edges=10 pic=790773b3 tickers=3 | edges(-10 +10 #a1870c80), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, macro closed",
+  "t=01088 | open=0% rest busy=0 real=0/0/0/0 edges=10 pic=790773b3 tickers=3 | edges(-10 +10 #a1870c80), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, macro closed",
   "t=01104 | open=0% rest busy=0 real=0/0/0/0 edges=10 pic=790773b3 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=0/0/0/0 edges=10 pic=790773b3 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=0/0/0/0 edges=10 pic=790773b3 tickers=3 | ",
@@ -1163,7 +1163,7 @@ exports[`the clicked transition, frame by frame > opens and closes a airlock doo
 
 exports[`the clicked transition, frame by frame > opens and closes a ascend door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=5b89ec4c tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=5b89ec4c tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=8 pic=5b89ec4c tickers=4 | edges(-2 +8 #76628824), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=20/20/20/20 edges=8 pic=5b89ec4c tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=20/20/20/20 edges=8 pic=5b89ec4c tickers=4 | edges(-8 +8 #d98384ea), perceive VLS(9), changed",
@@ -1195,12 +1195,12 @@ exports[`the clicked transition, frame by frame > opens and closes a ascend door
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=20/20/20/20 edges=8 pic=5b89ec4c tickers=4 | edges(-8 +8 #d98384ea), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=20/20/20/20 edges=8 pic=5b89ec4c tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=20/20/20/20 edges=8 pic=5b89ec4c tickers=4 | edges(-8 +8 #d98384ea), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=5b89ec4c tickers=3 | edges(-8 +1 #fb1647c5), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=5b89ec4c tickers=3 | edges(-8 +1 #fb1647c5), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=5b89ec4c tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=5b89ec4c tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=5b89ec4c tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=5b89ec4c tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=1 pic=5b89ec4c tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-1 +1 #05739983), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=1 pic=5b89ec4c tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-1 +1 #05739983), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=8 pic=5b89ec4c tickers=4 | edges(-1 +8 #3935b2dc), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=8 pic=5b89ec4c tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=8 pic=5b89ec4c tickers=4 | edges(-8 +8 #d98384ea), perceive VLS(9), changed",
@@ -1232,7 +1232,7 @@ exports[`the clicked transition, frame by frame > opens and closes a ascend door
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=8 pic=5b89ec4c tickers=4 | edges(-8 +8 #d98384ea), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=8 pic=5b89ec4c tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=8 pic=5b89ec4c tickers=4 | edges(-8 +8 #d98384ea), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=5b89ec4c tickers=3 | edges(-8 +2 #a4108372), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=5b89ec4c tickers=3 | edges(-8 +2 #a4108372), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=5b89ec4c tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=5b89ec4c tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=5b89ec4c tickers=3 | ",
@@ -1242,7 +1242,7 @@ exports[`the clicked transition, frame by frame > opens and closes a ascend door
 
 exports[`the clicked transition, frame by frame > opens and closes a barred door, which keeps its panel shut 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/0/0/0 edges=6 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-6 +6 #2392c127), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/0/0/0 edges=6 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-6 +6 #2392c127), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=0/0/0/0 edges=6 pic=50cf2d9d tickers=4 | edges(-6 +6 #049380b3), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=0/0/0/0 edges=6 pic=c1663a94 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=0/0/0/0 edges=6 pic=da53f094 tickers=4 | edges(-6 +6 #0328286a), perceive VLS(9), changed",
@@ -1274,12 +1274,12 @@ exports[`the clicked transition, frame by frame > opens and closes a barred door
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=0/0/0/0 edges=6 pic=9e076702 tickers=4 | edges(-6 +6 #ee1273eb), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=0/0/0/0 edges=6 pic=bd547f5e tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=0/0/0/0 edges=6 pic=8a1aa3eb tickers=4 | edges(-6 +6 #125ab095), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=0/0/0/0 edges=6 pic=dd262e85 tickers=3 | edges(-6 +6 #dfcefa67), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=0/0/0/0 edges=6 pic=dd262e85 tickers=3 | edges(-6 +6 #dfcefa67), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=0/0/0/0 edges=6 pic=dd262e85 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=0/0/0/0 edges=6 pic=dd262e85 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/0/0/0 edges=6 pic=dd262e85 tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=0/0/0/0 edges=6 pic=dd262e85 tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=6 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-6 +6 #dfcefa67), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=6 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-6 +6 #dfcefa67), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=1dbcacfa tickers=4 | edges(-6 +6 #a3dc3783), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=8cf7794d tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=f1ffe46b tickers=4 | edges(-6 +6 #fb1671a0), perceive VLS(9), changed",
@@ -1311,7 +1311,7 @@ exports[`the clicked transition, frame by frame > opens and closes a barred door
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=69ac1537 tickers=4 | edges(-6 +6 #75103b9b), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=5fa0ca9c tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=bd6ea9ca tickers=4 | edges(-6 +6 #11ac0743), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=0/0/0/0 edges=6 pic=6a9dca76 tickers=3 | edges(-6 +6 #2392c127), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, macro closed",
+  "t=01088 | open=0% rest busy=0 real=0/0/0/0 edges=6 pic=6a9dca76 tickers=3 | edges(-6 +6 #2392c127), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, macro closed",
   "t=01104 | open=0% rest busy=0 real=0/0/0/0 edges=6 pic=6a9dca76 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=0/0/0/0 edges=6 pic=6a9dca76 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=0/0/0/0 edges=6 pic=6a9dca76 tickers=3 | ",
@@ -1321,7 +1321,7 @@ exports[`the clicked transition, frame by frame > opens and closes a barred door
 
 exports[`the clicked transition, frame by frame > opens and closes a garage door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=c7bee1b2 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=c7bee1b2 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=8 pic=c7bee1b2 tickers=4 | edges(-2 +8 #76628824), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=20/20/20/20 edges=8 pic=c7bee1b2 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=20/20/20/20 edges=8 pic=c7bee1b2 tickers=4 | edges(-8 +8 #d98384ea), perceive VLS(9), changed",
@@ -1353,12 +1353,12 @@ exports[`the clicked transition, frame by frame > opens and closes a garage door
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=20/20/20/20 edges=7 pic=a9474663 tickers=4 | edges(-7 +7 #418caf73), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=20/20/20/20 edges=7 pic=d532b33e tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=20/20/20/20 edges=7 pic=686ae73b tickers=4 | edges(-7 +7 #418caf73), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=e031cbbe tickers=3 | edges(-7 +1 #f693bbd5), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=e031cbbe tickers=3 | edges(-7 +1 #f693bbd5), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=e031cbbe tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=e031cbbe tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=e031cbbe tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=e031cbbe tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=1 pic=e031cbbe tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-1 +1 #05739983), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=1 pic=e031cbbe tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-1 +1 #05739983), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=7 pic=d532b33e tickers=4 | edges(-1 +7 #cb553e29), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=7 pic=3faaa2c4 tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=7 pic=e10cfdc0 tickers=4 | edges(-7 +7 #418caf73), perceive VLS(9), changed",
@@ -1390,7 +1390,7 @@ exports[`the clicked transition, frame by frame > opens and closes a garage door
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=8 pic=c7bee1b2 tickers=4 | edges(-8 +8 #d98384ea), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=8 pic=c7bee1b2 tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=8 pic=c7bee1b2 tickers=4 | edges(-8 +8 #d98384ea), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=c7bee1b2 tickers=3 | edges(-8 +2 #a4108372), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=c7bee1b2 tickers=3 | edges(-8 +2 #a4108372), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=c7bee1b2 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=c7bee1b2 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=c7bee1b2 tickers=3 | ",
@@ -1400,7 +1400,7 @@ exports[`the clicked transition, frame by frame > opens and closes a garage door
 
 exports[`the clicked transition, frame by frame > opens and closes a iris door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=3f766e2a tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=3f766e2a tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=4 pic=c0e5e99c tickers=4 | edges(-2 +4 #ca391b1d), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=20/20/20/20 edges=4 pic=4e35d08c tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=20/20/20/20 edges=4 pic=855c7cc0 tickers=4 | edges(-4 +4 #20f36ba2), perceive VLS(9), changed",
@@ -1432,12 +1432,12 @@ exports[`the clicked transition, frame by frame > opens and closes a iris door 1
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=20/20/20/20 edges=4 pic=d913d7ac tickers=4 | edges(-4 +4 #991f057e), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=20/20/20/20 edges=4 pic=3c16cdfc tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=3c16cdfc tickers=4 | edges(-4 +2 #87890d34), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=3c16cdfc tickers=3 | edges(-2 +1 #ed284073), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=3c16cdfc tickers=3 | edges(-2 +1 #ed284073), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=3c16cdfc tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=3c16cdfc tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=3c16cdfc tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=3c16cdfc tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=1 pic=3c16cdfc tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-1 +1 #05739983), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=1 pic=3c16cdfc tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-1 +1 #05739983), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=3c16cdfc tickers=4 | edges(-1 +2 #8ecc560e), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=3a32ae4e tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=4 pic=5e3dae62 tickers=4 | edges(-2 +4 #7cb63ed0), perceive VLS(9), changed",
@@ -1469,7 +1469,7 @@ exports[`the clicked transition, frame by frame > opens and closes a iris door 1
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=4 pic=31e58842 tickers=4 | edges(-4 +4 #edb10d42), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=4 pic=8de48ffe tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=4 pic=e96949e7 tickers=4 | edges(-4 +4 #95959c94), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=3f766e2a tickers=3 | edges(-4 +2 #52a05a82), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=3f766e2a tickers=3 | edges(-4 +2 #52a05a82), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=3f766e2a tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=3f766e2a tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=3f766e2a tickers=3 | ",
@@ -1479,7 +1479,7 @@ exports[`the clicked transition, frame by frame > opens and closes a iris door 1
 
 exports[`the clicked transition, frame by frame > opens and closes a louvres door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=11 pic=c3532ea7 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +11 #086e7f6b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=11 pic=c3532ea7 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +11 #086e7f6b), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=e5c34509 tickers=4 | edges(-11 +11 #1b73968b), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=3386e3dd tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=f4ff61b5 tickers=4 | edges(-11 +11 #cc30c5bf), perceive VLS(9), changed",
@@ -1511,12 +1511,12 @@ exports[`the clicked transition, frame by frame > opens and closes a louvres doo
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=1d46f6f5 tickers=4 | edges(-11 +11 #26cc7fe3), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=116bd1a9 tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=f10f939d tickers=4 | edges(-11 +11 #f9762217), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=f10f939d tickers=3 | edges(-11 +11 #f9762217), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=f10f939d tickers=3 | edges(-11 +11 #f9762217), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=f10f939d tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=f10f939d tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=f10f939d tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=f10f939d tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=11 pic=f10f939d tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-11 +11 #f9762217), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=11 pic=f10f939d tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-11 +11 #f9762217), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=a033762d tickers=4 | edges(-11 +11 #e68f4483), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=ae379175 tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=cdda4f09 tickers=4 | edges(-11 +11 #f76dafdf), perceive VLS(9), changed",
@@ -1548,7 +1548,7 @@ exports[`the clicked transition, frame by frame > opens and closes a louvres doo
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=1eda0765 tickers=4 | edges(-11 +11 #762fd2a3), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=765b0697 tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=c3532ea7 tickers=4 | edges(-11 +11 #ac07963b), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-11 +11 #ac07963b), perceive VLS(9), changed, real 0/20/20/20, edges(-11 +0 #5edc8a6b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-11 +11 #ac07963b), perceive VLS(9), changed, real 0/20/20/20, edges(-11 +0 #5edc8a6b), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
@@ -1558,7 +1558,7 @@ exports[`the clicked transition, frame by frame > opens and closes a louvres doo
 
 exports[`the clicked transition, frame by frame > opens and closes a revolving door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/0/0/0 edges=17 pic=a4898a22 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-17 +17 #65e7996b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/0/0/0 edges=17 pic=a4898a22 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-17 +17 #65e7996b), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=0/0/0/0 edges=17 pic=8cfec5a6 tickers=4 | edges(-17 +17 #b2fb6961), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=0/0/0/0 edges=17 pic=9e593882 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=0/0/0/0 edges=17 pic=7c3dffa4 tickers=4 | edges(-17 +17 #a4df1523), perceive VLS(9), changed",
@@ -1590,12 +1590,12 @@ exports[`the clicked transition, frame by frame > opens and closes a revolving d
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=0/0/0/0 edges=17 pic=52c53f89 tickers=4 | edges(-17 +17 #7f23ee7f), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=0/0/0/0 edges=17 pic=0046d904 tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=0/0/0/0 edges=17 pic=8e41a820 tickers=4 | edges(-17 +17 #58d9f2b6), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | edges(-17 +17 #6861f5cb), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | edges(-17 +17 #6861f5cb), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=17 pic=a4898a22 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-17 +17 #65e7996b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=17 pic=a4898a22 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-17 +17 #65e7996b), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=8cfec5a6 tickers=4 | edges(-17 +17 #b2fb6961), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=9e593882 tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=7c3dffa4 tickers=4 | edges(-17 +17 #a4df1523), perceive VLS(9), changed",
@@ -1627,7 +1627,7 @@ exports[`the clicked transition, frame by frame > opens and closes a revolving d
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=52c53f89 tickers=4 | edges(-17 +17 #7f23ee7f), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=0046d904 tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=8e41a820 tickers=4 | edges(-17 +17 #58d9f2b6), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | edges(-17 +17 #6861f5cb), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, macro closed",
+  "t=01088 | open=0% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | edges(-17 +17 #6861f5cb), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, macro closed",
   "t=01104 | open=0% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
@@ -1637,7 +1637,7 @@ exports[`the clicked transition, frame by frame > opens and closes a revolving d
 
 exports[`the clicked transition, frame by frame > opens and closes a slide door 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=edea8158 tickers=4 | edges(-2 +2 #36712f6f), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=898c65b7 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=9a6ffba9 tickers=4 | edges(-2 +2 #a79cd07e), perceive VLS(9), changed",
@@ -1669,12 +1669,12 @@ exports[`the clicked transition, frame by frame > opens and closes a slide door 
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=ef5aa593 tickers=4 | edges(-2 +2 #81febf09), perceive VLS(9), changed",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=62c11135 tickers=4 | ",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=62c11135 tickers=4 | edges(-2 +2 #7e0e0d49), perceive VLS(9), changed",
-  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=958727f8 tickers=3 | edges(-2 +2 #7e0e0d49), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=958727f8 tickers=3 | edges(-2 +2 #7e0e0d49), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=958727f8 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=958727f8 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=958727f8 tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=958727f8 tickers=3 | ",
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=958727f8 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #7e0e0d49), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro closing, changed",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=958727f8 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #7e0e0d49), initialize, perceive VLSO(10), apply, visibility, restrict, macro closing, changed",
   "t=00592 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=62c11135 tickers=4 | edges(-2 +2 #7e0e0d49), perceive VLS(9), changed",
   "t=00608 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=4cca05de tickers=4 | ",
   "t=00624 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=56c33d5e tickers=4 | edges(-2 +2 #109a0dd8), perceive VLS(9), changed",
@@ -1706,7 +1706,7 @@ exports[`the clicked transition, frame by frame > opens and closes a slide door 
   "t=01040 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=fd8fc9c0 tickers=4 | edges(-2 +2 #4fb25ea7), perceive VLS(9), changed",
   "t=01056 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=ca5fa0db tickers=4 | ",
   "t=01072 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=b8c0b93e tickers=4 | edges(-2 +2 #7a003c01), perceive VLS(9), changed",
-  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=01088 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=01104 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=01120 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=01136 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -1716,7 +1716,7 @@ exports[`the clicked transition, frame by frame > opens and closes a slide door 
 
 exports[`the clicked transition, frame by frame > skips a blast nobody here sees and still fires its event 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":0}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":0}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=3.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | ",
   "t=00032 | open=6.4% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | ",
   "t=00048 | open=9.6% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | ",
@@ -1748,7 +1748,7 @@ exports[`the clicked transition, frame by frame > skips a blast nobody here sees
   "t=00464 | open=92.8% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | ",
   "t=00480 | open=96% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | ",
   "t=00496 | open=99.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | ",
-  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=d2076a66 tickers=3 | edges(-2 +1 #256ff17b), perceive VS(5), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=d2076a66 tickers=3 | edges(-2 +1 #256ff17b), perceive VS(5), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=d2076a66 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=d2076a66 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=20/20/20/20 edges=1 pic=d2076a66 tickers=3 | ",
@@ -1758,7 +1758,7 @@ exports[`the clicked transition, frame by frame > skips a blast nobody here sees
 
 exports[`the clicked transition, frame by frame > skips the frames nobody here sees 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro opening, changed",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, macro opening, changed",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=50cf2d9d tickers=4 | edges(-2 +2 #eef73512), perceive VS(5), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=c1663a94 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=da53f094 tickers=4 | edges(-2 +2 #9aee7b7b), perceive VS(5), changed",
@@ -1792,7 +1792,7 @@ exports[`the clicked transition, frame by frame > skips the frames nobody here s
   "t=00464 | open=98.96% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=9e076702 tickers=4 | ",
   "t=00480 | open=99.68% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=bd547f5e tickers=4 | edges(-2 +2 #40eedee6), perceive VS(5), changed",
   "t=00496 | open=99.99% motion=1/500/-/- busy=1 real=20/20/20/20 edges=2 pic=8a1aa3eb tickers=4 | ",
-  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VS(5), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00512 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VS(5), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00528 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00544 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=20/20/20/20 edges=2 pic=dd262e85 tickers=3 | ",
@@ -1802,7 +1802,7 @@ exports[`the clicked transition, frame by frame > skips the frames nobody here s
 
 exports[`the clicked transition, frame by frame > skips to its last frame when nobody looks back 1`] = `
 [
-  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro closing",
+  "close | open=100% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro closing",
   "t=00016 | open=99.8% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | ",
   "t=00032 | open=99.18% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | ",
   "t=00048 | open=98.16% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | ",
@@ -1834,7 +1834,7 @@ exports[`the clicked transition, frame by frame > skips to its last frame when n
   "t=00464 | open=1.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | ",
   "t=00480 | open=0.32% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | ",
   "t=00496 | open=0.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | ",
-  "t=00512 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VS(5), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
+  "t=00512 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VS(5), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
   "t=00528 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00544 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00560 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -1844,7 +1844,7 @@ exports[`the clicked transition, frame by frame > skips to its last frame when n
 
 exports[`the clicked transition, frame by frame > slams a door with a Closing Echo and echoes 1`] = `
 [
-  "close | open=100% motion=0/500/slam/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro closing",
+  "close | open=100% motion=0/500/slam/- busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | event closing user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, real 0/0/0/0, edges(-2 +2 #bb11150c), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro closing",
   "t=00016 | open=99.9% motion=0/500/slam/- busy=1 real=0/0/0/0 edges=2 pic=772724a8 tickers=4 | edges(-2 +2 #f1e11c41), perceive VLS(9), changed",
   "t=00032 | open=99.59% motion=0/500/slam/- busy=1 real=0/0/0/0 edges=2 pic=c1b44d2c tickers=4 | ",
   "t=00048 | open=99.08% motion=0/500/slam/- busy=1 real=0/0/0/0 edges=2 pic=13cc43cf tickers=4 | edges(-2 +2 #e796a325), perceive VLS(9), changed",
@@ -1876,8 +1876,8 @@ exports[`the clicked transition, frame by frame > slams a door with a Closing Ec
   "t=00464 | open=13.88% motion=0/500/slam/- busy=1 real=0/0/0/0 edges=2 pic=f5ae7fb8 tickers=4 | edges(-2 +2 #7193654b), perceive VLS(9), changed",
   "t=00480 | open=7.84% motion=0/500/slam/- busy=1 real=0/0/0/0 edges=2 pic=6f01df4f tickers=4 | ",
   "t=00496 | open=1.59% motion=0/500/slam/- busy=1 real=0/0/0/0 edges=2 pic=c9d1c9dd tickers=4 | edges(-2 +2 #58e7e746), perceive VLS(9), changed",
-  "t=00512 | open=0% motion=0/500/-/- busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=4 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, changed, macro closed",
-  "t=00528 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | real 0/0/0/0, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00512 | open=0% motion=0/500/-/- busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=4 | edges(-2 +2 #b509049c), perceive VLS(9), changed, real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, changed, macro closed",
+  "t=00528 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | real 0/0/0/0, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00544 | open=6.55% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=e3bd4a99 tickers=4 | edges(-2 +2 #4da27b95), perceive VLS(9), changed",
   "t=00560 | open=12.81% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=e18200c6 tickers=4 | ",
   "t=00576 | open=18.52% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=ce353e5a tickers=4 | edges(-2 +2 #cd4dc1ec), perceive VLS(9), changed",
@@ -1904,7 +1904,7 @@ exports[`the clicked transition, frame by frame > slams a door with a Closing Ec
   "t=00912 | open=10.02% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=ba0b1750 tickers=4 | ",
   "t=00928 | open=7.09% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=1c799dc0 tickers=4 | edges(-2 +2 #ccb76933), perceive VLS(9), changed",
   "t=00944 | open=3.67% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=a53dc376 tickers=4 | ",
-  "t=00960 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00960 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00976 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00992 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=01008 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -1946,7 +1946,7 @@ exports[`the clicked transition, frame by frame > slams a door with a Closing Ec
 
 exports[`the clicked transition, frame by frame > snaps a Blast door shut while it blasts 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":0}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed, macro opening",
+  "open | open=0% motion=1/500/-/- busy=0 real=20/20/20/20 edges=2 pic=bdc743cb tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":0}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed, macro opening",
   "t=00016 | open=3.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=18 pic=e46a27df tickers=4 | edges(-2 +18 #29407834), perceive VLS(9), changed",
   "t=00032 | open=6.4% motion=1/500/-/- busy=1 real=20/20/20/20 edges=18 pic=33a12e00 tickers=4 | ",
   "t=00048 | open=9.6% motion=1/500/-/- busy=1 real=20/20/20/20 edges=18 pic=238b98f1 tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
@@ -1959,7 +1959,7 @@ exports[`the clicked transition, frame by frame > snaps a Blast door shut while 
   "t=00160 | open=32% motion=1/500/-/- busy=1 real=20/20/20/20 edges=18 pic=e19113b0 tickers=4 | ",
   "t=00176 | open=35.2% motion=1/500/-/- busy=1 real=20/20/20/20 edges=18 pic=54e375c3 tickers=4 | edges(-18 +18 #719bf4a0), perceive VLS(9), changed",
   "t=00192 | open=38.4% motion=1/500/-/- busy=1 real=20/20/20/20 edges=18 pic=ca67ef21 tickers=4 | ",
-  "close | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=bdc743cb tickers=3 | event closing user=me token=- {"timing":{"duration":0,"bashes":[],"blast":null}}, real 20/20/20/20, edges(-18 +0 #0e1c42fd), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event closed user=me token=-, macro closing, changed, macro closed",
+  "close | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=bdc743cb tickers=3 | event closing user=me token=- {"timing":{"duration":0,"bashes":[],"blast":null}}, real 20/20/20/20, edges(-18 +0 #0e1c42fd), initialize, perceive VLSO(10), apply, visibility, restrict, event closed user=me token=-, macro closing, changed, macro closed",
   "t=00208 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
   "t=00224 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
   "t=00240 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=bdc743cb tickers=3 | ",
@@ -1969,7 +1969,7 @@ exports[`the clicked transition, frame by frame > snaps a Blast door shut while 
 
 exports[`the clicked transition, frame by frame > stops at a reset 1`] = `
 [
-  "open | open=0% motion=1/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro opening, changed",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, macro opening, changed",
   "t=00016 | open=0.2% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=50cf2d9d tickers=4 | edges(-2 +2 #eef73512), perceive VLS(9), changed",
   "t=00032 | open=0.82% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=c1663a94 tickers=4 | ",
   "t=00048 | open=1.84% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=da53f094 tickers=4 | edges(-2 +2 #9aee7b7b), perceive VLS(9), changed",
@@ -1993,7 +1993,7 @@ exports[`the clicked transition, frame by frame > stops at a reset 1`] = `
 exports[`the pass-through, frame by frame > at quality high > pushes a curtains door 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #2cebd623), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #2cebd623), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=10.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=80256e0e tickers=4 | edges(-3 +3 #261bea69), perceive VLS(9), changed",
   "t=00048 | open=19.97% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=7f5ab199 tickers=4 | edges(-3 +3 #1c4a512f), perceive VLS(9), changed",
   "t=00064 | open=29.7% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=5b95bbf5 tickers=4 | edges(-3 +3 #05a50bd7), perceive VLS(9), changed",
@@ -2050,7 +2050,7 @@ exports[`the pass-through, frame by frame > at quality high > pushes a curtains 
   "t=00880 | open=17.58% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=97ea4dde tickers=4 | edges(-3 +3 #1b7ec9fd), perceive VLS(9), changed",
   "t=00896 | open=9.86% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=f252bb2c tickers=4 | edges(-3 +3 #135a10e7), perceive VLS(9), changed",
   "t=00912 | open=1.98% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=548ef077 tickers=4 | edges(-3 +3 #9cde2baf), perceive VLS(9), changed",
-  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-3 +3 #5d3552e7), perceive VLS(9), real 0/20/20/20, edges(-3 +0 #a017635f), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-3 +3 #5d3552e7), perceive VLS(9), real 0/20/20/20, edges(-3 +0 #a017635f), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00944 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
   "t=00960 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
 ]
@@ -2059,7 +2059,7 @@ exports[`the pass-through, frame by frame > at quality high > pushes a curtains 
 exports[`the pass-through, frame by frame > at quality high > pushes a louvres door 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=11 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +11 #086e7f6b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=11 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +11 #086e7f6b), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=10.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=02772ac6 tickers=4 | edges(-11 +11 #4850e0c1), perceive VLS(9), changed",
   "t=00048 | open=19.97% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=2e63ccfb tickers=4 | edges(-11 +11 #3f7a285f), perceive VLS(9), changed",
   "t=00064 | open=29.7% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=6d42658b tickers=4 | edges(-11 +11 #fedcf777), perceive VLS(9), changed",
@@ -2116,7 +2116,7 @@ exports[`the pass-through, frame by frame > at quality high > pushes a louvres d
   "t=00880 | open=17.58% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=deeb7743 tickers=4 | edges(-11 +11 #765e3043), perceive VLS(9), changed",
   "t=00896 | open=9.86% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=8c9caaeb tickers=4 | edges(-11 +11 #7b505889), perceive VLS(9), changed",
   "t=00912 | open=1.98% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=29097d4a tickers=4 | edges(-11 +11 #ccbd6d5c), perceive VLS(9), changed",
-  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-11 +11 #ac07963b), perceive VLS(9), real 0/20/20/20, edges(-11 +0 #5edc8a6b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-11 +11 #ac07963b), perceive VLS(9), real 0/20/20/20, edges(-11 +0 #5edc8a6b), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00944 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
   "t=00960 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
 ]
@@ -2125,7 +2125,7 @@ exports[`the pass-through, frame by frame > at quality high > pushes a louvres d
 exports[`the pass-through, frame by frame > at quality high > pushes a slide door 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=12.51% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=65b51a00 tickers=4 | edges(-2 +2 #add4fced), perceive VLS(9), changed",
   "t=00048 | open=24.66% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=65000951 tickers=4 | edges(-2 +2 #e48dab29), perceive VLS(9), changed",
   "t=00064 | open=36.13% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=d6df5c2e tickers=4 | edges(-2 +2 #6361e117), perceive VLS(9), changed",
@@ -2159,7 +2159,7 @@ exports[`the pass-through, frame by frame > at quality high > pushes a slide doo
   "t=00512 | open=25.73% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=cc8a277a tickers=4 | edges(-2 +2 #9584fe85), perceive VLS(9), changed",
   "t=00528 | open=16.93% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=e05c8a0a tickers=4 | edges(-2 +2 #5ed33249), perceive VLS(9), changed",
   "t=00544 | open=7.39% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=60312b75 tickers=4 | edges(-2 +2 #3f06aa36), perceive VLS(9), changed",
-  "t=00560 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #8c532204), perceive VLS(9), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00560 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #8c532204), perceive VLS(9), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00576 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00592 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00608 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -2191,7 +2191,7 @@ exports[`the pass-through, frame by frame > at quality high > pushes a slide doo
 exports[`the pass-through, frame by frame > at quality low > pushes a curtains door 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=d3ea5849 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=d3ea5849 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #2cebd623), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=d3ea5849 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #2cebd623), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=10.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=8af976ed tickers=4 | edges(-3 +3 #261bea69), perceive V(3), changed",
   "t=00048 | open=19.97% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=de01f1de tickers=4 | ",
   "t=00064 | open=29.7% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=1874e594 tickers=4 | ",
@@ -2248,7 +2248,7 @@ exports[`the pass-through, frame by frame > at quality low > pushes a curtains d
   "t=00880 | open=17.58% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=3a150233 tickers=4 | ",
   "t=00896 | open=9.86% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=46eaf89c tickers=4 | edges(-3 +3 #135a10e7), perceive V(3), changed",
   "t=00912 | open=1.98% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=49c09bf0 tickers=4 | ",
-  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=d3ea5849 tickers=3 | edges(-3 +3 #5d3552e7), perceive V(3), real 0/20/20/20, edges(-3 +0 #a017635f), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=d3ea5849 tickers=3 | edges(-3 +3 #5d3552e7), perceive V(3), real 0/20/20/20, edges(-3 +0 #a017635f), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00944 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=d3ea5849 tickers=3 | ",
   "t=00960 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=d3ea5849 tickers=3 | ",
 ]
@@ -2257,7 +2257,7 @@ exports[`the pass-through, frame by frame > at quality low > pushes a curtains d
 exports[`the pass-through, frame by frame > at quality low > pushes a louvres door 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=8394bdd8 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=6 pic=8394bdd8 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +6 #0df464c0), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=6 pic=8394bdd8 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +6 #0df464c0), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=10.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=9c64fdfb tickers=4 | edges(-6 +6 #8708a6cc), perceive V(3), changed",
   "t=00048 | open=19.97% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=083e559f tickers=4 | ",
   "t=00064 | open=29.7% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=51c9fc94 tickers=4 | ",
@@ -2314,7 +2314,7 @@ exports[`the pass-through, frame by frame > at quality low > pushes a louvres do
   "t=00880 | open=17.58% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=015aa1d1 tickers=4 | ",
   "t=00896 | open=9.86% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=0757bd22 tickers=4 | edges(-6 +6 #25634775), perceive V(3), changed",
   "t=00912 | open=1.98% motion=0/500/-/- busy=1 real=0/0/0/0 edges=6 pic=4e668da6 tickers=4 | ",
-  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=8394bdd8 tickers=3 | edges(-6 +6 #234d4e94), perceive V(3), real 0/20/20/20, edges(-6 +0 #fedfa027), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=8394bdd8 tickers=3 | edges(-6 +6 #234d4e94), perceive V(3), real 0/20/20/20, edges(-6 +0 #fedfa027), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00944 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=8394bdd8 tickers=3 | ",
   "t=00960 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=8394bdd8 tickers=3 | ",
 ]
@@ -2323,7 +2323,7 @@ exports[`the pass-through, frame by frame > at quality low > pushes a louvres do
 exports[`the pass-through, frame by frame > at quality low > pushes a slide door 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=12.51% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=65b51a00 tickers=4 | edges(-2 +2 #add4fced), perceive V(3), changed",
   "t=00048 | open=24.66% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=65000951 tickers=4 | ",
   "t=00064 | open=36.13% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=d6df5c2e tickers=4 | ",
@@ -2357,7 +2357,7 @@ exports[`the pass-through, frame by frame > at quality low > pushes a slide door
   "t=00512 | open=25.73% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=cc8a277a tickers=4 | edges(-2 +2 #9584fe85), perceive V(3), changed",
   "t=00528 | open=16.93% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=e05c8a0a tickers=4 | ",
   "t=00544 | open=7.39% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=60312b75 tickers=4 | ",
-  "t=00560 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #8c532204), perceive V(3), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00560 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #8c532204), perceive V(3), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00576 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00592 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00608 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -2389,7 +2389,7 @@ exports[`the pass-through, frame by frame > at quality low > pushes a slide door
 exports[`the pass-through, frame by frame > at quality medium > pushes a curtains door 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #2cebd623), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #2cebd623), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=10.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=80256e0e tickers=4 | edges(-3 +3 #261bea69), perceive VLS(9), changed",
   "t=00048 | open=19.97% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=7f5ab199 tickers=4 | ",
   "t=00064 | open=29.7% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=5b95bbf5 tickers=4 | edges(-3 +3 #05a50bd7), perceive VLS(9), changed",
@@ -2446,7 +2446,7 @@ exports[`the pass-through, frame by frame > at quality medium > pushes a curtain
   "t=00880 | open=17.58% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=97ea4dde tickers=4 | ",
   "t=00896 | open=9.86% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=f252bb2c tickers=4 | edges(-3 +3 #135a10e7), perceive VLS(9), changed",
   "t=00912 | open=1.98% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=548ef077 tickers=4 | ",
-  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-3 +3 #5d3552e7), perceive VLS(9), real 0/20/20/20, edges(-3 +0 #a017635f), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-3 +3 #5d3552e7), perceive VLS(9), real 0/20/20/20, edges(-3 +0 #a017635f), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00944 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
   "t=00960 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
 ]
@@ -2455,7 +2455,7 @@ exports[`the pass-through, frame by frame > at quality medium > pushes a curtain
 exports[`the pass-through, frame by frame > at quality medium > pushes a louvres door 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=11 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +11 #086e7f6b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=11 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +11 #086e7f6b), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=10.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=02772ac6 tickers=4 | edges(-11 +11 #4850e0c1), perceive VLS(9), changed",
   "t=00048 | open=19.97% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=2e63ccfb tickers=4 | ",
   "t=00064 | open=29.7% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=6d42658b tickers=4 | edges(-11 +11 #fedcf777), perceive VLS(9), changed",
@@ -2512,7 +2512,7 @@ exports[`the pass-through, frame by frame > at quality medium > pushes a louvres
   "t=00880 | open=17.58% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=deeb7743 tickers=4 | ",
   "t=00896 | open=9.86% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=8c9caaeb tickers=4 | edges(-11 +11 #7b505889), perceive VLS(9), changed",
   "t=00912 | open=1.98% motion=0/500/-/- busy=1 real=0/0/0/0 edges=11 pic=29097d4a tickers=4 | ",
-  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-11 +11 #ac07963b), perceive VLS(9), real 0/20/20/20, edges(-11 +0 #5edc8a6b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00928 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | edges(-11 +11 #ac07963b), perceive VLS(9), real 0/20/20/20, edges(-11 +0 #5edc8a6b), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00944 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
   "t=00960 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=3 | ",
 ]
@@ -2521,7 +2521,7 @@ exports[`the pass-through, frame by frame > at quality medium > pushes a louvres
 exports[`the pass-through, frame by frame > at quality medium > pushes a slide door 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=12.51% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=65b51a00 tickers=4 | edges(-2 +2 #add4fced), perceive VLS(9), changed",
   "t=00048 | open=24.66% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=65000951 tickers=4 | ",
   "t=00064 | open=36.13% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=d6df5c2e tickers=4 | edges(-2 +2 #6361e117), perceive VLS(9), changed",
@@ -2555,7 +2555,7 @@ exports[`the pass-through, frame by frame > at quality medium > pushes a slide d
   "t=00512 | open=25.73% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=cc8a277a tickers=4 | edges(-2 +2 #9584fe85), perceive VLS(9), changed",
   "t=00528 | open=16.93% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=e05c8a0a tickers=4 | ",
   "t=00544 | open=7.39% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=60312b75 tickers=4 | edges(-2 +2 #3f06aa36), perceive VLS(9), changed",
-  "t=00560 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #8c532204), perceive VLS(9), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00560 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #8c532204), perceive VLS(9), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00576 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00592 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00608 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -2587,7 +2587,7 @@ exports[`the pass-through, frame by frame > at quality medium > pushes a slide d
 exports[`the pass-through, frame by frame > draws a door of Foundry's image itself while it is pushed 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=foundry tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/slice busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/slice busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=15.01% motion=0/500/-/slice busy=1 real=0/0/0/0 edges=2 pic=ab48fa36 tickers=4 | edges(-2 +2 #e2053e80), perceive VLS(9), changed",
   "t=00048 | open=29.6% motion=0/500/-/slice busy=1 real=0/0/0/0 edges=2 pic=7296ac14 tickers=4 | ",
   "t=00064 | open=43.36% motion=0/500/-/slice busy=1 real=0/0/0/0 edges=2 pic=02a6f51f tickers=4 | edges(-2 +2 #efe0bdd1), perceive VLS(9), changed",
@@ -2606,7 +2606,7 @@ exports[`the pass-through, frame by frame > draws a door of Foundry's image itse
   "t=00272 | open=40.02% motion=0/500/-/slice busy=1 real=0/0/0/0 edges=2 pic=a1988500 tickers=4 | ",
   "t=00288 | open=26.01% motion=0/500/-/slice busy=1 real=0/0/0/0 edges=2 pic=f5c96fb0 tickers=4 | edges(-2 +2 #a095a275), perceive VLS(9), changed",
   "t=00304 | open=11.28% motion=0/500/-/slice busy=1 real=0/0/0/0 edges=2 pic=5a81dd97 tickers=4 | ",
-  "t=00320 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=foundry tickers=3 | edges(-2 +2 #8c532204), perceive VLS(9), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00320 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=foundry tickers=3 | edges(-2 +2 #8c532204), perceive VLS(9), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00336 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=foundry tickers=3 | ",
   "t=00352 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=foundry tickers=3 | ",
   "t=00368 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=foundry tickers=3 | ",
@@ -2622,15 +2622,15 @@ exports[`the pass-through, frame by frame > gives up waiting for a token that ne
   "t=3000 | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | ",
   "t=4000 | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | ",
   "t=5000 | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | ",
-  "t=6000 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
-  "t=7000 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #8c532204), perceive VLS(9), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=6000 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
+  "t=7000 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #8c532204), perceive VLS(9), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
 ]
 `;
 
 exports[`the pass-through, frame by frame > gives way to a click 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=15.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=ab48fa36 tickers=4 | edges(-2 +2 #e2053e80), perceive VLS(9), changed",
   "t=00048 | open=29.6% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=7296ac14 tickers=4 | ",
   "t=00064 | open=43.36% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=02a6f51f tickers=4 | edges(-2 +2 #efe0bdd1), perceive VLS(9), changed",
@@ -2640,7 +2640,7 @@ exports[`the pass-through, frame by frame > gives way to a click 1`] = `
   "t=00128 | open=82.97% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=73292954 tickers=4 | edges(-2 +2 #4ed8a600), perceive VLS(9), changed",
   "t=00144 | open=87.62% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=7f30c5ce tickers=4 | ",
   "t=00160 | open=89.82% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=6823795e tickers=4 | edges(-2 +2 #a320af0e), perceive VLS(9), changed",
-  "open | open=89.82% motion=1/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6823795e tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-2 +2 #d0c89aee), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro opening, changed",
+  "open | open=89.82% motion=1/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6823795e tickers=4 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-2 +2 #d0c89aee), initialize, perceive VLSO(10), apply, visibility, restrict, macro opening, changed",
   "t=00176 | open=89.84% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=b4acdb37 tickers=4 | ",
   "t=00192 | open=89.91% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=a193d198 tickers=4 | edges(-2 +2 #75b81cc1), perceive VLS(9), changed",
   "t=00208 | open=90.01% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=49b279cf tickers=4 | ",
@@ -2672,7 +2672,7 @@ exports[`the pass-through, frame by frame > gives way to a click 1`] = `
   "t=00624 | open=99.89% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=0a2b0bc1 tickers=4 | ",
   "t=00640 | open=99.97% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=150374f4 tickers=4 | edges(-2 +2 #e41d9ddd), perceive VLS(9), changed",
   "t=00656 | open=100% motion=1/500/-/- busy=1 real=0/0/0/0 edges=2 pic=dd262e85 tickers=4 | ",
-  "t=00672 | open=100% rest busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00672 | open=100% rest busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=3 | edges(-2 +2 #bb11150c), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00688 | open=100% rest busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00704 | open=100% rest busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=3 | ",
   "t=00720 | open=100% rest busy=0 real=0/0/0/0 edges=2 pic=dd262e85 tickers=3 | ",
@@ -2689,7 +2689,7 @@ exports[`the pass-through, frame by frame > lays its edges again when asked to, 
   "t=00048 | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | ",
   "t=00064 | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | ",
   "arrive | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | ",
-  "t=00080 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00080 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00096 | open=15.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=ab48fa36 tickers=4 | edges(-2 +2 #e2053e80), perceive VLS(9), changed",
   "t=00112 | open=29.6% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=7296ac14 tickers=4 | ",
   "t=00128 | open=43.36% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=02a6f51f tickers=4 | edges(-2 +2 #efe0bdd1), perceive VLS(9), changed",
@@ -2710,7 +2710,7 @@ exports[`the pass-through, frame by frame > lays its edges again when asked to, 
 exports[`the pass-through, frame by frame > pushes a barred door and lays its shut panel again 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=5 pic=6a9dca76 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=5 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-5 +5 #76638e84), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=5 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-5 +5 #76638e84), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=15.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=5 pic=ab48fa36 tickers=4 | edges(-5 +5 #7bbb8ec2), perceive VLS(9), changed",
   "t=00048 | open=29.6% motion=0/500/-/- busy=1 real=0/0/0/0 edges=5 pic=7296ac14 tickers=4 | ",
   "t=00064 | open=43.36% motion=0/500/-/- busy=1 real=0/0/0/0 edges=5 pic=02a6f51f tickers=4 | edges(-5 +5 #57d3eaf7), perceive VLS(9), changed",
@@ -2729,7 +2729,7 @@ exports[`the pass-through, frame by frame > pushes a barred door and lays its sh
   "t=00272 | open=40.02% motion=0/500/-/- busy=1 real=0/0/0/0 edges=5 pic=a1988500 tickers=4 | ",
   "t=00288 | open=26.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=5 pic=f5c96fb0 tickers=4 | edges(-5 +5 #ca08a9fd), perceive VLS(9), changed",
   "t=00304 | open=11.28% motion=0/500/-/- busy=1 real=0/0/0/0 edges=5 pic=5a81dd97 tickers=4 | ",
-  "t=00320 | open=0% rest busy=0 real=0/0/0/0 edges=5 pic=6a9dca76 tickers=3 | edges(-5 +5 #76638e84), perceive VLS(9), real 0/20/20/20, edges(-5 +0 #b70f9339), real 0/0/0/0, edges(-0 +5 #89b88f3e), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00320 | open=0% rest busy=0 real=0/0/0/0 edges=5 pic=6a9dca76 tickers=3 | edges(-5 +5 #76638e84), perceive VLS(9), real 0/20/20/20, edges(-5 +0 #b70f9339), real 0/0/0/0, edges(-0 +5 #89b88f3e), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00336 | open=0% rest busy=0 real=0/0/0/0 edges=5 pic=6a9dca76 tickers=3 | ",
   "t=00352 | open=0% rest busy=0 real=0/0/0/0 edges=5 pic=6a9dca76 tickers=3 | ",
   "t=00368 | open=0% rest busy=0 real=0/0/0/0 edges=5 pic=6a9dca76 tickers=3 | ",
@@ -2745,7 +2745,7 @@ exports[`the pass-through, frame by frame > pushes saloon doors when the token a
   "t=00048 | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=07e79215 tickers=4 | ",
   "t=00064 | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=07e79215 tickers=4 | ",
   "arrive | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=07e79215 tickers=4 | ",
-  "t=00080 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=07e79215 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #b056e61f), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00080 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=07e79215 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #b056e61f), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00096 | open=15.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=00cc5613 tickers=4 | edges(-3 +3 #0d7103fb), perceive VLS(9), changed",
   "t=00112 | open=29.6% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=430c83e5 tickers=4 | ",
   "t=00128 | open=43.36% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=94c8a7dd tickers=4 | edges(-3 +3 #4ed6046d), perceive VLS(9), changed",
@@ -2791,7 +2791,7 @@ exports[`the pass-through, frame by frame > pushes saloon doors when the token a
   "t=00768 | open=16.82% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=2ca2833b tickers=4 | edges(-3 +3 #bf60c155), perceive VLS(9), changed",
   "t=00784 | open=11.28% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=d1e1dd3d tickers=4 | ",
   "t=00800 | open=4.98% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=707dbcf3 tickers=4 | edges(-3 +3 #73809f9b), perceive VLS(9), changed",
-  "t=00816 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=07e79215 tickers=3 | edges(-3 +3 #097afedb), perceive VLS(9), real 0/20/20/20, edges(-3 +0 #0fd4df77), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00816 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=07e79215 tickers=3 | edges(-3 +3 #097afedb), perceive VLS(9), real 0/20/20/20, edges(-3 +0 #0fd4df77), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00832 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=07e79215 tickers=3 | ",
   "t=00848 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=07e79215 tickers=3 | ",
   "t=00864 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=07e79215 tickers=3 | ",
@@ -2821,7 +2821,7 @@ exports[`the pass-through, frame by frame > pushes saloon doors when the token a
 exports[`the pass-through, frame by frame > rattles a shut door 1`] = `
 [
   "rattle | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | ",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | real 0/0/0/0, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | real 0/0/0/0, edges(-0 +2 #12231ede), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00032 | open=8.52% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=3f025d5c tickers=4 | edges(-2 +2 #fc365afd), perceive VLS(9), changed",
   "t=00048 | open=14.33% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=19e8bb28 tickers=4 | ",
   "t=00064 | open=15.59% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=a76d7433 tickers=4 | edges(-2 +2 #70b948d5), perceive VLS(9), changed",
@@ -2831,7 +2831,7 @@ exports[`the pass-through, frame by frame > rattles a shut door 1`] = `
   "t=00128 | open=6.22% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=3f16115d tickers=4 | edges(-2 +2 #028951f4), perceive VLS(9), changed",
   "t=00144 | open=6.93% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=5a87b123 tickers=4 | ",
   "t=00160 | open=4.25% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=3fe67fdc tickers=4 | edges(-2 +2 #6422ca2a), perceive VLS(9), changed",
-  "t=00176 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00176 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #b509049c), perceive VLS(9), real 20/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00192 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00208 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00224 | open=0% rest busy=0 real=20/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -2851,7 +2851,7 @@ exports[`the pass-through, frame by frame > rattles a shut door 1`] = `
 exports[`the pass-through, frame by frame > skips the frames nobody here sees 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=15.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=ab48fa36 tickers=4 | edges(-2 +2 #e2053e80), perceive VS(5), changed",
   "t=00048 | open=29.6% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=7296ac14 tickers=4 | ",
   "t=00064 | open=43.36% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=02a6f51f tickers=4 | edges(-2 +2 #efe0bdd1), perceive VS(5), changed",
@@ -2899,7 +2899,7 @@ exports[`the pass-through, frame by frame > skips the frames nobody here sees 1`
   "t=00704 | open=16.82% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=e5560543 tickers=4 | ",
   "t=00720 | open=11.28% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=5a81dd97 tickers=4 | edges(-2 +2 #025cba7e), perceive VS(5), changed",
   "t=00736 | open=4.98% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=aa28adb8 tickers=4 | ",
-  "t=00752 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #8c532204), perceive VS(5), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00752 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | edges(-2 +2 #8c532204), perceive VS(5), real 0/20/20/20, edges(-2 +0 #cf64f391), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00768 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00784 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
   "t=00800 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=3 | ",
@@ -2927,7 +2927,7 @@ exports[`the pass-through, frame by frame > skips the frames nobody here sees 1`
 exports[`the pass-through, frame by frame > skips to its last frame when nobody looks back 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #2cebd623), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #2cebd623), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=0% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=c3532ea7 tickers=4 | ",
   "t=00048 | open=0% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=c3532ea7 tickers=4 | ",
   "t=00064 | open=0% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=c3532ea7 tickers=4 | ",
@@ -2957,7 +2957,7 @@ exports[`the pass-through, frame by frame > skips to its last frame when nobody 
 exports[`the pass-through, frame by frame > stops at a reset 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=6a9dca76 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=2 pic=6a9dca76 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +2 #e5ad16be), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=15.01% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=ab48fa36 tickers=4 | edges(-2 +2 #e2053e80), perceive VLS(9), changed",
   "t=00048 | open=29.6% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=7296ac14 tickers=4 | ",
   "t=00064 | open=43.36% motion=0/500/-/- busy=1 real=0/0/0/0 edges=2 pic=02a6f51f tickers=4 | edges(-2 +2 #efe0bdd1), perceive VLS(9), changed",
@@ -2978,7 +2978,7 @@ exports[`the pass-through, frame by frame > stops at a reset 1`] = `
 exports[`the pass-through, frame by frame > turns a shut revolving door 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=17 pic=a4898a22 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-17 +17 #65e7996b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=17 pic=a4898a22 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-17 +17 #65e7996b), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=0.2% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=8cfec5a6 tickers=4 | edges(-17 +17 #b2fb6961), perceive VLS(9), changed",
   "t=00048 | open=0.82% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=9e593882 tickers=4 | ",
   "t=00064 | open=1.84% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=7c3dffa4 tickers=4 | edges(-17 +17 #a4df1523), perceive VLS(9), changed",
@@ -3010,7 +3010,7 @@ exports[`the pass-through, frame by frame > turns a shut revolving door 1`] = `
   "t=00480 | open=98.96% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=52c53f89 tickers=4 | edges(-17 +17 #7f23ee7f), perceive VLS(9), changed",
   "t=00496 | open=99.68% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=0046d904 tickers=4 | ",
   "t=00512 | open=99.99% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=8e41a820 tickers=4 | edges(-17 +17 #58d9f2b6), perceive VLS(9), changed",
-  "t=00528 | open=0% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | edges(-17 +17 #6861f5cb), perceive VLS(9), real 0/20/20/20, edges(-17 +0 #a4cd8363), real 0/0/0/0, edges(-0 +17 #f43db233), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00528 | open=0% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | edges(-17 +17 #6861f5cb), perceive VLS(9), real 0/20/20/20, edges(-17 +0 #a4cd8363), real 0/0/0/0, edges(-0 +17 #f43db233), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00544 | open=0% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
   "t=00560 | open=0% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
   "t=00576 | open=0% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
@@ -3020,7 +3020,7 @@ exports[`the pass-through, frame by frame > turns a shut revolving door 1`] = `
 exports[`the pass-through, frame by frame > turns an open revolving door 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=17 pic=d38fb602 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=17 pic=a4898a22 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-17 +17 #65e7996b), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=17 pic=a4898a22 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-17 +17 #65e7996b), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=0.2% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=8cfec5a6 tickers=4 | edges(-17 +17 #b2fb6961), perceive VLS(9), changed",
   "t=00048 | open=0.82% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=9e593882 tickers=4 | ",
   "t=00064 | open=1.84% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=7c3dffa4 tickers=4 | edges(-17 +17 #a4df1523), perceive VLS(9), changed",
@@ -3052,7 +3052,7 @@ exports[`the pass-through, frame by frame > turns an open revolving door 1`] = `
   "t=00480 | open=98.96% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=52c53f89 tickers=4 | edges(-17 +17 #7f23ee7f), perceive VLS(9), changed",
   "t=00496 | open=99.68% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=0046d904 tickers=4 | ",
   "t=00512 | open=99.99% motion=0/500/-/- busy=1 real=0/0/0/0 edges=17 pic=8e41a820 tickers=4 | edges(-17 +17 #58d9f2b6), perceive VLS(9), changed",
-  "t=00528 | open=100% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | edges(-17 +17 #6861f5cb), perceive VLS(9), edges(-17 +17 #6861f5cb), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00528 | open=100% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | edges(-17 +17 #6861f5cb), perceive VLS(9), edges(-17 +17 #6861f5cb), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00544 | open=100% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
   "t=00560 | open=100% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
   "t=00576 | open=100% rest busy=0 real=0/0/0/0 edges=17 pic=d38fb602 tickers=3 | ",
@@ -3062,7 +3062,7 @@ exports[`the pass-through, frame by frame > turns an open revolving door 1`] = `
 exports[`the peek, frame by frame > draws nothing while the door is pushed 1`] = `
 [
   "cross | open=0% motion=0/500/-/- busy=0 real=0/20/20/20 edges=0 pic=c3532ea7 tickers=4 | changed",
-  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #2cebd623), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro passThrough, changed",
+  "t=00016 | open=0% motion=0/500/-/- busy=0 real=0/0/0/0 edges=3 pic=c3532ea7 tickers=4 | event passThrough user=me token=T, real 0/0/0/0, edges(-0 +3 #2cebd623), initialize, perceive VLSO(10), apply, visibility, restrict, macro passThrough, changed",
   "t=00032 | open=10.04% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=80256e0e tickers=4 | edges(-3 +3 #261bea69), perceive VLS(9), changed",
   "t=00048 | open=19.97% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=7f5ab199 tickers=4 | ",
   "t=00064 | open=29.7% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=5b95bbf5 tickers=4 | edges(-3 +3 #05a50bd7), perceive VLS(9), changed",
@@ -3095,7 +3095,7 @@ exports[`the peek, frame by frame > draws nothing while the door is pushed 1`] =
   "t=00480 | open=22.43% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=433d3df0 peek=1 tickers=4 | edges(-3 +3 #cdaa1b7f), perceive VLS(9), changed",
   "t=00496 | open=12.53% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=7ff0e148 peek=1 tickers=4 | ",
   "t=00512 | open=2.51% motion=0/500/-/- busy=1 real=0/0/0/0 edges=3 pic=166635dc peek=1 tickers=4 | edges(-3 +3 #3f123c77), perceive VLS(9), changed",
-  "t=00528 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=1b58f597 peek=1 tickers=3 | edges(-3 +3 #5d3552e7), perceive VLS(9), real 0/20/20/20, edges(-3 +0 #a017635f), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, changed",
+  "t=00528 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=1b58f597 peek=1 tickers=3 | edges(-3 +3 #5d3552e7), perceive VLS(9), real 0/20/20/20, edges(-3 +0 #a017635f), initialize, perceive VLSO(10), apply, visibility, restrict, changed",
   "t=00544 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=1b58f597 peek=1 tickers=3 | ",
 ]
 `;
@@ -3162,7 +3162,7 @@ exports[`the peek, frame by frame > ends when the door opens 1`] = `
   "t=00096 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=6c22655e peek=0.32 tickers=4 | ",
   "t=00112 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=2ab5388e peek=0.37 tickers=4 | ",
   "t=00128 | open=0% rest busy=0 real=0/20/20/20 edges=0 pic=f71fcae6 peek=0.43 tickers=4 | ",
-  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=c3532ea7 tickers=5 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #053f8ca4), initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, macro opening, changed",
+  "open | open=0% motion=1/500/-/- busy=0 real=0/20/20/20 edges=2 pic=c3532ea7 tickers=5 | event opening user=me token=- {"timing":{"duration":500,"bashes":[],"blast":null}}, edges(-0 +2 #053f8ca4), initialize, perceive VLSO(10), apply, visibility, restrict, macro opening, changed",
   "t=00144 | open=0.2% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=a16aead2 tickers=4 | edges(-2 +11 #bc5e924d), perceive VLS(9), changed",
   "t=00160 | open=0.82% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=ffff06da tickers=4 | ",
   "t=00176 | open=1.84% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=bf2edd21 tickers=4 | edges(-11 +11 #77e4e947), perceive VLS(9), changed",
@@ -3194,7 +3194,7 @@ exports[`the peek, frame by frame > ends when the door opens 1`] = `
   "t=00592 | open=98.96% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=f796bc74 tickers=4 | edges(-11 +11 #5388ebba), perceive VLS(9), changed",
   "t=00608 | open=99.68% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=b786c25a tickers=4 | ",
   "t=00624 | open=99.99% motion=1/500/-/- busy=1 real=0/20/20/20 edges=11 pic=f84f866a tickers=4 | edges(-11 +11 #37b9ee31), perceive VLS(9), changed",
-  "t=00640 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | edges(-11 +11 #7d10fe4b), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, onEdgeChange, event opened user=me token=-, macro opened",
+  "t=00640 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | edges(-11 +11 #7d10fe4b), perceive VLS(9), changed, initialize, perceive VLSO(10), apply, visibility, restrict, event opened user=me token=-, macro opened",
   "t=00656 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | ",
   "t=00672 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | ",
   "t=00688 | open=100% rest busy=0 real=0/20/20/20 edges=11 pic=259b6d91 tickers=3 | ",

@@ -386,7 +386,6 @@ exports[`the airlock door > reacts to a setting changed while it moves, to a reb
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "airlock icon clear",
@@ -459,7 +458,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "ticker + tick 25",
     "macro closing airlock",
     "changed airlock",
@@ -481,7 +479,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "changed airlock",
   ],
   "locked from open": [
@@ -501,7 +498,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "ticker + tick 25",
     "macro closing airlock",
     "changed airlock",
@@ -523,7 +519,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "changed airlock",
   ],
   "mural": [
@@ -543,7 +538,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "changed airlock",
   ],
   "new type": [
@@ -578,7 +572,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "changed airlock",
   ],
   "new type by a paste": [
@@ -598,7 +591,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "changed airlock",
   ],
   "new type by another user": [
@@ -618,7 +610,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "changed airlock",
   ],
   "nothing of ours": [
@@ -642,7 +633,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "ticker + tick 25",
     "macro opening airlock",
     "changed airlock",
@@ -665,7 +655,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "ticker + tick 25",
     "macro proximity airlock",
     "macro opening airlock",
@@ -697,7 +686,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "changed airlock",
   ],
   "renamed": [
@@ -718,7 +706,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "changed airlock",
   ],
   "sense": [
@@ -738,7 +725,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "changed airlock",
   ],
   "setting while disabled": [
@@ -762,7 +748,6 @@ exports[`the airlock door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "airlock onEdgeChange",
     "changed airlock",
   ],
   "unlocked": [
@@ -806,7 +791,6 @@ exports[`the ascend door > reacts to a setting changed while it moves, to a rebu
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "ascend icon clear",
@@ -886,7 +870,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "ticker + tick 25",
     "macro closing ascend",
     "changed ascend",
@@ -903,7 +886,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "changed ascend",
   ],
   "locked from open": [
@@ -923,7 +905,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "ticker + tick 25",
     "macro closing ascend",
     "changed ascend",
@@ -940,7 +921,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "changed ascend",
   ],
   "mural": [
@@ -955,7 +935,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "changed ascend",
   ],
   "new type": [
@@ -985,7 +964,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "changed ascend",
   ],
   "new type by a paste": [
@@ -1000,7 +978,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "changed ascend",
   ],
   "new type by another user": [
@@ -1015,7 +992,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "changed ascend",
   ],
   "nothing of ours": [
@@ -1037,7 +1013,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "ticker + tick 25",
     "macro opening ascend",
     "changed ascend",
@@ -1061,7 +1036,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "ticker + tick 25",
     "macro proximity ascend",
     "macro opening ascend",
@@ -1088,7 +1062,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "changed ascend",
   ],
   "renamed": [
@@ -1104,7 +1077,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "changed ascend",
   ],
   "sense": [
@@ -1119,7 +1091,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "changed ascend",
   ],
   "setting while disabled": [
@@ -1138,7 +1109,6 @@ exports[`the ascend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "ascend onEdgeChange",
     "changed ascend",
   ],
   "unlocked": [
@@ -1182,7 +1152,6 @@ exports[`the blast door > reacts to a setting changed while it moves, to a rebui
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "blast icon clear",
@@ -1260,7 +1229,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "event closed blast user=me token=- {}",
     "macro closing blast",
     "changed blast",
@@ -1277,7 +1245,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "changed blast",
   ],
   "locked from open": [
@@ -1294,7 +1261,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "event closed blast user=me token=- {}",
     "macro closing blast",
     "changed blast",
@@ -1311,7 +1277,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "changed blast",
   ],
   "mural": [
@@ -1326,7 +1291,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "changed blast",
   ],
   "new type": [
@@ -1356,7 +1320,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "changed blast",
   ],
   "new type by a paste": [
@@ -1371,7 +1334,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "changed blast",
   ],
   "new type by another user": [
@@ -1386,7 +1348,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "changed blast",
   ],
   "nothing of ours": [
@@ -1408,7 +1369,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "ticker + tick 25",
     "macro opening blast",
     "changed blast",
@@ -1428,7 +1388,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "ticker + tick 25",
     "macro proximity blast",
     "macro opening blast",
@@ -1455,7 +1414,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "changed blast",
   ],
   "renamed": [
@@ -1471,7 +1429,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "changed blast",
   ],
   "sense": [
@@ -1486,7 +1443,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "changed blast",
   ],
   "setting while disabled": [
@@ -1505,7 +1461,6 @@ exports[`the blast door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "blast onEdgeChange",
     "changed blast",
   ],
   "unlocked": [
@@ -1549,7 +1504,6 @@ exports[`the curtains door > reacts to a setting changed while it moves, to a re
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "curtains icon clear",
@@ -1626,7 +1580,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "ticker + tick 25",
     "macro closing curtains",
     "changed curtains",
@@ -1643,7 +1596,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "changed curtains",
   ],
   "locked from open": [
@@ -1663,7 +1615,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "ticker + tick 25",
     "macro closing curtains",
     "changed curtains",
@@ -1680,7 +1631,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "changed curtains",
   ],
   "mural": [
@@ -1695,7 +1645,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "changed curtains",
   ],
   "new type": [
@@ -1725,7 +1674,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "changed curtains",
   ],
   "new type by a paste": [
@@ -1740,7 +1688,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "changed curtains",
   ],
   "new type by another user": [
@@ -1755,7 +1702,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "changed curtains",
   ],
   "nothing of ours": [
@@ -1778,7 +1724,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "ticker + tick 25",
     "macro opening curtains",
     "changed curtains",
@@ -1801,7 +1746,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "ticker + tick 25",
     "macro proximity curtains",
     "macro opening curtains",
@@ -1831,7 +1775,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "changed curtains",
   ],
   "renamed": [
@@ -1847,7 +1790,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "changed curtains",
   ],
   "sense": [
@@ -1862,7 +1804,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "changed curtains",
   ],
   "setting while disabled": [
@@ -1881,7 +1822,6 @@ exports[`the curtains door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "curtains onEdgeChange",
     "changed curtains",
   ],
   "unlocked": [
@@ -1925,7 +1865,6 @@ exports[`the descend door > reacts to a setting changed while it moves, to a reb
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "descend icon clear",
@@ -2005,7 +1944,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "ticker + tick 25",
     "macro closing descend",
     "changed descend",
@@ -2022,7 +1960,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "changed descend",
   ],
   "locked from open": [
@@ -2042,7 +1979,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "ticker + tick 25",
     "macro closing descend",
     "changed descend",
@@ -2059,7 +1995,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "changed descend",
   ],
   "mural": [
@@ -2074,7 +2009,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "changed descend",
   ],
   "new type": [
@@ -2104,7 +2038,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "changed descend",
   ],
   "new type by a paste": [
@@ -2119,7 +2052,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "changed descend",
   ],
   "new type by another user": [
@@ -2134,7 +2066,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "changed descend",
   ],
   "nothing of ours": [
@@ -2156,7 +2087,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "ticker + tick 25",
     "macro opening descend",
     "changed descend",
@@ -2180,7 +2110,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "ticker + tick 25",
     "macro proximity descend",
     "macro opening descend",
@@ -2207,7 +2136,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "changed descend",
   ],
   "renamed": [
@@ -2223,7 +2151,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "changed descend",
   ],
   "sense": [
@@ -2238,7 +2165,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "changed descend",
   ],
   "setting while disabled": [
@@ -2257,7 +2183,6 @@ exports[`the descend door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "descend onEdgeChange",
     "changed descend",
   ],
   "unlocked": [
@@ -2301,7 +2226,6 @@ exports[`the garage door > reacts to a setting changed while it moves, to a rebu
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "garage icon clear",
@@ -2381,7 +2305,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "ticker + tick 25",
     "macro closing garage",
     "changed garage",
@@ -2398,7 +2321,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "changed garage",
   ],
   "locked from open": [
@@ -2418,7 +2340,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "ticker + tick 25",
     "macro closing garage",
     "changed garage",
@@ -2435,7 +2356,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "changed garage",
   ],
   "mural": [
@@ -2450,7 +2370,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "changed garage",
   ],
   "new type": [
@@ -2480,7 +2399,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "changed garage",
   ],
   "new type by a paste": [
@@ -2495,7 +2413,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "changed garage",
   ],
   "new type by another user": [
@@ -2510,7 +2427,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "changed garage",
   ],
   "nothing of ours": [
@@ -2532,7 +2448,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "ticker + tick 25",
     "macro opening garage",
     "changed garage",
@@ -2556,7 +2471,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "ticker + tick 25",
     "macro proximity garage",
     "macro opening garage",
@@ -2583,7 +2497,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "changed garage",
   ],
   "renamed": [
@@ -2599,7 +2512,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "changed garage",
   ],
   "sense": [
@@ -2614,7 +2526,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "changed garage",
   ],
   "setting while disabled": [
@@ -2633,7 +2544,6 @@ exports[`the garage door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "garage onEdgeChange",
     "changed garage",
   ],
   "unlocked": [
@@ -2671,7 +2581,6 @@ exports[`the hooks of tokens, walls and other modules > answers Wall Murals 1`] 
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "louvres.caches.seeThrough=false",
     "garage.caches.seeThrough=false",
     "blast.caches.seeThrough=false",
@@ -2692,7 +2601,6 @@ exports[`the hooks of tokens, walls and other modules > answers Wall Murals 1`] 
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
 }
@@ -3111,7 +3019,6 @@ exports[`the hooks of tokens, walls and other modules > answers each 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "wall onEdgeChange",
     "changed wall",
   ],
 }
@@ -3137,7 +3044,6 @@ exports[`the hooks of tokens, walls and other modules > draws the window parts a
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
   "renderSettingsConfig": [],
@@ -3249,7 +3155,6 @@ exports[`the iris door > reacts to a setting changed while it moves, to a rebuil
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "iris icon clear",
@@ -3329,7 +3234,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "ticker + tick 25",
     "macro closing iris",
     "changed iris",
@@ -3346,7 +3250,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "changed iris",
   ],
   "locked from open": [
@@ -3366,7 +3269,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "ticker + tick 25",
     "macro closing iris",
     "changed iris",
@@ -3383,7 +3285,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "changed iris",
   ],
   "mural": [
@@ -3398,7 +3299,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "changed iris",
   ],
   "new type": [
@@ -3428,7 +3328,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "changed iris",
   ],
   "new type by a paste": [
@@ -3443,7 +3342,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "changed iris",
   ],
   "new type by another user": [
@@ -3458,7 +3356,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "changed iris",
   ],
   "nothing of ours": [
@@ -3480,7 +3377,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "ticker + tick 25",
     "macro opening iris",
     "changed iris",
@@ -3504,7 +3400,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "ticker + tick 25",
     "macro proximity iris",
     "macro opening iris",
@@ -3531,7 +3426,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "changed iris",
   ],
   "renamed": [
@@ -3547,7 +3441,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "changed iris",
   ],
   "sense": [
@@ -3562,7 +3455,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "changed iris",
   ],
   "setting while disabled": [
@@ -3581,7 +3473,6 @@ exports[`the iris door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "iris onEdgeChange",
     "changed iris",
   ],
   "unlocked": [
@@ -3625,7 +3516,6 @@ exports[`the louvres door > reacts to a setting changed while it moves, to a reb
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "louvres icon clear",
@@ -3702,7 +3592,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "ticker + tick 25",
     "macro closing louvres",
     "changed louvres",
@@ -3719,7 +3608,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "changed louvres",
   ],
   "locked from open": [
@@ -3739,7 +3627,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "ticker + tick 25",
     "macro closing louvres",
     "changed louvres",
@@ -3756,7 +3643,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "changed louvres",
   ],
   "mural": [
@@ -3771,7 +3657,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "changed louvres",
   ],
   "new type": [
@@ -3801,7 +3686,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "changed louvres",
   ],
   "new type by a paste": [
@@ -3816,7 +3700,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "changed louvres",
   ],
   "new type by another user": [
@@ -3831,7 +3714,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "changed louvres",
   ],
   "nothing of ours": [
@@ -3854,7 +3736,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "ticker + tick 25",
     "macro opening louvres",
     "changed louvres",
@@ -3877,7 +3758,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "ticker + tick 25",
     "macro proximity louvres",
     "macro opening louvres",
@@ -3907,7 +3787,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "changed louvres",
   ],
   "renamed": [
@@ -3923,7 +3802,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "changed louvres",
   ],
   "sense": [
@@ -3938,7 +3816,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "changed louvres",
   ],
   "setting while disabled": [
@@ -3957,7 +3834,6 @@ exports[`the louvres door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "louvres onEdgeChange",
     "changed louvres",
   ],
   "unlocked": [
@@ -4000,7 +3876,6 @@ exports[`the portal door > reacts to a setting changed while it moves, to a rebu
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "portal icon clear",
@@ -4079,7 +3954,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "ticker + tick 25",
     "macro closing portal",
     "changed portal",
@@ -4094,7 +3968,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "changed portal",
   ],
   "locked from open": [
@@ -4114,7 +3987,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "ticker + tick 25",
     "macro closing portal",
     "changed portal",
@@ -4129,7 +4001,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "changed portal",
   ],
   "mural": [
@@ -4142,7 +4013,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "changed portal",
   ],
   "new type": [
@@ -4170,7 +4040,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "changed portal",
   ],
   "new type by a paste": [
@@ -4183,7 +4052,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "changed portal",
   ],
   "new type by another user": [
@@ -4196,7 +4064,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "changed portal",
   ],
   "nothing of ours": [
@@ -4218,7 +4085,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "ticker + tick 25",
     "macro opening portal",
     "changed portal",
@@ -4241,7 +4107,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "ticker + tick 25",
     "macro proximity portal",
     "macro opening portal",
@@ -4266,7 +4131,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "changed portal",
   ],
   "renamed": [
@@ -4280,7 +4144,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "changed portal",
   ],
   "sense": [
@@ -4293,7 +4156,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "changed portal",
   ],
   "setting while disabled": [
@@ -4310,7 +4172,6 @@ exports[`the portal door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "portal onEdgeChange",
     "changed portal",
   ],
   "unlocked": [
@@ -4354,7 +4215,6 @@ exports[`the revolving door > reacts to a setting changed while it moves, to a r
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "revolving icon clear",
@@ -4427,7 +4287,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "ticker + tick 25",
     "macro closing revolving",
     "changed revolving",
@@ -4449,7 +4308,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "changed revolving",
   ],
   "locked from open": [
@@ -4469,7 +4327,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "ticker + tick 25",
     "macro closing revolving",
     "changed revolving",
@@ -4491,7 +4348,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "changed revolving",
   ],
   "mural": [
@@ -4511,7 +4367,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "changed revolving",
   ],
   "new type": [
@@ -4546,7 +4401,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "changed revolving",
   ],
   "new type by a paste": [
@@ -4566,7 +4420,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "changed revolving",
   ],
   "new type by another user": [
@@ -4586,7 +4439,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "changed revolving",
   ],
   "nothing of ours": [
@@ -4610,7 +4462,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "ticker + tick 25",
     "macro opening revolving",
     "changed revolving",
@@ -4633,7 +4484,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "ticker + tick 25",
     "macro proximity revolving",
     "macro opening revolving",
@@ -4665,7 +4515,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "changed revolving",
   ],
   "renamed": [
@@ -4686,7 +4535,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "changed revolving",
   ],
   "sense": [
@@ -4706,7 +4554,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "changed revolving",
   ],
   "setting while disabled": [
@@ -4730,7 +4577,6 @@ exports[`the revolving door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "revolving onEdgeChange",
     "changed revolving",
   ],
   "unlocked": [
@@ -4774,7 +4620,6 @@ exports[`the scifi door > reacts to a setting changed while it moves, to a rebui
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "scifi icon clear",
@@ -4855,7 +4700,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "ticker + tick 25",
     "macro closing scifi",
     "changed scifi",
@@ -4872,7 +4716,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "changed scifi",
   ],
   "locked from open": [
@@ -4894,7 +4737,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "ticker + tick 25",
     "macro closing scifi",
     "changed scifi",
@@ -4911,7 +4753,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "changed scifi",
   ],
   "mural": [
@@ -4926,7 +4767,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "changed scifi",
   ],
   "new type": [
@@ -4956,7 +4796,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "changed scifi",
   ],
   "new type by a paste": [
@@ -4971,7 +4810,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "changed scifi",
   ],
   "new type by another user": [
@@ -4986,7 +4824,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "changed scifi",
   ],
   "nothing of ours": [
@@ -5008,7 +4845,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "ticker + tick 25",
     "macro opening scifi",
     "changed scifi",
@@ -5033,7 +4869,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "ticker + tick 25",
     "macro proximity scifi",
     "macro opening scifi",
@@ -5060,7 +4895,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "changed scifi",
   ],
   "renamed": [
@@ -5076,7 +4910,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "changed scifi",
   ],
   "sense": [
@@ -5091,7 +4924,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "changed scifi",
   ],
   "setting while disabled": [
@@ -5110,7 +4942,6 @@ exports[`the scifi door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "scifi onEdgeChange",
     "changed scifi",
   ],
   "unlocked": [
@@ -5154,7 +4985,6 @@ exports[`the slide door > reacts to a setting changed while it moves, to a rebui
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "slide icon clear",
@@ -5227,7 +5057,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "ticker + tick 25",
     "macro closing slide",
     "changed slide",
@@ -5249,7 +5078,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "changed slide",
   ],
   "locked from open": [
@@ -5269,7 +5097,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "ticker + tick 25",
     "macro closing slide",
     "changed slide",
@@ -5291,7 +5118,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "changed slide",
   ],
   "mural": [
@@ -5311,7 +5137,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "changed slide",
   ],
   "new type": [
@@ -5346,7 +5171,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "changed slide",
   ],
   "new type by a paste": [
@@ -5366,7 +5190,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "changed slide",
   ],
   "new type by another user": [
@@ -5386,7 +5209,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "changed slide",
   ],
   "nothing of ours": [
@@ -5410,7 +5232,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "ticker + tick 25",
     "macro opening slide",
     "changed slide",
@@ -5433,7 +5254,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "ticker + tick 25",
     "macro proximity slide",
     "macro opening slide",
@@ -5465,7 +5285,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "changed slide",
   ],
   "renamed": [
@@ -5486,7 +5305,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "changed slide",
   ],
   "sense": [
@@ -5506,7 +5324,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "changed slide",
   ],
   "setting while disabled": [
@@ -5530,7 +5347,6 @@ exports[`the slide door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "slide onEdgeChange",
     "changed slide",
   ],
   "unlocked": [
@@ -5574,7 +5390,6 @@ exports[`the swing door > reacts to a setting changed while it moves, to a rebui
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "swing icon clear",
@@ -5653,7 +5468,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "ticker + tick 25",
     "macro closing swing",
     "changed swing",
@@ -5670,7 +5484,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
   "locked from open": [
@@ -5690,7 +5503,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "ticker + tick 25",
     "macro closing swing",
     "changed swing",
@@ -5707,7 +5519,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
   "mural": [
@@ -5722,7 +5533,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
   "new type": [
@@ -5752,7 +5562,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
   "new type by a paste": [
@@ -5767,7 +5576,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
   "new type by another user": [
@@ -5782,7 +5590,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
   "nothing of ours": [
@@ -5804,7 +5611,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "ticker + tick 25",
     "macro opening swing",
     "changed swing",
@@ -5827,7 +5633,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "ticker + tick 25",
     "macro proximity swing",
     "macro opening swing",
@@ -5854,7 +5659,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
   "renamed": [
@@ -5870,7 +5674,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
   "sense": [
@@ -5885,7 +5688,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
   "setting while disabled": [
@@ -5904,7 +5706,6 @@ exports[`the swing door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swing onEdgeChange",
     "changed swing",
   ],
   "unlocked": [
@@ -5948,7 +5749,6 @@ exports[`the swivel door > reacts to a setting changed while it moves, to a rebu
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
     "swivel icon clear",
@@ -6027,7 +5827,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "ticker + tick 25",
     "macro closing swivel",
     "changed swivel",
@@ -6044,7 +5843,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "changed swivel",
   ],
   "locked from open": [
@@ -6064,7 +5862,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "ticker + tick 25",
     "macro closing swivel",
     "changed swivel",
@@ -6081,7 +5878,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "changed swivel",
   ],
   "mural": [
@@ -6096,7 +5892,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "changed swivel",
   ],
   "new type": [
@@ -6126,7 +5921,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "changed swivel",
   ],
   "new type by a paste": [
@@ -6141,7 +5935,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "changed swivel",
   ],
   "new type by another user": [
@@ -6156,7 +5949,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "changed swivel",
   ],
   "nothing of ours": [
@@ -6178,7 +5970,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "ticker + tick 25",
     "macro opening swivel",
     "changed swivel",
@@ -6201,7 +5992,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "ticker + tick 25",
     "macro proximity swivel",
     "macro opening swivel",
@@ -6228,7 +6018,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "changed swivel",
   ],
   "renamed": [
@@ -6244,7 +6033,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "changed swivel",
   ],
   "sense": [
@@ -6259,7 +6047,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "changed swivel",
   ],
   "setting while disabled": [
@@ -6278,7 +6065,6 @@ exports[`the swivel door > reacts to each update of its wall 1`] = `
     "perceive apply",
     "visibility refresh",
     "visibility restrict",
-    "swivel onEdgeChange",
     "changed swivel",
   ],
   "unlocked": [

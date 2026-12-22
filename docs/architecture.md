@@ -474,7 +474,7 @@ Commits are grouped into logical units: one service extracted, one type converte
 
 **Shared code with Penumbra and Wall Profile.** All three modules carry a wrap helper, a flag reader and segment maths. The panel kit shows that a shared package works. Extracting a second shared package waits until Slow Doors' `host/` services exist and can be compared with Penumbra's.
 
-**`refreshOptions`.** Five of the six switches are on and one is off. Step 1 needs a decision on each: keep the call or delete it. The traces quoted in the comments decided `tickRestrictVisibility`; the other five need the same test in a live scene.
+**`refreshOptions`.** Four of the five switches are on and one is off. Step 1 needs a decision on each: keep the call or delete it. The traces quoted in the comments decided `tickRestrictVisibility`; the other four need the same test in a live scene. The sixth, `onEdgeChange`, went on 2026-12-22: it called `WallDocument#_onEdgeChange` with no arguments inside an empty catch, and in Foundry 14 that call throws before it does anything.
 
 ## Part 5: Findings by C2 name
 

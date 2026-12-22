@@ -9,7 +9,6 @@ export const refreshOptions = {
   visibilityCalls: true,        // canvas.visibility.refreshVisibility() + restrictVisibility() on start/end frames
   tokenVisionInit: true,        // per-token initializeVisionSource()
   tokenVisibilityFlags: true,   // per-token refreshVisibility render flag + applyRenderFlags()
-  onEdgeChange: true,           // private WallDocument#_onEdgeChange on the real door
   // canvas.visibility.restrictVisibility() on every frame. Off: the door's tick runs before Foundry's render pass of the
   // same frame, and that pass hides tokens with the fresh polygons.
   tickRestrictVisibility: false
@@ -42,11 +41,6 @@ export function refreshPerception(doorDoc = null) {
         token.applyRenderFlags?.();
       }
     }
-  }
-  if (doorDoc && refreshOptions.onEdgeChange) {
-    // A placed edge has no Wall, so it never triggers WallDocument#_onEdgeChange. The real door's reaches that refresh
-    // path. A private call, best effort.
-    try { doorDoc._onEdgeChange?.(); } catch (err) { /* best-effort */ }
   }
 }
 

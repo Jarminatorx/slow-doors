@@ -101,7 +101,6 @@ function wallDoc(id, c, door, type, flags) {
     },
     async update(data, options) { note(`${id}.update ${JSON.stringify(data)} ${JSON.stringify(options) ?? ''}`.trim()); },
     canUserModify: () => true,
-    _onEdgeChange() { note(`${id} onEdgeChange`); },
   };
   const mesh = new Container();
   Object.assign(mesh, { texture: new Texture({ valid: true }, { x: 0, y: 0, width: 400, height: 300 }), scale: { x: 0.5, y: 0.1 }, renderable: true, elevation: 0, sort: 5 });
