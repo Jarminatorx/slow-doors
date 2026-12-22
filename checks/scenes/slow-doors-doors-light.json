@@ -1,0 +1,577 @@
+{
+  "navigation": false,
+  "width": 1400,
+  "height": 1100,
+  "padding": 0,
+  "grid": {
+    "size": 100,
+    "distance": 5,
+    "units": "ft",
+    "type": 1,
+    "style": "solidLines",
+    "thickness": 1,
+    "color": "#000000",
+    "alpha": 0.2
+  },
+  "tokenVision": true,
+  "fog": {
+    "mode": 0,
+    "colors": {
+      "explored": null,
+      "unexplored": null
+    }
+  },
+  "environment": {
+    "darknessLevel": 1,
+    "globalLight": {
+      "enabled": false,
+      "alpha": 0.5,
+      "bright": false,
+      "color": null,
+      "coloration": 1,
+      "luminosity": 0,
+      "saturation": 0,
+      "contrast": 0,
+      "shadows": 0,
+      "darkness": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    "darknessLock": false,
+    "cycle": true,
+    "base": {
+      "hue": 0,
+      "intensity": 0,
+      "luminosity": 0,
+      "saturation": 0,
+      "shadows": 0
+    },
+    "dark": {
+      "hue": 0.7138888888888889,
+      "intensity": 0,
+      "luminosity": -0.25,
+      "saturation": 0,
+      "shadows": 0
+    }
+  },
+  "name": "Light at a swinging door",
+  "folder": "JYzqcZC26zh3BlmJ",
+  "sort": 400000,
+  "_id": "6lTQGmg4jQY51sTh",
+  "active": false,
+  "navOrder": 0,
+  "thumb": null,
+  "shiftX": 0,
+  "shiftY": 0,
+  "initial": {
+    "x": null,
+    "y": null,
+    "scale": null
+  },
+  "initialLevel": "defaultLevel0000",
+  "transition": {
+    "type": null,
+    "duration": 1500,
+    "activeOnly": false
+  },
+  "drawings": [],
+  "tokens": [
+    {
+      "name": "Player POV",
+      "x": 1000,
+      "y": 800,
+      "width": 1,
+      "height": 1,
+      "displayName": 50,
+      "texture": {
+        "src": "icons/svg/eye.svg",
+        "tint": "#ff6a3d",
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fit": "contain",
+        "scaleX": 1,
+        "scaleY": 1,
+        "alphaThreshold": 0.75
+      },
+      "sight": {
+        "enabled": true,
+        "range": 0,
+        "angle": 360,
+        "visionMode": "basic",
+        "color": null,
+        "attenuation": 0.1,
+        "brightness": 0,
+        "saturation": 0,
+        "contrast": 0
+      },
+      "flags": {
+        "guided-test": {
+          "id": "viewer"
+        }
+      },
+      "shape": 4,
+      "level": "defaultLevel0000",
+      "_id": "fE8X02sLOKKCJoqW",
+      "actorId": null,
+      "actorLink": false,
+      "delta": null,
+      "elevation": 0,
+      "depth": 1,
+      "sort": 0,
+      "locked": false,
+      "lockRotation": false,
+      "rotation": 0,
+      "alpha": 1,
+      "hidden": false,
+      "disposition": -1,
+      "displayBars": 0,
+      "bar1": {
+        "attribute": "health"
+      },
+      "bar2": {
+        "attribute": "power"
+      },
+      "light": {
+        "negative": false,
+        "priority": 0,
+        "alpha": 0.5,
+        "angle": 360,
+        "bright": 0,
+        "color": null,
+        "coloration": 1,
+        "dim": 0,
+        "attenuation": 0.5,
+        "luminosity": 0.5,
+        "saturation": 0,
+        "contrast": 0,
+        "shadows": 0,
+        "animation": {
+          "type": null,
+          "speed": 5,
+          "intensity": 5,
+          "reverse": false
+        },
+        "darkness": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "detectionModes": {},
+      "occludable": {
+        "radius": 0
+      },
+      "ring": {
+        "enabled": false,
+        "colors": {
+          "ring": null,
+          "background": null
+        },
+        "effects": 1,
+        "subject": {
+          "scale": 1,
+          "texture": null
+        }
+      },
+      "turnMarker": {
+        "mode": 1,
+        "animation": null,
+        "src": null,
+        "disposition": false
+      },
+      "movementAction": null,
+      "_movementHistory": [],
+      "_regions": [],
+      "_key": "!scenes.tokens!6lTQGmg4jQY51sTh.fE8X02sLOKKCJoqW"
+    }
+  ],
+  "levels": [
+    {
+      "_id": "defaultLevel0000",
+      "name": "Level",
+      "elevation": {
+        "top": 20,
+        "bottom": 0
+      },
+      "background": {
+        "color": "#999999",
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "foreground": {
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "fog": {
+        "src": null
+      },
+      "textures": {
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fit": "fill",
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0
+      },
+      "visibility": {
+        "levels": []
+      },
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "coreVersion": "14.371"
+      },
+      "_key": "!scenes.levels!6lTQGmg4jQY51sTh.defaultLevel0000"
+    }
+  ],
+  "lights": [
+    {
+      "x": 700,
+      "y": 250,
+      "walls": true,
+      "config": {
+        "dim": 45,
+        "bright": 25,
+        "color": "#ffcf8a",
+        "alpha": 0.4,
+        "negative": false,
+        "priority": 0,
+        "angle": 360,
+        "coloration": 1,
+        "attenuation": 0.5,
+        "luminosity": 0.5,
+        "saturation": 0,
+        "contrast": 0,
+        "shadows": 0,
+        "animation": {
+          "type": null,
+          "speed": 5,
+          "intensity": 5,
+          "reverse": false
+        },
+        "darkness": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "_id": "YxCtEm0CcscbVcKC",
+      "elevation": 0,
+      "levels": [],
+      "rotation": 0,
+      "vision": false,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.lights!6lTQGmg4jQY51sTh.YxCtEm0CcscbVcKC"
+    }
+  ],
+  "notes": [],
+  "sounds": [],
+  "regions": [],
+  "tiles": [],
+  "walls": [
+    {
+      "c": [
+        0,
+        0,
+        1400,
+        0
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "OcR6eChjY4SHfIEo",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!6lTQGmg4jQY51sTh.OcR6eChjY4SHfIEo"
+    },
+    {
+      "c": [
+        0,
+        1100,
+        0,
+        0
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "CbOPVbtALwv1uDGG",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!6lTQGmg4jQY51sTh.CbOPVbtALwv1uDGG"
+    },
+    {
+      "c": [
+        0,
+        500,
+        600,
+        500
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "54MHsWRix0KQhIjr",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!6lTQGmg4jQY51sTh.54MHsWRix0KQhIjr"
+    },
+    {
+      "c": [
+        1400,
+        0,
+        1400,
+        1100
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "xlRbxC6JrpInsYwy",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!6lTQGmg4jQY51sTh.xlRbxC6JrpInsYwy"
+    },
+    {
+      "c": [
+        1400,
+        1100,
+        0,
+        1100
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "6XFLecbDXRCCWQMX",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!6lTQGmg4jQY51sTh.6XFLecbDXRCCWQMX"
+    },
+    {
+      "c": [
+        600,
+        500,
+        800,
+        500
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false
+        },
+        "guided-test": {
+          "id": "door"
+        }
+      },
+      "animation": {
+        "type": "swing",
+        "duration": 6000,
+        "texture": "modules/slow-doors/assets/samples/swing-oak-iron.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "LKOUKAgyxkcsq8er",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!6lTQGmg4jQY51sTh.LKOUKAgyxkcsq8er"
+    },
+    {
+      "c": [
+        800,
+        500,
+        1400,
+        500
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "L9ISwoTs9AxXbnIT",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!6lTQGmg4jQY51sTh.L9ISwoTs9AxXbnIT"
+    }
+  ],
+  "playlist": null,
+  "playlistSound": null,
+  "journal": null,
+  "journalEntryPage": null,
+  "weather": "",
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "guided-test": {
+      "checks": {
+        "test": "Slow Doors – Doors",
+        "key": "light",
+        "order": 3,
+        "baseline": [
+          {
+            "do": "setting",
+            "key": "slow-doors.globalDisable",
+            "value": false
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "door",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "viewer",
+            "id": "viewer",
+            "x": 1000,
+            "y": 800
+          }
+        ],
+        "steps": [
+          {
+            "title": "A shut door stops the light",
+            "did": "Opened a dark room cut in two, with a lamp north of the wall, and shut the door. You look through the Player POV token, which has no darkvision.",
+            "you": "Wait until the door stands still, up to six seconds.",
+            "look": "The floor south of the wall.",
+            "pass": "The south half is black.",
+            "fail": "Light shows south of the wall.",
+            "setup": [
+              {
+                "do": "pan",
+                "x": 550,
+                "y": 600,
+                "scale": 1
+              }
+            ],
+            "hold": 8
+          },
+          {
+            "title": "The light comes in with the door",
+            "did": "Shut the door, then started to open it.",
+            "you": "Watch the door for its six seconds. Run test repeats the swing.",
+            "look": "The floor south of the doorway.",
+            "pass": "The lit floor starts narrow and widens as the leaf turns.",
+            "fail": "The full light falls at once, or shines through the leaf.",
+            "setup": [
+              {
+                "do": "pan",
+                "x": 550,
+                "y": 600,
+                "scale": 1
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "door",
+                "changes": {
+                  "ds": 1
+                }
+              }
+            ],
+            "hold": 9
+          }
+        ],
+        "report": {
+          "modules": [
+            "slow-doors",
+            "wall-profile",
+            "penumbra",
+            "lib-wrapper"
+          ],
+          "settings": [
+            "slow-doors.globalDisable",
+            "slow-doors.allDoors",
+            "slow-doors.quality",
+            "slow-doors.liveWallConfig"
+          ]
+        }
+      }
+    }
+  },
+  "_stats": {
+    "coreVersion": "14.371"
+  },
+  "_key": "!scenes!6lTQGmg4jQY51sTh"
+}

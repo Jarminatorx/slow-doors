@@ -7,9 +7,9 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { forbidden } from '../../tools/release.mjs';
 
 // Foundry puts a sheet with no `layer` of its own in the modules layer, where every rule of the kit's unlayered style outranks it.
-it('loads its style sheets outside the CSS layers', () => {
+it('loads its own style sheet outside the CSS layers', () => {
   const { styles } = JSON.parse(readFileSync(new URL('../../module.json', import.meta.url), 'utf8'));
-  expect(styles).toEqual([{ src: 'styles/wall-window.css', layer: null }]);
+  expect(styles).toContainEqual({ src: 'styles/wall-window.css', layer: null });
 });
 
 describe('release zip', () => {
@@ -21,12 +21,15 @@ describe('release zip', () => {
     expect(forbidden('node_modules/panel-kit/kit.js')).toBe(false);
     expect(forbidden('node_modules/panel-kit/package.json')).toBe(false);
     expect(forbidden('scripts/slow-doors.js')).toBe(false);
+    expect(forbidden('checks/build.mjs')).toBe(true);
+    expect(forbidden('checks/scenes/slow-doors-doors.json')).toBe(true);
+    expect(forbidden('checks/panel/scripts/panel.js')).toBe(false);
   });
 
   const dir = mkdtempSync(join(tmpdir(), 'slow-doors-release-'));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-  it('builds a zip with the module and the panel kit only', () => {
+  it('builds a zip with the module, its test scenes and the panel kit only', () => {
     const out = join(dir, 'slow-doors.zip');
     execFileSync(process.execPath, ['tools/release.mjs', out], { cwd: fileURLToPath(new URL('../..', import.meta.url)) });
     const entries = execFileSync('unzip', ['-Z1', out], { encoding: 'utf8' }).split('\n').filter(Boolean);
@@ -36,12 +39,12 @@ describe('release zip', () => {
     expect(entries).toContain('scripts/core/segment.js');
     for (const file of readdirSync(new URL('../../scripts/host/', import.meta.url))) expect(entries).toContain(`scripts/host/${file}`);
     expect(entries).toContain('scripts/features/peek/perceptive.js');
-    const { styles } = JSON.parse(readFileSync(new URL('../../module.json', import.meta.url), 'utf8'));
+    const { styles, esmodules, languages, packs } = JSON.parse(readFileSync(new URL('../../module.json', import.meta.url), 'utf8'));
     expect(styles.length).toBeGreaterThan(0);
-    for (const { src } of styles) expect(entries).toContain(src);
+    const named = [...esmodules, ...styles.map((s) => s.src), ...languages.map((l) => l.path), ...packs.map((p) => `${p.path}/CURRENT`)];
+    for (const path of named) expect(entries).toContain(path);
     expect(entries).toContain('scripts/types/registry.js');
     expect(entries).toContain('scripts/types/garage.js');
-    expect(entries).toContain('packs/macros/CURRENT');
     expect(entries.some((e) => e.startsWith('packs/_source/'))).toBe(false);
     expect(entries).toContain('node_modules/panel-kit/kit.js');
     expect(entries.filter(forbidden)).toEqual([]);

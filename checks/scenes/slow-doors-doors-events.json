@@ -1,0 +1,247 @@
+{
+  "navigation": false,
+  "width": 1400,
+  "height": 1100,
+  "padding": 0,
+  "grid": {
+    "size": 100,
+    "distance": 5,
+    "units": "ft",
+    "type": 1,
+    "style": "solidLines",
+    "thickness": 1,
+    "color": "#000000",
+    "alpha": 0.2
+  },
+  "tokenVision": false,
+  "fog": {
+    "mode": 0,
+    "colors": {
+      "explored": null,
+      "unexplored": null
+    }
+  },
+  "environment": {
+    "darknessLevel": 0,
+    "globalLight": {
+      "enabled": true,
+      "alpha": 0.5,
+      "bright": false,
+      "color": null,
+      "coloration": 1,
+      "luminosity": 0,
+      "saturation": 0,
+      "contrast": 0,
+      "shadows": 0,
+      "darkness": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    "darknessLock": false,
+    "cycle": true,
+    "base": {
+      "hue": 0,
+      "intensity": 0,
+      "luminosity": 0,
+      "saturation": 0,
+      "shadows": 0
+    },
+    "dark": {
+      "hue": 0.7138888888888889,
+      "intensity": 0,
+      "luminosity": -0.25,
+      "saturation": 0,
+      "shadows": 0
+    }
+  },
+  "name": "Door events",
+  "folder": "JYzqcZC26zh3BlmJ",
+  "sort": 800000,
+  "_id": "G6YDvd1IX4in08nb",
+  "active": false,
+  "navOrder": 0,
+  "thumb": null,
+  "shiftX": 0,
+  "shiftY": 0,
+  "initial": {
+    "x": null,
+    "y": null,
+    "scale": null
+  },
+  "initialLevel": "defaultLevel0000",
+  "transition": {
+    "type": null,
+    "duration": 1500,
+    "activeOnly": false
+  },
+  "drawings": [],
+  "tokens": [],
+  "levels": [
+    {
+      "_id": "defaultLevel0000",
+      "name": "Level",
+      "elevation": {
+        "top": 20,
+        "bottom": 0
+      },
+      "background": {
+        "color": "#999999",
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "foreground": {
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "fog": {
+        "src": null
+      },
+      "textures": {
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fit": "fill",
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0
+      },
+      "visibility": {
+        "levels": []
+      },
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "coreVersion": "14.371"
+      },
+      "_key": "!scenes.levels!G6YDvd1IX4in08nb.defaultLevel0000"
+    }
+  ],
+  "lights": [],
+  "notes": [],
+  "sounds": [],
+  "regions": [],
+  "tiles": [],
+  "walls": [
+    {
+      "c": [
+        600,
+        500,
+        800,
+        500
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "door"
+        }
+      },
+      "animation": {
+        "type": "blast",
+        "duration": 3000,
+        "texture": "modules/slow-doors/assets/samples/blast-vault.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "1LyeO0iFfWaYNGAC",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!G6YDvd1IX4in08nb.1LyeO0iFfWaYNGAC"
+    }
+  ],
+  "playlist": null,
+  "playlistSound": null,
+  "journal": null,
+  "journalEntryPage": null,
+  "weather": "",
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "guided-test": {
+      "checks": {
+        "test": "Slow Doors – Doors",
+        "key": "events",
+        "order": 7,
+        "baseline": [
+          {
+            "do": "setting",
+            "key": "slow-doors.globalDisable",
+            "value": false
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "door",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "pan",
+            "x": 550,
+            "y": 600,
+            "scale": 1
+          }
+        ],
+        "steps": [
+          {
+            "title": "A blast door tells macros what happens, in order",
+            "did": "Shut a blast door that takes three seconds to open.",
+            "you": "Press Open the door and wait four seconds.",
+            "look": "The lines under the button.",
+            "pass": "Three lines, in this order: opening near 0 ms, blast before 3000 ms, opened near 3000 ms.",
+            "fail": "A line is missing, repeated or out of order.",
+            "setup": [],
+            "run": [
+              {
+                "label": "Open the door",
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const door = by(\"Wall\", \"door\"), start = performance.now(), seen = [];\n        const hooks = [\"opening\", \"blast\", \"opened\"].map(name => [name, Hooks.on(\"slowDoors.\" + name, d => { if (d.id === door.id) seen.push(name + \" at \" + Math.round(performance.now() - start) + \" ms\"); })]);\n        await door.update({ ds: 1 }); await pause(4000); hooks.forEach(([name, id]) => Hooks.off(\"slowDoors.\" + name, id)); return seen.join(\"\\n\");"
+              }
+            ]
+          }
+        ],
+        "report": {
+          "modules": [
+            "slow-doors",
+            "wall-profile",
+            "penumbra",
+            "lib-wrapper"
+          ],
+          "settings": [
+            "slow-doors.globalDisable",
+            "slow-doors.allDoors",
+            "slow-doors.quality",
+            "slow-doors.liveWallConfig"
+          ]
+        }
+      }
+    }
+  },
+  "_stats": {
+    "coreVersion": "14.371"
+  },
+  "_key": "!scenes!G6YDvd1IX4in08nb"
+}

@@ -1,0 +1,628 @@
+{
+  "navigation": false,
+  "width": 1600,
+  "height": 1100,
+  "padding": 0,
+  "grid": {
+    "size": 100,
+    "distance": 5,
+    "units": "ft",
+    "type": 1,
+    "style": "solidLines",
+    "thickness": 1,
+    "color": "#000000",
+    "alpha": 0.2
+  },
+  "tokenVision": true,
+  "fog": {
+    "mode": 0,
+    "colors": {
+      "explored": null,
+      "unexplored": null
+    }
+  },
+  "environment": {
+    "darknessLevel": 0,
+    "globalLight": {
+      "enabled": true,
+      "alpha": 0.5,
+      "bright": false,
+      "color": null,
+      "coloration": 1,
+      "luminosity": 0,
+      "saturation": 0,
+      "contrast": 0,
+      "shadows": 0,
+      "darkness": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    "darknessLock": false,
+    "cycle": true,
+    "base": {
+      "hue": 0,
+      "intensity": 0,
+      "luminosity": 0,
+      "saturation": 0,
+      "shadows": 0
+    },
+    "dark": {
+      "hue": 0.7138888888888889,
+      "intensity": 0,
+      "luminosity": -0.25,
+      "saturation": 0,
+      "shadows": 0
+    }
+  },
+  "name": "Reveals: Garage and Iris",
+  "folder": "JYzqcZC26zh3BlmJ",
+  "sort": 300000,
+  "_id": "P9Jx8mhRZMMFbWn3",
+  "active": false,
+  "navOrder": 0,
+  "thumb": null,
+  "shiftX": 0,
+  "shiftY": 0,
+  "initial": {
+    "x": null,
+    "y": null,
+    "scale": null
+  },
+  "initialLevel": "defaultLevel0000",
+  "transition": {
+    "type": null,
+    "duration": 1500,
+    "activeOnly": false
+  },
+  "drawings": [],
+  "tokens": [
+    {
+      "name": "Player POV",
+      "x": 400,
+      "y": 850,
+      "width": 1,
+      "height": 1,
+      "displayName": 50,
+      "texture": {
+        "src": "icons/svg/eye.svg",
+        "tint": "#ff6a3d",
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fit": "contain",
+        "scaleX": 1,
+        "scaleY": 1,
+        "alphaThreshold": 0.75
+      },
+      "sight": {
+        "enabled": true,
+        "range": 0,
+        "angle": 360,
+        "visionMode": "basic",
+        "color": null,
+        "attenuation": 0.1,
+        "brightness": 0,
+        "saturation": 0,
+        "contrast": 0
+      },
+      "flags": {
+        "guided-test": {
+          "id": "viewer"
+        }
+      },
+      "shape": 4,
+      "level": "defaultLevel0000",
+      "_id": "sfELNo1zUYiSwSvb",
+      "actorId": null,
+      "actorLink": false,
+      "delta": null,
+      "elevation": 0,
+      "depth": 1,
+      "sort": 0,
+      "locked": false,
+      "lockRotation": false,
+      "rotation": 0,
+      "alpha": 1,
+      "hidden": false,
+      "disposition": -1,
+      "displayBars": 0,
+      "bar1": {
+        "attribute": "health"
+      },
+      "bar2": {
+        "attribute": "power"
+      },
+      "light": {
+        "negative": false,
+        "priority": 0,
+        "alpha": 0.5,
+        "angle": 360,
+        "bright": 0,
+        "color": null,
+        "coloration": 1,
+        "dim": 0,
+        "attenuation": 0.5,
+        "luminosity": 0.5,
+        "saturation": 0,
+        "contrast": 0,
+        "shadows": 0,
+        "animation": {
+          "type": null,
+          "speed": 5,
+          "intensity": 5,
+          "reverse": false
+        },
+        "darkness": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "detectionModes": {},
+      "occludable": {
+        "radius": 0
+      },
+      "ring": {
+        "enabled": false,
+        "colors": {
+          "ring": null,
+          "background": null
+        },
+        "effects": 1,
+        "subject": {
+          "scale": 1,
+          "texture": null
+        }
+      },
+      "turnMarker": {
+        "mode": 1,
+        "animation": null,
+        "src": null,
+        "disposition": false
+      },
+      "movementAction": null,
+      "_movementHistory": [],
+      "_regions": [],
+      "_key": "!scenes.tokens!P9Jx8mhRZMMFbWn3.sfELNo1zUYiSwSvb"
+    }
+  ],
+  "levels": [
+    {
+      "_id": "defaultLevel0000",
+      "name": "Level",
+      "elevation": {
+        "top": 20,
+        "bottom": 0
+      },
+      "background": {
+        "color": "#999999",
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "foreground": {
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "fog": {
+        "src": null
+      },
+      "textures": {
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fit": "fill",
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0
+      },
+      "visibility": {
+        "levels": []
+      },
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "coreVersion": "14.371"
+      },
+      "_key": "!scenes.levels!P9Jx8mhRZMMFbWn3.defaultLevel0000"
+    }
+  ],
+  "lights": [],
+  "notes": [],
+  "sounds": [],
+  "regions": [],
+  "tiles": [],
+  "walls": [
+    {
+      "c": [
+        0,
+        0,
+        1600,
+        0
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "SryltJkBWmYjU8OT",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!P9Jx8mhRZMMFbWn3.SryltJkBWmYjU8OT"
+    },
+    {
+      "c": [
+        0,
+        1100,
+        0,
+        0
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "Xyzcm4AsosUzAUwd",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!P9Jx8mhRZMMFbWn3.Xyzcm4AsosUzAUwd"
+    },
+    {
+      "c": [
+        0,
+        600,
+        300,
+        600
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "5DhVvSRhWN6AQ9fJ",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!P9Jx8mhRZMMFbWn3.5DhVvSRhWN6AQ9fJ"
+    },
+    {
+      "c": [
+        1000,
+        600,
+        1200,
+        600
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false
+        },
+        "guided-test": {
+          "id": "iris"
+        }
+      },
+      "animation": {
+        "type": "iris",
+        "duration": 6000,
+        "texture": "modules/slow-doors/assets/samples/iris-brass.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "5sP6r9yZAo9nokGa",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!P9Jx8mhRZMMFbWn3.5sP6r9yZAo9nokGa"
+    },
+    {
+      "c": [
+        1200,
+        600,
+        1600,
+        600
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "uXjZCdqnO51EluyA",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!P9Jx8mhRZMMFbWn3.uXjZCdqnO51EluyA"
+    },
+    {
+      "c": [
+        1600,
+        0,
+        1600,
+        1100
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "1wnu0XR7BswfI51p",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!P9Jx8mhRZMMFbWn3.1wnu0XR7BswfI51p"
+    },
+    {
+      "c": [
+        1600,
+        1100,
+        0,
+        1100
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "Fk6iFCG455BkuBkz",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!P9Jx8mhRZMMFbWn3.Fk6iFCG455BkuBkz"
+    },
+    {
+      "c": [
+        300,
+        600,
+        600,
+        600
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false
+        },
+        "guided-test": {
+          "id": "garage"
+        }
+      },
+      "animation": {
+        "type": "garage",
+        "duration": 6000,
+        "texture": "modules/slow-doors/assets/samples/garage-steel.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "8M8u0mSEwUx9l6cF",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!P9Jx8mhRZMMFbWn3.8M8u0mSEwUx9l6cF"
+    },
+    {
+      "c": [
+        600,
+        600,
+        1000,
+        600
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "Yg9RE0auUwswXWo2",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!P9Jx8mhRZMMFbWn3.Yg9RE0auUwswXWo2"
+    }
+  ],
+  "playlist": null,
+  "playlistSound": null,
+  "journal": null,
+  "journalEntryPage": null,
+  "weather": "",
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "guided-test": {
+      "checks": {
+        "test": "Slow Doors – Doors",
+        "key": "reveal",
+        "order": 2,
+        "baseline": [
+          {
+            "do": "setting",
+            "key": "slow-doors.globalDisable",
+            "value": false
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "garage",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "iris",
+            "changes": {
+              "ds": 0
+            }
+          }
+        ],
+        "steps": [
+          {
+            "title": "A garage door uncovers the room from the doorway out",
+            "did": "Put the Player POV token south of the garage door, shut the door, then started to open it.",
+            "you": "Watch for six seconds. Run test repeats it.",
+            "look": "The floor north of the garage door.",
+            "pass": "The seen floor starts at the doorway and grows north as the door rises.",
+            "fail": "The whole view north opens at once, or grows from side to side as a swinging door's does.",
+            "setup": [
+              {
+                "do": "viewer",
+                "id": "viewer",
+                "x": 400,
+                "y": 850
+              },
+              {
+                "do": "pan",
+                "x": 300,
+                "y": 600,
+                "scale": 1
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "garage",
+                "changes": {
+                  "ds": 1
+                }
+              }
+            ],
+            "hold": 9
+          },
+          {
+            "title": "An iris opens a round view",
+            "did": "Moved the Player POV token south of the iris, shut the iris, then started to open it.",
+            "you": "Watch for six seconds. Run test repeats it.",
+            "look": "The floor north of the iris while it opens.",
+            "pass": "In the first seconds the seen floor ends in a curve. It grows from the middle of the doorway until the whole view is open.",
+            "fail": "The view has no curved edge, or opens at once.",
+            "setup": [
+              {
+                "do": "viewer",
+                "id": "viewer",
+                "x": 1050,
+                "y": 850
+              },
+              {
+                "do": "pan",
+                "x": 950,
+                "y": 600,
+                "scale": 1
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "iris",
+                "changes": {
+                  "ds": 1
+                }
+              }
+            ],
+            "hold": 9
+          }
+        ],
+        "report": {
+          "modules": [
+            "slow-doors",
+            "wall-profile",
+            "penumbra",
+            "lib-wrapper"
+          ],
+          "settings": [
+            "slow-doors.globalDisable",
+            "slow-doors.allDoors",
+            "slow-doors.quality",
+            "slow-doors.liveWallConfig"
+          ]
+        }
+      }
+    }
+  },
+  "_stats": {
+    "coreVersion": "14.371"
+  },
+  "_key": "!scenes!P9Jx8mhRZMMFbWn3"
+}

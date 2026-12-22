@@ -18,12 +18,17 @@
     }
   ],
   "esmodules": [
-    "scripts/slow-doors.js"
+    "scripts/slow-doors.js",
+    "checks/index.js"
   ],
   "styles": [
     {
       "src": "styles/wall-window.css",
       "layer": null
+    },
+    {
+      "src": "checks/panel/styles/guided-test.css",
+      "layer": "modules"
     }
   ],
   "languages": [
@@ -31,6 +36,11 @@
       "lang": "en",
       "name": "English",
       "path": "lang/en.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "checks/panel/lang/en.json"
     }
   ],
   "packs": [
@@ -44,6 +54,16 @@
         "ASSISTANT": "OWNER"
       },
       "flags": {}
+    },
+    {
+      "name": "check-scenes",
+      "label": "Slow Doors Test Scenes",
+      "path": "packs/check-scenes",
+      "type": "Scene",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
     }
   ],
   "relationships": {

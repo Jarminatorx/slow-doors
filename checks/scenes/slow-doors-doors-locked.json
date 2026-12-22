@@ -1,0 +1,527 @@
+{
+  "navigation": false,
+  "width": 1400,
+  "height": 1100,
+  "padding": 0,
+  "grid": {
+    "size": 100,
+    "distance": 5,
+    "units": "ft",
+    "type": 1,
+    "style": "solidLines",
+    "thickness": 1,
+    "color": "#000000",
+    "alpha": 0.2
+  },
+  "tokenVision": false,
+  "fog": {
+    "mode": 0,
+    "colors": {
+      "explored": null,
+      "unexplored": null
+    }
+  },
+  "environment": {
+    "darknessLevel": 0,
+    "globalLight": {
+      "enabled": true,
+      "alpha": 0.5,
+      "bright": false,
+      "color": null,
+      "coloration": 1,
+      "luminosity": 0,
+      "saturation": 0,
+      "contrast": 0,
+      "shadows": 0,
+      "darkness": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    "darknessLock": false,
+    "cycle": true,
+    "base": {
+      "hue": 0,
+      "intensity": 0,
+      "luminosity": 0,
+      "saturation": 0,
+      "shadows": 0
+    },
+    "dark": {
+      "hue": 0.7138888888888889,
+      "intensity": 0,
+      "luminosity": -0.25,
+      "saturation": 0,
+      "shadows": 0
+    }
+  },
+  "name": "Locked, busy and destroyed doors",
+  "folder": "JYzqcZC26zh3BlmJ",
+  "sort": 700000,
+  "_id": "48IgAsWSVegEVBwZ",
+  "active": false,
+  "navOrder": 0,
+  "thumb": null,
+  "shiftX": 0,
+  "shiftY": 0,
+  "initial": {
+    "x": null,
+    "y": null,
+    "scale": null
+  },
+  "initialLevel": "defaultLevel0000",
+  "transition": {
+    "type": null,
+    "duration": 1500,
+    "activeOnly": false
+  },
+  "drawings": [],
+  "tokens": [
+    {
+      "name": "Walker",
+      "x": 950,
+      "y": 700,
+      "width": 1,
+      "height": 1,
+      "displayName": 50,
+      "texture": {
+        "src": "icons/svg/mystery-man.svg",
+        "tint": "#ff6a3d",
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fit": "contain",
+        "scaleX": 1,
+        "scaleY": 1,
+        "alphaThreshold": 0.75
+      },
+      "sight": {
+        "enabled": false,
+        "range": 0,
+        "angle": 360,
+        "visionMode": "basic",
+        "color": null,
+        "attenuation": 0.1,
+        "brightness": 0,
+        "saturation": 0,
+        "contrast": 0
+      },
+      "flags": {
+        "guided-test": {
+          "id": "walker"
+        }
+      },
+      "shape": 4,
+      "level": "defaultLevel0000",
+      "_id": "eVSgD2ksCKJefSzs",
+      "actorId": null,
+      "actorLink": false,
+      "delta": null,
+      "elevation": 0,
+      "depth": 1,
+      "sort": 0,
+      "locked": false,
+      "lockRotation": false,
+      "rotation": 0,
+      "alpha": 1,
+      "hidden": false,
+      "disposition": -1,
+      "displayBars": 0,
+      "bar1": {
+        "attribute": "health"
+      },
+      "bar2": {
+        "attribute": "power"
+      },
+      "light": {
+        "negative": false,
+        "priority": 0,
+        "alpha": 0.5,
+        "angle": 360,
+        "bright": 0,
+        "color": null,
+        "coloration": 1,
+        "dim": 0,
+        "attenuation": 0.5,
+        "luminosity": 0.5,
+        "saturation": 0,
+        "contrast": 0,
+        "shadows": 0,
+        "animation": {
+          "type": null,
+          "speed": 5,
+          "intensity": 5,
+          "reverse": false
+        },
+        "darkness": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "detectionModes": {},
+      "occludable": {
+        "radius": 0
+      },
+      "ring": {
+        "enabled": false,
+        "colors": {
+          "ring": null,
+          "background": null
+        },
+        "effects": 1,
+        "subject": {
+          "scale": 1,
+          "texture": null
+        }
+      },
+      "turnMarker": {
+        "mode": 1,
+        "animation": null,
+        "src": null,
+        "disposition": false
+      },
+      "movementAction": null,
+      "_movementHistory": [],
+      "_regions": [],
+      "_key": "!scenes.tokens!48IgAsWSVegEVBwZ.eVSgD2ksCKJefSzs"
+    }
+  ],
+  "levels": [
+    {
+      "_id": "defaultLevel0000",
+      "name": "Level",
+      "elevation": {
+        "top": 20,
+        "bottom": 0
+      },
+      "background": {
+        "color": "#999999",
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "foreground": {
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "fog": {
+        "src": null
+      },
+      "textures": {
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fit": "fill",
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0
+      },
+      "visibility": {
+        "levels": []
+      },
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "coreVersion": "14.371"
+      },
+      "_key": "!scenes.levels!48IgAsWSVegEVBwZ.defaultLevel0000"
+    }
+  ],
+  "lights": [],
+  "notes": [],
+  "sounds": [],
+  "regions": [],
+  "tiles": [],
+  "walls": [
+    {
+      "c": [
+        0,
+        500,
+        600,
+        500
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "rReBYZBM533azzWk",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!48IgAsWSVegEVBwZ.rReBYZBM533azzWk"
+    },
+    {
+      "c": [
+        1100,
+        500,
+        1400,
+        500
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "lWeNFQD9cL2HNLE7",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!48IgAsWSVegEVBwZ.lWeNFQD9cL2HNLE7"
+    },
+    {
+      "c": [
+        600,
+        500,
+        800,
+        500
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false
+        },
+        "guided-test": {
+          "id": "door"
+        }
+      },
+      "animation": {
+        "type": "slide",
+        "duration": 4000,
+        "texture": "modules/slow-doors/assets/samples/slide-steel.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "z9Gzjdms7sJYCbXH",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!48IgAsWSVegEVBwZ.z9Gzjdms7sJYCbXH"
+    },
+    {
+      "c": [
+        800,
+        500,
+        900,
+        500
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "_id": "z3bobr0RnbvefAss",
+      "levels": [],
+      "dir": 0,
+      "door": 0,
+      "ds": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "animation": null,
+      "flags": {},
+      "_key": "!scenes.walls!48IgAsWSVegEVBwZ.z3bobr0RnbvefAss"
+    },
+    {
+      "c": [
+        900,
+        500,
+        1100,
+        500
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "destroyed": true
+        },
+        "guided-test": {
+          "id": "destroyed"
+        }
+      },
+      "animation": {
+        "type": "slide",
+        "duration": 2000,
+        "texture": "modules/slow-doors/assets/samples/slide-steel.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "osMzEu3HQTt4VfGY",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!48IgAsWSVegEVBwZ.osMzEu3HQTt4VfGY"
+    }
+  ],
+  "playlist": null,
+  "playlistSound": null,
+  "journal": null,
+  "journalEntryPage": null,
+  "weather": "",
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "guided-test": {
+      "checks": {
+        "test": "Slow Doors – Doors",
+        "key": "locked",
+        "order": 6,
+        "baseline": [
+          {
+            "do": "setting",
+            "key": "slow-doors.globalDisable",
+            "value": false
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "door",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "viewer",
+            "id": "walker",
+            "x": 950,
+            "y": 700
+          },
+          {
+            "do": "pan",
+            "x": 550,
+            "y": 600,
+            "scale": 1
+          }
+        ],
+        "steps": [
+          {
+            "title": "A locked door rattles",
+            "did": "Shut the door and locked it.",
+            "you": "Wait until the door stands still, then press Rattle the door.",
+            "look": "The door in its frame.",
+            "pass": "The door shakes a little, twice, and stays shut.",
+            "fail": "The door stays still, or opens.",
+            "setup": [
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "door",
+                "changes": {
+                  "ds": 2
+                }
+              }
+            ],
+            "hold": 8,
+            "run": [
+              {
+                "label": "Rattle the door",
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; return game.modules.get(\"slow-doors\").api.rattle(by(\"Wall\", \"door\").id);"
+              }
+            ]
+          },
+          {
+            "title": "A moving door ignores clicks",
+            "did": "Shut the door, then started to open it. Lock while moving is on.",
+            "you": "Click the door's icon while the door moves. Run test repeats it.",
+            "look": "The door's icon, and the door.",
+            "pass": "The icon is dark while the door moves, and the door goes on opening.",
+            "fail": "The icon stays bright, or the click turns the door back.",
+            "setup": [
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "door",
+                "changes": {
+                  "ds": 1
+                }
+              }
+            ],
+            "hold": 8
+          },
+          {
+            "title": "A destroyed door lets a token through",
+            "did": "Put the walker south of the right-hand doorway. Its door is shut, with Destroyed ticked.",
+            "you": "Press Walk north.",
+            "look": "The right-hand doorway, and the line under the button.",
+            "pass": "The doorway has no picture, and the line says row 2.",
+            "fail": "The door's picture shows, or the line says a row above 4.",
+            "setup": [],
+            "hold": 4,
+            "run": [
+              {
+                "label": "Walk north",
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\");\n    await t.move([{ x: 950, y: 200, action: \"walk\" }]); for (let waited = 0; t.y !== 200 && waited < 4000; waited += 100) await pause(100); return `The walker stands at row ${Math.round(t.y / 10) / 10}.`;"
+              }
+            ]
+          }
+        ],
+        "report": {
+          "modules": [
+            "slow-doors",
+            "wall-profile",
+            "penumbra",
+            "lib-wrapper"
+          ],
+          "settings": [
+            "slow-doors.globalDisable",
+            "slow-doors.allDoors",
+            "slow-doors.quality",
+            "slow-doors.liveWallConfig"
+          ]
+        }
+      }
+    }
+  },
+  "_stats": {
+    "coreVersion": "14.371"
+  },
+  "_key": "!scenes!48IgAsWSVegEVBwZ"
+}
