@@ -1,11 +1,10 @@
-import { typeOf } from "../types/registry.js";
-import { forgetNearbyWalls } from "../host/door-shapes.js";
-import { doorAnimation } from "../host/door-state.js";
 import { registerHeightsProvider } from "../host/heights.js";
 import { identifyEdgesWith, revealEdgeInclusion } from "../host/sweep.js";
 import { wrap } from "../host/wrap.js";
+import { forgetNearbyWalls } from "../doors/door-shapes.js";
+import { doorType } from "../doors/door-state.js";
 
-export const revealIdentifyEdges = identifyEdgesWith(doc => typeOf(doorAnimation(doc).animType).mural !== null);
+export const revealIdentifyEdges = identifyEdgesWith(doc => doorType(doc).mural !== null);
 
 export const sight = {
   id: "sight",

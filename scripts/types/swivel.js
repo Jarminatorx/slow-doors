@@ -6,7 +6,7 @@ export const swivel = defineType({
   texture: "samples/swing-painted-panel.webp",
   drawn: true,
   mural: "leaves",
-  bars: true,
+  barsGroup: true,
   passThrough: { signed: true, amplitude: 0.6 },
   shape: (door, openness) => leavesShape(swivelLeaves(door.coords, openness, door), door),
   passShape: (door, push) => pushedLeaves(swivelLeaves, door, push, true)

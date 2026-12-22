@@ -1,9 +1,8 @@
 import * as perceptive from "./perceptive.js";
-import { typeOf } from "../../types/registry.js";
-import { drawRestImages, wantsDoorImages } from "../../host/door-pictures.js";
-import { doorAnimation, isOpen } from "../../host/door-state.js";
 import { doors } from "../../host/doors.js";
-import { run } from "../../host/movement.js";
+import { drawRestImages, wantsDoorImages } from "../../doors/door-pictures.js";
+import { doorType, isOpen } from "../../doors/door-state.js";
+import { run } from "../../doors/movement.js";
 
 const PEEK_MS = 300;
 
@@ -23,8 +22,7 @@ function peekSide(doorDoc, tokenIds) {
 export function updatePeek(doorDoc, { instant = false } = {}) {
   if (!canvas.ready || !doorDoc?.door) return;
   const p = perceptive.peek(doorDoc);
-  const type = doorAnimation(doorDoc).animType;
-  const wanted = !!p && !isOpen(doorDoc) && typeOf(type).peek && wantsDoorImages(doorDoc);
+  const wanted = !!p && !isOpen(doorDoc) && doorType(doorDoc).peek && wantsDoorImages(doorDoc);
   const door = doors.ensure(doorDoc);
   let look = door.peek;
   if (!wanted && !look) return;

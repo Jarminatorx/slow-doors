@@ -1,18 +1,19 @@
 import { DOOR_EVENTS } from "../core/flag-schema.js";
-import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings } from "../host/copied-door.js";
-import { doorEvent, doorTiming } from "../host/door-events.js";
-import { findDoorByName } from "../host/door-names.js";
-import { doorPieces } from "../host/door-pieces.js";
-import { rattleDoor } from "../host/door-pushes.js";
-import { doorBarLayout, doorLightBlockers, doorLightsWanted } from "../host/door-shapes.js";
-import { animationOf, doorAnimation, isOpen } from "../host/door-state.js";
 import { doors } from "../host/doors.js";
 import { doorEdgeCollections, realEdgeId, realEdgeOf, senseOf, syntheticEdgeIds } from "../host/edges.js";
 import { doorFlags, mayWriteFlags, solidChanges, writeFlags } from "../host/flags.js";
 import { doorHeightUnits, getWallBounds, managesWall } from "../host/heights.js";
 import { refreshOptions } from "../host/perception.js";
-import { reapplyEdges, resetAllAnimations } from "../host/rest-panels.js";
 import { MODULE_ID } from "../host/settings.js";
+import { wallDocOf } from "../host/walls.js";
+import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings } from "../doors/copied-door.js";
+import { doorEvent, doorTiming } from "../doors/door-events.js";
+import { findDoorByName } from "../doors/door-names.js";
+import { doorPieces } from "../doors/door-pieces.js";
+import { rattleDoor } from "../doors/door-pushes.js";
+import { doorBarLayout, doorNow, lightBlockers, lightPiecesWanted } from "../doors/door-shapes.js";
+import { isOpen } from "../doors/door-state.js";
+import { reapplyEdges, resetAllAnimations } from "../doors/rest-panels.js";
 
 const SOCKET = `module.${MODULE_ID}`;
 
@@ -62,10 +63,10 @@ const debug = {
   reapplyEdges: () => reapplyEdges(),
   // The light blockers a door would have at `openness` (0..1).
   doorLightBlockers(doorId, openness = 0.5) {
-    const doc = canvas.walls.get(doorId)?.document;
+    const doc = wallDocOf(doorId);
     if (!doc) return `No wall found with id ${doorId}`;
-    return { wanted: doorLightsWanted(doc, doorAnimation(doc).animType, doorBarLayout(doc)), doorHeight: doorHeightUnits(doc),
-      blockers: doorLightBlockers(doc, [...doc.c], animationOf(doc), openness) };
+    const view = doorNow(doc);
+    return { wanted: lightPiecesWanted(view), doorHeight: doorHeightUnits(doc), blockers: lightBlockers(view, openness) };
   }
 };
 
@@ -82,7 +83,7 @@ const handshake = {
 export const api = {
   findDoor: (name, scene) => findDoorByName(name, scene ?? canvas.scene),
   findWall: (name, scene) => findDoorByName(name, scene ?? canvas.scene),
-  doorName: doorId => { const doc = canvas.walls.get(doorId)?.document; return doc ? doorFlags(doc).name : null; },
+  doorName: doorId => { const doc = wallDocOf(doorId); return doc ? doorFlags(doc).name : null; },
   copyDoorSettings: door => copyDoorSettings(door),
   // Answers how many doors changed. Without `doors`, the selected ones.
   pasteDoorSettings: (doors, settings) => pasteDoorSettings(doors ?? null, settings ?? copiedDoorSettings()),
@@ -91,17 +92,17 @@ export const api = {
   doorOpenness(doorId) {
     const anim = doors.motions.get(doorId);
     if (anim && Number.isFinite(anim.openness)) return anim.openness;
-    const doc = canvas.walls.get(doorId)?.document;
+    const doc = wallDocOf(doorId);
     return doc && isOpen(doc) ? 1 : 0;
   },
   isDoorMoving: doorId => doors.motions.has(doorId),
   doorTiming(doorId, opening = true) {
-    const doc = canvas.walls.get(doorId)?.document;
+    const doc = wallDocOf(doorId);
     return doc ? doorTiming(doc, opening) : `No wall found with id ${doorId}`;
   },
   get doorEvents() { return DOOR_EVENTS; },
   runDoorMacro(doorId, event) {
-    const doc = canvas.walls.get(doorId)?.document;
+    const doc = wallDocOf(doorId);
     if (!doc) return `No wall found with id ${doorId}`;
     doorEvent(doc, event, { runHere: true, userId: game.user.id });
     return `Fired ${event} on ${doorId}`;
@@ -109,7 +110,7 @@ export const api = {
   // Shakes a shut door in its frame for everyone on the scene. `times`: bounces, 1 to 6, default 2. `strength`: how far
   // it moves, 0.05 to 1, default 0.25.
   rattle(doorId, options = {}) {
-    const doc = canvas.walls?.get?.(doorId)?.document;
+    const doc = wallDocOf(doorId);
     if (!doc?.door) return `No door found with id ${doorId}`;
     const opts = { times: options.times, strength: options.strength };
     if (!rattleDoor(doc, opts)) return `Door ${doorId} is moving, open, or not one Slow Doors runs`;
@@ -166,7 +167,7 @@ function listenForRequests() {
   game.socket?.on?.(SOCKET, async msg => {
     if (msg?.action === "rattle") {
       if (msg.sceneId !== canvas.scene?.id) return;
-      const doc = canvas.walls?.get?.(msg.doorId)?.document;
+      const doc = wallDocOf(msg.doorId);
       if (doc) rattleDoor(doc, msg.options ?? {});
       return;
     }

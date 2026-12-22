@@ -1,5 +1,5 @@
-import { doorDisplayName } from "../host/door-names.js";
 import { wrap } from "../host/wrap.js";
+import { doorDisplayName } from "../doors/door-names.js";
 
 function entryLabel(wrapped, entry, ...args) {
   return doorDisplayName(entry) ?? wrapped(entry, ...args);

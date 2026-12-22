@@ -1,14 +1,14 @@
-import { typeOf } from "../types/registry.js";
-import { doorAnimation } from "./door-state.js";
-import { lightSourcesNow, sourcesReach } from "./perception.js";
+import { lightSourcesNow, sourcesReach } from "../host/perception.js";
+import { activeVisionSources } from "../host/tokens.js";
+import { doorType } from "./door-state.js";
 
 // Whether a moving door can skip this frame on this client: none of its vision sources sees the area the door sweeps, and
 // no light there could carry the door's shadow into view. A type that reveals reaches far beyond its doorway and never skips.
 export function doorUnseen(doorDoc) {
   try {
     if (!canvas.visibility?.tokenVision) return false;
-    if (typeOf(doorAnimation(doorDoc).animType).reveals) return false;
-    const sources = [...(canvas.effects?.visionSources?.values?.() ?? canvas.effects?.visionSources ?? [])].filter(v => v?.active !== false);
+    if (doorType(doorDoc).reveals) return false;
+    const sources = activeVisionSources();
     if (!sources.length) return false;
     // The swept area: the door's box grown by its length (a swinging leaf, a revolving drum, an airlock pod).
     const [x1, y1, x2, y2] = doorDoc.c;

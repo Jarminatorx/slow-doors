@@ -1,18 +1,9 @@
 import { clamp01 } from "./segment.js";
 import { leaf } from "./shape.js";
 
-// A circular aperture centred on the middle of the doorway. Where the circle
-// meets the doorway the door splits and slides apart from the centre — a slow
-// double slide over the whole duration — and beyond the door only what lies
-// inside the circle can be seen, so the view grows with the opening instead
-// of racing ahead of it. The circle starts at the opening's width and only
-// late in the animation accelerates out toward Reveal Distance. Movement is
-// blocked until the door is fully open.
-//
-// Sealing: on each side the boundary is a half circle from (middle - r) to
-// (middle + r) along the doorway line. While r is inside the doorway its ends
-// land on the sliding halves; once past the door's ends they land on the wall
-// line. Either way every sight line through the opening has to cross it.
+// Beyond the door only what lies inside the circle shows, so the view grows with the opening. On each side the
+// boundary is a half circle whose ends land on the sliding halves, or on the wall line once it is wider than the door:
+// every sight line through the opening has to cross it. Movement is blocked until the door is fully open.
 const IRIS_CIRCLE_POWER = 3; // how late the circle accelerates past the opening
 
 const IRIS_RING = 1.15;         // the ring's radius, x half the door's width

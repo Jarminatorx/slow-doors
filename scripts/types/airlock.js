@@ -1,7 +1,7 @@
 import { airlockArcGeometry, airlockRoof } from "../core/airlock.js";
 import { FLAG_SCHEMA } from "../core/flag-schema.js";
 import { openSide } from "../core/leaves.js";
-import { clamp01 } from "../core/segment.js";
+import { clamp, clamp01 } from "../core/segment.js";
 import { leaf, pushedOpen } from "../core/shape.js";
 import { defineType } from "./define.js";
 
@@ -28,7 +28,7 @@ export function airlockShape(coords, openness, { arcDeg, flip, isDoubleDoor, dir
   const pieces = [], drawn = [];
   for (const { from, to, shift, count, full } of parts) {
     // What is left keeps pieces of about the same arc; the rest are hidden, so the picture keeps its piece count.
-    const used = to - from > 1e-4 ? Math.min(Math.max(Math.ceil(count * (to - from) / full - 1e-9), 1), count) : 0;
+    const used = to - from > 1e-4 ? clamp(Math.ceil(count * (to - from) / full - 1e-9), 1, count) : 0;
     for (let k = 0; k < count; k++) {
       if (k >= used) { drawn.push({ segment: [...coords], window: [0, 1], hidden: true }); continue; }
       const ta = from + (to - from) * (k / used), tb = from + (to - from) * ((k + 1) / used);

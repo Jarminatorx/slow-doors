@@ -6,7 +6,7 @@ const stillShape = door => leavesShape(stillLeaves(door.coords, door.isDoubleDoo
 // imageFrom  the Foundry type whose image movement an added type borrows; null on Foundry's own five
 // mural      what api.doorPieces reports: "panel" one rising panel, "leaves" the leaves, "pieces" each drawn piece with its slice of the picture, null no mapping
 // strength   the type uses Foundry's Animation Strength
-// bars       the window offers the Bars group; barred: bars are laid across the doorway; slats: Bars counts slats
+// barsGroup  the window offers the Bars group; barred: bars are laid across the doorway; slats: Bars counts slats
 // passThrough.default  Walk Through is on until unticked
 // passThrough.signed   a push swings it one way and the echo swings it the other
 // passThrough.echo     the Walk-through Echo count when unset
@@ -43,7 +43,7 @@ const DEFAULTS = {
   ceiling: false,
   overhead: false,
   strength: true,
-  bars: false,
+  barsGroup: false,
   pieceScale: false,
   fragments: false,
   ring: false,

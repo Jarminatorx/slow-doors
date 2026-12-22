@@ -1,30 +1,26 @@
-import { typeOf } from "../types/registry.js";
+import { senseOf, setRealEdgeSense } from "../host/edges.js";
+import { MODULE_ID } from "../host/settings.js";
 import { markDoorBusy } from "./busy-icon.js";
 import { drawImages, drawRestImages } from "./door-pictures.js";
 import { deleteDoorEdgesOnly, placeShape } from "./door-pieces.js";
-import { doorBarLayout, doorPanelShape, keepsClosedPanel, passThroughShape } from "./door-shapes.js";
+import { doorBarLayout, doorView, keepsClosedPanel, panelShape, pushedShape } from "./door-shapes.js";
 import { closedSense, doorAnimation, isOpen, isPassThroughDoor } from "./door-state.js";
-import { senseOf, setRealEdgeSense } from "./edges.js";
 import { movementRunner } from "./movement-runner.js";
 import { placeRestPanel } from "./rest-panels.js";
-import { MODULE_ID } from "./settings.js";
 import { doorUnseen } from "./unseen.js";
 
 // The shape a moving door takes now. A frame reads every setting afresh, so a change shows at once; the timing stays as
-// the movement started. `push`: { s, side, at, gap, walked } for a door pushed aside.
-function movingShape(door, motion, { openness, shapeArgs: push }) {
+// the movement started. `shapeArgs`: { s, side, at, gap, walked } for a door pushed aside.
+function movingShape(door, motion, { openness, shapeArgs }) {
   const doorDoc = door.doc;
-  const live = { ...doorAnimation(doorDoc), duration: motion.duration, slam: motion.slam };
-  const bars = doorBarLayout(doorDoc);
-  if (push) {
-    const shape = passThroughShape(doorDoc, motion.coords, push.s, push.side, live, bars, push.at, push.gap);
-    if (push.walked || isPassThroughDoor(doorDoc)) shape.passable = true;
-    return shape;
+  const animation = { ...doorAnimation(doorDoc), duration: motion.duration, slam: motion.slam };
+  const view = doorView(doorDoc, { coords: motion.coords, animation, closing: motion.targetState !== 1 });
+  if (shapeArgs) {
+    const { walked, ...push } = shapeArgs;
+    return pushedShape(view, push, { passable: walked || isPassThroughDoor(doorDoc) });
   }
-  const progress = motion.targetState === 1 ? openness : 1 - openness;
-  const shape = doorPanelShape(doorDoc, motion.coords, progress, motion.targetState, live, bars);
-  if (typeOf(live.animType).passThrough.turns && isPassThroughDoor(doorDoc)) shape.passable = true; // turning, it still lets tokens through
-  return shape;
+  // Turning, it still lets tokens through.
+  return panelShape(view, openness, { passable: view.type.passThrough.turns && isPassThroughDoor(doorDoc) });
 }
 
 // A door that has finished closing. One that keeps no panel shut hands its blocking back to the real Edge first and

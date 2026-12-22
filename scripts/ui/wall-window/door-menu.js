@@ -1,5 +1,5 @@
-import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "../../host/copied-door.js";
 import { fieldOfFlag } from "../../host/flags.js";
+import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings, selectedDoors } from "../../doors/copied-door.js";
 import { kit } from "../panel.js";
 
 // Copy and paste of one field, or from the section's title of the whole door, onto this door or every selected one.

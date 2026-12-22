@@ -6,7 +6,7 @@ import { oldReveal } from '../../fixtures/old-reveal.js';
 import { barLayout } from '../../../scripts/core/bars.js';
 import { MIN_REVEAL_PX, REVEAL_ARC_STEPS } from '../../../scripts/core/reveal.js';
 
-let doorPanelShape, revealBoundary;
+let panelShape, doorView, revealBoundary;
 const c = [0, 0, 200, 0];
 
 beforeAll(async () => {
@@ -14,7 +14,7 @@ beforeAll(async () => {
   await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5 };
-  ({ doorPanelShape } = host);
+  ({ panelShape, doorView } = host);
   ({ revealBoundary } = oldReveal({ REVEAL_ARC_STEPS, MIN_REVEAL_PX }));
 });
 
@@ -23,7 +23,7 @@ describe('an iris opening', () => {
     const door = doorDoc({ revealDistance: 15 });
     let circles = 0;
     for (let o = 0.001; o < 1; o += 0.001) {
-      const shape = doorPanelShape(door, c, o, 1, { animType: 'iris' }, []);
+      const shape = panelShape(doorView(door, { coords: c, animation: { animType: 'iris' }, bars: [] }), o);
       const circle = piecesOf(shape, 'reveal');
       if (!circle.length) {
         expect(leavesOf(shape), `solid at ${o.toFixed(3)}`).toHaveLength(1);

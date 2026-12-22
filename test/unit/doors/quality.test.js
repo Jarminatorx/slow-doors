@@ -75,7 +75,7 @@ describe('levels', () => {
 describe('piece counts', () => {
   const door = [0, 0, 400, 0];
   const doc = { id: 'd', door: 1, c: door, getFlag: (_, k) => ({ airlockArc: 180 })[k] };
-  const shape = (animType) => host.doorShapeBase(doc, door, 0.5, 1, { animType, strength: 1, direction: 1, isDoubleDoor: false }, []);
+  const shape = (animType) => host.typeShape(host.doorView(doc, { coords: door, animation: { animType, strength: 1, direction: 1, isDoubleDoor: false }, bars: [] }), 0.5);
   const count = (level) => {
     settings.quality = level;
     return { iris: shape('iris').images.pieces.length, air: shape('airlock').images.pieces.length, pleats: shape('curtains').pieces.length };

@@ -1,5 +1,6 @@
 import { FLAG_SCHEMA } from "../core/flag-schema.js";
 import { openSide } from "../core/leaves.js";
+import { clamp } from "../core/segment.js";
 import { drum, leaf, pushOpenness } from "../core/shape.js";
 import { defineType } from "./define.js";
 
@@ -15,7 +16,7 @@ export function revolvingShape(coords, wings, turn = 0, detail = 1) {
   const ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
   const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, R = L / 2;
   const limits = FLAG_SCHEMA.wings;
-  const n = Math.min(Math.max(Math.round(wings) || limits.default, limits.min), limits.max);
+  const n = clamp(Math.round(wings) || limits.default, limits.min, limits.max);
   const step = (2 * Math.PI) / n;
   const at = a => [cx + R * (Math.cos(a) * ux + Math.sin(a) * nx), cy + R * (Math.cos(a) * uy + Math.sin(a) * ny)];
   const pieces = [], drawn = [];

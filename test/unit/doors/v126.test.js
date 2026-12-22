@@ -81,22 +81,22 @@ describe('echoes', () => {
 
 describe('louvres', () => {
   it('turn 45° at strength 0.5', () => {
-    expect(ang(louvreSlats(c, 1, 10, false, false, 0.5)[0])).toBeCloseTo(Math.PI / 4, 9);
+    expect(ang(louvreSlats(c, 1, 10, { strength: 0.5 })[0])).toBeCloseTo(Math.PI / 4, 9);
   });
 
   it('spin past a quarter turn, to 135°, at strength 1.5', () => {
-    expect(Math.abs(ang(louvreSlats(c, 1, 10, false, false, 1.5)[0]))).toBeCloseTo(Math.PI * 3 / 4, 9);
+    expect(Math.abs(ang(louvreSlats(c, 1, 10, { strength: 1.5 })[0]))).toBeCloseTo(Math.PI * 3 / 4, 9);
   });
 
   it('take their openness per slat', () => {
     const part = (f) => (f < 0.3 ? 1 : 0.2);
-    const sl = louvreSlats(c, part, 10, false, false, 1, 0.5);
+    const sl = louvreSlats(c, part, 10, { splitAt: 0.5 });
     expect(ang(sl[0])).toBeCloseTo(Math.PI / 2, 9);
     expect(ang(sl[9])).toBeCloseTo(-Math.PI * 0.1, 9);
   });
 
   it('split at the crossing: 3 one way, 7 the other', () => {
-    const signs = louvreSlats(c, 0.6, 10, false, false, 1, 0.27).map((s) => Math.sign(ang(s)));
+    const signs = louvreSlats(c, 0.6, 10, { splitAt: 0.27 }).map((s) => Math.sign(ang(s)));
     expect(signs).toEqual([...Array(3).fill(signs[0]), ...Array(7).fill(-signs[0])]);
   });
 

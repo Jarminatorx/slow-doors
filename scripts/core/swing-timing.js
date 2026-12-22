@@ -1,4 +1,5 @@
-import { clamp01 } from "./segment.js";
+import { easeInOut } from "./ease.js";
+import { clamp, clamp01 } from "./segment.js";
 
 const ECHO_DECAY = 0.45;           // each echo swings this much of the last
 const ECHO_QUICKEN = 0.8;          // and takes this much of its time
@@ -7,7 +8,7 @@ const ECHO_FIRST_BOOST = 1.4;      // the first bounce back is this much bigger;
 // The push over time: { s (signed openness; negative = swung back past
 // closed), done }. Hump 0 is the push, then `echo` smaller, quicker humps,
 // alternating sides when signed.
-export function passSwing(elapsed, firstMs, echo, amplitude, signed, fromHump = 0) {
+export function passSwing(elapsed, { firstMs, echo, amplitude, signed, fromHump = 0 }) {
   let t = elapsed, ms = firstMs * Math.pow(ECHO_QUICKEN, fromHump), a = amplitude * Math.pow(ECHO_DECAY, fromHump);
   for (let k = fromHump; k <= echo; k++) {
     if (t < ms) {
@@ -19,22 +20,22 @@ export function passSwing(elapsed, firstMs, echo, amplitude, signed, fromHump = 
   return { s: 0, done: true };
 }
 
-const DEFAULT_MS = 1500;
-export const durationMs = duration => (Number(duration) > 0 ? Number(duration) : DEFAULT_MS);
+export const DEFAULT_DURATION_MS = 1500;
+export const durationMs = duration => (Number(duration) > 0 ? Number(duration) : DEFAULT_DURATION_MS);
 
 // A revolving door pushed through turns one wing over its own duration,
 // easing in and out (no echo).
 export function revolveTurn(elapsed, duration) {
-  const ms = Math.min(Math.max(durationMs(duration), 400), 4000);
+  const ms = clamp(durationMs(duration), 400, 4000);
   const p = clamp01(elapsed / ms);
-  return { s: p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, done: p >= 1 };
+  return { s: easeInOut(p), done: p >= 1 };
 }
 
 const PUSH_MIN_MS = 300, PUSH_MAX_MS = 900;
 
 // The first swing of a pushed door: half the door's duration, within limits.
 export function pushMs(duration) {
-  return Math.min(Math.max(durationMs(duration) / 2, PUSH_MIN_MS), PUSH_MAX_MS);
+  return clamp(durationMs(duration) / 2, PUSH_MIN_MS, PUSH_MAX_MS);
 }
 
 // When things happen in a door's animation, in ms from its start: { duration, bashes: [{ at, strength }], blast }.

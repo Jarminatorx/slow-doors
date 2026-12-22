@@ -1,6 +1,6 @@
-import { autoDoorName, isAutoDoorName, typeTexture } from "../host/door-names.js";
 import { doorFlags, writeFlags } from "../host/flags.js";
 import { MODULE_ID } from "../host/settings.js";
+import { autoDoorName, isAutoDoorName, typeTexture } from "../doors/door-names.js";
 
 // No image yet, or one of this module's.
 function isModuleTexture(src) {

@@ -9,7 +9,7 @@ beforeAll(async () => {
   listDoor(wallDoc);
 });
 
-const settings = () => host.settingsNow(wallDoc, [...wallDoc.c]);
+const settings = () => host.doorNow(wallDoc).settings;
 
 describe('the settings a roof, a touch shell and a light blocker are given', () => {
   it("hold the door's own animation settings at rest", () => {

@@ -36,6 +36,11 @@ describe('the rule checker', () => {
     expect(breaches({ 'types/garage.js': 'import "../host/doors.js";' }).layers).toEqual(['types/garage.js -> host/doors.js (types -> host)']);
   });
 
+  it('rule 1: host/ stays below doors/', () => {
+    expect(breaches({ 'doors/door-state.js': 'import "../host/doors.js";', 'host/edges.js': 'import "../doors/door-state.js";' }).layers)
+      .toEqual(['host/edges.js -> doors/door-state.js (host -> doors)']);
+  });
+
   it('rule 2: a host global in core/ or types/, and none where a local binding carries the name', () => {
     expect(breaches({
       'core/leaves.js': 'export const cut = (canvas, n) => canvas.width + Math.max(n, PIXI.VERSION) + game.x; setTimeout(cut, 1);',

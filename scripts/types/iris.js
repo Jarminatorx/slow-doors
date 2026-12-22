@@ -2,7 +2,7 @@ import { irisAperture, irisBlades } from "../core/iris.js";
 import { doorway, openSide } from "../core/leaves.js";
 import { doorwayLights } from "../core/lights.js";
 import { MIN_REVEAL_PX, revealEndBlend, revealIris, revealRadius } from "../core/reveal.js";
-import { clamp01, segmentLength } from "../core/segment.js";
+import { clamp, clamp01, segmentLength } from "../core/segment.js";
 import { barredLeaves, move, pushedOpen } from "../core/shape.js";
 import { defineType } from "./define.js";
 
@@ -10,7 +10,7 @@ const BLADE_PX = 25;   // roughly one blade per this much door
 
 function irisBladeCount(coords, detail = 1) {
   const n = 2 * Math.round(segmentLength(coords) / (BLADE_PX * detail) / 2);
-  return Math.min(Math.max(n, 4), 16);
+  return clamp(n, 4, 16);
 }
 
 function shape(door, openness, env) {
@@ -62,7 +62,7 @@ export const iris = defineType({
   lightBlockers,
   overhead: true,
   strength: false,
-  bars: true,
+  barsGroup: true,
   pieceScale: true,
   shape,
   passShape: (door, push, env) => pushedOpen(iris, door, push, env)

@@ -1,4 +1,5 @@
 import { fullFlag } from "./heights.js";
+import { clamp } from "./segment.js";
 
 export const DOOR_EVENTS = ["opening", "opened", "closing", "closed", "passThrough", "proximity", "blast", "locked"];
 
@@ -68,7 +69,7 @@ function deepFreeze(value) {
 
 const isNumber = raw => raw !== null && raw !== undefined && Number.isFinite(Number(raw));
 
-const fit = (n, { round, min, max }) => Math.min(Math.max(round ? Math.round(n) : n, min), max);
+const fit = (n, { round, min, max }) => clamp(round ? Math.round(n) : n, min, max);
 
 const NUMBER_RULES = {
   nonzero: (limits, fallback) => raw => fit(Number(raw) || fallback, limits),

@@ -18,7 +18,7 @@ function shape(door, openness, env) {
   const { seeds, targets, maxDelay } = layout(door, env);
   const grow = door.flags.pieceScale ?? 1;
   // Slamming shut, every piece arrives together, at speed.
-  const drawn = fragmentPieces(seeds, targets, Math.max(openness, 0), false, door.slam ? 0 : maxDelay, !!door.slam, grow);
+  const drawn = fragmentPieces(seeds, targets, Math.max(openness, 0), { maxDelay: door.slam ? 0 : maxDelay, slam: !!door.slam, grow });
   if (openness <= 0) return { pieces: barredLeaves([doorway(coords)], door), images: { pieces: drawn } };
   const pieces = openness < PASSABLE_AT ? [move([...coords], 0)] : [];
   const bands = liftFragments(door, env, drawn, { kind: KEY, scales: true });
@@ -36,7 +36,7 @@ export const scifi = defineType({
   mural: "pieces",
   overhead: true,
   strength: false,
-  bars: true,
+  barsGroup: true,
   pieceScale: true,
   fragments: true,
   ring: true,

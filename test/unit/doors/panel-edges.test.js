@@ -165,7 +165,7 @@ describe.each(KEYS)('the edges of the %s type', (key) => {
       doc.ds = target;
       const records = OPENNESS.map((openness) => {
         const progress = target === 1 ? openness : 1 - openness;
-        const shape = host.doorPanelShape(doc, [...c], progress, target, leafOf(variant, key, double), bars);
+        const shape = host.panelShape(host.doorView(doc, { coords: [...c], animation: leafOf(variant, key, double), bars, closing: target !== 1 }), target === 1 ? progress : 1 - progress);
         if (passable) shape.passable = true;
         return placed(shape, sense);
       });
@@ -184,7 +184,7 @@ describe.each(KEYS)('the edges of the %s type', (key) => {
       flags.barsSolid = barsSolid;
       doc.animation.double = double;
       const records = [0, 0.3, -0.3, 0.8, 1, -1].flatMap((s) => [true, false].map((passable) => {
-        const shape = host.passThroughShape(doc, [...c], s, side, leafOf(variant, key, double), bars, at, 35);
+        const shape = host.pushedShape(host.doorView(doc, { coords: [...c], animation: leafOf(variant, key, double), bars }), { s, side, at, gap: 35 });
         if (passable) shape.passable = true;
         return placed(shape, sense);
       }));
@@ -200,7 +200,7 @@ describe.each(KEYS)('the edges of the %s type', (key) => {
     for (const double of [false, true]) for (const [barName, bars, barsSolid] of BAR_CASES) {
       flags.barsSolid = barsSolid;
       doc.animation.double = double;
-      const records = OPENNESS.map((openness) => placed(host.doorShapeBase(doc, [...c], openness, 1, leafOf(variant, key, double), bars), SENSE));
+      const records = OPENNESS.map((openness) => placed(host.typeShape(host.doorView(doc, { coords: [...c], animation: leafOf(variant, key, double), bars }), openness), SENSE));
       const id = `${double ? 'double' : 'single'} ${barName}`;
       out[id] = keep(key, 'unframed', id, records);
     }

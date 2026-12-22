@@ -1,11 +1,11 @@
-import { typeOf } from "../types/registry.js";
-import { doorTouchSegments } from "../host/door-shapes.js";
-import { doorAnimation } from "../host/door-state.js";
 import { doors } from "../host/doors.js";
 import { realEdgeId } from "../host/edges.js";
 import { doorFlags } from "../host/flags.js";
 import { doorBand, eyeOf, getWallBounds, heightsApply } from "../host/heights.js";
+import { activeVisionSources } from "../host/tokens.js";
 import { wrap } from "../host/wrap.js";
+import { doorTouchSegments } from "../doors/door-shapes.js";
+import { doorType } from "../doors/door-state.js";
 
 // A visibility refresh asks for every door, every frame while any door moves, so a retest's answer is kept this long.
 const ICON_RECHECK_MS = 200;
@@ -61,7 +61,7 @@ function doorControlRetest(doc, visible) {
   const points = offsets.map(([a, b]) => ({ x: mx + ux * a + nx * b, y: my + uy * a + ny * b }));
   // An Airlock's shell stands out of the doorway: from the bulge side it hides
   // the doorway's middle. Also try just outside the shell's middle pieces.
-  if (typeOf(doorAnimation(doc).animType).touch) {
+  if (doorType(doc).touch) {
     const shell = doorTouchSegments(doc);
     const mid = Math.floor(shell.length / 2);
     for (const seg of shell.slice(Math.max(mid - 1, 0), mid + 1)) {
@@ -88,13 +88,12 @@ function doorControlRetest(doc, visible) {
 
 // The line-of-sight shapes of this client's active vision sources, lit or not.
 function losShapes() {
-  const sources = [...(canvas.effects?.visionSources?.values?.() ?? canvas.effects?.visionSources ?? [])];
-  return sources.filter(v => v?.active !== false && typeof v?.los?.contains === "function").map(v => v.los);
+  return activeVisionSources().filter(v => typeof v.los?.contains === "function").map(v => v.los);
 }
 
 // Whether a vision source sees `p` at the door's height past every other wall's height band on the way.
 function doorSeenIn3D(doc, p) {
-  const sources = [...(canvas.effects?.visionSources?.values?.() ?? canvas.effects?.visionSources ?? [])].filter(v => v?.active !== false);
+  const sources = activeVisionSources();
   if (!sources.length) return true;
   const doorTop = doorBand(doc).top;
   for (const src of sources) {

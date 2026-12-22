@@ -2,6 +2,7 @@ import { readFlag, slowDoorOn } from "./flags.js";
 import { unregisterEdge } from "./heights.js";
 import { drawsDoorSight, tintsLight } from "./murals.js";
 import { MODULE_ID, log } from "./settings.js";
+import { wallDocOf } from "./walls.js";
 
 export const SYNTHETIC_EDGE_PREFIX = `${MODULE_ID}-`;
 
@@ -196,6 +197,6 @@ export function setRealEdgeSense(doorDoc, sense) {
   edgesChanged(doorDoc);
 }
 
-export const edgesGone = doorId => edgesChanged(canvas.walls?.get?.(doorId)?.document ?? null);
+export const edgesGone = doorId => edgesChanged(wallDocOf(doorId) ?? null);
 
 export const edgeClassOf = doorDoc => (doorDoc.object?.edge ?? realEdgeOf(doorDoc))?.constructor;

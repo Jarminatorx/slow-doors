@@ -8,7 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 export const lang = JSON.parse(readFileSync(join(root, 'lang/en.json'), 'utf8'));
 
-export const HOST_FAKES = {
+export const DOOR_FAKES = {
   isProximityDoor: () => false,
   autoDoorName: () => '',
   typeTexture: () => 'modules/slow-doors/assets/door.webp',
@@ -28,10 +28,10 @@ const FAKED = {
 export const wallProfile = { active: true, api };
 
 // Stubs Foundry for the wall window, imports it, installs it with
-// `fakes` in place of the host functions it names, and runs its init hook. Each lang key looked up and missing from
+// `fakes` in place of the door functions it names, and runs its init hook. Each lang key looked up and missing from
 // lang/en.json lands in `missing`. `settings` is read live, so a test may
 // change it between renders.
-export async function installWallWindow({ fakes = HOST_FAKES, settings, modules = new Map(), scene = { grid: { units: 'ft' } } }) {
+export async function installWallWindow({ fakes = DOOR_FAKES, settings, modules = new Map(), scene = { grid: { units: 'ft' } } }) {
   if (!modules.has('wall-profile')) modules.set('wall-profile', wallProfile);
   const hooks = {};
   const missing = new Set();
@@ -55,7 +55,7 @@ export async function installWallWindow({ fakes = HOST_FAKES, settings, modules 
   globalThis.canvas = { scene };
   globalThis.foundry = { applications: { instances: new Map() } };
   for (const [file, names] of Object.entries(FAKED)) {
-    const path = join(root, 'scripts/host', file);
+    const path = join(root, 'scripts/doors', file);
     vi.doMock(path, async () => ({ ...(await vi.importActual(path)), ...Object.fromEntries(names.map((name) => [name, fakes[name]])) }));
   }
   const { wallWindow } = await import('../../scripts/ui/wall-window/index.js');

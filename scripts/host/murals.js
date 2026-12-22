@@ -1,3 +1,5 @@
+import { MODULE_ID } from "./settings.js";
+
 const MODULE = "penumbra-wall-murals";
 const HOOKS = "penumbraWallMurals";
 
@@ -35,7 +37,7 @@ export function tintsLight(wall) {
   if (!m || !wall) return false;
   const fn = m.api?.tintsLight;
   if (typeof fn !== "function") return legacyTintsLight(wall);
-  try { return fn.call(m.api, wall) === true; } catch (err) { console.warn(`slow-doors | Wall Murals' tintsLight failed:`, err); return false; }
+  try { return fn.call(m.api, wall) === true; } catch (err) { console.warn(`${MODULE_ID} | Wall Murals' tintsLight failed:`, err); return false; }
 }
 
 // A sight sweep's question, `(wallId, viewer)`: whether Murals' eye shadow draws that door for that viewer. null when
@@ -45,7 +47,7 @@ export function doorSightCover() {
   const fn = m?.api?.coversDoorSight;
   if (typeof fn !== "function") return null;
   return (wallId, viewer) => {
-    try { return fn.call(m.api, wallId, viewer) === true; } catch (err) { console.warn(`slow-doors | Wall Murals' coversDoorSight failed:`, err); return false; }
+    try { return fn.call(m.api, wallId, viewer) === true; } catch (err) { console.warn(`${MODULE_ID} | Wall Murals' coversDoorSight failed:`, err); return false; }
   };
 }
 
@@ -54,7 +56,7 @@ export function drawsDoorSight(wall) {
   const m = mod();
   const fn = m?.api?.drawsDoorSight;
   if (!wall || typeof fn !== "function") return false;
-  try { return fn.call(m.api, wall) === true; } catch (err) { console.warn(`slow-doors | Wall Murals' drawsDoorSight failed:`, err); return false; }
+  try { return fn.call(m.api, wall) === true; } catch (err) { console.warn(`${MODULE_ID} | Wall Murals' drawsDoorSight failed:`, err); return false; }
 }
 
 // "gaps": the bars of a see-through barred door stay solid. "bars", and a Murals without the call: the bars are see-through too.
@@ -62,7 +64,7 @@ export function glassParts(wall) {
   const m = mod();
   const fn = m?.api?.glassParts;
   if (!wall || typeof fn !== "function") return "bars";
-  try { return fn.call(m.api, wall) === "gaps" ? "gaps" : "bars"; } catch (err) { console.warn(`slow-doors | Wall Murals' glassParts failed:`, err); return "bars"; }
+  try { return fn.call(m.api, wall) === "gaps" ? "gaps" : "bars"; } catch (err) { console.warn(`${MODULE_ID} | Wall Murals' glassParts failed:`, err); return "bars"; }
 }
 
 /** Fired when a mural's Glass box changes, with the wall as a document, a placeable or an id, or with none for every wall. */

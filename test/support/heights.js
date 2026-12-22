@@ -66,7 +66,7 @@ export async function loadHeights() {
     },
     setWall(bottom, top) { globalThis.WALL_BOUNDS = { door1: { bottom, top } }; },
     animate(type) { wallDoc.animation = { type, duration: 1000, strength: 1, direction: 1 }; },
-    shape(openness, type = wallDoc.animation.type) { return host.doorPanelShape(wallDoc, coords, openness, 1, cfgs[type], []); },
+    shape(openness, type = wallDoc.animation.type) { return host.panelShape(host.doorView(wallDoc, { coords, animation: cfgs[type], bars: [] }), openness); },
     place(shape) { host.placeShape(host.doors.ensure(wallDoc), shape, { ...sense }); },
     edges(pred = () => true) { return [...canvas.edges.values()].filter(pred); },
   };

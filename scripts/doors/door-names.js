@@ -1,6 +1,6 @@
 import { DEFAULT_TYPE, typeOf } from "../types/registry.js";
-import { doorFlags } from "./flags.js";
-import { MODULE_ID } from "./settings.js";
+import { doorFlags } from "../host/flags.js";
+import { MODULE_ID } from "../host/settings.js";
 
 export function doorNamePrefix(type) {
   const key = type || DEFAULT_TYPE;

@@ -1,3 +1,5 @@
+import { durationMs } from "../../core/swing-timing.js";
+import { MODULE_ID } from "../../host/settings.js";
 import { kit } from "../panel.js";
 import { controllerOf } from "./controller.js";
 import { doorSelect } from "./form-fields.js";
@@ -43,10 +45,8 @@ async function runLoop(app, loop) {
   const onAnimChange = ev => { if (ev.target?.name?.startsWith?.("animation.")) controller.rebuiltAt = performance.now(); };
   root?.addEventListener?.("change", onAnimChange, { signal: loop.abort.signal });
   const meshesReady = () => {
-    const m = doc.object?.doorMeshes;
-    if (!m) return true;
-    const list = m ? [...(m.values?.() ?? m)] : [];
-    return list.every(x => x && !x.destroyed);
+    const meshes = doc.object?.doorMeshes;
+    return !meshes || [...(meshes.values?.() ?? meshes)].every(mesh => mesh && !mesh.destroyed);
   };
   const settled = async () => {
     for (let i = 0; i < 20 && loop.on; i++) {
@@ -60,12 +60,11 @@ async function runLoop(app, loop) {
       await settled();
       if (!loop.on || !exists()) break;
       await doc.update({ ds: next }, { render: false, slowDoorsLoop: true });
-      const ms = Number(doc.animation?.duration) || 1500;
-      await wait(ms + LOOP_PAUSE_MS);
+      await wait(durationMs(doc.animation?.duration) + LOOP_PAUSE_MS);
       next = next === OPEN ? CLOSED : OPEN;
     }
   } catch (err) {
-    console.warn("slow-doors | loop stopped:", err);
+    console.warn(`${MODULE_ID} | loop stopped:`, err);
   } finally {
     if (exists() && doc.ds !== original && doc.ds !== LOCKED) {
       try { await doc.update({ ds: original }, { render: false, slowDoorsLoop: true }); } catch { /* window or scene gone */ }

@@ -1,30 +1,33 @@
 import { barLayout } from "../core/bars.js";
+import { doorwayFrame, lintelsOf, wallBelow } from "../core/heights.js";
 import { risingLights } from "../core/lights.js";
 import { REVEAL_WALL_SNAP_PX } from "../core/reveal.js";
 import { distanceToSegment, segmentLength } from "../core/segment.js";
-import { light, lintel, pieceInfo } from "../core/shape.js";
+import { light, lintel, pieceInfo, pushOpenness } from "../core/shape.js";
 import { blastRadius } from "../core/spray.js";
 import { typeOf } from "../types/registry.js";
-import { animationOf, doorAnimation } from "./door-state.js";
-import { doors } from "./doors.js";
-import { isGlassDoor } from "./edges.js";
-import { doorFlags } from "./flags.js";
-import { doorBand, doorFrame, doorLintels, gridDistance, readsHeightBounds, wallBelowDoor } from "./heights.js";
-import { doorMeshesOf } from "./images.js";
-import { glassParts } from "./murals.js";
-import { pieceDetail, quality } from "./settings.js";
+import { doors } from "../host/doors.js";
+import { isGlassDoor } from "../host/edges.js";
+import { doorFlags } from "../host/flags.js";
+import { doorBand, gridDistance, readsHeightBounds } from "../host/heights.js";
+import { doorMeshesOf } from "../host/images.js";
+import { glassParts } from "../host/murals.js";
+import { pieceDetail, quality } from "../host/settings.js";
+import { animationOf, doorAnimation, doorType } from "./door-state.js";
 
 const REVEAL_WALL_MARGIN = 0.03; // radians a reveal's side stays inside the wall it runs into
 
-export function doorBarLayout(doorDoc) {
+function barsOf(doorDoc, type) {
   const { bars, barRatio, barRandomness, barSeed } = doorFlags(doorDoc);
-  if (bars < 2 || !typeOf(doorAnimation(doorDoc).animType).barred) return [];
+  if (bars < 2 || !type.barred) return [];
   return barLayout(doorDoc.id, bars, barRatio, barRandomness, barSeed, segmentLength(doorDoc.c), 0);
 }
 
+export const doorBarLayout = doorDoc => barsOf(doorDoc, doorType(doorDoc));
+
 // A door that lets something through while shut keeps a panel then, and its real Edge is held open.
 export function keepsClosedPanel(doorDoc, bars) {
-  return bars.length > 0 || typeOf(doorAnimation(doorDoc).animType).closedPanel;
+  return bars.length > 0 || doorType(doorDoc).closedPanel;
 }
 
 // How far each side of a door's reveal may lean out, { [side]: { a, b }, walls }: radians from straight ahead at the
@@ -99,7 +102,7 @@ function blastRadiusPx(doorDoc) {
 }
 
 // What the scene supplies to a type's functions. Each field is read on first use: a frame needs two or three of them.
-export class SceneEnv {
+class SceneEnv {
   #doc; #coords; #band; #limits;
   constructor(doorDoc, coords) { this.#doc = doorDoc; this.#coords = coords; }
   get gridSize() { return canvas.dimensions?.size ?? 100; }
@@ -113,62 +116,74 @@ export class SceneEnv {
   get roomWalls() { return fragmentWalls(this.#doc); }
 }
 
-// A door's settings as its type's functions take them, read now. `leafConfig`: its animation settings, which a movement's frame holds.
-export function settingsOf(doorDoc, coords, leafConfig, bars = [], closing = false) {
-  return { id: doorDoc.id, coords, flags: doorFlags(doorDoc), strength: leafConfig.strength, direction: leafConfig.direction,
-    isDoubleDoor: leafConfig.isDoubleDoor, duration: leafConfig.duration, slam: leafConfig.slam, bars, closing,
-    glassGaps: bars.length > 0 && isGlassDoor(doorDoc) && glassParts(doorDoc) === "gaps" };
+// A door for one frame, as its type's functions take it: `settings` and `env` are their first and last arguments.
+// Everything is read once, on first use. `over` stands in for the door's own: { coords, animation, bars, closing }.
+// `animation` is its animation settings, which a movement holds as it started; `closing` says the door is on its way shut.
+class DoorView {
+  #bars; #settings; #env;
+  constructor(doc, { coords = doc.c, animation = doorAnimation(doc), bars = null, closing = false } = {}) {
+    Object.assign(this, { doc, coords, animation, closing, type: typeOf(animation.animType) });
+    this.#bars = bars;
+  }
+  get bars() { return this.#bars ??= barsOf(this.doc, this.type); }
+  get env() { return this.#env ??= new SceneEnv(this.doc, this.coords); }
+  get band() { return this.env.band; }
+  get settings() { return this.#settings ??= this.#readSettings(); }
+  #readSettings() {
+    const { doc, coords, animation, bars, closing } = this;
+    return { id: doc.id, coords, flags: doorFlags(doc), strength: animation.strength, direction: animation.direction,
+      isDoubleDoor: animation.isDoubleDoor, duration: animation.duration, slam: animation.slam, bars, closing,
+      glassGaps: bars.length > 0 && isGlassDoor(doc) && glassParts(doc) === "gaps" };
+  }
 }
 
-export const settingsNow = (doorDoc, coords) => settingsOf(doorDoc, coords, animationOf(doorDoc));
+export const doorView = (doc, over) => new DoorView(doc, over);
 
-export function doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, closedBars) {
-  const closing = targetState !== 1;
-  return typeOf(leafConfig.animType).shape(settingsOf(doorDoc, coords, leafConfig, closedBars, closing), closing ? 1 - progress : progress, new SceneEnv(doorDoc, coords));
-}
+/** The door as it stands: one that is moving keeps the duration and slam its movement started with. */
+export const doorNow = doc => new DoorView(doc, { animation: animationOf(doc) });
 
-// A door's frame: a type with a ceiling brings the roof.
-export function typeFrame(doorDoc, coords, leafConfig) {
-  const type = typeOf(leafConfig.animType);
-  return doorFrame(doorDoc, coords, type.ceiling ? () => type.roof(settingsOf(doorDoc, coords, leafConfig), new SceneEnv(doorDoc, coords)) : null);
+/** What the type lays and draws at `openness` (0..1), before the door's heights: { pieces, images }. */
+export const typeShape = (view, openness) => view.type.shape(view.settings, openness, view.env);
+
+// A type with a ceiling brings the roof, on a doorway with a top.
+function roofOf({ type, settings, env, band }) {
+  return type.ceiling && settings.flags.ceiling && Number.isFinite(band.top) ? type.roof(settings, env) : null;
 }
 
 // Light pieces are for Penumbra, which casts their shadows. A barred door's bars stop the light themselves.
-export function doorLightsWanted(doorDoc, animType, closedBars = []) {
-  if (closedBars.length) return false;
-  if (!readsHeightBounds()) return false;
-  if (!quality().doorLight) return false;
-  return true;
-}
+export const lightPiecesWanted = view => !view.bars.length && !!readsHeightBounds() && !!quality().doorLight;
 
-// [{ segment, bottom, top }] for a door at `openness` (0..1). A type with no blockers of its own answers as a rising door.
-export function doorLightBlockers(doorDoc, coords, leafConfig, openness) {
-  const blockers = typeOf(leafConfig.animType).lightBlockers ?? risingLights;
-  return blockers(settingsOf(doorDoc, coords, leafConfig), openness, new SceneEnv(doorDoc, coords));
-}
+/** [{ segment, bottom, top }] for a door at `openness` (0..1). A type with no blockers of its own answers as a rising door. */
+export const lightBlockers = (view, openness) => (view.type.lightBlockers ?? risingLights)(view.settings, openness, view.env);
 
 // The light pieces a door needs beside its own, [{ segment, bottom, top }], with the height its pieces stop light to
 // (`doorLight`) or the word that it brings light pieces of its own (`ownLights`).
-function doorLights(doorDoc, coords, leafConfig, openness) {
-  if (typeOf(leafConfig.animType).lightBlockers) return { ownLights: true, lights: doorLightBlockers(doorDoc, coords, leafConfig, openness) };
-  const band = doorBand(doorDoc);
+function doorLights(view, openness) {
+  if (view.type.lightBlockers) return { ownLights: true, lights: lightBlockers(view, openness) };
+  const { band, coords } = view;
   if (!(band.top > band.bottom)) return null;
   const lights = [];
   if (!(band.wallTop <= band.top)) lights.push({ segment: [...coords], bottom: band.top, top: band.wallTop });
-  const below = wallBelowDoor(doorDoc);
+  const below = wallBelow(band);
   if (below) lights.push({ segment: [...coords], ...below });
   return { doorLight: { bottom: band.bottom, top: band.top }, lights };   // top Infinity: as tall as its wall
 }
 
-// A shape's frame, roof, light pieces and lintels: every edge the door places reads its heights from one frame.
-// Walk-through shapes need them too, or a Revolving door's roof vanishes while a token pushes it round.
-function framedShape(doorDoc, coords, bare, openness, leafConfig, closedBars) {
+// The shape placeDoorPanel takes, from what a type gave (`bare`):
+//   pieces, images  the type's, with the door's light pieces and lintels among the pieces
+//   pieceInfo       what api.doorPieces reports of a panel that maps onto the door's picture
+//   frame           the heights every edge of the door reads
+//   roof            the frame's, on a roofed door
+//   doorLight       the band its pieces stop light to; ownLights: it brings light pieces of its own
+//   passable        tokens walk through it
+// A pushed shape needs the frame too, or a Revolving door's roof vanishes while a token pushes it round.
+function finished(view, bare, openness, passable) {
   const pieces = [...bare.pieces];
-  const shape = { ...bare, pieces };
-  shape.frame = typeFrame(doorDoc, coords, leafConfig);
-  if (shape.frame.roof) shape.roof = shape.frame.roof;
+  const frame = doorwayFrame(view.band, view.coords, roofOf(view));
+  const shape = { ...bare, pieces, frame };
+  if (frame.roof) shape.roof = frame.roof;
   // Closed, the door's own Edge stops light as it is. A roofed door stops it at every height.
-  const lit = !shape.frame.roof && doorLightsWanted(doorDoc, leafConfig.animType, closedBars) ? doorLights(doorDoc, coords, leafConfig, openness) : null;
+  const lit = !frame.roof && lightPiecesWanted(view) ? doorLights(view, openness) : null;
   if (lit) {
     shape.doorLight = lit.doorLight ?? null;
     shape.ownLights = lit.ownLights ?? false;
@@ -176,36 +191,32 @@ function framedShape(doorDoc, coords, bare, openness, leafConfig, closedBars) {
     const reveals = pieces.findIndex(p => p.role === "reveal");
     pieces.splice(reveals < 0 ? pieces.length : reveals, 0, ...lit.lights.map((l, n) => light(l.segment, n, l)));
   }
-  doorLintels(doorDoc, coords).forEach((l, n) => pieces.push(lintel(l.segment, n, l)));
+  lintelsOf(view.band, view.coords).forEach((l, n) => pieces.push(lintel(l.segment, n, l)));
+  if (passable) shape.passable = true;
   return shape;
 }
 
-// The panel for a door at `progress` (0..1) toward `targetState` (1 open, 0 closed), as placeDoorPanel takes it.
-// `closedBars`: its bar layout at rest, empty for a solid door.
-export function doorPanelShape(doorDoc, coords, progress, targetState, leafConfig, closedBars) {
-  const shape = doorShapeBase(doorDoc, coords, progress, targetState, leafConfig, closedBars);
-  const openness = targetState === 1 ? progress : 1 - progress;
-  shape.pieceInfo = pieceInfo(leafConfig.animType, openness, coords);
-  return framedShape(doorDoc, coords, shape, openness, leafConfig, closedBars);
+/** The panel of a door at `openness` (0 shut .. 1 open). */
+export function panelShape(view, openness, { passable = false } = {}) {
+  const bare = typeShape(view, openness);
+  bare.pieceInfo = pieceInfo(view.animation.animType, openness, view.coords);
+  return finished(view, bare, openness, passable);
 }
 
-// The panel at push `s` (signed openness) toward `side` (+1/-1). `at`: where the token crosses (0..1). `gapPx`: how wide
-// it parts double curtains.
-export function passThroughShape(doorDoc, coords, s, side, leafConfig, bars, at, gapPx) {
-  const shape = passThroughBase(doorDoc, coords, s, side, leafConfig, bars, at, gapPx);
-  return shape.frame ? shape : framedShape(doorDoc, coords, shape, Math.min(Math.abs(s), 1), leafConfig, bars);
+/** The panel of a door a token pushes aside. `push`: { s, side, at, gap }, as core/shape.js describes it. */
+export function pushedShape(view, push, { passable = false } = {}) {
+  return finished(view, view.type.passShape(view.settings, push, view.env), pushOpenness(push), passable);
 }
 
-function passThroughBase(doorDoc, coords, s, side, leafConfig, bars, at, gapPx) {
-  return typeOf(leafConfig.animType).passShape(settingsOf(doorDoc, coords, leafConfig, bars), { s, side, at, gap: gapPx }, new SceneEnv(doorDoc, coords));
-}
+/** The roof over a door whose type has a ceiling, whatever its Ceiling tick says. */
+export const typeRoof = view => view.type.roof(view.settings, view.env);
 
 // What a token touches when it reaches a door: the doorway line, or an Airlock's curved shell, which stands out of it.
 export function doorTouchSegments(doc) {
-  const { touch } = typeOf(doorAnimation(doc).animType);
+  const view = doorNow(doc);
+  const { touch } = view.type;
   if (touch && doorFlags(doc).enabled) {
-    const coords = [...doc.c];
-    const shell = touch(settingsNow(doc, coords), new SceneEnv(doc, coords));
+    const shell = touch(view.settings, view.env);
     if (shell.length) return shell;
   }
   return [doc.c];

@@ -1,6 +1,6 @@
-import { heldOpenSense, setRealEdgeSense } from "./edges.js";
-import { edgesDue, movingRefresh, refreshPerception } from "./perception.js";
-import { MODULE_ID } from "./settings.js";
+import { heldOpenSense, setRealEdgeSense } from "../host/edges.js";
+import { edgesDue, movingRefresh, refreshPerception } from "../host/perception.js";
+import { MODULE_ID } from "../host/settings.js";
 
 const USUAL_FRAME_MS = 16.7;
 
@@ -79,6 +79,7 @@ function move(host, door, spec) {
 
   const begin = () => {
     onStart?.(door);
+    motion.graphic = spec.graphic ?? null;
     if (holds) {
       try { holdOpen(door); }
       catch (err) { console.error(`${MODULE_ID} | failed to hold the real edge open:`, err); }
@@ -166,6 +167,7 @@ function move(host, door, spec) {
  *   holds      the real edge stays open while the door moves
  *   returns    the door's state stays as it was: the movement ends inside its last tick and the door goes back to rest
  *   waitFor(waitedMs)   the first frame waits for a tick on which this answers true; without it, it runs at once
+ *   graphic    the mode the door's image is drawn in from its first frame, where it differs from the door's own
  *   picture    the movement draws the door at rest and lays nothing: no motion on the record, no edges, no perception
  *   alive(), onStart(door), onFrame(openness), onEnd(reason)
  * `host` is what the runner asks of its caller, each call taking the door's record: shape, lay, draw, drawRest,

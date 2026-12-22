@@ -1,11 +1,11 @@
 import { crossingPoint, segmentsCross, stepHitsSegment } from "../core/segment.js";
-import { passThroughDoor } from "../host/door-pushes.js";
-import { doorTouchSegments } from "../host/door-shapes.js";
-import { isPassThroughDoor } from "../host/door-state.js";
 import { doors } from "../host/doors.js";
 import { doorwayGap, tokenSpan } from "../host/heights.js";
 import { isGloballyDisabled, log } from "../host/settings.js";
 import { tokenCenterAt } from "../host/tokens.js";
+import { passThroughDoor } from "../doors/door-pushes.js";
+import { doorTouchSegments } from "../doors/door-shapes.js";
+import { isPassThroughDoor } from "../doors/door-state.js";
 
 // The centre-to-centre path of a movement: its origin, then every waypoint passed. It may bend, and its waypoints may lie
 // squares apart.

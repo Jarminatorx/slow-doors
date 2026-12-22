@@ -1,8 +1,9 @@
 import { FLAG_SCHEMA } from "../core/flag-schema.js";
-import { underArea } from "../core/segment.js";
+import { clamp01, underArea } from "../core/segment.js";
 import { realEdgeId } from "./edges.js";
 import { doorFlags, isDestroyedDoor } from "./flags.js";
 import { MODULE_ID } from "./settings.js";
+import { wallDocOf } from "./walls.js";
 
 // Foundry's own image of the door: one mesh, or two for a double door.
 export function doorMeshesOf(doorDoc) {
@@ -19,7 +20,7 @@ export function removeDoorImages(door) {
 export function dropImages(door) {
   const img = door.images;
   door.images = null;
-  const destroyed = isDestroyedDoor(canvas.walls?.get?.(door.id)?.document);
+  const destroyed = isDestroyedDoor(wallDocOf(door.id));
   for (const m of img.meshes) if (!m.destroyed) m.renderable = !destroyed;
   try {
     for (const sp of img.loose ?? []) { try { sp.parent?.removeChild(sp); sp.destroy({ texture: false }); } catch { /* gone */ } }
@@ -29,10 +30,16 @@ export function dropImages(door) {
   } catch { /* canvas already torn down */ }
 }
 
+// The layer a container had before it was first sorted: what it goes back to from overhead when its mesh names no layer.
+const ownLayer = new WeakMap();
+
+// A sprite's { alpha, fade }: its piece's opacity and its overhead fade, kept apart so the fade never compounds across redraws.
+const opacity = new WeakMap();
+
 // Pieces layer as the door mesh does. `overhead` lifts them above tokens: a raised garage door, an open iris.
 function sortLike(container, mesh, overhead) {
-  if (!("sortLayerBefore" in container)) container.sortLayerBefore = container.sortLayer; // "not overhead", if the mesh has no sortLayer
-  container.sortLayer = container.sortLayerBefore;
+  if (!ownLayer.has(container)) ownLayer.set(container, container.sortLayer);
+  container.sortLayer = ownLayer.get(container);
   for (const key of ["elevation", "sort", "sortLayer", "zIndex"]) if (mesh[key] !== undefined) container[key] = mesh[key];
   if (overhead) {
     const layers = foundry.canvas?.groups?.PrimaryCanvasGroup?.SORT_LAYERS;
@@ -149,7 +156,7 @@ export function drawDoorPieces(door, pieces, mode, { thickness: thicknessScale =
         sprite.alpha = (m.alpha ?? 1) * alpha;
         return;
       }
-      let lo = Math.min(Math.max(Math.min(w0, w1), 0), 1), hi = Math.min(Math.max(Math.max(w0, w1), 0), 1);
+      let lo = clamp01(Math.min(w0, w1)), hi = clamp01(Math.max(w0, w1));
       let mirrored = false;
       if (img.halves) {
         if ((lo + hi) / 2 <= 0.5) { lo = lo * 2; hi = Math.min(hi, 0.5) * 2; }
@@ -179,10 +186,9 @@ export function drawDoorPieces(door, pieces, mode, { thickness: thicknessScale =
         sprite.renderable = img.container.visible !== false;
         host.sortDirty = true;
       }
-      // _sdAlpha holds the piece's opacity without its overhead fade, so the fade never compounds across redraws.
-      sprite._sdAlpha = alpha;
-      sprite.alpha = alpha * (byHeight && host ? (sprite._sdFade ?? 1) : 1);
-      if (!(byHeight && host)) sprite._sdFade = 1;
+      const fade = byHeight && host ? opacity.get(sprite)?.fade ?? 1 : 1;
+      opacity.set(sprite, { alpha, fade });
+      sprite.alpha = alpha * fade;
       sprite.scale.x = Math.abs(sprite.scale.x) * ((w1 < w0) !== mirrored ? -1 : 1);
       sprite.scale.y = Math.abs(sprite.scale.y) * img.flipY;
     });
@@ -193,7 +199,7 @@ export function drawDoorPieces(door, pieces, mode, { thickness: thicknessScale =
 }
 
 function fadeOf(doorId) {
-  const doc = canvas.walls?.get?.(doorId)?.document;
+  const doc = wallDocOf(doorId);
   const usual = FLAG_SCHEMA.overheadOpacity.default;
   try { return doc ? doorFlags(doc).overheadOpacity : usual; } catch { return usual; }
 }
@@ -222,7 +228,7 @@ export function fadeDoorImages(doors, viewers) {
   for (const { id, images: img } of doors) {
     if (!img) continue;
     if (checkShown || doors.motions.has(id)) {
-      const shown = doorImageShown(canvas.walls?.get?.(id)?.document, img);
+      const shown = doorImageShown(wallDocOf(id), img);
       if (img.container.visible !== shown) img.container.visible = shown;
       for (const sp of img.loose ?? []) if (sp.renderable !== shown) sp.renderable = shown;
     }
@@ -239,9 +245,9 @@ export function fadeDoorImages(doors, viewers) {
           return (Number(t.document?.elevation) || 0) < e;   // the piece draws over this token
         });
         const target = under ? fadeOf(id) : 1;
-        const f = sp._sdFade ?? 1;
+        const { alpha = 1, fade: f = 1 } = opacity.get(sp) ?? {};
         const next = Math.abs(f - target) > 0.01 ? f + (target - f) * 0.15 : target;
-        if (next !== f) { sp._sdFade = next; sp.alpha = (sp._sdAlpha ?? 1) * next; }
+        if (next !== f) { opacity.set(sp, { alpha, fade: next }); sp.alpha = alpha * next; }
       }
     }
     if (!img.fade || img.container.destroyed) continue;

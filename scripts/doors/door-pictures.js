@@ -1,10 +1,9 @@
-import { typeOf } from "../types/registry.js";
-import { SceneEnv, doorBarLayout, doorPanelShape, settingsOf } from "./door-shapes.js";
-import { doorAnimation, isOpen } from "./door-state.js";
-import { doors } from "./doors.js";
-import { doorFlags, isDestroyedDoor } from "./flags.js";
-import { doorMeshesOf, drawShapeImages, removeDoorImages } from "./images.js";
-import { isGloballyDisabled } from "./settings.js";
+import { doors } from "../host/doors.js";
+import { doorFlags, isDestroyedDoor, isStandingDoor } from "../host/flags.js";
+import { doorMeshesOf, drawShapeImages, removeDoorImages } from "../host/images.js";
+import { isGloballyDisabled } from "../host/settings.js";
+import { doorView, typeShape } from "./door-shapes.js";
+import { doorType, isOpen } from "./door-state.js";
 
 export function applyDestroyedLook(wall) {
   const doc = wall?.document;
@@ -20,23 +19,20 @@ export function doorGraphicMode(doorDoc, forced = null) {
   if (forced) return forced;
   const chosen = doorFlags(doorDoc).graphic;
   if (chosen) return chosen;
-  return typeOf(doorAnimation(doorDoc).animType).drawn ? "slice" : "core";
+  return doorType(doorDoc).drawn ? "slice" : "core";
 }
 
 export const drawImages = (door, images) => drawShapeImages(door, images, doorGraphicMode(door.doc, door.motion?.graphic));
 
 // Whether this door shows our pieces instead of Foundry's image.
 export function wantsDoorImages(doorDoc) {
-  if (!doorDoc?.door || isGloballyDisabled() || !doorFlags(doorDoc).enabled || isDestroyedDoor(doorDoc)) return false;
-  return typeOf(doorAnimation(doorDoc).animType).drawn && doorGraphicMode(doorDoc, doors.get(doorDoc.id)?.motion?.graphic) !== "core";
+  if (!doorDoc?.door || isGloballyDisabled() || !isStandingDoor(doorDoc)) return false;
+  return doorType(doorDoc).drawn && doorGraphicMode(doorDoc, doors.get(doorDoc.id)?.motion?.graphic) !== "core";
 }
 
 export function peekImages(doorDoc, look) {
-  const leafConfig = doorAnimation(doorDoc);
-  const { peek } = typeOf(leafConfig.animType);
-  if (typeof peek !== "function") return null;
-  const coords = [...doorDoc.c];
-  return peek(settingsOf(doorDoc, coords, leafConfig), look, new SceneEnv(doorDoc, coords));
+  const view = doorView(doorDoc, { coords: [...doorDoc.c] });
+  return view.type.peek ? view.type.peek(view.settings, look, view.env) : null;
 }
 
 // The images of a door at rest, without touching its edges.
@@ -48,6 +44,6 @@ export function drawRestImages(doorDoc) {
     const images = peekImages(doorDoc, look);
     if (images) return drawImages(door, images);
   }
-  const shape = doorPanelShape(doorDoc, [...doorDoc.c], 1, isOpen(doorDoc) ? 1 : 0, doorAnimation(doorDoc), doorBarLayout(doorDoc));
-  drawImages(door, shape.images);
+  const open = isOpen(doorDoc);
+  drawImages(door, typeShape(doorView(doorDoc, { coords: [...doorDoc.c], closing: !open }), open ? 1 : 0).images);
 }

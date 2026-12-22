@@ -10,7 +10,7 @@ export const ascend = defineType({
   mural: "panel",
   reveals: true,
   lightBlockers: risingLights,
-  bars: true,
+  barsGroup: true,
   slams: false,
   shape: (door, openness, env) => riseShape(door, openness, env, false),
   passShape: (door, push, env) => risePassShape(door, pushOpenness(push), env)

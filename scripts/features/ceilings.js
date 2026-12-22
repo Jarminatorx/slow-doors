@@ -1,13 +1,12 @@
-import { pointInPolygon } from "../core/segment.js";
-import { typeOf } from "../types/registry.js";
-import { SceneEnv, settingsNow } from "../host/door-shapes.js";
-import { doorAnimation } from "../host/door-state.js";
+import { clamp01, pointInPolygon } from "../core/segment.js";
 import { doors } from "../host/doors.js";
-import { doorFlags, slowDoorOn } from "../host/flags.js";
-import { doorBand, edgeBounds, tokenHeight } from "../host/heights.js";
+import { doorFlags } from "../host/flags.js";
+import { doorBand, edgeBounds, managesDoc, tokenHeight } from "../host/heights.js";
 import { RING_TAG } from "../host/panel.js";
 import { MODULE_ID } from "../host/settings.js";
 import { tokenCenterAt } from "../host/tokens.js";
+import { doorNow, typeRoof } from "../doors/door-shapes.js";
+import { doorType } from "../doors/door-state.js";
 
 // Foundry checks sideways moves against edges and never a change of elevation, so no edge can be a ceiling. Before a token
 // moves, on the mover's client, a path that crosses a held ceiling is cancelled and the token moved as far as the ceiling.
@@ -36,18 +35,18 @@ export function ringFootprint(doc, ringEdges) {
 export function heldCeilings(scene = canvas?.scene) {
   const out = [];
   for (const doc of scene?.walls ?? []) {
-    if (!doc?.door || !slowDoorOn(doc)) continue;
+    if (!managesDoc(doc)) continue;
     const f = doorFlags(doc);
-    const type = doorAnimation(doc).animType;
-    if (typeOf(type).ring && f.fragmentRing && f.ringRoof) {
+    const type = doorType(doc);
+    if (type.ring && f.fragmentRing && f.ringRoof) {
       const ids = doors.get(doc.id)?.edges ?? [];
       const ring = ids.map(id => canvas.edges?.get?.(id)).filter(e => e?.[RING_TAG]);
       const fp = ringFootprint(doc, ring);
       if (fp) out.push({ doorId: doc.id, ...fp });
-    } else if (typeOf(type).ceiling && f.ceiling && f.ceilingHolds) {
+    } else if (type.ceiling && f.ceiling && f.ceilingHolds) {
       const band = doorBand(doc);
       if (!Number.isFinite(band.top)) continue;
-      const roof = typeOf(type).roof(settingsNow(doc, doc.c), new SceneEnv(doc, doc.c));
+      const roof = typeRoof(doorNow(doc));
       if (roof?.polygon?.length >= 3) out.push({ doorId: doc.id, polygon: roof.polygon, top: band.top });
     }
   }
@@ -74,7 +73,7 @@ export function ceilingStop(tokenDoc, path, ceilings, gap, height = null) {
       } else if (e1 < e0 && e0 >= c.top && e1 < c.top) {  // coming down through it
         stopAt = c.top;
       } else continue;
-      const t = Math.min(Math.max((stopAt - e0) / (e1 - e0), 0), 1);
+      const t = clamp01((stopAt - e0) / (e1 - e0));
       const x = Number(p.x) + (Number(q.x) - Number(p.x)) * t, y = Number(p.y) + (Number(q.y) - Number(p.y)) * t;
       const centre = tokenCenterAt(tokenDoc, { ...q, x, y });   // the walk-through's helper
       if (!centre || !pointInPolygon(c.polygon, centre.x, centre.y)) continue;

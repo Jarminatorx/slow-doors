@@ -1,10 +1,10 @@
-import { applyDestroyedLook, drawRestImages, wantsDoorImages } from "../host/door-pictures.js";
 import { doors } from "../host/doors.js";
 import { edgesGone } from "../host/edges.js";
 import { doorMeshesOf, removeDoorImages } from "../host/images.js";
 import { refreshPerception } from "../host/perception.js";
 import { MODULE_ID } from "../host/settings.js";
 import { onFirstScene } from "../host/ticker.js";
+import { applyDestroyedLook, drawRestImages, wantsDoorImages } from "../doors/door-pictures.js";
 
 function isWallPreview(wall) {
   return !!(wall?.isPreview || wall?._original);

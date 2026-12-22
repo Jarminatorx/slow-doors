@@ -34,7 +34,7 @@ describe('a door part-way open', () => {
 
   beforeAll(async () => {
     await load();
-    shape = (p, target, cfg, closedBars) => host.doorPanelShape(door, c, p, target, cfg, closedBars);
+    shape = (p, target, cfg, closedBars) => host.panelShape(host.doorView(door, { coords: c, animation: cfg, bars: closedBars, closing: target !== 1 }), target === 1 ? p : 1 - p);
   });
 
   describe('an Ascend door', () => {

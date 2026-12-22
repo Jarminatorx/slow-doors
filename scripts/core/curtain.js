@@ -1,3 +1,5 @@
+import { clamp } from "./segment.js";
+
 // A curtain gathers toward its anchor end and folds as it goes. Its length
 // never changes, so the less room it has the deeper the zigzag, and the folds
 // throw real shadows. Fully open it stays bunched. Where it gathers:
@@ -9,7 +11,7 @@ const CURTAIN_GATHER = 0.8;   // fully open, a curtain bunches into 20% of its w
 // half that at 2, 40% at 0.5 (never tighter than 5%).
 export function curtainGather(strength = 1) {
   const st = Math.max(Number(strength) || 1, 0.05);
-  return Math.min(Math.max(1 - (1 - CURTAIN_GATHER) / st, 0), 0.95);
+  return clamp(1 - (1 - CURTAIN_GATHER) / st, 0, 0.95);
 }
 
 // Fold depth so a zigzag of n segments across `span` has total length `len`.

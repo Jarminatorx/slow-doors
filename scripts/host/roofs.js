@@ -1,8 +1,9 @@
-import { onRoofSide, pointInRoof } from "../core/segment.js";
+import { onRoofSide, pointInPolygon } from "../core/segment.js";
 import { doorFlags } from "./flags.js";
 import { eyeOf, heightsApply } from "./heights.js";
 import { doorMeshesOf } from "./images.js";
 import { MODULE_ID } from "./settings.js";
+import { wallDocOf } from "./walls.js";
 
 const ROOF_FILL = 0x3b3f46, ROOF_EDGE = 0x1f2125;
 
@@ -53,7 +54,7 @@ function syncRoofImage(entry, roof, src) {
   if (typeof load !== "function") return;
   const want = src;
   Promise.resolve(load(src)).then(texture => {
-    const doc = canvas.walls?.get?.(entry.doorId)?.document;
+    const doc = wallDocOf(entry.doorId);
     if (!texture || entry.g.destroyed || (doc && doorFlags(doc).roofImage !== want)) return;
     const sprite = new PIXI.Sprite(texture), mask = new PIXI.Graphics();
     sprite.anchor?.set(0.5);
@@ -116,7 +117,7 @@ export function showRoofs(doors, tokens) {
       if (!entry.g.visible) entry.g.visible = true;
       const under = tokens.some(t => {
         const c = t.center, eye = eyeOf(t) ?? (Number(t.document?.elevation) || 0);
-        return c && eye <= roof.top && pointInRoof(roof.polygon, c.x, c.y);
+        return c && eye <= roof.top && pointInPolygon(roof.polygon, c.x, c.y);
       });
       const alpha = under ? entry.fadeTo : 1;
       if (entry.g.alpha !== alpha) entry.g.alpha = alpha;

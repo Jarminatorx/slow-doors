@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 describe('doorTiming for a blast door', () => {
-  const knockedAt = (ms) => host.doorShapeBase(wallDoc, [0, 0, 200, 0], ms / 3000, 1, { ...wallDoc.animation, animType: 'blast', isDoubleDoor: false }, [])
+  const knockedAt = (ms) => host.typeShape(host.doorView(wallDoc, { coords: [0, 0, 200, 0], animation: { ...wallDoc.animation, animType: 'blast', isDoubleDoor: false }, bars: [] }), ms / 3000)
     .images.pieces.some((p) => p.hidden);
 
   it('opens with 6 bashes and explodes at 2500 ms', () => {

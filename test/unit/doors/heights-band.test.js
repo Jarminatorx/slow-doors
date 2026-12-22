@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { lintelsOf } from '../../../scripts/core/heights.js';
 import { coords, loadHeights } from '../../support/heights.js';
 import { host, loadFlags } from '../../support/slow-doors.js';
 import { piecesOf } from '../../support/geometry.js';
@@ -66,7 +67,7 @@ describe('Door Bottom and Door Top', () => {
 
     it('leave nothing above or below the doorway to block', () => {
       door.setWall(0, 57);
-      expect(host.doorLintels(wallDoc, coords)).toHaveLength(0);
+      expect(lintelsOf(host.doorBand(wallDoc), coords)).toHaveLength(0);
     });
 
     it('run from the floor up with no top on a wall with no top or bottom', () => {
@@ -98,7 +99,7 @@ describe('light under and over a raised doorway (Penumbra)', () => {
   });
 
   it('an open Ascend stops light under 3 ft and over 9 ft', () => {
-    const blockers = host.doorLightBlockers(wallDoc, coords, { animType: 'ascend' }, 1).sort((a, b) => a.bottom - b.bottom);
+    const blockers = host.lightBlockers(host.doorView(wallDoc, { coords, animation: { animType: 'ascend' } }), 1).sort((a, b) => a.bottom - b.bottom);
     expect(blockers.map((l) => [l.bottom, l.top])).toEqual([[0, 3], [9, 12]]);
   });
 

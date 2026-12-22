@@ -6,7 +6,7 @@ import { oldReveal } from '../../fixtures/old-reveal.js';
 import { MIN_REVEAL_PX, REVEAL_ARC_STEPS } from '../../../scripts/core/reveal.js';
 import { irisAperture } from '../../../scripts/core/iris.js';
 
-let doorPanelShape, revealCircle, seen;
+let panelShape, doorView, revealCircle, seen;
 const R = 300;
 const c = [0, 0, 200, 0];
 
@@ -15,7 +15,7 @@ beforeAll(async () => {
   await loadSlowDoors();
   env.run('init');
   canvas.dimensions = { size: 100, distance: 5 };
-  ({ doorPanelShape } = host);
+  ({ panelShape, doorView } = host);
   ({ revealCircle } = oldReveal({ REVEAL_ARC_STEPS, MIN_REVEAL_PX }));
   seen = (bound, o) => seenReveal(host.revealEdgeInclusion, host.REVEAL_TAG, bound, o);
 });
@@ -66,13 +66,13 @@ describe('the iris door shape', () => {
   const cfg = { animType: 'iris' };
 
   it('is a movement block, two sliding halves and the circle mid-way', () => {
-    const mid = doorPanelShape(door, c, 0.5, 1, cfg, []);
+    const mid = panelShape(doorView(door, { coords: c, animation: cfg, bars: [] }), 0.5);
     expect(mid.pieces.slice(0, 3).map((p) => p.role)).toEqual(['move', 'leaf', 'leaf']);
     expect(piecesOf(mid, 'reveal')).toHaveLength(32);
   });
 
   it('is solid when closed and nothing when open', () => {
-    expect(leavesOf(doorPanelShape(door, c, 0, 1, cfg, []))).toHaveLength(1);
-    expect(leavesOf(doorPanelShape(door, c, 1, 1, cfg, []))).toHaveLength(0);
+    expect(leavesOf(panelShape(doorView(door, { coords: c, animation: cfg, bars: [] }), 0))).toHaveLength(1);
+    expect(leavesOf(panelShape(doorView(door, { coords: c, animation: cfg, bars: [] }), 1))).toHaveLength(0);
   });
 });

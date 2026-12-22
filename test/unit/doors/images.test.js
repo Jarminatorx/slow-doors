@@ -352,23 +352,23 @@ describe('double louvres from two meshes, the right half mirrored and the textur
 // 1.47.5: pieces at their own height keep their overhead fade across redraws.
 describe('loose pieces at their own height', () => {
   const pieces = () => [0, 1, 2].map((i) => ({ segment: [i * 60, 0, i * 60 + 50, 0], window: [i / 3, (i + 1) / 3], alpha: 1, elevation: 20 }));
-  let sprite, first;
+  let sprite;
 
   beforeAll(() => {
     reset();
     host.drawDoorPieces(host.doors.ensure(wallDoc), pieces(), 'slice', { byHeight: true });
     sprite = image().sprites[0];
-    first = { alpha: sprite.alpha, own: sprite._sdAlpha };
   });
 
   it('draws a loose piece at full opacity', () => {
-    expect(first).toEqual({ alpha: 1, own: 1 });
+    expect(sprite.alpha).toBe(1);
   });
 
   it('keeps the fade across redraws, with no compounding and no full-opacity frame', () => {
-    sprite._sdFade = 0.25;
+    const under = [{ center: { x: sprite.x, y: sprite.y }, document: { elevation: 0 } }];
+    for (let k = 0; k < 60; k++) host.fadeDoorImages(host.doors, () => under);
+    expect(Math.abs(sprite.alpha - 0.25)).toBeLessThan(1e-9);
     for (let k = 0; k < 5; k++) host.drawDoorPieces(host.doors.ensure(wallDoc), pieces(), 'slice', { byHeight: true });
     expect(Math.abs(sprite.alpha - 0.25)).toBeLessThan(1e-9);
-    expect(sprite._sdAlpha).toBe(1);
   });
 });

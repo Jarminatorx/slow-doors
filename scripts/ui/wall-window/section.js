@@ -1,7 +1,7 @@
 import { DEFAULT_TYPE, typeOf } from "../../types/registry.js";
-import { isProximityDoor } from "../../host/door-state.js";
 import { doorFlags, fieldOfFlag, readFlag, writeFlags } from "../../host/flags.js";
-import { MODULE_ID } from "../../host/settings.js";
+import { runsEveryDoor } from "../../host/settings.js";
+import { isProximityDoor } from "../../doors/door-state.js";
 import { kit } from "../panel.js";
 import { attachDoorMenu } from "./door-menu.js";
 import { saveFieldsOnChange } from "./field-saving.js";
@@ -37,7 +37,7 @@ function barsGroup(f) {
     + row("BarRatio", percent("barRatio"))
     + randomRows("bar")
     + row("BarsSolid", checkbox("barsSolid")),
-    { types: typesWith(type => type.bars), named: false });
+    { types: typesWith(type => type.barsGroup), named: false });
 }
 
 function fragmentsGroup(f, units) {
@@ -90,7 +90,7 @@ function sectionHtml(wallDoc, opensNear) {
   const f = doorFlags(wallDoc);
   const units = unitsOf(wallDoc);
   // doorFlags answers off for a wall that is no door yet, and a tick showing that would save an explicit "off".
-  const enabled = readFlag(wallDoc, "enabled") ?? game.settings.get(MODULE_ID, "allDoors") !== false;
+  const enabled = readFlag(wallDoc, "enabled") ?? runsEveryDoor();
   return `
     ${ui.legend(text("Legend"), { icon: "fas fa-hourglass-half", toggle: { name: fieldOfFlag("enabled"), checked: enabled, hint: text("EnabledHint") } })}
     <div class="sd-toggles">

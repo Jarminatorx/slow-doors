@@ -21,6 +21,11 @@ export function appliesWallChanges() {
   return game.settings.get(MODULE_ID, "liveWallConfig") === true;
 }
 
+export const compactsWallWindow = () => !!game.settings.get(MODULE_ID, "compactWallConfig");
+
+/** The world's answer for a door whose own Slow Doors tick is unset. */
+export const runsEveryDoor = () => game.settings.get(MODULE_ID, "allDoors") !== false;
+
 // edgeMs, manyEdgeMs: how often a moving door's edges move; a door with MANY_EDGES or more takes the second. 0 is every
 //   frame. The ms sit just under a whole number of 60 Hz frames.
 // lightMs, soundMs: how often the lights and sounds a moving door reaches are rebuilt. Infinity is only when it stops.
@@ -70,7 +75,7 @@ export function registerSettings(worldChanged) {
       worldChanged();
     }
   });
-  setEveryDoor(game.settings.get(MODULE_ID, "allDoors") !== false);
+  setEveryDoor(runsEveryDoor());
   game.settings.register(MODULE_ID, "quality", {
     name: "SLOWDOORS.Settings.Quality.Name",
     hint: "SLOWDOORS.Settings.Quality.Hint",

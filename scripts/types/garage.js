@@ -66,7 +66,7 @@ export const garage = defineType({
   lightBlockers: risingLights,
   overhead: true,
   strength: false,
-  bars: true,
+  barsGroup: true,
   shape,
   passShape: (door, push, env) => pushedOpen(garage, door, push, env)
 });

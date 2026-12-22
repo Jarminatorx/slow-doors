@@ -1,16 +1,19 @@
+import { DEFAULT_DURATION_MS } from "../core/swing-timing.js";
 import { DEFAULT_TYPE, typeOf } from "../types/registry.js";
-import { doors } from "./doors.js";
-import { openSense, senseOf } from "./edges.js";
-import { doorFlags, isDestroyedDoor } from "./flags.js";
+import { doors } from "../host/doors.js";
+import { openSense, senseOf } from "../host/edges.js";
+import { doorFlags, isDestroyedDoor, isStandingDoor } from "../host/flags.js";
 
 export function isOpen(doorDoc) {
   return doorDoc.ds === CONST.WALL_DOOR_STATES.OPEN;
 }
 
+export const doorType = doc => typeOf(doc.animation?.type || DEFAULT_TYPE);
+
 export function doorAnimation(doc) {
   const config = doc.animation || {};
   return {
-    duration: config.duration !== undefined ? Number(config.duration) : 1500,
+    duration: config.duration !== undefined ? Number(config.duration) : DEFAULT_DURATION_MS,
     strength: config.strength !== undefined ? parseFloat(config.strength) : 1.0,
     direction: config.direction !== undefined ? Number(config.direction) : 1,
     animType: config.type || DEFAULT_TYPE,
@@ -28,11 +31,11 @@ export function animationOf(doorDoc) {
 export function isPassThroughDoor(doorDoc) {
   if (!doorDoc?.door) return false;
   const f = doorFlags(doorDoc);
-  const type = typeOf(doorAnimation(doorDoc).animType);
+  const type = doorType(doorDoc);
   const { CLOSED, OPEN } = CONST.WALL_DOOR_STATES;
   // A door that turns looks the same open or shut: either way it turns (not locked).
   const state = doorDoc.ds === CLOSED || (type.passThrough.turns && doorDoc.ds === OPEN);
-  if (!f.enabled || f.destroyed || !state) return false;
+  if (!isStandingDoor(doorDoc) || !state) return false;
   if (Number(doorDoc.door) === (CONST.WALL_DOOR_TYPES?.SECRET ?? 2)) return false; // walking through would give it away
   if (!type.passThrough.allowed) return false;
   if (type.ring && f.fragmentRing) return false; // a Closed Ring is a cage, shut too, until a macro lets go
@@ -48,7 +51,6 @@ export function closedSense(doorDoc) {
 
 export function isProximityDoor(doorDoc) {
   if (!doorDoc?.door) return false;
-  const f = doorFlags(doorDoc);
-  if (!f.enabled || f.destroyed) return false;
-  return f.proximity ?? typeOf(doorAnimation(doorDoc).animType).proximity;
+  if (!isStandingDoor(doorDoc)) return false;
+  return doorFlags(doorDoc).proximity ?? doorType(doorDoc).proximity;
 }

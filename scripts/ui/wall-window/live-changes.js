@@ -1,3 +1,4 @@
+import { MODULE_ID } from "../../host/settings.js";
 import { controllerOf } from "./controller.js";
 
 function liveFieldValue(el) {
@@ -17,7 +18,7 @@ export function watchLiveChanges(app, root) {
     try {
       await doc.update({ [el.name]: liveFieldValue(el) }, { render: false });
     } catch (err) {
-      console.warn(`slow-doors | live update of ${el.name} failed (Update Wall will still save it):`, err);
+      console.warn(`${MODULE_ID} | live update of ${el.name} failed (Update Wall will still save it):`, err);
     }
   }, { signal });
 }

@@ -20,7 +20,7 @@ export const descend = defineType({
   mural: "panel",
   reveals: true,
   lightBlockers,
-  bars: true,
+  barsGroup: true,
   slams: false,
   sinks: true,
   shape: (door, openness, env) => riseShape(door, openness, env, true),

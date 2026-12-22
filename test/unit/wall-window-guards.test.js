@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HOST_FAKES, fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
+import { DOOR_FAKES, fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
 
 const PAGE = `<div class="window-content"><form><fieldset>
   <div class="form-group"><select name="door"><option value="0">None</option><option value="1">Door</option><option value="2">Secret</option></select></div>
@@ -16,7 +16,7 @@ const open = async () => {
 };
 
 beforeAll(async () => {
-  env = await installWallWindow({ settings, fakes: HOST_FAKES });
+  env = await installWallWindow({ settings, fakes: DOOR_FAKES });
 });
 
 beforeEach(async () => {

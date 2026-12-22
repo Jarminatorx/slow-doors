@@ -1,11 +1,11 @@
-import { applyDestroyedLook } from "../host/door-pictures.js";
 import { doors } from "../host/doors.js";
 import { syntheticEdgeIds } from "../host/edges.js";
 import { changesFlags, doorFlags } from "../host/flags.js";
 import { heightsChanged } from "../host/heights.js";
 import { touchesMural } from "../host/murals.js";
-import { reapplyEdges, refreshRestPanel, resetAllAnimations, restoreDoorPanels } from "../host/rest-panels.js";
 import { isGloballyDisabled, log, registerSettings } from "../host/settings.js";
+import { applyDestroyedLook } from "../doors/door-pictures.js";
+import { reapplyEdges, refreshRestPanel, resetAllAnimations, restoreDoorPanels } from "../doors/rest-panels.js";
 
 // Wall fields that change a resting panel's shape or sense.
 const PANEL_FIELDS = ["c", "door", "dir", "threshold", "animation", "move", "sight", "light", "sound"];

@@ -1,20 +1,22 @@
+import { easeInOut } from "../core/ease.js";
 import { DOOR_EVENT } from "../core/flag-schema.js";
+import { durationMs } from "../core/swing-timing.js";
 import { typeOf } from "../types/registry.js";
-import { markDoorBusy } from "../host/busy-icon.js";
-import { doorEvent, doorTiming } from "../host/door-events.js";
-import { drawRestImages } from "../host/door-pictures.js";
-import { deleteDoorEdgesOnly } from "../host/door-pieces.js";
-import { closeEcho, slamsShut, wantsCloseEcho } from "../host/door-pushes.js";
-import { doorBarLayout } from "../host/door-shapes.js";
-import { closedSense, doorAnimation } from "../host/door-state.js";
 import { doors } from "../host/doors.js";
 import { doorEdgeCollections, doorInView, edgeClassOf, setRealEdgeSense } from "../host/edges.js";
 import { doorFlags, isDestroyedDoor } from "../host/flags.js";
 import { getWallBounds } from "../host/heights.js";
-import { run } from "../host/movement.js";
 import { refreshPerception } from "../host/perception.js";
-import { refreshRestPanel } from "../host/rest-panels.js";
 import { MODULE_ID, debugEnabled, isGloballyDisabled, log } from "../host/settings.js";
+import { markDoorBusy } from "../doors/busy-icon.js";
+import { doorEvent, doorTiming } from "../doors/door-events.js";
+import { drawRestImages } from "../doors/door-pictures.js";
+import { deleteDoorEdgesOnly } from "../doors/door-pieces.js";
+import { closeEcho, slamsShut, wantsCloseEcho } from "../doors/door-pushes.js";
+import { doorBarLayout } from "../doors/door-shapes.js";
+import { closedSense, doorAnimation } from "../doors/door-state.js";
+import { run } from "../doors/movement.js";
+import { refreshRestPanel } from "../doors/rest-panels.js";
 
 // Traces the moving leaves with a panel of this module's own, which blocks throughout. Every client runs its own copy in
 // response to the same replicated `ds`.
@@ -52,7 +54,7 @@ export function animateDoorEdges(doorDoc, targetState, { userId = null, loop = f
   // it goes straight to its end state (no per-frame work), and its Opened /
   // Closed macro still fires when the animation would have finished.
   if (!doorInView(doorDoc)) {
-    const ms = Number(duration) > 0 ? Number(duration) : 1500;
+    const ms = durationMs(duration);
     if (doorDoc.parent === canvas.scene) {
       interrupted?.cancel("superseded");
       refreshRestPanel(doorDoc);
@@ -85,8 +87,7 @@ export function animateDoorEdges(doorDoc, targetState, { userId = null, loop = f
   const explodesAt = targetState === 1 ? type.explodesAt({ duration }) : null;
   let exploded = explodesAt === null || fromOpenness >= explodesAt;
 
-  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 1500;
-  const easeInOut = p => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+  const safeDuration = durationMs(duration);
   // A type that times its own phases takes plain elapsed time.
   const ease = type.ease === "linear" ? (p => p) : slams ? (p => p * p) : easeInOut;
 

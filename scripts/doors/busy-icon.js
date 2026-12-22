@@ -1,4 +1,4 @@
-import { doorFlags } from "./flags.js";
+import { doorFlags } from "../host/flags.js";
 
 const BUSY_BRIGHTNESS = 0.25; // the look of a 0x404040 tint
 let busyFilter;

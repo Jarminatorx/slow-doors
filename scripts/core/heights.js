@@ -57,6 +57,26 @@ export function wallBelow(band) {
   return band.bottom > (walled ? band.wallBottom : 0) + 1e-3 ? { bottom: walled ? band.wallBottom : -Infinity, top: band.bottom } : null;
 }
 
+// The heights every edge of a door reads, and the door's line. A piece reaches down with its wall unless a raised Door
+// Bottom leaves wall under it. `roof`: the roof of a type that has a ceiling.
+export function doorwayFrame(band, [ax, ay, bx, by], roof = null) {
+  return {
+    ax, ay, bx, by,
+    wallBottom: band.wallBottom, wallTop: band.wallTop, doorBottom: band.bottom, doorTop: band.top,
+    pieceBottom: wallBelow(band) ? band.bottom : -Infinity,
+    roof
+  };
+}
+
+// The wall above and below the doorway, [{ segment, bottom, top }]: it blocks whenever the door's own Edge does not.
+export function lintelsOf(band, coords) {
+  const out = [];
+  if (band.wallTop - band.top > 1e-3) out.push({ segment: [...coords], bottom: band.top, top: band.wallTop });
+  const below = wallBelow(band);
+  if (below) out.push({ segment: [...coords], ...below });
+  return out;
+}
+
 // The height a rising door or a fragment moves by. A doorway as tall as a wall with no top moves by the Auto height.
 export function heightUnits(band, doorHeight, gridDistance) {
   if (Number.isFinite(band.top - band.bottom)) return Math.max(band.top - band.bottom, 0);

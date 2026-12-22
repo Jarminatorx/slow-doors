@@ -1,23 +1,10 @@
+import { easeInOut } from "./ease.js";
 import { seededRandom } from "./random.js";
 import { ringPartInRoom } from "./reveal.js";
 import { clamp01 } from "./segment.js";
 import { ring } from "./shape.js";
+import { durationMs } from "./swing-timing.js";
 
-// The door breaks into fragments (about one per 12px) that fly out from the
-// doorway to within Blast Radius. Each fragment's direction, distance, spin
-// and timing come from a generator seeded by the door, so every client sees
-// the same spray. Fragments block sight, light and sound (not movement), and
-// with Door image = Slice each carries its own piece of the door texture.
-//   Blast: a run of bashes — chunks knocked out for a moment, harder each
-//          time — then in the last half second the door explodes; fragments
-//          fly out fast, shrink and fade. Under a second: just the explosion.
-//          Always chaotic; nothing is left. Closing snaps back.
-//   Sci-fi: the fragments glide out and settle in a perfect ring at the
-//          radius (Randomness scatters them), like small machines moving
-//          aside; passable from halfway.
-// Spray: inward (Open Direction side), all directions, or spiral (the
-// pieces swirl out round the doorway's middle and land along a spiral,
-// turning the way Open Direction says); Random Seed and Randomness apply to all.
 const SPIRAL_TURNS = 1.25;      // turns the landed spiral makes, inside to out
 const SPIRAL_INNER = 0.25;      // its inner end, as a share of Blast Radius
 
@@ -45,7 +32,8 @@ export function fragmentSeeds(doorId, count, kind, seed) {
 //     keep their left-to-right order so paths don't cross.
 //   random: scattered out from its place in the door.
 // `chaos` (0..1) blends from ordered to random.
-export function fragmentTargets(coords, seeds, radiusPx, side, omni, chaos, maxSpread, spiral = false) {
+export function fragmentTargets(coords, seeds, { radiusPx, side, spray, chaos, maxSpread }) {
+  const omni = spray === "omni", spiral = spray === "spiral";
   const [x1, y1, x2, y2] = coords;
   const L = Math.hypot(x2 - x1, y2 - y1);
   const ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
@@ -91,8 +79,6 @@ export function fragmentTargets(coords, seeds, radiusPx, side, omni, chaos, maxS
   });
 }
 
-// Fragments at flight progress `e` (0 in the door .. 1 landed): pieces for
-// placeDoorPanel images, each { segment, window, alpha, thickness, hidden }.
 // The angle from `from` round to `to`, turning the way of `side`.
 function sweep(side, from, to) {
   let d = to - from;
@@ -101,15 +87,16 @@ function sweep(side, from, to) {
   return d;
 }
 
-// `grow` (Piece Scale, Sci-fi): each piece ends at this many times its size,
-// growing or shrinking as it flies (Blast pieces always shrink away).
-export function fragmentPieces(seeds, targets, e, blast, maxDelay, slam = false, grow = 1) {
+// Fragments at flight progress `e` (0 in the door .. 1 landed): the pieces drawn, each { segment, window, alpha,
+// thickness, flown, hidden }. `grow` (Piece Scale, Sci-fi): each piece ends at this many times its size; Blast pieces
+// always shrink away.
+export function fragmentPieces(seeds, targets, e, { blast = false, maxDelay, slam = false, grow = 1 }) {
   const n = seeds.length;
   return seeds.map((f, i) => {
     const { home, frag, doorAngle, to, endAngle } = targets[i];
     const delay = f.delay * maxDelay;
     const t = clamp01((e - delay) / (1 - delay));
-    const flown = blast ? 1 - Math.pow(1 - t, 3) : slam ? 1 - (1 - t) * (1 - t) : (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    const flown = blast ? 1 - Math.pow(1 - t, 3) : slam ? 1 - (1 - t) * (1 - t) : easeInOut(t);
     let cx = home[0] + (to[0] - home[0]) * flown, cy = home[1] + (to[1] - home[1]) * flown;
     const sp = targets[i].spiral;
     if (sp) {
@@ -136,7 +123,7 @@ export function fragmentPieces(seeds, targets, e, blast, maxDelay, slam = false,
 
 // The openness (share of the duration) at which a blast door explodes.
 export function blastExplodesAt(duration) {
-  const ms = Number(duration) > 0 ? Number(duration) : 1500;
+  const ms = durationMs(duration);
   const explosionMs = ms < BLAST_SIMPLE_UNDER_MS ? ms : Math.min(BLAST_EXPLOSION_MS, ms);
   return 1 - explosionMs / ms;
 }
@@ -144,7 +131,7 @@ export function blastExplodesAt(duration) {
 // The bashes before a blast door bursts: [{ at (openness), strength (0..1) }],
 // evenly spaced, harder each time. None when it just explodes (under 1 s).
 export function blastKnocks(duration) {
-  const ms = Number(duration) > 0 ? Number(duration) : 1500;
+  const ms = durationMs(duration);
   const pre = blastExplodesAt(ms);
   if (!(pre > 0)) return [];
   const n = Math.max(1, Math.floor((pre * ms) / BLAST_BASH_EVERY_MS));

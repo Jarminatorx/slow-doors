@@ -1,11 +1,11 @@
 import { distanceToSegment } from "../core/segment.js";
-import { doorTouchSegments } from "../host/door-shapes.js";
-import { isProximityDoor } from "../host/door-state.js";
 import { doors } from "../host/doors.js";
 import { doorFlags } from "../host/flags.js";
 import { doorwayGap, tokenSpan } from "../host/heights.js";
 import { MODULE_ID, isGloballyDisabled, log } from "../host/settings.js";
 import { onFirstScene } from "../host/ticker.js";
+import { doorTouchSegments } from "../doors/door-shapes.js";
+import { isProximityDoor } from "../doors/door-state.js";
 
 const PROXIMITY_CHECK_MS = 200;
 let proximityElapsed = 0;

@@ -8,7 +8,7 @@ const settings = { quality: 'high' };
 const penumbra = { active: true, api: {} };
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const lights = () => [...canvas.edges.values()].filter((e) => e.slowDoorsLight);
-const blockers = (type, openness) => host.doorLightBlockers(wallDoc, [0, 0, 200, 0], { animType: type }, openness);
+const blockers = (type, openness) => host.lightBlockers(host.doorView(wallDoc, { coords: [0, 0, 200, 0], animation: { animType: type } }), openness);
 
 beforeAll(async () => {
   env = installFoundry({ settings, modules: [['penumbra', penumbra]] });

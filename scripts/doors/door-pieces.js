@@ -1,24 +1,25 @@
 import { segmentLength } from "../core/segment.js";
 import { ROLES } from "../core/shape.js";
 import { typeOf } from "../types/registry.js";
+import { doors } from "../host/doors.js";
+import { edgeClassOf, edgesGone } from "../host/edges.js";
+import { doorFlags, isDestroyedDoor } from "../host/flags.js";
+import { doorBand, doorHeightUnits } from "../host/heights.js";
+import { placeDoorPanel } from "../host/panel.js";
+import { syncRoof } from "../host/roofs.js";
+import { wallDocOf } from "../host/walls.js";
 import { drawImages } from "./door-pictures.js";
-import { SceneEnv, settingsOf, typeFrame } from "./door-shapes.js";
-import { animationOf, doorAnimation, isOpen } from "./door-state.js";
-import { doors } from "./doors.js";
-import { edgeClassOf, edgesGone } from "./edges.js";
-import { doorFlags, isDestroyedDoor } from "./flags.js";
-import { doorElevations, doorHeightUnits } from "./heights.js";
-import { placeDoorPanel } from "./panel.js";
-import { syncRoof } from "./roofs.js";
+import { doorView, typeShape } from "./door-shapes.js";
+import { doorAnimation, doorType, isOpen } from "./door-state.js";
 
 // What a shape draws for a type whose `mural` is "pieces", [{ segment, u, bottom?, top? }], or null when its pieces do
 // not map onto the door's picture: Foundry's own image, or Sci-fi pieces grown to float overhead.
 function muralPiecesOf(doorDoc, shape) {
-  const type = doorAnimation(doorDoc).animType;
-  if (typeOf(type).mural !== "pieces") return null;
+  const type = doorType(doorDoc);
+  if (type.mural !== "pieces") return null;
   const drawn = shape?.images?.pieces;
   if (!Array.isArray(drawn) || drawn.some(p => p.mirror !== undefined || !Array.isArray(p.window))) return null;
-  if (typeOf(type).pieceScale && Number(doorFlags(doorDoc).pieceScale) > 1) return null;
+  if (type.pieceScale && Number(doorFlags(doorDoc).pieceScale) > 1) return null;
   const r = v => Math.round(v * 100) / 100;
   return drawn.filter(p => !p.hidden && Array.isArray(p.segment) && segmentLength(p.segment) >= 0.5)
     .map(p => ({ segment: [...p.segment], u: [...p.window],
@@ -30,7 +31,7 @@ function muralPiecesOf(doorDoc, shape) {
 // has no clean mapping. Heights are absolute, in scene units. `live`: what the panel laid, while the door moves or rests
 // with one. Otherwise the layout its type gives at rest, for doors this module does not run too.
 export function doorPieces(docOrId) {
-  const doc = typeof docOrId === "string" ? canvas.walls?.get?.(docOrId)?.document : docOrId;
+  const doc = typeof docOrId === "string" ? wallDocOf(docOrId) : docOrId;
   if (!doc?.door) return null;
   const placed = doors.get(doc.id)?.pieces ?? null;
   const info = placed?.info;
@@ -42,22 +43,21 @@ export function doorPieces(docOrId) {
   const coords = info?.coords ?? [...doc.c];
   const state = open >= 1 ? "open" : open <= 0 ? "closed" : "moving";
   const live = !rest;
-  // The doorway in its wall (Door Bottom / Door Top, absolute; top Infinity =
-  // as tall as a wall with no top), from the one height model (doorFrame).
-  const frame = typeFrame(doc, coords, { ...animationOf(doc), animType });
-  const doorway = { bottom: r(frame.doorBottom), top: r(frame.doorTop) };
-  if (rest && doorFlags(doc).enabled && isDestroyedDoor(doc)) return { state: "open", open: 1, live, doorway, pieces: [] };
+  // Absolute; a top of Infinity is as tall as a wall with no top.
+  const band = doorBand(doc);
+  const doorway = { bottom: r(band.bottom), top: r(band.top) };
+  if (rest && isDestroyedDoor(doc)) return { state: "open", open: 1, live, doorway, pieces: [] };
   const { mural } = typeOf(animType);
   if (mural === "panel") {
     // Garage: rolls up into the room like Ascend rises; what stands
     // in the doorway is the panel's lower part, as Ascend's.
-    const { floor } = doorElevations(doc);
+    const floor = band.bottom;
     const H = doorHeightUnits(doc);
     const shift = (typeOf(animType).sinks ? -1 : 1) * open * H;
     return { state, open, live, doorway, pieces: [{ segment: [...coords], u: [0, 1], bottom: r(floor + shift), top: r(floor + H + shift) }] };
   }
   if (mural === "leaves") {
-    const all = rest ? typeOf(animType).shape(settingsOf(doc, coords, animation), open, new SceneEnv(doc, coords)).pieces : info.pieces;
+    const all = rest ? typeShape(doorView(doc, { coords, bars: [] }), open).pieces : info.pieces;
     const pieces = all.filter(p => ROLES[p.role].leaf).map(p => ({ segment: [...p.segment], u: [...p.window] }));
     return { state, open, live, doorway, pieces };
   }
@@ -84,8 +84,7 @@ export function deleteDoorEdgesOnly(doorId) {
 // Lays the shape's panel on the door's record, then its roof and its images. Answers the edge ids laid.
 export function placeShape(door, shape, sense) {
   if (door.edges.length) edgesGone(door.id);
-  shape.drawn = muralPiecesOf(door.doc, shape);
-  const ids = placeDoorPanel(door, edgeClassOf(door.doc), shape, sense); // the images are reused, not remade
+  const ids = placeDoorPanel(door, edgeClassOf(door.doc), { ...shape, drawn: muralPiecesOf(door.doc, shape) }, sense); // the images are reused, not remade
   syncRoof(door, shape.roof ?? null);
   drawImages(door, shape.images);
   return ids;

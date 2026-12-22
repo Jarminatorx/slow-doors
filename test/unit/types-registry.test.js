@@ -5,7 +5,7 @@ import { defineType } from '../../scripts/types/define.js';
 const FIELDS = {
   key: 'string', label: 'string|null', imageFrom: 'string|null', texture: 'string', drawn: 'boolean', mural: 'string|null',
   peek: 'function|null', reveals: 'boolean', lightBlockers: 'function|null', ceiling: 'boolean', overhead: 'boolean', strength: 'boolean',
-  bars: 'boolean', pieceScale: 'boolean', fragments: 'boolean', ring: 'boolean', wings: 'boolean', arc: 'boolean', passThrough: 'object',
+  barsGroup: 'boolean', pieceScale: 'boolean', fragments: 'boolean', ring: 'boolean', wings: 'boolean', arc: 'boolean', passThrough: 'object',
   closedPanel: 'boolean', proximity: 'boolean', slams: 'boolean', barred: 'boolean', slats: 'boolean', sinks: 'boolean', snapsShut: 'boolean',
   ease: 'string', shape: 'function', passShape: 'function', timing: 'function', explodesAt: 'function', roof: 'function|null', touch: 'function|null',
 };
@@ -108,7 +108,7 @@ describe('the registry answers as the lookup tables did', () => {
     ['ECHO_TYPES', (t) => t.passThrough.echoes, 'swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,scifi,airlock'],
     ['SCALE_TYPES', (t) => t.pieceScale, 'iris,scifi'],
     ['FRAGMENT_TYPES', (t) => t.fragments, 'blast,scifi'],
-    ['BAR_TYPES', (t) => t.bars, 'swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,blast,scifi'],
+    ['BAR_TYPES', (t) => t.barsGroup, 'swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,blast,scifi'],
     ['the Overhead Opacity row', (t) => t.overhead, 'airlock,revolving,iris,garage,scifi,blast'],
     ['the Closed Ring rows', (t) => t.ring, 'scifi'],
     ['the Revolving group', (t) => t.wings, 'revolving'],
@@ -154,7 +154,7 @@ describe('the registry answers as the lookup tables did', () => {
     const { passThrough, shape, passShape, timing, explodesAt, ...rest } = FOUNDRY_TYPE;
     expect(rest).toEqual({
       key: null, label: null, imageFrom: null, texture: 'door.webp', drawn: false, mural: null, peek: null, reveals: false,
-      lightBlockers: null, ceiling: false, overhead: false, strength: true, bars: false, pieceScale: false, fragments: false,
+      lightBlockers: null, ceiling: false, overhead: false, strength: true, barsGroup: false, pieceScale: false, fragments: false,
       ring: false, wings: false, arc: false, closedPanel: false, proximity: false, slams: true, barred: true, slats: false,
       sinks: false, snapsShut: false, ease: 'inOut', roof: null, touch: null,
     });

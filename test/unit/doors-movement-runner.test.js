@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { movementRunner } from '../../scripts/host/movement-runner.js';
+import { movementRunner } from '../../scripts/doors/movement-runner.js';
 
 vi.mock('../../scripts/host/settings.js', () => ({ MODULE_ID: 'slow-doors' }));
 vi.mock('../../scripts/host/edges.js', () => ({ heldOpenSense: () => 'held', setRealEdgeSense: () => { calls.push(['holdOpen']); } }));

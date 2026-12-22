@@ -1,7 +1,7 @@
 import { typeOf } from "../types/registry.js";
+import { doorFlags } from "../host/flags.js";
+import { MODULE_ID, log } from "../host/settings.js";
 import { doorAnimation } from "./door-state.js";
-import { doorFlags } from "./flags.js";
-import { MODULE_ID, log } from "./settings.js";
 
 // When things happen in a door's animation, in ms from its start: { duration, bashes: [{ at, strength }], blast }.
 export function doorTiming(doorDoc, opening = true) {

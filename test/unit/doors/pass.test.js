@@ -42,21 +42,21 @@ beforeEach(() => {
 
 describe('passSwing', () => {
   it('pushes one way and echoes the other', () => {
-    expect(passSwing(250, 500, 2, 1, true).s).toBeGreaterThan(0.99);
-    expect(passSwing(650, 500, 2, 1, true).s).toBeLessThan(0);
+    expect(passSwing(250, { firstMs: 500, echo: 2, amplitude: 1, signed: true }).s).toBeGreaterThan(0.99);
+    expect(passSwing(650, { firstMs: 500, echo: 2, amplitude: 1, signed: true }).s).toBeLessThan(0);
   });
 
   it('ends after the push and 2 echoes, each quicker', () => {
-    expect(passSwing(500 + 400 + 320 + 1, 500, 2, 1, true).done).toBe(true);
-    expect(passSwing(500 + 400 + 300, 500, 2, 1, true).done).toBeFalsy();
+    expect(passSwing(500 + 400 + 320 + 1, { firstMs: 500, echo: 2, amplitude: 1, signed: true }).done).toBe(true);
+    expect(passSwing(500 + 400 + 300, { firstMs: 500, echo: 2, amplitude: 1, signed: true }).done).toBeFalsy();
   });
 
   it('bounces unsigned doors the same way', () => {
-    expect(passSwing(650, 500, 2, 1, false).s).toBeGreaterThan(0);
+    expect(passSwing(650, { firstMs: 500, echo: 2, amplitude: 1, signed: false }).s).toBeGreaterThan(0);
   });
 
   it('makes the first echo 40% bigger, then decays', () => {
-    const peak = (from, to) => { let m = 0; for (let t = from; t < to; t += 5) m = Math.max(m, Math.abs(passSwing(t, 500, 3, 1, true).s)); return m; };
+    const peak = (from, to) => { let m = 0; for (let t = from; t < to; t += 5) m = Math.max(m, Math.abs(passSwing(t, { firstMs: 500, echo: 3, amplitude: 1, signed: true }).s)); return m; };
     expect(Math.abs(peak(500, 900) - 0.45 * 1.4)).toBeLessThan(0.01);
     expect(Math.abs(peak(900, 1220) - 0.45 * 0.45 * 1.4)).toBeLessThan(0.01);
   });

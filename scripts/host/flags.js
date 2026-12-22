@@ -30,7 +30,7 @@ export function readFlag(doc, key) {
 export function readDoorFlags(doc) {
   const macros = PARSE.macros(doc.getFlag(SCOPE, "macros"));
   return {
-    enabled: PARSE.enabled(doc.getFlag(SCOPE, "enabled")) ?? (everyDoor && !!doc.door),
+    enabled: slowDoorOn(doc),
     lockout: PARSE.lockout(doc.getFlag(SCOPE, "lockout")),
     name: PARSE.name(doc.getFlag(SCOPE, "name")),
     graphic: PARSE.graphic(doc.getFlag(SCOPE, "graphic")),
@@ -165,5 +165,13 @@ export function solidChanges({ bars, ring }) {
 
 // A destroyed door blocks nothing and keeps no image.
 export function isDestroyedDoor(doorDoc) {
-  return !!doorDoc && doorFlags(doorDoc).enabled && doorFlags(doorDoc).destroyed;
+  if (!doorDoc) return false;
+  const { enabled, destroyed } = doorFlags(doorDoc);
+  return enabled && destroyed;
+}
+
+/** A door Slow Doors runs that still stands. */
+export function isStandingDoor(doorDoc) {
+  const { enabled, destroyed } = doorFlags(doorDoc);
+  return enabled && !destroyed;
 }

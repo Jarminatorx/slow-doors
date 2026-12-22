@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { HOST_FAKES, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
+import { DOOR_FAKES, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
 
 const ID = 'lxifFRPlsy84hHJI';
 const PAGE = `<header class="window-header"><h1 class="window-title">Wall Configuration: ${ID}</h1></header>
@@ -31,7 +31,7 @@ beforeAll(async () => {
   env = await installWallWindow({
     settings,
     fakes: {
-      ...HOST_FAKES,
+      ...DOOR_FAKES,
       autoDoorName: (doc, type = doc.animation.type) => `${type} door 01`,
       doorDisplayName: (doc) => (doc?.door ? flags.name : null),
     },

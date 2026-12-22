@@ -1,6 +1,6 @@
 import { FLAG_SCHEMA } from "../../core/flag-schema.js";
-import { fieldOfFlag } from "../../host/flags.js";
 import { keysWhere } from "../../types/registry.js";
+import { fieldOfFlag } from "../../host/flags.js";
 import { kit } from "../panel.js";
 import { text } from "./text.js";
 

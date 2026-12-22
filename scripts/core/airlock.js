@@ -1,4 +1,5 @@
 import { FLAG_SCHEMA } from "./flag-schema.js";
+import { clamp } from "./segment.js";
 
 // Degrees of bulge. Past 180 the arc is a bulb wider than the doorway.
 const { min: MIN_AIRLOCK_ARC, max: MAX_AIRLOCK_ARC, default: DEFAULT_AIRLOCK_ARC } = FLAG_SCHEMA.airlockArc;
@@ -8,7 +9,7 @@ export function airlockArcGeometry(coords, arcDeg, flip) {
   const L = Math.hypot(x2 - x1, y2 - y1) || 1;
   const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
   const side = flip ? -1 : 1, nx = -uy * side, ny = ux * side;  // the bulge side
-  const theta = Math.min(Math.max(Number(arcDeg) || DEFAULT_AIRLOCK_ARC, MIN_AIRLOCK_ARC), MAX_AIRLOCK_ARC) * Math.PI / 180;
+  const theta = clamp(Number(arcDeg) || DEFAULT_AIRLOCK_ARC, MIN_AIRLOCK_ARC, MAX_AIRLOCK_ARC) * Math.PI / 180;
   const R = (L / 2) / Math.sin(theta / 2);
   const back = R * Math.cos(theta / 2);                           // the circle's centre, behind the wall line
   const cx = (x1 + x2) / 2 - nx * back, cy = (y1 + y2) / 2 - ny * back;

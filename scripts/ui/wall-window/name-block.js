@@ -1,7 +1,7 @@
-import { autoDoorName } from "../../host/door-names.js";
 import { doorFlags, fieldOfFlag, writeFlags } from "../../host/flags.js";
+import { autoDoorName } from "../../doors/door-names.js";
 import { kit } from "../panel.js";
-import { doorSelect, enabledTick } from "./form-fields.js";
+import { showsDoor, showsSlowDoorsOn } from "./form-fields.js";
 import { text } from "./text.js";
 
 const { escapeAttr, ui } = kit;
@@ -9,11 +9,7 @@ const { escapeAttr, ui } = kit;
 // Any wall can have a name. A Slow Doors door always has one: a cleared box gives it a new automatic name.
 export function buildNameBlock(app, wallDoc) {
   const f = doorFlags(wallDoc);
-  const isSlowDoor = () => {
-    const doorType = Number(doorSelect(app.element)?.value ?? wallDoc.door);
-    const enabled = enabledTick(app.element);
-    return doorType > 0 && (enabled ? enabled.checked : doorFlags(wallDoc).enabled);
-  };
+  const isSlowDoor = () => showsDoor(app.element, wallDoc) && showsSlowDoorsOn(app.element, wallDoc);
   const placeholderNow = () => (isSlowDoor() ? autoDoorName(wallDoc) : text("NamePlaceholder"));
   const block = document.createElement("div");
   block.className = "sd-section sd-name-block";

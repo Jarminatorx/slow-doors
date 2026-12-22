@@ -4,7 +4,7 @@ import { heightUnits } from "./heights.js";
 import { openSide } from "./leaves.js";
 import { seededRandom } from "./random.js";
 import { beyondWall } from "./reveal.js";
-import { segmentLength } from "./segment.js";
+import { clamp, segmentLength } from "./segment.js";
 import { fragment } from "./shape.js";
 
 const FRAGMENT_PX = 12;
@@ -12,8 +12,8 @@ const FRAGMENT_PX = 12;
 // One fragment per FRAGMENT_PX, 6 to 40, fewer at a lower piece detail, times the door's Density; never fewer than 2.
 function fragmentCount(coords, density = 1, detail = 1) {
   const limits = FLAG_SCHEMA.fragmentDensity;
-  const d = Math.min(Math.max(Number(density) || 1, limits.min), limits.max);
-  const base = Math.min(Math.max(Math.round(segmentLength(coords) / (FRAGMENT_PX * detail)), 6), 40);
+  const d = clamp(Number(density) || 1, limits.min, limits.max);
+  const base = clamp(Math.round(segmentLength(coords) / (FRAGMENT_PX * detail)), 6, 40);
   return Math.max(2, Math.round(base * d));
 }
 
@@ -24,7 +24,7 @@ export function fragmentLayout(door, env, { kind, spray: ownSpray, chaos, maxSpr
   const { fragmentSeed, fragmentDensity } = door.flags;
   const spray = door.flags.spray ?? ownSpray;
   const seeds = fragmentSeeds(door.id, fragmentCount(door.coords, fragmentDensity, env.detail), kind, fragmentSeed);
-  const targets = fragmentTargets(door.coords, seeds, blastRadius(door.flags, env.pixelsPerUnit), openSide(door.direction), spray === "omni", chaos, maxSpread, spray === "spiral");
+  const targets = fragmentTargets(door.coords, seeds, { radiusPx: blastRadius(door.flags, env.pixelsPerUnit), side: openSide(door.direction), spray, chaos, maxSpread });
   return { seeds, targets, maxDelay };
 }
 

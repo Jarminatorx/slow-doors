@@ -6,7 +6,7 @@ export const slide = defineType({
   texture: "samples/slide-shoji.webp",
   drawn: true,
   mural: "leaves",
-  bars: true,
+  barsGroup: true,
   shape: (door, openness) => leavesShape(slideLeaves(door.coords, openness, door), door),
   passShape: (door, push) => pushedLeaves(slideLeaves, door, push, false)
 });

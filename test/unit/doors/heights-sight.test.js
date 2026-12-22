@@ -484,7 +484,7 @@ describe('one height model for every door type (1.44.13)', () => {
 
     // 1.47.0: a Revolving door pushed round by a walking token keeps its roof.
     it('frames and roofs a walk-through Revolving like a clicked one (1.47.0)', () => {
-      const pushed = host.passThroughShape(wallDoc, coords, 0.4, 1, cfgs.revolving, [], 0.7, 30);
+      const pushed = host.pushedShape(host.doorView(wallDoc, { coords, animation: cfgs.revolving, bars: [] }), { s: 0.4, side: 1, at: 0.7, gap: 30 });
       expect(pushed.roof).toBeTruthy();
       expect(pushed.frame).toBeTruthy();
       expect(pushed.pieces.filter((p) => p.role === 'lintel').length).toBeGreaterThan(0);

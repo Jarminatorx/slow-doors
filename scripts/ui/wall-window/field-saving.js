@@ -1,4 +1,5 @@
 import { doorFlags, flagOfField, storedFlags, writeFlags } from "../../host/flags.js";
+import { MODULE_ID } from "../../host/settings.js";
 import { kit } from "../panel.js";
 import { turnOnDefaults } from "./turn-on.js";
 
@@ -77,7 +78,7 @@ export function saveFieldsOnChange(app, wallDoc, section) {
     const value = draggedNumber(section, el);
     if (value === undefined || storedFlags(wallDoc)[key] === value) return;
     lastWrites.set(key, performance.now());
-    write({ [key]: value }).catch(err => console.warn("slow-doors | live save failed:", err));
+    write({ [key]: value }).catch(err => console.warn(`${MODULE_ID} | live save failed:`, err));
   };
 
   section.addEventListener("input", ev => {

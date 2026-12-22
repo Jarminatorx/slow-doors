@@ -1,16 +1,9 @@
-export const clamp01 = value => Math.min(Math.max(value, 0), 1);
+export const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+export const clamp01 = value => clamp(value, 0, 1);
 
 export function segmentLength([ax, ay, bx, by]) {
   return Math.hypot(bx - ax, by - ay);
-}
-
-export function pointInRoof(polygon, x, y) {
-  let inside = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [xi, yi] = polygon[i], [xj, yj] = polygon[j];
-    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
 }
 
 export function underArea(area, point) {

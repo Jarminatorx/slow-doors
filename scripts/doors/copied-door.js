@@ -1,11 +1,12 @@
 import { DEFAULT_TYPE } from "../types/registry.js";
+import { REMOVE, doorFlags, storedFlags, writeFlagsOfMany } from "../host/flags.js";
+import { wallDocOf } from "../host/walls.js";
 import { doorDisplayName, doorNamePrefix, escapeRegExp, isAutoDoorName } from "./door-names.js";
-import { REMOVE, doorFlags, storedFlags, writeFlagsOfMany } from "./flags.js";
 
 const NOT_COPIED = ["name", "destroyed", "doorTypeBefore", "wallBounds", "macros"];
 let copiedDoor = null; // { from, flags, animation, doorSound }: this client's, unsaved until pasted
 
-const docOf = docOrId => (typeof docOrId === "string" ? canvas.walls?.get?.(docOrId)?.document ?? canvas.scene?.walls?.get?.(docOrId) : docOrId?.document ?? docOrId);
+const docOf = docOrId => (typeof docOrId === "string" ? wallDocOf(docOrId) ?? canvas.scene?.walls?.get?.(docOrId) : docOrId?.document ?? docOrId);
 
 const cloneData = v => (globalThis.foundry?.utils?.deepClone ? foundry.utils.deepClone(v) : JSON.parse(JSON.stringify(v ?? null)));
 

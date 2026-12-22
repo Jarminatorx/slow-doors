@@ -1,6 +1,6 @@
 import { DEFAULT_TYPE } from "../../types/registry.js";
-import { autoDoorName, typeTexture } from "../../host/door-names.js";
 import { doorFlags, fieldOfFlag, readFlag, writeFlags } from "../../host/flags.js";
+import { autoDoorName, typeTexture } from "../../doors/door-names.js";
 import { doorSelect, enabledTick } from "./form-fields.js";
 import { pictureOf, showPicture } from "./picture-field.js";
 

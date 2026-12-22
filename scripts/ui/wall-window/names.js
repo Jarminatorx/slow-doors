@@ -1,4 +1,4 @@
-import { doorDisplayName } from "../../host/door-names.js";
+import { doorDisplayName } from "../../doors/door-names.js";
 
 export function showNameInTitle(app, root) {
   const name = doorDisplayName(app.document);

@@ -1,23 +1,12 @@
 import { seededRandom } from "./random.js";
-import { clamp01 } from "./segment.js";
+import { clamp, clamp01 } from "./segment.js";
 
-// Bars as [start, end] fractions of the doorway. `count` bars with a gap
-// between each pair, bars at both ends so the door still meets its walls.
-//
-// Foundry's soft shadows blur every sight-blocking edge, which sets two hard
-// limits: a bar Edge shorter than minBarPx() casts no visible shadow, and a
-// gap narrower than 2*spread + 1px blurs shut. Between them, `ratio` (the Bar
-// Width slider, 0.05..0.95) runs linearly from the thinnest visible bar to
-// the widest bar that still leaves every gap open, so the whole slider always
-// does something whatever the bar count or door size. (Trying to compensate
-// for the blur instead squeezed most of the slider onto the floor.) A doorway
-// too short for `count` gets as many bars as fit.
-//
-// Randomness: after the minimums, each group (bars, gaps) is shared out by
-// log-uniform weights — 0 = all equal, 1 = each piece 1/12 to 12x even. The
-// sequence depends only on door id, count and seed, so the sliders morph one
-// layout smoothly; changing the seed deals a new one. Fewer than 2 bars =
-// solid (no bars).
+// Bars as [start, end] fractions of the doorway, a bar at each end so the door still meets its walls.
+// Foundry's soft shadows blur every sight-blocking edge, which sets two limits: a bar shorter than minBarPx() casts no
+// visible shadow, and a gap narrower than 2 * spread + 1 px blurs shut. `ratio` (the Bar Width slider) runs linearly
+// between them, so the whole slider does something at any bar count or door size; compensating for the blur squeezed
+// most of the slider onto the floor. A doorway too short for `count` gets as many bars as fit.
+// The random sequence depends only on door id, count and seed: the sliders morph one layout, and a new seed deals another.
 const RANDOMNESS_SPREAD = 2.5; // ln(12)
 
 const MAX_SHADOW_SPREAD = 5;   // barLayout's spreadPx is capped here (callers pass 0)
@@ -32,7 +21,7 @@ function minBarPx(spread) {
 
 export function barLayout(doorId, count, ratio, randomness, seed, lengthPx, spreadPx) {
   if (count < 2 || lengthPx <= 0) return [];
-  const spread = Math.min(Math.max(spreadPx, 0), MAX_SHADOW_SPREAD);
+  const spread = clamp(spreadPx, 0, MAX_SHADOW_SPREAD);
   const minGapPx = 2 * spread + 1;
   const minBar = minBarPx(spread);
   const fit = Math.floor((lengthPx + minGapPx) / (minBar + minGapPx));
@@ -65,7 +54,6 @@ export function barLayout(doorId, count, ratio, randomness, seed, lengthPx, spre
   return layout;
 }
 
-// The bar segments visible on one leaf right now.
 // The gaps between bars: [[from, to]] over 0..1 (bars sorted, may overlap).
 export function barGaps(bars) {
   const sorted = [...bars].map(([a, b]) => [Math.min(a, b), Math.max(a, b)]).sort((p, q) => p[0] - q[0]);
@@ -76,6 +64,7 @@ export function barGaps(bars) {
   return out;
 }
 
+// The bar segments visible on one leaf right now.
 export function barSegments({ segment, window: [w0, w1] }, bars) {
   if (w1 < w0) { // fabric running toward c[0]: flip so the window ascends
     const [ax, ay, bx, by] = segment;

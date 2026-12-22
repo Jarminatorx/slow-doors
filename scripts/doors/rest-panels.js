@@ -1,14 +1,13 @@
-import { typeOf } from "../types/registry.js";
+import { doors } from "../host/doors.js";
+import { deleteEdgeEverywhere, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, senseOf, setRealEdgeSense, syntheticEdgeIds } from "../host/edges.js";
+import { doorFlags, isDestroyedDoor } from "../host/flags.js";
+import { removeDoorImages } from "../host/images.js";
+import { refreshPerception } from "../host/perception.js";
+import { isGloballyDisabled } from "../host/settings.js";
 import { drawRestImages } from "./door-pictures.js";
 import { placeShape } from "./door-pieces.js";
-import { doorBarLayout, doorPanelShape, keepsClosedPanel } from "./door-shapes.js";
-import { closedSense, doorAnimation, isOpen, isPassThroughDoor } from "./door-state.js";
-import { doors } from "./doors.js";
-import { deleteEdgeEverywhere, edgeClassOf, edgesGone, heldOpenSense, isGlassDoor, senseOf, setRealEdgeSense, syntheticEdgeIds } from "./edges.js";
-import { doorFlags, isDestroyedDoor } from "./flags.js";
-import { removeDoorImages } from "./images.js";
-import { refreshPerception } from "./perception.js";
-import { isGloballyDisabled } from "./settings.js";
+import { doorView, keepsClosedPanel, panelShape } from "./door-shapes.js";
+import { closedSense, isOpen, isPassThroughDoor } from "./door-state.js";
 
 // A door at rest keeps a panel when it is open, for the leaf that stands aside, and when it is shut but lets something
 // through. A solid shut door has none: its real Edge blocks. Answers the edge ids placed.
@@ -22,10 +21,9 @@ export function placeRestPanel(doorDoc) {
     removeDoorImages(doors.get(doorDoc.id));
     return [];
   }
-  const bars = doorBarLayout(doorDoc);
-  const { turns } = typeOf(doorAnimation(doorDoc).animType).passThrough;
-  const passable = (!open || turns) && isPassThroughDoor(doorDoc);
-  if (!open && !keepsClosedPanel(doorDoc, bars)) {
+  const view = doorView(doorDoc, { coords: [...doorDoc.c], closing: !open });
+  const passable = (!open || view.type.passThrough.turns) && isPassThroughDoor(doorDoc);
+  if (!open && !keepsClosedPanel(doorDoc, view.bars)) {
     // Walk through: no movement block. Glass: no sight or light block.
     if (passable || isGlassDoor(doorDoc)) setRealEdgeSense(doorDoc, closedSense(doorDoc));
     drawRestImages(doorDoc); // no panel, but our pieces stay drawn
@@ -33,9 +31,7 @@ export function placeRestPanel(doorDoc) {
   }
   if (!edgeClassOf(doorDoc)) return [];
   if (!open) setRealEdgeSense(doorDoc, heldOpenSense());
-  const shape = doorPanelShape(doorDoc, [...doorDoc.c], 1, open ? 1 : 0, doorAnimation(doorDoc), bars);
-  if (passable) shape.passable = true;
-  return placeShape(doors.ensure(doorDoc), shape, senseOf(doorDoc)); // open reveal door: no panel
+  return placeShape(doors.ensure(doorDoc), panelShape(view, open ? 1 : 0, { passable }), senseOf(doorDoc)); // open reveal door: no panel
 }
 
 function deleteDoorEdges(doorId) {

@@ -62,7 +62,7 @@ describe('a garage door on a convex corner', () => {
   it('shows no blocker in the token\'s room', () => {
     const res = [];
     for (let p = 0; p <= 1.0001; p += 0.01) {
-      const shape = host.doorShapeBase(doc, g.c, p, 1, garage, []);
+      const shape = host.typeShape(host.doorView(doc, { coords: g.c, animation: garage, bars: [] }), p);
       let n = 0, ex = null;
       for (const r of shape.pieces.filter((piece) => piece.role === 'reveal').filter(facing(T))) {
         let s = r.segment;
@@ -84,7 +84,7 @@ describe('a garage door on a convex corner', () => {
     let revealed = 0;
     for (const viewer of [T, [600, 800], [300, 600], [900, 700]]) {
       for (let p = 0.05; p < 0.999; p += 0.01) {
-        const shape = host.doorShapeBase(doc, g.c, p, 1, garage, []);
+        const shape = host.typeShape(host.doorView(doc, { coords: g.c, animation: garage, bars: [] }), p);
         const segs = shape.pieces.filter((piece) => piece.role === 'reveal').filter(facing(viewer)).map((r) => r.segment);
         if (!segs.length) continue;
         revealed++;

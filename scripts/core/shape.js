@@ -1,4 +1,5 @@
 import { barGaps, barSegments } from "./bars.js";
+import { smoothstep } from "./ease.js";
 import { clamp01 } from "./segment.js";
 
 // Whose value a role takes for a sense it stops: the door's now, the door's before Walk Through opened it, or its wall's.
@@ -109,6 +110,5 @@ export function pushedOpen(type, door, push, env) {
 
 // A peek: { amount, at, side, size }. How far it has opened, eased at both ends.
 export function lookAmount(look) {
-  const a = clamp01(look.amount);
-  return a * a * (3 - 2 * a);
+  return smoothstep(clamp01(look.amount));
 }

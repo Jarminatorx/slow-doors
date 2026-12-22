@@ -1,5 +1,5 @@
-import { fieldOfFlag } from "../../host/flags.js";
 import { typeOf } from "../../types/registry.js";
+import { fieldOfFlag } from "../../host/flags.js";
 import { kit } from "../panel.js";
 import { controllerOf } from "./controller.js";
 

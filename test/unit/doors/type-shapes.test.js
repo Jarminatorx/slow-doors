@@ -80,7 +80,7 @@ describe.each(KEYS)('the %s type', (key) => {
       for (const target of [1, 0]) for (const double of [false, true]) for (const bars of [[], BARS]) for (const openness of OPENNESS) {
         const id = `${quality} ${target ? 'opening' : 'closing'} ${double ? 'double' : 'single'} ${bars.length ? 'barred' : 'solid'} ${openness}`;
         const progress = target === 1 ? openness : 1 - openness;
-        out[id] = digest(host.doorShapeBase(doc, [...c], progress, target, leafOf(variant, key, double), bars));
+        out[id] = digest(host.typeShape(host.doorView(doc, { coords: [...c], animation: leafOf(variant, key, double), bars, closing: target !== 1 }), target === 1 ? progress : 1 - progress));
       }
     }
     settings.quality = 'medium';
@@ -92,7 +92,7 @@ describe.each(KEYS)('the %s type', (key) => {
     const out = {};
     for (const double of [false, true]) for (const bars of [[], BARS]) for (const side of [1, -1]) for (const at of [0.3, 0.7]) for (const s of [0, 0.3, -0.3, 0.8, 1, -1]) {
       const id = `${double ? 'double' : 'single'} ${bars.length ? 'barred' : 'solid'} side ${side} at ${at} push ${s}`;
-      out[id] = digest(host.passThroughShape(doc, [...c], s, side, leafOf(variant, key, double), bars, at, 35));
+      out[id] = digest(host.pushedShape(host.doorView(doc, { coords: [...c], animation: leafOf(variant, key, double), bars }), { s, side, at, gap: 35 }));
     }
     expect(out).toMatchSnapshot();
   });
@@ -102,7 +102,7 @@ describe.each(KEYS)('the %s type', (key) => {
     const out = {};
     for (const quality of ['medium', 'high', 'low']) {
       settings.quality = quality;
-      for (const openness of [-0.2, ...OPENNESS, 1.3]) out[`lights ${quality} ${openness}`] = digest(host.doorLightBlockers(doc, [...c], { animType: key }, openness));
+      for (const openness of [-0.2, ...OPENNESS, 1.3]) out[`lights ${quality} ${openness}`] = digest(host.lightBlockers(host.doorView(doc, { coords: [...c], animation: { animType: key } }), openness));
     }
     settings.quality = 'medium';
     for (const enabled of [true, false]) {

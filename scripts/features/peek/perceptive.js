@@ -1,3 +1,5 @@
+import { clamp01 } from "../../core/segment.js";
+
 // Perceptive does the seeing: for the peeking token it ignores the door and every edge whose `object` is the door, and puts
 // walls either side of a gap. This module draws the door to match. A getter of its API is asked first, its raw flag second.
 export const MODULE = "perceptive";
@@ -14,7 +16,7 @@ function rawFlag(doc, key) {
   try { return doc?.getFlag?.(MODULE, key) ?? doc?.flags?.[MODULE]?.[key]; } catch { return doc?.flags?.[MODULE]?.[key]; }
 }
 
-const unit = v => Math.min(Math.max(Number(v) || 0, 0), 1);
+const unit = v => clamp01(Number(v) || 0);
 
 export function touches(change) {
   return change?.flags?.[MODULE] !== undefined;

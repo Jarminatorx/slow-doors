@@ -31,14 +31,14 @@ export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMura
   vi.doMock(path('scripts/ui/wall-window/index.js'), () => ({ wallWindow: { id: 'wall-window', hooks: {} } }));
   await installWallProfile();
   await import('../../scripts/slow-doors.js');
-  Object.assign(host, ...await exportsUnder('host'));
+  Object.assign(host, ...await exportsUnder('host'), ...await exportsUnder('doors'));
   Object.assign(features, ...await exportsUnder('features'));
 }
 
 const filesUnder = (layer) => readdirSync(new URL(`scripts/${layer}/`, root), { recursive: true }).filter((name) => name.endsWith('.js'));
 const exportsUnder = (layer) => Promise.all(filesUnder(layer).map((name) => import(path(`scripts/${layer}/${name}`))));
 
-// What the files of scripts/host/ and of scripts/features/ export, filled by loadSlowDoors().
+// What the files of scripts/host/ with scripts/doors/, and of scripts/features/, export, filled by loadSlowDoors().
 export const host = {};
 export const features = {};
 

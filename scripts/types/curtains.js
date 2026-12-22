@@ -1,7 +1,7 @@
 import { barSegments } from "../core/bars.js";
 import { curtainGather, foldDepth } from "../core/curtain.js";
 import { openSide } from "../core/leaves.js";
-import { clamp01, segmentLength } from "../core/segment.js";
+import { clamp, clamp01, segmentLength } from "../core/segment.js";
 import { fold, lookAmount, move, pushOpenness } from "../core/shape.js";
 import { defineType } from "./define.js";
 
@@ -56,7 +56,7 @@ function curtainBulge(coords, { at, depth, gap, isDoubleDoor, reversed, alwaysPa
   const [x1, y1, x2, y2] = coords;
   const L = Math.hypot(x2 - x1, y2 - y1) || 1;
   const ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
-  const f = Math.min(Math.max(at, 0.15), 0.85);
+  const f = clamp(at, 0.15, 0.85);
   const g = isDoubleDoor || alwaysPart ? Math.min(gap, f * L * 0.8, (1 - f) * L * 0.8) : 0;
   const px = x1 + ux * L * f + nx * depth, py = y1 + uy * L * f + ny * depth;
   const left = [px - ux * g, py - uy * g], right = [px + ux * g, py + uy * g];
@@ -122,7 +122,7 @@ export const curtains = defineType({
   drawn: true,
   mural: "pieces",
   peek,
-  bars: true,
+  barsGroup: true,
   passThrough: { default: true, signed: true, amplitude: 1, echo: 1, firstMs: 500 },
   shape,
   passShape

@@ -1,24 +1,12 @@
-// Ascend/descend doors rise or sink out of view. A vertical move has no clean
-// 2D edge equivalent (Wall Profile only answers "is this token's eye height
-// inside the wall", so a rising gate would snap open per token), and thinning
-// strips stalls at the minimum bar width. Instead these doors REVEAL: the
-// sight-blocking moves off the doorway onto a boundary around it that grows
-// into both rooms, so someone looking through sees the area beyond the door
-// uncover in an expanding arc — guards at the door first, the throne last.
-//
-// The boundary is every point within `radius` of the door segment: on each
-// side, a line parallel to the door joined to the door line by quarter circles
-// at both ends. It meets the door line beyond the door's ends, so any sight
-// line through the doorway must cross it, whatever the surrounding walls do.
-// It only counts for viewers on the OTHER side of the door (see
-// revealEdgeInclusion), so it never hides anyone's own room.
-//
-// Movement stays blocked on the doorway until the door is fully open. Barred
-// doors skip the reveal (their far side is already partly visible, so a
-// shrinking view would be a step backwards): the bars stay until fully open.
+import { smoothstep } from "./ease.js";
 import { clamp01 } from "./segment.js";
 import { reveal } from "./shape.js";
 
+// A vertical move has no 2D edge equivalent: Wall Profile answers per token, so a rising gate would snap open, and
+// thinning strips stall at the minimum bar width. A rising door instead moves its sight block off the doorway onto a
+// boundary that grows into both rooms. The boundary counts only for viewers on the other side of the door
+// (revealEdgeInclusion), so it never hides a viewer's own room. Movement stays blocked on the doorway until the door is
+// fully open, and a barred door keeps its bars and skips the reveal.
 export const REVEAL_ARC_STEPS = 8; // segments per quarter circle
 export const MIN_REVEAL_PX = 8;    // below this arc segments drop under 1px (skipped), leaving holes; stay solid
 
@@ -37,8 +25,7 @@ const REVEAL_END_ANGLE = Math.PI / 2 - 0.02;   // the sides' angle from straight
 
 // 0 until REVEAL_END_FROM, then easing up to 1 as the door finishes.
 export function revealEndBlend(openness) {
-  const t = clamp01((openness - REVEAL_END_FROM) / (1 - REVEAL_END_FROM));
-  return t * t * (3 - 2 * t);
+  return smoothstep(clamp01((openness - REVEAL_END_FROM) / (1 - REVEAL_END_FROM)));
 }
 
 // The funnel's slope (sideways per forward) and depth stretch for `end` (0..1).
@@ -57,18 +44,9 @@ function revealOpening(end) {
 export const REVEAL_WALL_SNAP_PX = 3;       // a wall this close to the door's end meets it
 const REVEAL_MAX_LEAN_IN = 1.2;      // radians a side may lean back over the doorway, at most
 
-// The funnel's side at each end leans out at most this far: `limits` (from
-// revealLimits) caps it per side and end so it never passes a wall that meets
-// the door there. Without that, where the wall bends at the door's end (a
-// door on a convex corner), the opened-out side ran along the door's own line
-// into the viewer's room: a long blocker beside the wall that then popped off.
-// Where the segment from `from` (a door end) to `to` first crosses one of
-// `walls` ([x1, y1, x2, y2], the door's own end excluded), or null.
-// The parts of a segment not behind a wall as seen from `from`: [[ax, ay,
-// bx, by]]. Exact: per wall, the stretch of the segment in that wall's
-// shadow (found between the points where the segment meets the lines to the
-// wall's ends and the wall's own line) is cut out. Walls whose box misses the
-// triangle from `from` to the segment are skipped.
+// The parts of a segment not behind a wall as seen from `from`: [[ax, ay, bx, by]]. Exact: per wall, the stretch of the
+// segment in that wall's shadow (found between the points where the segment meets the lines to the wall's ends and the
+// wall's own line) is cut out. Walls whose box misses the triangle from `from` to the segment are skipped.
 function visibleParts(from, seg, walls) {
   const [ox, oy] = from, [ax, ay, bx, by] = seg;
   const minX = Math.min(ox, ax, bx), maxX = Math.max(ox, ax, bx), minY = Math.min(oy, ay, by), maxY = Math.max(oy, ay, by);
@@ -105,6 +83,8 @@ function visibleParts(from, seg, walls) {
   return out;
 }
 
+// Where the segment from `from` to `to` first crosses one of `walls` ([x1, y1, x2, y2]), or null. A wall that starts
+// within REVEAL_WALL_SNAP_PX of `from` is the one the segment starts on, and does not count.
 function clipAtWall(from, to, walls) {
   const [px, py] = from, rx = to[0] - px, ry = to[1] - py;
   let best = 1;
@@ -141,6 +121,9 @@ export function ringPartInRoom({ mx, my, walls }, seg) {
   return hit ? [hit[0], hit[1], bx, by] : seg;
 }
 
+// A funnel side leans out at most to `limit` (from revealLimits), so it never passes a wall that meets the door at that
+// end. Where the wall bends there (a door on a convex corner), the opened-out side would run along the door's own line
+// into the viewer's room: a long blocker beside the wall that then popped off.
 function revealSlope(angle, limit) {
   return Math.tan(Math.max(Math.min(angle, limit ?? Infinity), -REVEAL_MAX_LEAN_IN));
 }

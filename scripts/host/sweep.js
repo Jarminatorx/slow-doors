@@ -6,6 +6,7 @@ import { blocks, edgeBounds, floorAt, getWallBounds, heightsApply, managesDoc, p
 import { doorSightCover, hasMural, muralsActive } from "./murals.js";
 import { LIGHT_TAG, REVEAL_TAG } from "./panel.js";
 import { debugEnabled, log } from "./settings.js";
+import { wallDocOf } from "./walls.js";
 
 const REVEAL_FAR_REACH = 1e5; // px a far line is stretched each way in a viewer's own sweep (the wedge trims it)
 
@@ -27,7 +28,7 @@ function dropMuralSightPieces(sweep, edges, muralDraws) {
   const asked = new Map();
   const ask = wallId => {
     if (!asked.has(wallId)) {
-      const doc = canvas.walls?.get?.(wallId)?.document;
+      const doc = wallDocOf(wallId);
       // On a type whose pieces Murals cannot draw it casts nothing, so those pieces stay whatever it answers.
       asked.set(wallId, !!doc && hasMural(doc) && muralDraws(doc) && covers(wallId, viewer));
     }
@@ -39,7 +40,7 @@ function dropMuralSightPieces(sweep, edges, muralDraws) {
     let wallId = placed?.piece ? placed.door.id : null;
     if (!wallId && !isSyntheticEdgeId(e?.id)) {
       const doc = edgeWallDoc(e);   // the shut door's own wall
-      if (doc?.door && managesDoc(doc)) wallId = doc.id;
+      if (managesDoc(doc)) wallId = doc.id;
     }
     if (wallId && ask(wallId)) edges.delete(e);
   }
@@ -95,7 +96,7 @@ function readEye(view, spanOf) {
 function seeUnderShutWall(view, e) {
   // Found by its Wall: in Foundry the edge's id can differ from the Wall's.
   const doc = edgeWallDoc(e);
-  if (!doc?.door || !e.a || !e.b || isSyntheticEdgeId(e.id) || !managesDoc(doc)) return false;
+  if (!e.a || !e.b || isSyntheticEdgeId(e.id) || !managesDoc(doc)) return false;
   const { sweep, edges } = view;
   if (passesThreshold(e, sweep)) return true;
   // The wall's own bottom and top alone: doorBand reads every door flag, too slow for every shut door in every sweep.
@@ -140,6 +141,11 @@ function pushUnder(view, e, frame, bottom, line) {
 }
 
 // A reveal edge is fitted to the wedge from the viewer through the doorway's two ends.
+const edgeAlong = (e, [ax, ay, bx, by]) => new e.constructor(new PIXI.Point(ax, ay), new PIXI.Point(bx, by), {
+  id: e.id, type: e.type, object: e.object, direction: e.direction, threshold: e.threshold,
+  light: e.light, sight: e.sight, sound: e.sound, move: e.move
+});
+
 function fitReveal(view, e) {
   const tag = e?.[REVEAL_TAG] ?? doors.edge(e?.id)?.tag;
   if (!tag || !e.a || !e.b) return;
@@ -160,10 +166,7 @@ function fitReveal(view, e) {
   if (!seg || Math.hypot(seg[2] - seg[0], seg[3] - seg[1]) < 1) return drop();
   if (seg[0] === e.a.x && seg[1] === e.a.y && seg[2] === e.b.x && seg[3] === e.b.y) return;
   try {
-    const clipped = new e.constructor(new PIXI.Point(seg[0], seg[1]), new PIXI.Point(seg[2], seg[3]), {
-      id: e.id, type: e.type, object: e.object, direction: e.direction, threshold: e.threshold,
-      light: e.light, sight: e.sight, sound: e.sound, move: e.move
-    });
+    const clipped = edgeAlong(e, seg);
     edges.delete(e); edges.add(clipped);
     view.changed = true;
   } catch { /* keep the unclipped copy */ }
@@ -211,11 +214,7 @@ function pushEdge(edges, e, o, k, line = null) {
     return { x: line.ax + dx * t, y: line.ay + dy * t };
   };
   try {
-    const [ax, ay] = push(onLine(e.a)), [bx, by] = push(onLine(e.b));
-    const moved = new e.constructor(new PIXI.Point(ax, ay), new PIXI.Point(bx, by), {
-      id: e.id, type: e.type, object: e.object, direction: e.direction, threshold: e.threshold,
-      light: e.light, sight: e.sight, sound: e.sound, move: e.move
-    });
+    const moved = edgeAlong(e, [...push(onLine(e.a)), ...push(onLine(e.b))]);
     edges.delete(e); edges.add(moved);
     return moved;
   } catch { return false; }

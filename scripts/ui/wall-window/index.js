@@ -1,5 +1,5 @@
 import { changedFlags, fieldOfFlag } from "../../host/flags.js";
-import { MODULE_ID, isGloballyDisabled } from "../../host/settings.js";
+import { appliesWallChanges, compactsWallWindow, isGloballyDisabled } from "../../host/settings.js";
 import { kit } from "../panel.js";
 import { compactSettingsRows } from "../settings-rows.js";
 import { controllerOf } from "./controller.js";
@@ -115,9 +115,9 @@ function drawWindow(app, root) {
   const enabled = !isGloballyDisabled();
   showNameInTitle(app, root);
   const parts = enabled && game.user.isGM ? addSections(app, root) : {};
-  if (game.settings.get(MODULE_ID, "liveWallConfig")) watchLiveChanges(app, root);
+  if (appliesWallChanges()) watchLiveChanges(app, root);
   if (enabled) addLoopSwitch(app, root);
-  const compact = game.settings.get(MODULE_ID, "compactWallConfig");
+  const compact = compactsWallWindow();
   // After every module's render hook and before the browser paints, so the window never flashes at full size.
   queueMicrotask(() => arrangeWindow(app, root, parts, compact));
 }

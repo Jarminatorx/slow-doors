@@ -9,3 +9,9 @@ export function tokenCenterAt(tokenDoc, pos) {
   const w = pos.width ?? tokenDoc.width ?? 1, h = pos.height ?? tokenDoc.height ?? 1;
   return { x: pos.x + (w * size) / 2, y: pos.y + (h * size) / 2 };
 }
+
+/** This client's vision sources that are switched on. */
+export function activeVisionSources() {
+  const sources = canvas.effects?.visionSources;
+  return [...(sources?.values?.() ?? sources ?? [])].filter(v => v?.active !== false);
+}

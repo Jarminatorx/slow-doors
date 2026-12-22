@@ -1,6 +1,8 @@
-import { DOOR_HEIGHT_SQUARES, fullFlag, heightUnits, wallBelow } from "../core/heights.js";
+import { DOOR_HEIGHT_SQUARES, fullFlag, heightUnits } from "../core/heights.js";
+import { clamp } from "../core/segment.js";
 import { doorFlags, slowDoorOn } from "./flags.js";
 import { MODULE_ID, appliesWallChanges } from "./settings.js";
+import { wallDocOf } from "./walls.js";
 
 const WALL_PROFILE = "wall-profile";
 const PENUMBRA = "penumbra";
@@ -63,7 +65,7 @@ export function managesDoc(doc) {
 
 export function managesWall(wallId) {
   if (!wallId) return false;
-  return managesDoc(canvas?.walls?.get?.(wallId)?.document);
+  return managesDoc(wallDocOf(wallId));
 }
 
 export const gridDistance = () => Number(canvas.scene?.grid?.distance ?? canvas.dimensions?.distance) || 5;
@@ -77,7 +79,6 @@ export function doorBand(doorDoc, over = null) {
   const wallBottom = Number(pick("wallBottom", bounds.bottom)), wallTop = Number(pick("wallTop", bounds.top));
   const f = doorFlags(doorDoc);
   const lo = Number.isFinite(wallBottom) ? wallBottom : -Infinity;
-  const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
   const autoBottom = Number.isFinite(wallBottom) ? wallBottom : 0;
   const given = v => v !== null && v !== undefined && v !== "" && !Number.isNaN(Number(v));
   const wantBottom = fullFlag(given(pick("doorBottom", f.doorBottom)) ? Number(pick("doorBottom", f.doorBottom)) : null);
@@ -90,44 +91,9 @@ export function doorBand(doorDoc, over = null) {
   return { wallBottom, wallTop, bottom, top, autoBottom, autoTop };
 }
 
-export function doorElevations(doorDoc) {
-  const { bottom, wallTop, wallBottom } = doorBand(doorDoc);
-  return { floor: bottom, wallTop, wallBottom };
-}
-
 // The height a rising door or a fragment moves by.
 export function doorHeightUnits(doorDoc) {
   return heightUnits(doorBand(doorDoc), doorFlags(doorDoc).doorHeight, gridDistance());
-}
-
-// The heights every edge of a door reads, and the door's line. `roofOf()` answers the roof of a type that has a ceiling.
-// A piece reaches down with its wall unless a raised Door Bottom leaves wall under it.
-export function doorFrame(doorDoc, coords, roofOf = null) {
-  const band = doorBand(doorDoc);
-  const [ax, ay, bx, by] = coords;
-  const frame = {
-    ax, ay, bx, by,
-    wallBottom: band.wallBottom, wallTop: band.wallTop, doorBottom: band.bottom, doorTop: band.top,
-    pieceBottom: wallBelowDoor(doorDoc) ? band.bottom : -Infinity,
-    roof: null
-  };
-  if (roofOf && doorFlags(doorDoc).ceiling && Number.isFinite(band.top)) frame.roof = roofOf();
-  return frame;
-}
-
-// The wall above and below the doorway, [{ segment, bottom, top }]: it blocks whenever the door's own Edge does not.
-export function doorLintels(doorDoc, coords) {
-  const band = doorBand(doorDoc);
-  const out = [];
-  if (band.wallTop - band.top > 1e-3) out.push({ segment: [...coords], bottom: band.top, top: band.wallTop });
-  const below = wallBelowDoor(doorDoc);
-  if (below) out.push({ segment: [...coords], ...below });
-  return out;
-}
-
-// The wall under a raised doorway, { bottom, top }, or null.
-export function wallBelowDoor(doorDoc) {
-  return wallBelow(doorBand(doorDoc));
 }
 
 // A token's span { b, t } from its elevation to its eye, at `elevation` when a move takes it there.
