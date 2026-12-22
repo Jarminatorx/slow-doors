@@ -429,7 +429,7 @@
       },
       "animation": {
         "type": "swing",
-        "duration": 6000,
+        "duration": 3000,
         "texture": "modules/slow-doors/assets/samples/swing-oak-iron.webp",
         "direction": 1,
         "double": false,
@@ -513,10 +513,10 @@
           {
             "title": "A shut door stops the light",
             "did": "Opened a dark room cut in two, with a lamp north of the wall, and shut the door. You look through the Player POV token, which has no darkvision.",
-            "you": "Wait until the door stands still, up to six seconds.",
+            "you": "Look while the door is shut. Open the door lets the light in, and Shut the door stops it again.",
             "look": "The floor south of the wall.",
-            "pass": "The south half is black.",
-            "fail": "Light shows south of the wall.",
+            "pass": "With the door shut, the south half is black.",
+            "fail": "Light shows south of the shut door.",
             "setup": [
               {
                 "do": "pan",
@@ -525,12 +525,40 @@
                 "scale": 1
               }
             ],
-            "hold": 8
+            "hold": 5,
+            "press": [
+              {
+                "label": "Open the door",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "door",
+                    "changes": {
+                      "ds": 1
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Shut the door",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "door",
+                      "changes": {
+                        "ds": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "title": "The light comes in with the door",
-            "did": "Shut the door, then started to open it.",
-            "you": "Watch the door for its six seconds. Run test repeats the swing.",
+            "did": "Shut the door.",
+            "you": "Press Open the door and watch it for three seconds.",
             "look": "The floor south of the doorway.",
             "pass": "The lit floor starts narrow and widens as the leaf turns.",
             "fail": "The full light falls at once, or shines through the leaf.",
@@ -540,17 +568,37 @@
                 "x": 550,
                 "y": 600,
                 "scale": 1
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "door",
-                "changes": {
-                  "ds": 1
-                }
               }
             ],
-            "hold": 9
+            "hold": 5,
+            "press": [
+              {
+                "label": "Open the door",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "door",
+                    "changes": {
+                      "ds": 1
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Shut the door",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "door",
+                      "changes": {
+                        "ds": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ],
         "report": {

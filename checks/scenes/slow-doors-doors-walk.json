@@ -414,7 +414,7 @@
       },
       "animation": {
         "type": "curtains",
-        "duration": 2000,
+        "duration": 1000,
         "texture": "modules/slow-doors/assets/samples/curtains-velvet.webp",
         "direction": 1,
         "double": false,
@@ -484,7 +484,7 @@
       },
       "animation": {
         "type": "swing",
-        "duration": 2000,
+        "duration": 1000,
         "texture": "modules/slow-doors/assets/samples/swing-oak-iron.webp",
         "direction": 1,
         "double": false,
@@ -553,7 +553,7 @@
       },
       "animation": {
         "type": "revolving",
-        "duration": 2000,
+        "duration": 1000,
         "texture": "modules/slow-doors/assets/samples/revolving-brass.webp",
         "direction": 1,
         "double": false,
@@ -642,7 +642,7 @@
             "run": [
               {
                 "label": "Walk north",
-                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\");\n    await t.move([{ x: 200, y: 200, action: \"walk\" }]); for (let waited = 0; t.y !== 200 && waited < 4000; waited += 100) await pause(100); return `The walker stands at row ${Math.round(t.y / 10) / 10}.`;"
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\"); await t.move([{ x: 200, y: 700, action: \"displace\" }]);\n    await t.move([{ x: 200, y: 200, action: \"walk\" }]); for (let waited = 0; t.y !== 200 && waited < 4000; waited += 100) await pause(100); return `The walker stands at row ${Math.round(t.y / 10) / 10}.`;"
               }
             ]
           },
@@ -664,7 +664,7 @@
             "run": [
               {
                 "label": "Walk north",
-                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\");\n    await t.move([{ x: 600, y: 200, action: \"walk\" }]); for (let waited = 0; t.y !== 200 && waited < 4000; waited += 100) await pause(100); return `The walker stands at row ${Math.round(t.y / 10) / 10}.`;"
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\"); await t.move([{ x: 600, y: 700, action: \"displace\" }]);\n    await t.move([{ x: 600, y: 200, action: \"walk\" }]); for (let waited = 0; t.y !== 200 && waited < 4000; waited += 100) await pause(100); return `The walker stands at row ${Math.round(t.y / 10) / 10}.`;"
               }
             ]
           },
@@ -686,7 +686,7 @@
             "run": [
               {
                 "label": "Walk north",
-                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\");\n    await t.move([{ x: 1000, y: 200, action: \"walk\" }]); for (let waited = 0; t.y !== 200 && waited < 4000; waited += 100) await pause(100); return `The walker stands at row ${Math.round(t.y / 10) / 10}.`;"
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\"); await t.move([{ x: 1000, y: 700, action: \"displace\" }]);\n    await t.move([{ x: 1000, y: 200, action: \"walk\" }]); for (let waited = 0; t.y !== 200 && waited < 4000; waited += 100) await pause(100); return `The walker stands at row ${Math.round(t.y / 10) / 10}.`;"
               }
             ]
           }

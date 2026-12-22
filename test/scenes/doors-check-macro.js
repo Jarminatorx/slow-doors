@@ -19,7 +19,7 @@
   const wall = (x0, y0, x1, y1, more = {}) => ({ c: [sq(x0), sq(y0), sq(x1), sq(y1)], move: M.NORMAL, sight: S.NORMAL, light: S.NORMAL, sound: S.NORMAL, ...more });
   const door = (id, type, [x0, y0, x1, y1], { image, flags = {}, ds = CLOSED, ...animation } = {}) => wall(x0, y0, x1, y1, {
     door: DOOR, ds, flags: { "slow-doors": { enabled: true, passThrough: false, proximity: false, ...flags }, ...mark(id) },
-    animation: { type, duration: 2000, ...(image ? { texture: `modules/slow-doors/assets/samples/${image}.webp` } : {}), ...animation }
+    animation: { type, duration: 1000, ...(image ? { texture: `modules/slow-doors/assets/samples/${image}.webp` } : {}), ...animation }
   });
   const label = (text, x, y, width = 280, size = 24) => ({ x: sq(x), y: sq(y), shape: { type: "r", width, height: 40 }, strokeWidth: 0, fillType: 0, text, fontSize: size, textColor: "#ffffff", interface: true });
   const token = (id, name, x, y, more = {}) => ({
@@ -38,13 +38,15 @@
   const set = (id, changes) => ({ do: "update", type: "Wall", id, changes });
   const state = (id, ds) => set(id, { ds });
   const flag = (id, changes) => set(id, { flags: { "slow-doors": changes } });
+  const opens = id => [{ label: "Open the door", actions: [state(id, OPEN)], back: { label: "Shut the door", actions: [state(id, CLOSED)] } }];
+  const shuts = id => [{ label: "Shut the door", actions: [state(id, CLOSED)], back: { label: "Open the door", actions: [state(id, OPEN)] } }];
   const put = (x, y) => ({ do: "viewer", id: "walker", x: sq(x), y: sq(y) });
   const base = [{ do: "setting", key: "slow-doors.globalDisable", value: false }];
 
   const FIND = `const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags["guided-test"]?.id === id);
     const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
     const states = ["shut", "open", "locked"];`;
-  const walk = (label, x, y, after = "") => ({ label, js: `${FIND} const t = by("Token", "walker");
+  const walk = (label, x, y, after = "", from = null) => ({ label, js: `${FIND} const t = by("Token", "walker");${from === null ? "" : ` await t.move([{ x: ${sq(x)}, y: ${sq(from)}, action: "displace" }]);`}
     await t.move([{ x: ${sq(x)}, y: ${sq(y)}, action: "walk" }]); for (let waited = 0; t.y !== ${sq(y)} && waited < 4000; waited += 100) await pause(100); ${after || "return `The walker stands at row ${Math.round(t.y / 10) / 10}.`;"}` });
 
   const TYPES = [
@@ -54,6 +56,7 @@
   ];
   const spot = n => [1 + (n % 4) * 4, 2.5 + Math.floor(n / 4) * 4];
   const every = ds => TYPES.map(([type]) => state(type, ds));
+  const OPEN_EVERY = { label: "Open every door", actions: every(OPEN), back: { label: "Shut every door", actions: every(CLOSED) } };
   const AT_TYPES = pan(2.6, 9, 0.45);
   const types = {
     key: "types", title: "Every door type", data: room(16, 17),
@@ -61,29 +64,29 @@
       await scene.createEmbeddedDocuments("Drawing", TYPES.map(([type], n) => label(type, spot(n)[0] - 0.4, spot(n)[1] - 2.1, 280, 40)));
       await scene.createEmbeddedDocuments("Wall", TYPES.map(([type, image], n) => {
         const [x, y] = spot(n);
-        return door(type, type, [x, y, x + 2, y], { image, duration: 3000, flags: { blastRadius: 5 } });
+        return door(type, type, [x, y, x + 2, y], { image, duration: 1500, flags: { blastRadius: 5 } });
       }));
     },
     baseline: [...base, ...every(CLOSED)],
     steps: [
       {
-        title: "Every door shut", did: "Opened a scene with one door of each of the thirteen types, and shut them all.", you: "Wait three seconds for the doors to stop.",
+        title: "Every door shut", did: "Opened a scene with one door of each of the thirteen types, and shut them all.", you: "Wait two seconds for the doors to stop. Open every door and Shut every door show each one move.",
         look: "The picture on each doorway, under its name.",
         pass: "All thirteen show a picture across their doorway. The revolving door shows as a round drum and the airlock as a curved shell.",
-        fail: "A doorway is empty, or shows a door part-way open.", setup: [AT_TYPES], hold: 5
+        fail: "A doorway is empty, or shows a door part-way open.", setup: [AT_TYPES], hold: 4, press: [OPEN_EVERY]
       },
       {
-        title: "Every door opens", did: "Shut every door, then opened them all.", you: "Watch for three seconds. Run test repeats it.",
+        title: "Every door opens", did: "Shut every door.", you: "Press Open every door and watch for a second and a half.",
         look: "Each door while it moves.",
-        pass: "Every door moves over about three seconds, each in its own way. The revolving door turns to the next wing.",
-        fail: "A door jumps to its end, stays shut, or shows two pictures at once.", setup: [AT_TYPES, ...every(OPEN)], hold: 6
+        pass: "Every door moves over about a second and a half, each in its own way. The revolving door turns to the next wing.",
+        fail: "A door jumps to its end, stays shut, or shows two pictures at once.", setup: [AT_TYPES], hold: 4, press: [OPEN_EVERY]
       },
       {
-        title: "Every door shuts again", did: "Shut every door.", you: "Press Open every door and wait three seconds. Press Shut every door.",
+        title: "Every door shuts again", did: "Opened every door.", you: "Wait two seconds for the doors to stop. Press Shut every door.",
         look: "Each doorway once the doors stop.",
         pass: "All thirteen look as they did in the first check. Blast snaps back at once.",
         fail: "A picture is missing, sits away from its doorway, or leaves pieces behind.",
-        press: [{ label: "Open every door", actions: every(OPEN), back: { label: "Shut every door", actions: every(CLOSED) } }], setup: [AT_TYPES], hold: 4
+        press: [{ label: "Shut every door", actions: every(CLOSED), back: { label: "Open every door", actions: every(OPEN) } }], setup: [AT_TYPES, ...every(OPEN)], hold: 4
       }
     ]
   };
@@ -93,22 +96,22 @@
   const sight = {
     key: "sight", title: "Sight at a swinging door", data: room(14, 11, { vision: true }),
     make: async scene => {
-      await scene.createEmbeddedDocuments("Wall", [...outline(14, 11), wall(0, 5, 6, 5), wall(8, 5, 14, 5), door("door", "swing", [6, 5, 8, 5], { image: "swing-oak-iron", duration: 6000 })]);
+      await scene.createEmbeddedDocuments("Wall", [...outline(14, 11), wall(0, 5, 6, 5), wall(8, 5, 14, 5), door("door", "swing", [6, 5, 8, 5], { image: "swing-oak-iron", duration: 3000 })]);
       await scene.createEmbeddedDocuments("Token", [...north, viewer(8.5, 8)]);
     },
     baseline: [...base, state("door", CLOSED), see(8.5, 8)],
     steps: [
       {
-        title: "A shut door hides the room", did: "Opened a room cut in two by a wall with a swing door, and shut the door. You look through the Player POV token, south of the wall.", you: "Wait until the door stands still, up to six seconds.",
-        look: "The half of the room north of the wall.", pass: "The north half is black, and tokens A and B are hidden.", fail: "Any floor or token shows north of the wall.", setup: [AT_ROOM], hold: 8
+        title: "A shut door hides the room", did: "Opened a room cut in two by a wall with a swing door, and shut the door. You look through the Player POV token, south of the wall.", you: "Look while the door is shut. Open the door shows what it hides, and Shut the door hides it again.",
+        look: "The half of the room north of the wall.", pass: "With the door shut, the north half is black, and tokens A and B are hidden.", fail: "Any floor or token shows north of the shut door.", setup: [AT_ROOM], hold: 5, press: opens("door")
       },
       {
-        title: "The view opens with the door", did: "Shut the door, then started to open it.", you: "Watch the door for its six seconds. Run test repeats the swing.",
-        look: "The floor north of the doorway.", pass: "The view starts as a narrow strip at the right of the doorway and widens as the leaf turns.", fail: "The whole view opens at once, or shows through the moving leaf.", setup: [AT_ROOM, state("door", OPEN)], hold: 9
+        title: "The view opens with the door", did: "Shut the door.", you: "Press Open the door and watch it for three seconds.",
+        look: "The floor north of the doorway.", pass: "The view starts as a narrow strip at the right of the doorway and widens as the leaf turns.", fail: "The whole view opens at once, or shows through the moving leaf.", setup: [AT_ROOM], hold: 5, press: opens("door")
       },
       {
-        title: "The view closes with the door", did: "Opened the door, waited for it, then started to shut it.", you: "Watch both swings, twelve seconds in all.",
-        look: "The floor north of the doorway in the second swing.", pass: "The view narrows with the leaf and goes black as the door meets its frame.", fail: "The view goes black while the door still stands open, or stays after it is shut.", setup: [AT_ROOM, state("door", OPEN), state("door", CLOSED)], hold: 9
+        title: "The view closes with the door", did: "Opened the door.", you: "Wait until the door stands open, three seconds. Press Shut the door and watch it.",
+        look: "The floor north of the doorway while the door shuts.", pass: "The view narrows with the leaf and goes black as the door meets its frame.", fail: "The view goes black while the door still stands open, or stays after it is shut.", setup: [AT_ROOM, state("door", OPEN)], hold: 5, press: shuts("door")
       }
     ]
   };
@@ -117,18 +120,18 @@
     key: "reveal", title: "Reveals: Garage and Iris", data: room(16, 11, { vision: true }),
     make: async scene => {
       await scene.createEmbeddedDocuments("Wall", [...outline(16, 11), wall(0, 6, 3, 6), wall(6, 6, 10, 6), wall(12, 6, 16, 6),
-        door("garage", "garage", [3, 6, 6, 6], { image: "garage-steel", duration: 6000 }), door("iris", "iris", [10, 6, 12, 6], { image: "iris-brass", duration: 6000 })]);
+        door("garage", "garage", [3, 6, 6, 6], { image: "garage-steel", duration: 3000 }), door("iris", "iris", [10, 6, 12, 6], { image: "iris-brass", duration: 3000 })]);
       await scene.createEmbeddedDocuments("Token", [viewer(4, 8.5)]);
     },
     baseline: [...base, state("garage", CLOSED), state("iris", CLOSED)],
     steps: [
       {
-        title: "A garage door uncovers the room from the doorway out", did: "Put the Player POV token south of the garage door, shut the door, then started to open it.", you: "Watch for six seconds. Run test repeats it.",
-        look: "The floor north of the garage door.", pass: "The seen floor starts at the doorway and grows north as the door rises.", fail: "The whole view north opens at once, or grows from side to side as a swinging door's does.", setup: [see(4, 8.5), pan(3, 6), state("garage", OPEN)], hold: 9
+        title: "A garage door uncovers the room from the doorway out", did: "Put the Player POV token south of the garage door, and shut the door.", you: "Press Open the door and watch it for three seconds.",
+        look: "The floor north of the garage door.", pass: "The seen floor starts at the doorway and grows north as the door rises.", fail: "The whole view north opens at once, or grows from side to side as a swinging door's does.", setup: [see(4, 8.5), pan(3, 6)], hold: 5, press: opens("garage")
       },
       {
-        title: "An iris opens a round view", did: "Moved the Player POV token south of the iris, shut the iris, then started to open it.", you: "Watch for six seconds. Run test repeats it.",
-        look: "The floor north of the iris while it opens.", pass: "In the first seconds the seen floor ends in a curve. It grows from the middle of the doorway until the whole view is open.", fail: "The view has no curved edge, or opens at once.", setup: [see(10.5, 8.5), pan(9.5, 6), state("iris", OPEN)], hold: 9
+        title: "An iris opens a round view", did: "Moved the Player POV token south of the iris, and shut the iris.", you: "Press Open the door and watch the iris for three seconds.",
+        look: "The floor north of the iris while it opens.", pass: "At first the seen floor ends in a curve. It grows from the middle of the doorway until the whole view is open.", fail: "The view has no curved edge, or opens at once.", setup: [see(10.5, 8.5), pan(9.5, 6)], hold: 5, press: opens("iris")
       }
     ]
   };
@@ -136,19 +139,19 @@
   const light = {
     key: "light", title: "Light at a swinging door", data: room(14, 11, { vision: true, dark: true }),
     make: async scene => {
-      await scene.createEmbeddedDocuments("Wall", [...outline(14, 11), wall(0, 5, 6, 5), wall(8, 5, 14, 5), door("door", "swing", [6, 5, 8, 5], { image: "swing-oak-iron", duration: 6000 })]);
+      await scene.createEmbeddedDocuments("Wall", [...outline(14, 11), wall(0, 5, 6, 5), wall(8, 5, 14, 5), door("door", "swing", [6, 5, 8, 5], { image: "swing-oak-iron", duration: 3000 })]);
       await scene.createEmbeddedDocuments("AmbientLight", [{ x: sq(7), y: sq(2.5), walls: true, config: { dim: 45, bright: 25, color: "#ffcf8a", alpha: 0.4 } }]);
       await scene.createEmbeddedDocuments("Token", [viewer(10, 8)]);
     },
     baseline: [...base, state("door", CLOSED), see(10, 8)],
     steps: [
       {
-        title: "A shut door stops the light", did: "Opened a dark room cut in two, with a lamp north of the wall, and shut the door. You look through the Player POV token, which has no darkvision.", you: "Wait until the door stands still, up to six seconds.",
-        look: "The floor south of the wall.", pass: "The south half is black.", fail: "Light shows south of the wall.", setup: [AT_ROOM], hold: 8
+        title: "A shut door stops the light", did: "Opened a dark room cut in two, with a lamp north of the wall, and shut the door. You look through the Player POV token, which has no darkvision.", you: "Look while the door is shut. Open the door lets the light in, and Shut the door stops it again.",
+        look: "The floor south of the wall.", pass: "With the door shut, the south half is black.", fail: "Light shows south of the shut door.", setup: [AT_ROOM], hold: 5, press: opens("door")
       },
       {
-        title: "The light comes in with the door", did: "Shut the door, then started to open it.", you: "Watch the door for its six seconds. Run test repeats the swing.",
-        look: "The floor south of the doorway.", pass: "The lit floor starts narrow and widens as the leaf turns.", fail: "The full light falls at once, or shines through the leaf.", setup: [AT_ROOM, state("door", OPEN)], hold: 9
+        title: "The light comes in with the door", did: "Shut the door.", you: "Press Open the door and watch it for three seconds.",
+        look: "The floor south of the doorway.", pass: "The lit floor starts narrow and widens as the leaf turns.", fail: "The full light falls at once, or shines through the leaf.", setup: [AT_ROOM], hold: 5, press: opens("door")
       }
     ]
   };
@@ -169,14 +172,14 @@
       ["A revolving door turns one wing", 10, "The wings inside the drum.", "The wings turn once as the walker goes through, then stop.", "The wings stay still, or the walker stops at the drum."]
     ].map(([title, x, look, pass, fail]) => ({
       title, did: "Put the walker south of the doorway. The door is shut.", you: "Press Walk north and watch.", look, pass: `${pass} The line under the button says row 2.`, fail,
-      setup: [put(x, 7)], run: [walk("Walk north", x, 2)]
+      setup: [put(x, 7)], run: [walk("Walk north", x, 2, "", 7)]
     }))
   };
 
   const near = {
     key: "proximity", title: "A door that opens when a token is near", data: room(14, 11),
     make: async scene => {
-      await scene.createEmbeddedDocuments("Wall", [wall(0, 5, 6, 5), wall(8, 5, 14, 5), door("scifi", "scifi", [6, 5, 8, 5], { image: "scifi-cyan", duration: 1500, flags: { proximity: true, proximityDistance: 10, blastRadius: 5 } })]);
+      await scene.createEmbeddedDocuments("Wall", [wall(0, 5, 6, 5), wall(8, 5, 14, 5), door("scifi", "scifi", [6, 5, 8, 5], { image: "scifi-cyan", duration: 750, flags: { proximity: true, proximityDistance: 10, blastRadius: 5 } })]);
       await scene.createEmbeddedDocuments("Token", [token("walker", "Walker", 6.5, 9)]);
     },
     baseline: [...base, put(6.5, 9), state("scifi", CLOSED), AT_ROOM],
@@ -190,7 +193,7 @@
   const locked = {
     key: "locked", title: "Locked, busy and destroyed doors", data: room(14, 11),
     make: async scene => {
-      await scene.createEmbeddedDocuments("Wall", [wall(0, 5, 6, 5), wall(8, 5, 9, 5), wall(11, 5, 14, 5), door("door", "slide", [6, 5, 8, 5], { image: "slide-steel", duration: 4000 }),
+      await scene.createEmbeddedDocuments("Wall", [wall(0, 5, 6, 5), wall(8, 5, 9, 5), wall(11, 5, 14, 5), door("door", "slide", [6, 5, 8, 5], { image: "slide-steel", duration: 2000 }),
         door("destroyed", "slide", [9, 5, 11, 5], { image: "slide-steel", flags: { destroyed: true } })]);
       await scene.createEmbeddedDocuments("Token", [token("walker", "Walker", 9.5, 7)]);
     },
@@ -198,17 +201,17 @@
     steps: [
       {
         title: "A locked door rattles", did: "Shut the door and locked it.", you: "Wait until the door stands still, then press Rattle the door.",
-        look: "The door in its frame.", pass: "The door shakes a little, twice, and stays shut.", fail: "The door stays still, or opens.", setup: [state("door", LOCKED)], hold: 8,
+        look: "The door in its frame.", pass: "The door shakes a little, twice, and stays shut.", fail: "The door stays still, or opens.", setup: [state("door", LOCKED)], hold: 5,
         run: [{ label: "Rattle the door", js: `${FIND} return game.modules.get("slow-doors").api.rattle(by("Wall", "door").id);` }]
       },
       {
-        title: "A moving door ignores clicks", did: "Shut the door, then started to open it. Lock while moving is on.", you: "Click the door's icon while the door moves. Run test repeats it.",
-        look: "The door's icon, and the door.", pass: "The icon is dark while the door moves, and the door goes on opening.", fail: "The icon stays bright, or the click turns the door back.", setup: [state("door", OPEN)], hold: 8
+        title: "A moving door ignores clicks", did: "Shut the door. Lock while moving is on.", you: "Press Open the door, then click the door's icon within two seconds, while the door moves.",
+        look: "The door's icon, and the door.", pass: "The icon is dark while the door moves, and the door goes on opening.", fail: "The icon stays bright, or the click turns the door back.", setup: [], hold: 5, press: opens("door")
       },
       {
         title: "A destroyed door lets a token through", did: "Put the walker south of the right-hand doorway. Its door is shut, with Destroyed ticked.", you: "Press Walk north.",
         look: "The right-hand doorway, and the line under the button.", pass: "The doorway has no picture, and the line says row 2.", fail: "The door's picture shows, or the line says a row above 4.", setup: [], hold: 4,
-        run: [walk("Walk north", 9.5, 2)]
+        run: [walk("Walk north", 9.5, 2, "", 7)]
       }
     ]
   };
@@ -216,26 +219,29 @@
   const events = {
     key: "events", title: "Door events", data: room(14, 11),
     make: async scene => {
-      await scene.createEmbeddedDocuments("Wall", [door("door", "blast", [6, 5, 8, 5], { image: "blast-vault", duration: 3000, flags: { blastRadius: 5 } })]);
+      await scene.createEmbeddedDocuments("Wall", [door("door", "blast", [6, 5, 8, 5], { image: "blast-vault", duration: 1500, flags: { blastRadius: 5 } })]);
     },
     baseline: [...base, state("door", CLOSED), AT_ROOM],
     steps: [{
-      title: "A blast door tells macros what happens, in order", did: "Shut a blast door that takes three seconds to open.", you: "Press Open the door and wait four seconds.",
-      look: "The lines under the button.", pass: "Three lines, in this order: opening near 0 ms, blast before 3000 ms, opened near 3000 ms.", fail: "A line is missing, repeated or out of order.", setup: [],
-      run: [{ label: "Open the door", js: `${FIND} const door = by("Wall", "door"), start = performance.now(), seen = [];
+      title: "A blast door tells macros what happens, in order", did: "Shut a blast door that takes a second and a half to open.", you: "Press Open the door and wait three seconds.",
+      look: "The lines under the button.", pass: "Three lines, in this order: opening near 0 ms, blast before 1500 ms, opened near 1500 ms.", fail: "A line is missing, repeated or out of order.", setup: [],
+      run: [{ label: "Open the door", js: `${FIND} const door = by("Wall", "door"), seen = [];
+        if (door.ds !== 0) { await door.update({ ds: 0 }); await pause(2000); }
+        const start = performance.now();
         const hooks = ["opening", "blast", "opened"].map(name => [name, Hooks.on("slowDoors." + name, d => { if (d.id === door.id) seen.push(name + " at " + Math.round(performance.now() - start) + " ms"); })]);
-        await door.update({ ds: 1 }); await pause(4000); hooks.forEach(([name, id]) => Hooks.off("slowDoors." + name, id)); return seen.join("\\n");` }]
+        await door.update({ ds: 1 }); await pause(2500); hooks.forEach(([name, id]) => Hooks.off("slowDoors." + name, id)); return seen.join("\\n");` }]
     }]
   };
 
-  const fly = to => `${FIND} const t = by("Token", "walker"); await t.move([{ x: t.x, y: t.y, elevation: ${to} }]); await pause(1500); return "Elevation " + Math.round(t.elevation * 10) / 10 + " ft.";`;
+  const fly = to => `${FIND} const t = by("Token", "walker"); await t.update({ elevation: 0 }, { animate: false }); await t.move([{ x: t.x, y: t.y, elevation: ${to} }]); await pause(1500); return "Elevation " + Math.round(t.elevation * 10) / 10 + " ft.";`;
   const ceiling = {
     key: "ceiling", title: "A roof that holds tokens", data: room(14, 11),
     make: async scene => {
       await scene.createEmbeddedDocuments("Wall", [door("door", "revolving", [5.5, 5, 8.5, 5], { image: "revolving-brass", flags: { ceiling: true, ceilingHolds: true, doorBottom: 0, doorTop: 10 } })]);
       await scene.createEmbeddedDocuments("Token", [token("walker", "Walker", 6.5, 4.5)]);
     },
-    baseline: [...base, flag("door", { ceilingHolds: true }), { do: "update", type: "Token", id: "walker", changes: { elevation: 0 } }, AT_ROOM],
+    // A held roof would catch a walker coming down from above it.
+    baseline: [...base, flag("door", { ceilingHolds: false }), { do: "update", type: "Token", id: "walker", changes: { elevation: 0 } }, flag("door", { ceilingHolds: true }), AT_ROOM],
     steps: [
       {
         title: "The roof stops a rising token", did: "Put the walker inside a revolving door whose roof is at 10 ft and holds tokens.", you: "Press Fly up to 30 ft.",
@@ -251,12 +257,13 @@
   const slats = n => ({ do: "field", name: "flags.slow-doors.bars", value: n });
   const windowScene = {
     key: "window", title: "The wall window", data: room(14, 11),
-    make: async scene => { await scene.createEmbeddedDocuments("Wall", [door("door", "louvres", [6, 3, 9, 3], { image: "louvres-wood", duration: 500 })]); },
+    make: async scene => { await scene.createEmbeddedDocuments("Wall", [door("door", "louvres", [6, 3, 9, 3], { image: "louvres-wood", duration: 250 })]); },
     baseline: [...base, flag("door", { bars: 0 }), state("door", OPEN), pan(4, 5)],
     steps: [
       {
         title: "Slow Doors sits under Door Animation", did: "Opened the door's wall window.", you: "Scroll the window down.",
-        look: "The sections of the window.", pass: "Name, Wall Coordinates and Levels stay at the top. Slow Doors is the first section under Door Animation.", fail: "The Slow Doors section is missing or sits elsewhere.", setup: [{ do: "sheet", type: "Wall", id: "door" }]
+        look: "The sections of the window.", pass: "Name, Wall Coordinates and Levels stay at the top. Slow Doors is the first section under Door Animation.", fail: "The Slow Doors section is missing or sits elsewhere.", setup: [{ do: "sheet", type: "Wall", id: "door" }],
+        press: [{ label: "Close the window", actions: [{ do: "close" }], back: { label: "Open the window", actions: [{ do: "sheet", type: "Wall", id: "door" }] } }]
       },
       {
         title: "A change shows on the door at once", did: "Opened a louvre door and its wall window.", you: "Press Four slats, then Twelve slats. Leave Update Wall alone.",

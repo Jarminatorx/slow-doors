@@ -595,7 +595,7 @@
       },
       "animation": {
         "type": "garage",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/garage-steel.webp",
         "direction": 1,
         "double": false,
@@ -639,7 +639,7 @@
       },
       "animation": {
         "type": "scifi",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/scifi-cyan.webp",
         "direction": 1,
         "double": false,
@@ -683,7 +683,7 @@
       },
       "animation": {
         "type": "swing",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/swing-oak-iron.webp",
         "direction": 1,
         "double": false,
@@ -727,7 +727,7 @@
       },
       "animation": {
         "type": "descend",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/descend-stone-slab.webp",
         "direction": 1,
         "double": false,
@@ -771,7 +771,7 @@
       },
       "animation": {
         "type": "airlock",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/airlock-hull.webp",
         "direction": 1,
         "double": false,
@@ -815,7 +815,7 @@
       },
       "animation": {
         "type": "ascend",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/ascend-portcullis.webp",
         "direction": 1,
         "double": false,
@@ -859,7 +859,7 @@
       },
       "animation": {
         "type": "iris",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/iris-brass.webp",
         "direction": 1,
         "double": false,
@@ -903,7 +903,7 @@
       },
       "animation": {
         "type": "blast",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/blast-vault.webp",
         "direction": 1,
         "double": false,
@@ -947,7 +947,7 @@
       },
       "animation": {
         "type": "swivel",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/swing-painted-panel.webp",
         "direction": 1,
         "double": false,
@@ -991,7 +991,7 @@
       },
       "animation": {
         "type": "curtains",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/curtains-velvet.webp",
         "direction": 1,
         "double": false,
@@ -1035,7 +1035,7 @@
       },
       "animation": {
         "type": "revolving",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/revolving-brass.webp",
         "direction": 1,
         "double": false,
@@ -1079,7 +1079,7 @@
       },
       "animation": {
         "type": "slide",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/slide-steel.webp",
         "direction": 1,
         "double": false,
@@ -1123,7 +1123,7 @@
       },
       "animation": {
         "type": "louvres",
-        "duration": 3000,
+        "duration": 1500,
         "texture": "modules/slow-doors/assets/samples/louvres-wood.webp",
         "direction": 1,
         "double": false,
@@ -1271,7 +1271,7 @@
           {
             "title": "Every door shut",
             "did": "Opened a scene with one door of each of the thirteen types, and shut them all.",
-            "you": "Wait three seconds for the doors to stop.",
+            "you": "Wait two seconds for the doors to stop. Open every door and Shut every door show each one move.",
             "look": "The picture on each doorway, under its name.",
             "pass": "All thirteen show a picture across their doorway. The revolving door shows as a round drum and the airlock as a curved shell.",
             "fail": "A doorway is empty, or shows a door part-way open.",
@@ -1283,136 +1283,7 @@
                 "scale": 0.45
               }
             ],
-            "hold": 5
-          },
-          {
-            "title": "Every door opens",
-            "did": "Shut every door, then opened them all.",
-            "you": "Watch for three seconds. Run test repeats it.",
-            "look": "Each door while it moves.",
-            "pass": "Every door moves over about three seconds, each in its own way. The revolving door turns to the next wing.",
-            "fail": "A door jumps to its end, stays shut, or shows two pictures at once.",
-            "setup": [
-              {
-                "do": "pan",
-                "x": 260,
-                "y": 900,
-                "scale": 0.45
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "swing",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "swivel",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "slide",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "ascend",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "descend",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "curtains",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "louvres",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "iris",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "garage",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "blast",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "revolving",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "airlock",
-                "changes": {
-                  "ds": 1
-                }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "scifi",
-                "changes": {
-                  "ds": 1
-                }
-              }
-            ],
-            "hold": 6
-          },
-          {
-            "title": "Every door shuts again",
-            "did": "Shut every door.",
-            "you": "Press Open every door and wait three seconds. Press Shut every door.",
-            "look": "Each doorway once the doors stop.",
-            "pass": "All thirteen look as they did in the first check. Blast snaps back at once.",
-            "fail": "A picture is missing, sits away from its doorway, or leaves pieces behind.",
+            "hold": 4,
             "press": [
               {
                 "label": "Open every door",
@@ -1632,6 +1503,471 @@
                   ]
                 }
               }
+            ]
+          },
+          {
+            "title": "Every door opens",
+            "did": "Shut every door.",
+            "you": "Press Open every door and watch for a second and a half.",
+            "look": "Each door while it moves.",
+            "pass": "Every door moves over about a second and a half, each in its own way. The revolving door turns to the next wing.",
+            "fail": "A door jumps to its end, stays shut, or shows two pictures at once.",
+            "setup": [
+              {
+                "do": "pan",
+                "x": 260,
+                "y": 900,
+                "scale": 0.45
+              }
+            ],
+            "hold": 4,
+            "press": [
+              {
+                "label": "Open every door",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "swing",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "swivel",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "slide",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "ascend",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "descend",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "curtains",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "louvres",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "iris",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "garage",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "blast",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "revolving",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "airlock",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "scifi",
+                    "changes": {
+                      "ds": 1
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Shut every door",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "swing",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "swivel",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "slide",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "ascend",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "descend",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "curtains",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "louvres",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "iris",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "garage",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "blast",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "revolving",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "airlock",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "scifi",
+                      "changes": {
+                        "ds": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "title": "Every door shuts again",
+            "did": "Opened every door.",
+            "you": "Wait two seconds for the doors to stop. Press Shut every door.",
+            "look": "Each doorway once the doors stop.",
+            "pass": "All thirteen look as they did in the first check. Blast snaps back at once.",
+            "fail": "A picture is missing, sits away from its doorway, or leaves pieces behind.",
+            "press": [
+              {
+                "label": "Shut every door",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "swing",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "swivel",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "slide",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "ascend",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "descend",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "curtains",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "louvres",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "iris",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "garage",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "blast",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "revolving",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "airlock",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "scifi",
+                    "changes": {
+                      "ds": 0
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Open every door",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "swing",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "swivel",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "slide",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "ascend",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "descend",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "curtains",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "louvres",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "iris",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "garage",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "blast",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "revolving",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "airlock",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "scifi",
+                      "changes": {
+                        "ds": 1
+                      }
+                    }
+                  ]
+                }
+              }
             ],
             "setup": [
               {
@@ -1639,6 +1975,110 @@
                 "x": 260,
                 "y": 900,
                 "scale": 0.45
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "swing",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "swivel",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "slide",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "ascend",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "descend",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "curtains",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "louvres",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "iris",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "garage",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "blast",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "revolving",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "airlock",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "scifi",
+                "changes": {
+                  "ds": 1
+                }
               }
             ],
             "hold": 4

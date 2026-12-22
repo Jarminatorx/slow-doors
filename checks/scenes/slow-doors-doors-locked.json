@@ -311,7 +311,7 @@
       },
       "animation": {
         "type": "slide",
-        "duration": 4000,
+        "duration": 2000,
         "texture": "modules/slow-doors/assets/samples/slide-steel.webp",
         "direction": 1,
         "double": false,
@@ -381,7 +381,7 @@
       },
       "animation": {
         "type": "slide",
-        "duration": 2000,
+        "duration": 1000,
         "texture": "modules/slow-doors/assets/samples/slide-steel.webp",
         "direction": 1,
         "double": false,
@@ -459,7 +459,7 @@
                 }
               }
             ],
-            "hold": 8,
+            "hold": 5,
             "run": [
               {
                 "label": "Rattle the door",
@@ -469,22 +469,41 @@
           },
           {
             "title": "A moving door ignores clicks",
-            "did": "Shut the door, then started to open it. Lock while moving is on.",
-            "you": "Click the door's icon while the door moves. Run test repeats it.",
+            "did": "Shut the door. Lock while moving is on.",
+            "you": "Press Open the door, then click the door's icon within two seconds, while the door moves.",
             "look": "The door's icon, and the door.",
             "pass": "The icon is dark while the door moves, and the door goes on opening.",
             "fail": "The icon stays bright, or the click turns the door back.",
-            "setup": [
+            "setup": [],
+            "hold": 5,
+            "press": [
               {
-                "do": "update",
-                "type": "Wall",
-                "id": "door",
-                "changes": {
-                  "ds": 1
+                "label": "Open the door",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "door",
+                    "changes": {
+                      "ds": 1
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Shut the door",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "door",
+                      "changes": {
+                        "ds": 0
+                      }
+                    }
+                  ]
                 }
               }
-            ],
-            "hold": 8
+            ]
           },
           {
             "title": "A destroyed door lets a token through",
@@ -498,7 +517,7 @@
             "run": [
               {
                 "label": "Walk north",
-                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\");\n    await t.move([{ x: 950, y: 200, action: \"walk\" }]); for (let waited = 0; t.y !== 200 && waited < 4000; waited += 100) await pause(100); return `The walker stands at row ${Math.round(t.y / 10) / 10}.`;"
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\"); await t.move([{ x: 950, y: 700, action: \"displace\" }]);\n    await t.move([{ x: 950, y: 200, action: \"walk\" }]); for (let waited = 0; t.y !== 200 && waited < 4000; waited += 100) await pause(100); return `The walker stands at row ${Math.round(t.y / 10) / 10}.`;"
               }
             ]
           }

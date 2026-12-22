@@ -151,7 +151,7 @@
       },
       "animation": {
         "type": "louvres",
-        "duration": 500,
+        "duration": 250,
         "texture": "modules/slow-doors/assets/samples/louvres-wood.webp",
         "direction": 1,
         "double": false,
@@ -230,6 +230,26 @@
                 "do": "sheet",
                 "type": "Wall",
                 "id": "door"
+              }
+            ],
+            "press": [
+              {
+                "label": "Close the window",
+                "actions": [
+                  {
+                    "do": "close"
+                  }
+                ],
+                "back": {
+                  "label": "Open the window",
+                  "actions": [
+                    {
+                      "do": "sheet",
+                      "type": "Wall",
+                      "id": "door"
+                    }
+                  ]
+                }
               }
             ]
           },

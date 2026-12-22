@@ -263,7 +263,7 @@
       },
       "animation": {
         "type": "revolving",
-        "duration": 2000,
+        "duration": 1000,
         "texture": "modules/slow-doors/assets/samples/revolving-brass.webp",
         "direction": 1,
         "double": false,
@@ -309,7 +309,7 @@
             "changes": {
               "flags": {
                 "slow-doors": {
-                  "ceilingHolds": true
+                  "ceilingHolds": false
                 }
               }
             }
@@ -320,6 +320,18 @@
             "id": "walker",
             "changes": {
               "elevation": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "door",
+            "changes": {
+              "flags": {
+                "slow-doors": {
+                  "ceilingHolds": true
+                }
+              }
             }
           },
           {
@@ -341,7 +353,7 @@
             "run": [
               {
                 "label": "Fly up to 30 ft",
-                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\"); await t.move([{ x: t.x, y: t.y, elevation: 30 }]); await pause(1500); return \"Elevation \" + Math.round(t.elevation * 10) / 10 + \" ft.\";"
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\"); await t.update({ elevation: 0 }, { animate: false }); await t.move([{ x: t.x, y: t.y, elevation: 30 }]); await pause(1500); return \"Elevation \" + Math.round(t.elevation * 10) / 10 + \" ft.\";"
               }
             ]
           },
@@ -369,7 +381,7 @@
             "run": [
               {
                 "label": "Fly up to 30 ft",
-                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\"); await t.move([{ x: t.x, y: t.y, elevation: 30 }]); await pause(1500); return \"Elevation \" + Math.round(t.elevation * 10) / 10 + \" ft.\";"
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\"); await t.update({ elevation: 0 }, { animate: false }); await t.move([{ x: t.x, y: t.y, elevation: 30 }]); await pause(1500); return \"Elevation \" + Math.round(t.elevation * 10) / 10 + \" ft.\";"
               }
             ]
           }

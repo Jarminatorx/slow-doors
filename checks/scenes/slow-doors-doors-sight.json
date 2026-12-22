@@ -603,7 +603,7 @@
       },
       "animation": {
         "type": "swing",
-        "duration": 6000,
+        "duration": 3000,
         "texture": "modules/slow-doors/assets/samples/swing-oak-iron.webp",
         "direction": 1,
         "double": false,
@@ -687,10 +687,10 @@
           {
             "title": "A shut door hides the room",
             "did": "Opened a room cut in two by a wall with a swing door, and shut the door. You look through the Player POV token, south of the wall.",
-            "you": "Wait until the door stands still, up to six seconds.",
+            "you": "Look while the door is shut. Open the door shows what it hides, and Shut the door hides it again.",
             "look": "The half of the room north of the wall.",
-            "pass": "The north half is black, and tokens A and B are hidden.",
-            "fail": "Any floor or token shows north of the wall.",
+            "pass": "With the door shut, the north half is black, and tokens A and B are hidden.",
+            "fail": "Any floor or token shows north of the shut door.",
             "setup": [
               {
                 "do": "pan",
@@ -699,12 +699,40 @@
                 "scale": 1
               }
             ],
-            "hold": 8
+            "hold": 5,
+            "press": [
+              {
+                "label": "Open the door",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "door",
+                    "changes": {
+                      "ds": 1
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Shut the door",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "door",
+                      "changes": {
+                        "ds": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "title": "The view opens with the door",
-            "did": "Shut the door, then started to open it.",
-            "you": "Watch the door for its six seconds. Run test repeats the swing.",
+            "did": "Shut the door.",
+            "you": "Press Open the door and watch it for three seconds.",
             "look": "The floor north of the doorway.",
             "pass": "The view starts as a narrow strip at the right of the doorway and widens as the leaf turns.",
             "fail": "The whole view opens at once, or shows through the moving leaf.",
@@ -714,23 +742,43 @@
                 "x": 550,
                 "y": 600,
                 "scale": 1
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "door",
-                "changes": {
-                  "ds": 1
-                }
               }
             ],
-            "hold": 9
+            "hold": 5,
+            "press": [
+              {
+                "label": "Open the door",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "door",
+                    "changes": {
+                      "ds": 1
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Shut the door",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "door",
+                      "changes": {
+                        "ds": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "title": "The view closes with the door",
-            "did": "Opened the door, waited for it, then started to shut it.",
-            "you": "Watch both swings, twelve seconds in all.",
-            "look": "The floor north of the doorway in the second swing.",
+            "did": "Opened the door.",
+            "you": "Wait until the door stands open, three seconds. Press Shut the door and watch it.",
+            "look": "The floor north of the doorway while the door shuts.",
             "pass": "The view narrows with the leaf and goes black as the door meets its frame.",
             "fail": "The view goes black while the door still stands open, or stays after it is shut.",
             "setup": [
@@ -747,17 +795,37 @@
                 "changes": {
                   "ds": 1
                 }
-              },
-              {
-                "do": "update",
-                "type": "Wall",
-                "id": "door",
-                "changes": {
-                  "ds": 0
-                }
               }
             ],
-            "hold": 9
+            "hold": 5,
+            "press": [
+              {
+                "label": "Shut the door",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "door",
+                    "changes": {
+                      "ds": 0
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Open the door",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "door",
+                      "changes": {
+                        "ds": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ],
         "report": {
