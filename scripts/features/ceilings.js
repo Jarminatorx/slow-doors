@@ -16,114 +16,131 @@ const CEILING_GAP_SHARE = 0.02; // of a grid square, kept under a ceiling by a t
 // A landed ring's footprint, its edges' ends in order of angle round the doorway's middle, and its top. null: no ring
 // stands, or it has no finite top.
 export function ringFootprint(doc, ringEdges) {
-  if (!ringEdges?.length) return null;
+  const edges = (ringEdges ?? []).filter(Boolean);
+  const pts = edges.filter(e => e.a && e.b).flatMap(e => [[e.a.x, e.a.y], [e.b.x, e.b.y]]);
+  const top = Math.max(-Infinity, ...edges.map(e => edgeBounds(e).top).filter(Number.isFinite));
+  if (pts.length < 6 || !Number.isFinite(top)) return null;
   const [x1, y1, x2, y2] = doc.c;
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  const pts = [];
-  let top = -Infinity;
-  for (const e of ringEdges) {
-    if (e?.a && e?.b) pts.push([e.a.x, e.a.y], [e.b.x, e.b.y]);
-    const t = e ? edgeBounds(e).top : NaN;
-    if (Number.isFinite(t)) top = Math.max(top, t);
-  }
-  if (pts.length < 6 || !Number.isFinite(top)) return null;
   pts.sort((p, q) => Math.atan2(p[1] - my, p[0] - mx) - Math.atan2(q[1] - my, q[0] - mx));
   return { polygon: pts, top };
+}
+
+function ringCeiling(doc) {
+  const ids = doors.get(doc.id)?.edges ?? [];
+  return ringFootprint(doc, ids.map(id => canvas.edges?.get?.(id)).filter(e => e?.[RING_TAG]));
+}
+
+function roofCeiling(doc) {
+  const { top } = doorBand(doc);
+  if (!Number.isFinite(top)) return null;
+  const polygon = typeRoof(doorNow(doc))?.polygon;
+  return polygon?.length >= 3 ? { polygon, top } : null;
+}
+
+const holdsRing = (type, flags) => type.ring && flags.fragmentRing && flags.ringRoof;
+const holdsRoof = (type, flags) => type.ceiling && flags.ceiling && flags.ceilingHolds;
+
+function ceilingOf(doc) {
+  if (!managesDoc(doc)) return null;
+  const flags = doorFlags(doc), type = doorType(doc);
+  if (holdsRing(type, flags)) return ringCeiling(doc);
+  return holdsRoof(type, flags) ? roofCeiling(doc) : null;
 }
 
 // The held ceilings on this client's scene: [{ doorId, polygon, top }].
 export function heldCeilings(scene = canvas?.scene) {
   const out = [];
   for (const doc of scene?.walls ?? []) {
-    if (!managesDoc(doc)) continue;
-    const f = doorFlags(doc);
-    const type = doorType(doc);
-    if (type.ring && f.fragmentRing && f.ringRoof) {
-      const ids = doors.get(doc.id)?.edges ?? [];
-      const ring = ids.map(id => canvas.edges?.get?.(id)).filter(e => e?.[RING_TAG]);
-      const fp = ringFootprint(doc, ring);
-      if (fp) out.push({ doorId: doc.id, ...fp });
-    } else if (type.ceiling && f.ceiling && f.ceilingHolds) {
-      const band = doorBand(doc);
-      if (!Number.isFinite(band.top)) continue;
-      const roof = typeRoof(doorNow(doc));
-      if (roof?.polygon?.length >= 3) out.push({ doorId: doc.id, polygon: roof.polygon, top: band.top });
-    }
+    const held = ceilingOf(doc);
+    if (held) out.push({ doorId: doc.id, ...held });
   }
   return out;
 }
 
+// The elevation at which a step from `e0` to `e1` meets a ceiling, or null. A rising token's head stops at the ceiling; a
+// token coming down lands on it.
+function stopElevation(e0, e1, top, headroom) {
+  if (e1 > e0 && e0 < top) {
+    const limit = top - headroom;
+    return e1 <= limit + 1e-6 ? null : Math.max(e0, limit);
+  }
+  return e1 < e0 && e0 >= top && e1 < top ? top : null;
+}
+
+// A step that changes elevation: { p, q, e0, e1 }, or null.
+function risingStep(p, q) {
+  const e0 = Number(p.elevation ?? 0), e1 = Number(q.elevation ?? e0);
+  return Number.isFinite(e0) && Number.isFinite(e1) && e0 !== e1 ? { p, q, e0, e1 } : null;
+}
+
+// Where a step meets ceiling `c` under the token's centre: { t, waypoint, doorId }, or null.
+function stepStop(tokenDoc, { p, q, e0, e1 }, c, headroom) {
+  const stopAt = stopElevation(e0, e1, c.top, headroom);
+  if (stopAt === null) return null;
+  const t = clamp01((stopAt - e0) / (e1 - e0));
+  const x = Number(p.x) + (Number(q.x) - Number(p.x)) * t, y = Number(p.y) + (Number(q.y) - Number(p.y)) * t;
+  const centre = tokenCenterAt(tokenDoc, { ...q, x, y });
+  if (!centre || !pointInPolygon(c.polygon, centre.x, centre.y)) return null;
+  return { t, waypoint: { ...q, x, y, elevation: stopAt }, doorId: c.doorId };
+}
+
+function firstStop(tokenDoc, step, ceilings, headroom) {
+  const stops = ceilings.map(c => stepStop(tokenDoc, step, c, headroom)).filter(Boolean);
+  return stops.length ? stops.reduce((best, stop) => (stop.t < best.t ? stop : best)) : null;
+}
+
 // Where a path of [origin, ...waypoints] first meets a held ceiling: { index, waypoint, doorId }, or null. The waypoints
-// before `index` stand and the path ends at `waypoint`. A rising token's head stops at the ceiling; a token coming down
-// lands on it.
-export function ceilingStop(tokenDoc, path, ceilings, gap, height = null) {
-  if (!ceilings?.length || !(path?.length >= 2)) return null;
-  const tall = Number.isFinite(height) && height > 0 ? height : null;
+// before `index` stand and the path ends at `waypoint`. `gap` is kept under a ceiling by a token of unknown `height`.
+export function ceilingStop(tokenDoc, path, ceilings, { gap, height = null }) {
+  const headroom = height > 0 && Number.isFinite(height) ? height : gap;
   for (let i = 1; i < path.length; i++) {
-    const p = path[i - 1], q = path[i];
-    const e0 = Number(p.elevation ?? 0), e1 = Number(q.elevation ?? e0);
-    if (!Number.isFinite(e0) || !Number.isFinite(e1) || e0 === e1) continue;
-    let best = null;
-    for (const c of ceilings) {
-      let stopAt;
-      if (e1 > e0 && e0 < c.top) {                       // rising from under it
-        const limit = tall !== null ? c.top - tall : c.top - gap;
-        if (e1 <= limit + 1e-6) continue;                 // stays under it
-        stopAt = Math.max(e0, limit);
-      } else if (e1 < e0 && e0 >= c.top && e1 < c.top) {  // coming down through it
-        stopAt = c.top;
-      } else continue;
-      const t = clamp01((stopAt - e0) / (e1 - e0));
-      const x = Number(p.x) + (Number(q.x) - Number(p.x)) * t, y = Number(p.y) + (Number(q.y) - Number(p.y)) * t;
-      const centre = tokenCenterAt(tokenDoc, { ...q, x, y });   // the walk-through's helper
-      if (!centre || !pointInPolygon(c.polygon, centre.x, centre.y)) continue;
-      if (!best || t < best.t) best = { t, waypoint: { ...q, x, y, elevation: stopAt }, doorId: c.doorId };
-    }
-    if (best) return { index: i, waypoint: best.waypoint, doorId: best.doorId };
+    const step = risingStep(path[i - 1], path[i]);
+    const stop = step && firstStop(tokenDoc, step, ceilings, headroom);
+    if (stop) return { index: i, waypoint: stop.waypoint, doorId: stop.doorId };
   }
   return null;
 }
 
+const ghostToolOn = () => ui.controls?.controls?.tokens?.tools?.unconstrainedMovement?.active === true;
+
 // The GM's unconstrained movement (the ghost tool in the token controls).
 export function movesUnconstrained(movement) {
-  if (movement?.constrainOptions?.ignoreWalls === true) return true;
-  if (!game.user?.isGM) return false;
-  const controls = ui?.controls?.controls;
-  const tokens = controls?.tokens ?? (Array.isArray(controls) ? controls.find(c => c.name === "tokens" || c.name === "token") : null);
-  const tools = tokens?.tools;
-  const tool = tools?.unconstrainedMovement ?? (Array.isArray(tools) ? tools.find(t => t.name === "unconstrainedMovement") : null);
-  return tool?.active === true;
+  return movement?.constrainOptions?.ignoreWalls === true || (game.user.isGM && ghostToolOn());
+}
+
+function waypointsOf({ passed, pending, destination }) {
+  const waypoints = [...(passed?.waypoints ?? []), ...(pending?.waypoints ?? [])];
+  if (waypoints.length || !destination) return waypoints;
+  return [destination];
 }
 
 function ceilingPath(tokenDoc, movement) {
-  const origin = movement?.origin ?? { x: tokenDoc.x, y: tokenDoc.y, elevation: tokenDoc.elevation, width: tokenDoc.width, height: tokenDoc.height };
-  const wps = [...(movement?.passed?.waypoints ?? []), ...(movement?.pending?.waypoints ?? [])];
-  if (!wps.length && movement?.destination) wps.push(movement.destination);
-  return [origin, ...wps];
+  const { x, y, elevation, width, height } = tokenDoc;
+  return [movement.origin ?? { x, y, elevation, width, height }, ...waypointsOf(movement)];
 }
 
 const WAYPOINT_KEYS = ["x", "y", "elevation", "width", "height", "shape", "action", "snapped", "explicit", "checkpoint"];
+const keptKeys = wp => Object.fromEntries(WAYPOINT_KEYS.filter(k => wp[k] !== undefined).map(k => [k, wp[k]]));
+const samePlace = (a, b) => a.x === b.x && a.y === b.y && a.elevation === b.elevation;
+const onOtherScene = tokenDoc => !!tokenDoc?.parent && !!canvas?.scene && tokenDoc.parent !== canvas.scene;
+
+function moveTo(tokenDoc, waypoints, method = "api") {
+  setTimeout(() => {
+    tokenDoc.move(waypoints, { method }).catch(err => console.warn(`${MODULE_ID} | moving to the ceiling failed:`, err));
+  }, 0);
+}
 
 export function onPreMoveToken(tokenDoc, movement) {
-  if (movesUnconstrained(movement)) return;
-  if (tokenDoc?.parent && canvas?.scene && tokenDoc.parent !== canvas.scene) return;
+  if (movesUnconstrained(movement) || onOtherScene(tokenDoc)) return;
   const ceilings = heldCeilings();
   if (!ceilings.length) return;
   const path = ceilingPath(tokenDoc, movement);
-  const size = Number(canvas?.grid?.distance ?? tokenDoc?.parent?.grid?.distance) || 5;
-  const stop = ceilingStop(tokenDoc, path, ceilings, size * CEILING_GAP_SHARE, tokenHeight(tokenDoc));
+  const stop = ceilingStop(tokenDoc, path, ceilings, { gap: canvas.grid.distance * CEILING_GAP_SHARE, height: tokenHeight(tokenDoc) });
   if (!stop) return;
   ui.notifications?.warn(game.i18n.format("SLOWDOORS.CeilingStop", { name: tokenDoc.name ?? "" }));
-  const keep = wp => Object.fromEntries(WAYPOINT_KEYS.filter(k => wp[k] !== undefined).map(k => [k, wp[k]]));
-  const waypoints = [...path.slice(1, stop.index), stop.waypoint].map(keep);
-  const o = path[0], last = waypoints[waypoints.length - 1];
-  const moves = last.x !== o.x || last.y !== o.y || last.elevation !== o.elevation;
-  if (moves) setTimeout(() => {
-    const go = typeof tokenDoc.move === "function"
-      ? tokenDoc.move(waypoints, { method: movement?.method ?? "api" })
-      : tokenDoc.update({ x: last.x, y: last.y, elevation: last.elevation });
-    Promise.resolve(go).catch(err => console.warn(`${MODULE_ID} | moving to the ceiling failed:`, err));
-  }, 0);
+  const waypoints = [...path.slice(1, stop.index), stop.waypoint].map(keptKeys);
+  if (!samePlace(waypoints.at(-1), path[0])) moveTo(tokenDoc, waypoints, movement?.method);
   return false;
 }
 

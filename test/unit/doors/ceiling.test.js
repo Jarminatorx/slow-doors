@@ -116,7 +116,7 @@ describe('ceilingStop', () => {
   const at = (cx, cy, elevation) => ({ x: cx - 50, y: cy - 50, elevation });
   const gap = 0.1;
   let ceilings;
-  const stop = (path, height) => features.ceilingStop(tok, path, ceilings, gap, height);
+  const stop = (path, height) => features.ceilingStop(tok, path, ceilings, { gap, height });
 
   beforeEach(() => {
     landedRing();
