@@ -1551,3 +1551,32 @@ The project scan taken before the file-level pass gave 9.58 for the project and 
 | A movement sweep reads the feet from `origin.elevation` alone | Foundry fills it from the source or the level's base |
 | The threshold test is `edge.applyThreshold` | It makes the checks the wrapper repeated |
 | The test stubs build polygons with `asPolygon`, and the `Edge` stub takes Foundry's named options alone | A copy of a stub edge now loses its tags, as a real one does |
+
+### The sweep of catches and existence guards
+
+The rest of `scripts/` got the same treatment on 2026-12-22, each removal checked against Foundry 14.371's source.
+
+| Change | Reason |
+|---|---|
+| 29 catch blocks around the module's own code go | A failure reaches the hook table's guard or the movement runner, which report it |
+| `Hooks.callAll` runs without a try | Foundry guards each listener |
+| Settings are read without a fallback | Every feature registers its settings before any feature starts |
+| `wrap()` registers and lets a missing target throw | A silent miss left a feature off with no report |
+| About 30 reads of `CONST`, `PIXI`, `foundry.*` and `ui` lose their `?.` and literal fallbacks | Foundry 14 guarantees each |
+| The busy icon greys with its filter alone | `PIXI.ColorMatrixFilter` always exists; the tint fallback never ran |
+| `refreshOptions.onEdgeChange` and its call go | The call passed no arguments, and Foundry 14's method throws without them, inside an empty catch |
+
+The hook-order and driver traces changed in three ways, each checked by script against the old snapshot: `icon tint ffffff` became `icon clear`, the `onEdgeChange` entry went, and the airlock door gained its `roof=set` and `roof=null` lines, which the stub without `PIXI.Graphics` had hidden.
+
+The catches that stay stand at a boundary:
+
+| Catch | Boundary |
+|---|---|
+| `doors/door-events.js` macro runs, `ui/wall-window/macro-list.js` | A user's macro, a typed macro reference, dragged data |
+| `host/hook-table.js` `guarded` | Many features share one Foundry listener |
+| `doors/movement-runner.js` `safely`, `features/door-images.js` | A ticker frame |
+| `host/images.js` | A door image that fails falls back to Foundry's |
+| `.catch` on document updates and texture loads | Async saves and loads that the server or the network may refuse |
+| `host/murals.js`, `features/peek/perceptive.js` | Another module's API |
+
+Open: `host/murals.js` keeps checks for Wall Murals builds before 0.10.0, because `module.json` names no minimum version. The `?.` reads on data (a door without a record, a wall without a placeable, a sweep without a source) were left as they are.
