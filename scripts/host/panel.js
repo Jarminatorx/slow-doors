@@ -74,10 +74,10 @@ export function placeDoorPanel(door, EdgeClass, shape, sense) {
     const rule = ROLES[piece.role];
     const { stops, lit, kept } = senses[piece.role] ??= roleSenses(rule, from, shape);
     if (rule.laid) laid.push({ segment: piece.segment, moveOnly: rule.moveOnly && (stops.move ?? NONE) !== NONE });
-    if (lit) layEdge(lay, makeLeafEdge(EdgeClass, doorDoc, `${base}${piece.id}-lit`, piece.segment, lit), "light", piece.band ?? shape.doorLight);
+    if (lit) layEdge(lay, makeLeafEdge(EdgeClass, doorDoc, { id: `${base}${piece.id}-lit`, segment: piece.segment, sense: lit }), "light", piece.band ?? shape.doorLight);
     if (!kept) continue;
     // A piece of a framed door has no Wall behind it: its heights are its own.
-    const edge = makeLeafEdge(EdgeClass, doorDoc, base + piece.id, piece.segment, kept, rule.profile === "piece" && !!frame);
+    const edge = makeLeafEdge(EdgeClass, doorDoc, { id: base + piece.id, segment: piece.segment, sense: kept, own: rule.profile === "piece" && !!frame });
     if (piece.tag) edge[REVEAL_TAG] = piece.tag;
     if (rule.ring) edge[RING_TAG] = true;
     layEdge(lay, edge, rule.profile, piece.band);

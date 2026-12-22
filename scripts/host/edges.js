@@ -115,7 +115,7 @@ export function realEdgeOf(doorDoc) {
 
 // Height-aware code reads an Edge's bounds from edge.object, its Wall. `own`: a door piece with no Wall behind it,
 // whose heights are in Wall Profile's registry.
-export function makeLeafEdge(EdgeClass, doorDoc, id, segment, sense, own = false) {
+export function makeLeafEdge(EdgeClass, doorDoc, { id, segment, sense, own = false }) {
   return new EdgeClass(
     new PIXI.Point(segment[0], segment[1]),
     new PIXI.Point(segment[2], segment[3]),

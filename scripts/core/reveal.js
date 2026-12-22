@@ -71,8 +71,8 @@ function inBox([x1, y1, x2, y2], [minX, maxX, minY, maxY]) {
   return inX && Math.max(y1, y2) >= minY && Math.min(y1, y2) <= maxY;
 }
 
-// Where `seg` meets the line through p and q (t on the segment, ends excluded), or null.
-function meetsLine([ax, ay, bx, by], px, py, qx, qy) {
+// Where `seg` meets the line through the ends of `line` (t on the segment, ends excluded), or null.
+function meetsLine([ax, ay, bx, by], [px, py, qx, qy]) {
   const rx = bx - ax, ry = by - ay, sx = qx - px, sy = qy - py;
   const den = rx * sy - ry * sx;
   if (Math.abs(den) < 1e-12) return null;
@@ -82,7 +82,7 @@ function meetsLine([ax, ay, bx, by], px, py, qx, qy) {
 
 // The points of `seg`, in order, between which it lies wholly inside or wholly outside the wall's shadow from `from`.
 function shadowCuts([ox, oy], seg, [x1, y1, x2, y2]) {
-  return [0, 1, meetsLine(seg, ox, oy, x1, y1), meetsLine(seg, ox, oy, x2, y2), meetsLine(seg, x1, y1, x2, y2)]
+  return [0, 1, meetsLine(seg, [ox, oy, x1, y1]), meetsLine(seg, [ox, oy, x2, y2]), meetsLine(seg, [x1, y1, x2, y2])]
     .filter(t => t !== null).sort((p, q) => p - q);
 }
 
@@ -98,6 +98,9 @@ function partsBetween(blocked, seg, at) {
   return out;
 }
 
+const onWall = u => u >= 0 && u <= 1;
+const nearerAhead = (t, best) => t > 0 && t < best;
+
 // Where the segment from `from` to `to` first crosses one of `walls` ([x1, y1, x2, y2]), or null. A wall that starts
 // within REVEAL_WALL_SNAP_PX of `from` is the one the segment starts on, and does not count.
 function clipAtWall(from, to, walls) {
@@ -109,7 +112,7 @@ function clipAtWall(from, to, walls) {
     if (Math.abs(den) < 1e-9) continue;
     const t = ((x1 - px) * sy - (y1 - py) * sx) / den;
     const u = ((x1 - px) * ry - (y1 - py) * rx) / den;
-    if (u < 0 || u > 1 || t <= 0 || t >= best) continue;
+    if (!onWall(u) || !nearerAhead(t, best)) continue;
     if (Math.hypot(rx * t, ry * t) <= REVEAL_WALL_SNAP_PX) continue; // the wall it starts on
     best = t;
   }
@@ -147,10 +150,9 @@ const tooSmall = (length, reach, end) => length <= 0 || reach < MIN_REVEAL_PX ||
 
 // A side that runs into a wall stops there: past it, it would show in whatever room lies beyond that wall. The far line
 // stops at walls too, out from its middle `fm`.
-function funnelAtWalls(a, a2, b, b2, fm, walls) {
-  const endA = clipAtWall(a, a2, walls) ?? a2, endB = clipAtWall(b, b2, walls) ?? b2;
-  const farA = clipAtWall(fm, a2, walls) ?? a2, farB = clipAtWall(fm, b2, walls) ?? b2;
-  return [[...a, ...endA], [...farA, ...farB], [...endB, ...b]];
+function funnelAtWalls([a, a2], [b, b2], fm, walls) {
+  const upTo = (from, to) => clipAtWall(from, to, walls) ?? to;
+  return [[...a, ...upTo(a, a2)], [...upTo(fm, a2), ...upTo(fm, b2)], [...upTo(b, b2), ...b]];
 }
 
 export function revealFlat(coords, depth, end = 0, limits = null) {
@@ -175,7 +177,7 @@ export function revealFlat(coords, depth, end = 0, limits = null) {
     const a2 = [mx - ux * halfA + nx * d, my - uy * halfA + ny * d];
     const b2 = [mx + ux * halfB + nx * d, my + uy * halfB + ny * d];
     const [sideA, far, sideB] = walls?.length
-      ? funnelAtWalls(a, a2, b, b2, [mx + nx * d, my + ny * d], walls)
+      ? funnelAtWalls([a, a2], [b, b2], [mx + nx * d, my + ny * d], walls)
       : [[...a, ...a2], [...a2, ...b2], [...b2, ...b]];
     out.push(reveal(sideA, out.length, sideTag), reveal(far, out.length + 1, farTag), reveal(sideB, out.length + 2, sideTag));
   }
@@ -226,36 +228,43 @@ export function revealIris(coords, radius, end = 0, limits = null) {
   const h = L / 2;
   const wide = r > h;
   const a1 = sideMeetsCircle(h, r, slope);
-  const steps = REVEAL_ARC_STEPS * 2;
   const segs = [];
   for (const side of [1, -1]) {
     const nx = -uy * side, ny = ux * side;
-    const tag = { ax: x1, ay: y1, bx: x2, by: y2, side };
     const at = a => [mx + ux * r * Math.cos(a) + nx * r * Math.sin(a), my + uy * r * Math.cos(a) + ny * r * Math.sin(a)];
-    const points = [];
-    if (wide) points.push([x1, y1]);
-    for (let k = 0; k <= steps; k++) points.push(at(a1 - (2 * a1 - Math.PI) * (k / steps)));
-    if (wide) points.push([x2, y2]);
-    const kept = mergeClose(points);
-    // Only walls near this side's reveal: trying every wall in the scene per segment, every frame, is slow on big maps.
-    const box = boxOf(kept.map(p => p[0]).concat(mx), kept.map(p => p[1]).concat(my));
-    const walls = (limits?.walls ?? []).filter(w => inBox(w, box));
-    // The two funnel sides carry role "side": a viewer's own sweep drops them, as for the flat reveal.
-    const sideTag = { ...tag, role: "side" };
-    const last = kept.length - 1;
-    for (let i = 1; i <= last; i++) {
-      const seg = [...kept[i - 1], ...kept[i]];
-      if (!longEnough(seg)) continue;
-      const isSide = wide && (i === 1 || i === last);
-      // Stop at walls: the circle as seen from the doorway's middle, a side as seen from its door end. The part of a
-      // segment behind a wall is dropped; moving its ends onto the wall would drag it across open floor beside the wall's end.
-      const from = isSide ? kept[i === 1 ? 0 : last] : [mx, my];
-      for (const part of visibleParts(from, seg, walls)) {
-        if (longEnough(part)) segs.push(reveal(part, segs.length, isSide ? sideTag : tag));
-      }
-    }
+    const outline = irisOutline(at, a1, wide ? [[x1, y1], [x2, y2]] : null);
+    addIrisSide(segs, outline, { middle: [mx, my], wide, walls: limits?.walls ?? [], tag: { ax: x1, ay: y1, bx: x2, by: y2, side } });
   }
   return segs;
+}
+
+// One side's boundary as points: the arc, between the door's ends once the circle is wider than the doorway.
+function irisOutline(at, a1, doorEnds) {
+  const steps = REVEAL_ARC_STEPS * 2;
+  const points = [];
+  if (doorEnds) points.push(doorEnds[0]);
+  for (let k = 0; k <= steps; k++) points.push(at(a1 - (2 * a1 - Math.PI) * (k / steps)));
+  if (doorEnds) points.push(doorEnds[1]);
+  return mergeClose(points);
+}
+
+// Adds one side's segments, each stopped at walls: the circle as seen from the doorway's middle, a funnel side as seen
+// from its door end. The part of a segment behind a wall is dropped; moving its ends onto the wall would drag it across
+// open floor beside the wall's end.
+function addIrisSide(segs, outline, { middle, wide, walls, tag }) {
+  // Only walls near this side's reveal: trying every wall in the scene per segment, every frame, is slow on big maps.
+  const box = boxOf(outline.map(p => p[0]).concat(middle[0]), outline.map(p => p[1]).concat(middle[1]));
+  const near = walls.filter(w => inBox(w, box));
+  // The two funnel sides carry role "side": a viewer's own sweep drops them, as for the flat reveal.
+  const sideTag = { ...tag, role: "side" };
+  const last = outline.length - 1;
+  for (let i = 1; i <= last; i++) {
+    const seg = [...outline[i - 1], ...outline[i]];
+    if (!longEnough(seg)) continue;
+    const isSide = wide && (i === 1 || i === last);
+    const from = isSide ? outline[i === 1 ? 0 : last] : middle;
+    for (const part of visibleParts(from, seg, near).filter(longEnough)) segs.push(reveal(part, segs.length, isSide ? sideTag : tag));
+  }
 }
 
 // Reveal Distance in px.

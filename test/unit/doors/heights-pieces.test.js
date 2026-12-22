@@ -393,7 +393,7 @@ describe('piece thresholds (1.47.37)', () => {
 
   it("gives makeLeafEdge's piece the threshold in pixels", () => {
     const withEdge = { ...doc, object: { edge: { id: 'wall.door1', threshold: { sight: 280 } } } };
-    const piece = host.makeLeafEdge(Edge, withEdge, 'slow-doors-door1-leafA', [0, 0, 100, 0], { sight: 30 }, true);
+    const piece = host.makeLeafEdge(Edge, withEdge, { id: 'slow-doors-door1-leafA', segment: [0, 0, 100, 0], sense: { sight: 30 }, own: true });
     expect(piece.threshold?.sight).toBe(280);
   });
 });
