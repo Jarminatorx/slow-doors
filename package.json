@@ -10,7 +10,7 @@
     "checks": "node checks/build.mjs"
   },
   "dependencies": {
-    "panel-kit": "github:rune-goblin/panel-kit#1.10.2"
+    "panel-kit": "github:rune-goblin/panel-kit#2.0.0"
   },
   "devDependencies": {
     "@foundryvtt/foundryvtt-cli": "^3.0.5",
