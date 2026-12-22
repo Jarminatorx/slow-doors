@@ -49,37 +49,52 @@ const REVEAL_MAX_LEAN_IN = 1.2;      // radians a side may lean back over the do
 // wall's own line) is cut out. Walls whose box misses the triangle from `from` to the segment are skipped.
 function visibleParts(from, seg, walls) {
   const [ox, oy] = from, [ax, ay, bx, by] = seg;
-  const minX = Math.min(ox, ax, bx), maxX = Math.max(ox, ax, bx), minY = Math.min(oy, ay, by), maxY = Math.max(oy, ay, by);
+  const box = boxOf([ox, ax, bx], [oy, ay, by]);
   const at = t => [ax + (bx - ax) * t, ay + (by - ay) * t];
-  // Where the segment meets the line through p and q (t on the segment), or null.
-  const meet = (px, py, qx, qy) => {
-    const rx = bx - ax, ry = by - ay, sx = qx - px, sy = qy - py;
-    const den = rx * sy - ry * sx;
-    if (Math.abs(den) < 1e-12) return null;
-    const t = ((px - ax) * sy - (py - ay) * sx) / den;
-    return t > 0 && t < 1 ? t : null;
-  };
-  let blocked = [];
+  const blocked = [];
   for (const w of walls) {
-    const [x1, y1, x2, y2] = w;
-    if (Math.max(x1, x2) < minX || Math.min(x1, x2) > maxX || Math.max(y1, y2) < minY || Math.min(y1, y2) > maxY) continue;
-    const cuts = [0, 1, meet(ox, oy, x1, y1), meet(ox, oy, x2, y2), meet(x1, y1, x2, y2)].filter(t => t !== null).sort((p, q) => p - q);
+    if (!inBox(w, box)) continue;
+    const cuts = shadowCuts(from, seg, w);
     for (let k = 1; k < cuts.length; k++) {
       const t0 = cuts[k - 1], t1 = cuts[k];
       if (t1 - t0 < 1e-9) continue;
-      const [mx, my] = at((t0 + t1) / 2);
-      if (clipAtWall([ox, oy], [mx, my], [w])) blocked.push([t0, t1]);
+      if (clipAtWall(from, at((t0 + t1) / 2), [w])) blocked.push([t0, t1]);
     }
   }
-  if (!blocked.length) return [seg];
+  return blocked.length ? partsBetween(blocked, seg, at) : [seg];
+}
+
+const boxOf = (xs, ys) => [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+
+function inBox([x1, y1, x2, y2], [minX, maxX, minY, maxY]) {
+  const inX = Math.max(x1, x2) >= minX && Math.min(x1, x2) <= maxX;
+  return inX && Math.max(y1, y2) >= minY && Math.min(y1, y2) <= maxY;
+}
+
+// Where `seg` meets the line through p and q (t on the segment, ends excluded), or null.
+function meetsLine([ax, ay, bx, by], px, py, qx, qy) {
+  const rx = bx - ax, ry = by - ay, sx = qx - px, sy = qy - py;
+  const den = rx * sy - ry * sx;
+  if (Math.abs(den) < 1e-12) return null;
+  const t = ((px - ax) * sy - (py - ay) * sx) / den;
+  return t > 0 && t < 1 ? t : null;
+}
+
+// The points of `seg`, in order, between which it lies wholly inside or wholly outside the wall's shadow from `from`.
+function shadowCuts([ox, oy], seg, [x1, y1, x2, y2]) {
+  return [0, 1, meetsLine(seg, ox, oy, x1, y1), meetsLine(seg, ox, oy, x2, y2), meetsLine(seg, x1, y1, x2, y2)]
+    .filter(t => t !== null).sort((p, q) => p - q);
+}
+
+function partsBetween(blocked, seg, at) {
   blocked.sort((p, q) => p[0] - q[0]);
   const out = [];
   let t = 0;
   for (const [t0, t1] of blocked) {
-    if (t0 > t + 1e-9) { const [px, py] = at(t), [qx, qy] = at(t0); out.push([px, py, qx, qy]); }
+    if (t0 > t + 1e-9) out.push([...at(t), ...at(t0)]);
     t = Math.max(t, t1);
   }
-  if (t < 1 - 1e-9) { const [px, py] = at(t); out.push([px, py, bx, by]); }
+  if (t < 1 - 1e-9) out.push([...at(t), seg[2], seg[3]]);
   return out;
 }
 
@@ -128,43 +143,71 @@ function revealSlope(angle, limit) {
   return Math.tan(Math.max(Math.min(angle, limit ?? Infinity), -REVEAL_MAX_LEAN_IN));
 }
 
+const tooSmall = (length, reach, end) => length <= 0 || reach < MIN_REVEAL_PX || end >= 1;
+
+// A side that runs into a wall stops there: past it, it would show in whatever room lies beyond that wall. The far line
+// stops at walls too, out from its middle `fm`.
+function funnelAtWalls(a, a2, b, b2, fm, walls) {
+  const endA = clipAtWall(a, a2, walls) ?? a2, endB = clipAtWall(b, b2, walls) ?? b2;
+  const farA = clipAtWall(fm, a2, walls) ?? a2, farB = clipAtWall(fm, b2, walls) ?? b2;
+  return [[...a, ...endA], [...farA, ...farB], [...endB, ...b]];
+}
+
 export function revealFlat(coords, depth, end = 0, limits = null) {
   const [x1, y1, x2, y2] = coords;
   const L = Math.hypot(x2 - x1, y2 - y1);
-  if (L <= 0 || depth < MIN_REVEAL_PX || end >= 1) return [];
+  if (tooSmall(L, depth, end)) return [];
   const { slope, stretch } = revealOpening(end);
   const angle = Math.atan(slope);
   const d = depth * stretch;
   const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const a = [x1, y1], b = [x2, y2];
+  const walls = limits?.walls;
   const out = [];
-  const funnel = (sideA, far, sideB, sideTag, farTag) => out.push(reveal(sideA, out.length, sideTag), reveal(far, out.length + 1, farTag), reveal(sideB, out.length + 2, sideTag));
   for (const side of [1, -1]) {
     const nx = -uy * side, ny = ux * side;
     const tag = { ax: x1, ay: y1, bx: x2, by: y2, side };
     // role: "side" (a funnel side) or "far" (the far line), for a viewer's own sweep.
     const sideTag = { ...tag, role: "side" }, farTag = { ...tag, role: "far" };
-    const a = [x1, y1], b = [x2, y2];
     const halfA = L / 2 + d * revealSlope(angle, limits?.[side]?.a);
     const halfB = L / 2 + d * revealSlope(angle, limits?.[side]?.b);
     const a2 = [mx - ux * halfA + nx * d, my - uy * halfA + ny * d];
     const b2 = [mx + ux * halfB + nx * d, my + uy * halfB + ny * d];
-    // A side that runs into a wall stops there: past it, it would show in
-    // whatever room lies beyond that wall (where it ends, the funnel's own
-    // far line is behind walls too).
-    const walls = limits?.walls;
-    if (walls?.length) {
-      const endA = clipAtWall(a, a2, walls) ?? a2, endB = clipAtWall(b, b2, walls) ?? b2;
-      // The far line stops at walls too, out from its middle.
-      const fm = [mx + nx * d, my + ny * d];
-      const farA = clipAtWall(fm, a2, walls) ?? a2, farB = clipAtWall(fm, b2, walls) ?? b2;
-      funnel([...a, ...endA], [...farA, ...farB], [...endB, ...b], sideTag, farTag);
-      continue;
-    }
-    funnel([...a, ...a2], [...a2, ...b2], [...b2, ...b], sideTag, farTag);
+    const [sideA, far, sideB] = walls?.length
+      ? funnelAtWalls(a, a2, b, b2, [mx + nx * d, my + ny * d], walls)
+      : [[...a, ...a2], [...a2, ...b2], [...b2, ...b]];
+    out.push(reveal(sideA, out.length, sideTag), reveal(far, out.length + 1, farTag), reveal(sideB, out.length + 2, sideTag));
   }
   return out;
 }
+
+// The angle on the circle at which a funnel side (from a door end `h` from the middle, leaning out by `slope`) meets it.
+function sideMeetsCircle(h, r, slope) {
+  if (r <= h) return Math.PI;
+  const c = slope / Math.hypot(1, slope);              // -u·d for the side's unit direction d
+  const t = -h * c + Math.sqrt(h * h * c * c - h * h + r * r);
+  return Math.atan2(t / Math.hypot(1, slope), -h - c * t);
+}
+
+// Drops near-duplicate points: the funnel side is a sliver just as the circle clears the doorway.
+function mergeClose(points) {
+  const kept = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const p = points[i], q = kept[kept.length - 1];
+    if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 1) kept.push(p);
+    else if (i === points.length - 1) kept[kept.length - 1] = p;
+  }
+  return kept;
+}
+
+// One lean for both ends and sides (the circle is symmetric): the tightest wall.
+function tightestLimit(limits) {
+  if (!limits) return Infinity;
+  return Math.min(...[1, -1].flatMap(s => [limits[s]?.a ?? Infinity, limits[s]?.b ?? Infinity]));
+}
+
+const longEnough = ([ax, ay, bx, by]) => Math.hypot(bx - ax, by - ay) >= 1;
 
 // Iris: the circle of view, kept inside the same funnel. While the circle is
 // narrower than the doorway its ends land on the sliding halves; once wider,
@@ -174,24 +217,15 @@ export function revealFlat(coords, depth, end = 0, limits = null) {
 export function revealIris(coords, radius, end = 0, limits = null) {
   const [x1, y1, x2, y2] = coords;
   const L = Math.hypot(x2 - x1, y2 - y1);
-  if (L <= 0 || radius < MIN_REVEAL_PX || end >= 1) return [];
+  if (tooSmall(L, radius, end)) return [];
   const opening = revealOpening(end);
-  const stretch = opening.stretch;
-  // One lean for both ends and sides (the circle is symmetric): the tightest wall.
-  const tightest = limits ? Math.min(...[1, -1].flatMap(s => [limits[s]?.a ?? Infinity, limits[s]?.b ?? Infinity])) : Infinity;
-  const slope = Math.max(revealSlope(Math.atan(opening.slope), tightest), 0);
-  const r = radius * stretch;
+  const slope = Math.max(revealSlope(Math.atan(opening.slope), tightestLimit(limits)), 0);
+  const r = radius * opening.stretch;
   const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   const h = L / 2;
-  // Where a funnel side (from a door end, leaning out by `slope`) meets the circle.
-  let a1 = Math.PI;
-  if (r > h) {
-    const c = slope / Math.hypot(1, slope);              // -u·d for the side's unit direction d
-    const t = -h * c + Math.sqrt(h * h * c * c - h * h + r * r);
-    const along = -h - c * t, out = t / Math.hypot(1, slope);
-    a1 = Math.atan2(out, along);
-  }
+  const wide = r > h;
+  const a1 = sideMeetsCircle(h, r, slope);
   const steps = REVEAL_ARC_STEPS * 2;
   const segs = [];
   for (const side of [1, -1]) {
@@ -199,37 +233,25 @@ export function revealIris(coords, radius, end = 0, limits = null) {
     const tag = { ax: x1, ay: y1, bx: x2, by: y2, side };
     const at = a => [mx + ux * r * Math.cos(a) + nx * r * Math.sin(a), my + uy * r * Math.cos(a) + ny * r * Math.sin(a)];
     const points = [];
-    if (r > h) points.push([x1, y1]);
+    if (wide) points.push([x1, y1]);
     for (let k = 0; k <= steps; k++) points.push(at(a1 - (2 * a1 - Math.PI) * (k / steps)));
-    if (r > h) points.push([x2, y2]);
-    // Merge near-duplicate points (the funnel side is a sliver just as the circle clears the doorway).
-    const kept = [points[0]];
-    for (let i = 1; i < points.length; i++) {
-      const p = points[i], q = kept[kept.length - 1];
-      if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 1) kept.push(p);
-      else if (i === points.length - 1) kept[kept.length - 1] = p;
-    }
-    // Stop at walls: the circle as seen from the doorway's middle, a side as
-    // seen from its door end. Whatever part of a segment lies behind a wall is
-    // dropped (the wall is the boundary there). Moving its ends onto the wall
-    // would drag the segment across open floor beside the wall's end.
-    // The two funnel sides carry role "side": a viewer's own sweep drops them
-    // (the wedge through the doorway bounds it), as for the flat reveal.
-    // Only walls near this side's reveal: trying every wall in the scene per
-    // segment, every frame, is slow on big maps.
-    const xs = kept.map(p => p[0]).concat(mx), ys = kept.map(p => p[1]).concat(my);
-    const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
-    const walls = (limits?.walls ?? []).filter(([x1, y1, x2, y2]) =>
-      Math.max(x1, x2) >= bx0 && Math.min(x1, x2) <= bx1 && Math.max(y1, y2) >= by0 && Math.min(y1, y2) <= by1);
+    if (wide) points.push([x2, y2]);
+    const kept = mergeClose(points);
+    // Only walls near this side's reveal: trying every wall in the scene per segment, every frame, is slow on big maps.
+    const box = boxOf(kept.map(p => p[0]).concat(mx), kept.map(p => p[1]).concat(my));
+    const walls = (limits?.walls ?? []).filter(w => inBox(w, box));
+    // The two funnel sides carry role "side": a viewer's own sweep drops them, as for the flat reveal.
     const sideTag = { ...tag, role: "side" };
     const last = kept.length - 1;
     for (let i = 1; i <= last; i++) {
-      const [ax, ay] = kept[i - 1], [bx, by] = kept[i];
-      if (Math.hypot(bx - ax, by - ay) < 1) continue;
-      const isSide = r > h && (i === 1 || i === last);
-      const from = isSide ? (i === 1 ? kept[0] : kept[last]) : [mx, my];
-      for (const part of visibleParts(from, [ax, ay, bx, by], walls)) {
-        if (Math.hypot(part[2] - part[0], part[3] - part[1]) >= 1) segs.push(reveal(part, segs.length, isSide ? sideTag : tag));
+      const seg = [...kept[i - 1], ...kept[i]];
+      if (!longEnough(seg)) continue;
+      const isSide = wide && (i === 1 || i === last);
+      // Stop at walls: the circle as seen from the doorway's middle, a side as seen from its door end. The part of a
+      // segment behind a wall is dropped; moving its ends onto the wall would drag it across open floor beside the wall's end.
+      const from = isSide ? kept[i === 1 ? 0 : last] : [mx, my];
+      for (const part of visibleParts(from, seg, walls)) {
+        if (longEnough(part)) segs.push(reveal(part, segs.length, isSide ? sideTag : tag));
       }
     }
   }

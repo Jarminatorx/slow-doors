@@ -162,27 +162,36 @@ export const api = {
   debug
 };
 
+function rattleHere(msg) {
+  if (msg.sceneId !== canvas.scene?.id) return;
+  const doc = wallDocOf(msg.doorId);
+  if (doc) rattleDoor(doc, msg.options ?? {});
+}
+
+const playerRequests = {
+  async setSolid(doc, msg) {
+    const changes = solidChanges(msg);
+    if (changes) await writeFlags(doc, changes);
+  },
+  async setDoorState(doc, msg) {
+    const ds = doorStateValue(msg.state);
+    if (ds === null || !doc.door || doc.ds === ds) return;
+    await doc.update({ ds });
+  }
+};
+
+async function applyForPlayer(msg) {
+  const doc = game.scenes.get(msg?.sceneId)?.walls.get(msg?.doorId);
+  if (!doc || !Object.hasOwn(playerRequests, msg.action)) return;
+  try { await playerRequests[msg.action](doc, msg); }
+  catch (err) { console.error(`${MODULE_ID} | ${msg.action} for a player failed:`, err); }
+}
+
 // Every client shows a rattle. The active GM applies a player's requests: setSolid's two flags, and setDoorState's `ds` on a door.
 function listenForRequests() {
-  game.socket?.on?.(SOCKET, async msg => {
-    if (msg?.action === "rattle") {
-      if (msg.sceneId !== canvas.scene?.id) return;
-      const doc = wallDocOf(msg.doorId);
-      if (doc) rattleDoor(doc, msg.options ?? {});
-      return;
-    }
-    if (!game.user?.isActiveGM) return;
-    const doc = game.scenes.get(msg?.sceneId)?.walls.get(msg?.doorId);
-    if (!doc) return;
-    if (msg.action === "setSolid") {
-      const changes = solidChanges(msg);
-      if (!changes) return;
-      try { await writeFlags(doc, changes); } catch (err) { console.error(`${MODULE_ID} | setSolid for a player failed:`, err); }
-    } else if (msg.action === "setDoorState") {
-      const ds = doorStateValue(msg.state);
-      if (ds === null || !doc.door || doc.ds === ds) return;
-      try { await doc.update({ ds }); } catch (err) { console.error(`${MODULE_ID} | setDoorState for a player failed:`, err); }
-    }
+  game.socket?.on?.(SOCKET, msg => {
+    if (msg?.action === "rattle") return rattleHere(msg);
+    if (game.user?.isActiveGM) return applyForPlayer(msg);
   });
 }
 
