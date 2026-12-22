@@ -181,7 +181,7 @@ describe('ceilingStop', () => {
 describe('onPreMoveToken', () => {
   const at = (cx, cy, elevation) => ({ x: cx - 50, y: cy - 50, elevation });
   const tokenDoc = {
-    width: 1, height: 1, name: 'Ogre', depth: 1, x: 50, y: -50, elevation: 0, getCenterPoint,
+    width: 1, height: 1, name: 'Ogre', depth: 1, x: 50, y: -50, elevation: 0, getCenterPoint, parent: scene,
     move: (wps, o) => { moves.push({ wps, o }); return Promise.resolve(); },
   };
   setEye(tokenDoc, 5);

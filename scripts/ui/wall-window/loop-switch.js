@@ -80,7 +80,7 @@ export function addLoopSwitch(app, root) {
     onChange: on => (on ? startLoop(app, sw.box) : controller.stopLoop()) });
   if (!sw) return;
   const select = doorSelect(root);
-  const NONE = CONST.WALL_DOOR_TYPES?.NONE ?? 0;
+  const NONE = CONST.WALL_DOOR_TYPES.NONE;
   const sync = () => {
     const isDoor = Number(select?.value ?? app.document.door) !== NONE;
     sw.label.hidden = !isDoor;

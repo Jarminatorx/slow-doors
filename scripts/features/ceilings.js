@@ -49,7 +49,7 @@ function ceilingOf(doc) {
 }
 
 // The held ceilings on this client's scene: [{ doorId, polygon, top }].
-export function heldCeilings(scene = canvas?.scene) {
+export function heldCeilings(scene = canvas.scene) {
   const out = [];
   for (const doc of scene?.walls ?? []) {
     const held = ceilingOf(doc);
@@ -123,7 +123,7 @@ function ceilingPath(tokenDoc, movement) {
 const WAYPOINT_KEYS = ["x", "y", "elevation", "width", "height", "shape", "action", "snapped", "explicit", "checkpoint"];
 const keptKeys = wp => Object.fromEntries(WAYPOINT_KEYS.filter(k => wp[k] !== undefined).map(k => [k, wp[k]]));
 const samePlace = (a, b) => a.x === b.x && a.y === b.y && a.elevation === b.elevation;
-const onOtherScene = tokenDoc => !!tokenDoc?.parent && !!canvas?.scene && tokenDoc.parent !== canvas.scene;
+const onOtherScene = tokenDoc => tokenDoc.parent !== canvas.scene;
 
 function moveTo(tokenDoc, waypoints, method = "api") {
   setTimeout(() => {

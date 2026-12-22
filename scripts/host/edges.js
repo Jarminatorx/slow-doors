@@ -131,7 +131,7 @@ export function leafThreshold(doorDoc) {
   if (real?.threshold) return real.threshold;
   const t = doorDoc.threshold;
   if (!t) return t;
-  const px = canvas?.dimensions?.distancePixels ?? 1;
+  const px = canvas.dimensions.distancePixels;
   const out = { ...(typeof t.toObject === "function" ? t.toObject() : t) };
   for (const k of ["light", "sight", "sound"]) if (Number.isFinite(out[k])) out[k] *= px;
   return out;

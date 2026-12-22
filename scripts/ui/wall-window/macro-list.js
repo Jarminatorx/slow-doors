@@ -10,7 +10,7 @@ const { escapeAttr, refit } = kit;
 function macroLabel(ref) {
   if (!ref) return "";
   try {
-    const doc = ref.includes(".") && globalThis.fromUuidSync ? fromUuidSync(ref) : null;
+    const doc = ref.includes(".") ? fromUuidSync(ref) : null;
     if (doc?.name) return doc.name;
   } catch { /* not resolvable here */ }
   return ref;

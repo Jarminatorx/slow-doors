@@ -25,10 +25,10 @@ const AsyncFunction = (async () => {}).constructor;
 // Core runs a Script macro only for a user who owns it, so a GM's macro would do nothing when a player clicks the door.
 // Only a GM edits a door's list, so a Script macro on it runs here as core runs one, with the player's own permissions.
 export function runListedMacro(macro, context) {
-  const allowed = typeof macro.canUserExecute === "function" ? macro.canUserExecute(game.user) : macro.canExecute !== false;
+  const allowed = macro.canUserExecute(game.user);
   if (allowed || macro.type !== "script" || typeof macro.command !== "string") return macro.execute(context);
   const { actor: givenActor = null, token: givenToken = null } = context;
-  const speaker = globalThis.ChatMessage?.implementation?.getSpeaker?.({ actor: givenActor ?? undefined, token: givenToken ?? undefined }) ?? {};
+  const speaker = ChatMessage.implementation.getSpeaker({ actor: givenActor ?? undefined, token: givenToken ?? undefined });
   // As core: the token given (a door event's TokenDocument for pass-through), else the speaker's.
   const token = givenToken ?? (canvas.ready ? canvas.tokens?.get?.(speaker.token) : null) ?? null;
   const actor = givenActor ?? token?.actor ?? game.actors?.get?.(speaker.actor) ?? null;

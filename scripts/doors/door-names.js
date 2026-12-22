@@ -4,7 +4,7 @@ import { MODULE_ID } from "../host/settings.js";
 
 export function doorNamePrefix(type) {
   const key = type || DEFAULT_TYPE;
-  const label = globalThis.CONFIG?.Wall?.animationTypes?.[key]?.label;
+  const label = CONFIG.Wall.animationTypes[key]?.label;
   let text = label ? game.i18n.localize(label) : key;
   if (text === label || !text) text = key.charAt(0).toUpperCase() + key.slice(1);
   return /door$/i.test(text) ? text : `${text} door`;
@@ -28,14 +28,14 @@ export function autoDoorName(doorDoc, type = doorDoc?.animation?.type || DEFAULT
 // Whether `name` is an automatic one of any type, which a change of type may replace.
 export function isAutoDoorName(name) {
   if (!name) return true;
-  const types = new Set([DEFAULT_TYPE, ...Object.keys(globalThis.CONFIG?.Wall?.animationTypes ?? {})]);
+  const types = new Set([DEFAULT_TYPE, ...Object.keys(CONFIG.Wall.animationTypes)]);
   return [...types].some(t => new RegExp(`^${escapeRegExp(doorNamePrefix(t))} \\d+$`, "i").test(name));
 }
 
 // The name a wall is shown by, or null for Foundry's own label. A door Slow Doors no longer runs keeps a typed name but
 // not an automatic one.
 export function doorDisplayName(doc) {
-  if (!doc || typeof doc.getFlag !== "function") return null;
+  if (!doc) return null;
   const f = doorFlags(doc);
   if (!f.name) return null;
   if (doc.door && !f.enabled && isAutoDoorName(f.name)) return null;

@@ -42,12 +42,11 @@ function revealLimits(doorDoc, coords) {
   if (L > 0) {
     const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
     const ends = { a: { x: x1, y: y1, ox: -ux, oy: -uy }, b: { x: x2, y: y2, ox: ux, oy: uy } };
-    const OPEN = globalThis.CONST?.WALL_DOOR_STATES?.OPEN ?? 1;
-    for (const wall of globalThis.canvas?.walls?.placeables ?? []) {
-      const doc = wall?.document;
-      if (!doc || doc.id === doorDoc.id || !(Number(doc.sight) > 0)) continue;
+    const OPEN = CONST.WALL_DOOR_STATES.OPEN;
+    for (const { document: doc } of canvas.walls.placeables) {
+      if (doc.id === doorDoc.id || !(doc.sight > 0)) continue;
       if (doc.door && doc.ds === OPEN) continue;
-      const [wx1, wy1, wx2, wy2] = doc.c ?? [];
+      const [wx1, wy1, wx2, wy2] = doc.c;
       if (![wx1, wy1, wx2, wy2].every(Number.isFinite)) continue;
       limits.walls.push([wx1, wy1, wx2, wy2]);
       for (const [name, e] of Object.entries(ends)) {

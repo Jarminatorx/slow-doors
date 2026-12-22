@@ -8,9 +8,9 @@ const me = { id: 'me', isGM: true };
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const macros = {
-  Trap: { name: 'Trap', documentName: 'Macro', execute: (ctx) => executed.push(ctx) },
-  Creak: { name: 'Creak', documentName: 'Macro', execute: (ctx) => executed.push({ ...ctx, by: 'Creak' }) },
-  Slow: { name: 'Slow', documentName: 'Macro', execute: (ctx) => wait(200).then(() => executed.push({ ...ctx, by: 'Slow-done' })) },
+  Trap: { name: 'Trap', documentName: 'Macro', canUserExecute: () => true, execute: (ctx) => executed.push(ctx) },
+  Creak: { name: 'Creak', documentName: 'Macro', canUserExecute: () => true, execute: (ctx) => executed.push({ ...ctx, by: 'Creak' }) },
+  Slow: { name: 'Slow', documentName: 'Macro', canUserExecute: () => true, execute: (ctx) => wait(200).then(() => executed.push({ ...ctx, by: 'Slow-done' })) },
 };
 
 beforeAll(async () => {

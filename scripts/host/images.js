@@ -40,8 +40,7 @@ function sortLike(container, mesh, overhead) {
   container.sortLayer = ownLayer.get(container);
   for (const key of ["elevation", "sort", "sortLayer", "zIndex"]) if (mesh[key] !== undefined) container[key] = mesh[key];
   if (overhead) {
-    const layers = foundry.canvas?.groups?.PrimaryCanvasGroup?.SORT_LAYERS;
-    container.sortLayer = (layers?.WEATHER ?? 1000) - 1;
+    container.sortLayer = foundry.canvas.groups.PrimaryCanvasGroup.SORT_LAYERS.WEATHER - 1;
   }
   if (container.parent) container.parent.sortDirty = true;
 }

@@ -21,13 +21,13 @@ export function attachDoorMenu(app, wallDoc, fieldset) {
       return [
         { info: true, label: m("DoorSettings") },
         { label: m("CopyDoor"), icon: "fa-solid fa-copy",
-          action: () => { copyDoorSettings(wallDoc); globalThis.ui?.notifications?.info?.(f("Copied", { name: copiedDoorSettings()?.from ?? "" })); } },
+          action: () => { copyDoorSettings(wallDoc); ui.notifications.info(f("Copied", { name: copiedDoorSettings()?.from ?? "" })); } },
         { label: copied ? f("PasteDoor", { name: copied.from }) : m("PasteDoorNone"), icon: "fa-solid fa-paste", disabled: !copied,
           action: async () => { await pasteDoorSettings([wallDoc]); app.render?.(); } },
         { label: f("PasteSelected", { count: selected.length }), icon: "fa-solid fa-clone", disabled: !copied || !selected.length,
           action: async () => {
             const n = await pasteDoorSettings(selected);
-            globalThis.ui?.notifications?.info?.(f("Pasted", { count: n }));
+            ui.notifications.info(f("Pasted", { count: n }));
             if (selected.includes(wallDoc)) app.render?.();
           } }
       ];

@@ -157,7 +157,7 @@ describe('icon of a shut door with no panel', () => {
       globalThis.WALL_HEIGHT_ON = true;
       canvas.visibility.testVisibility = () => true;
       canvas.effects = { visionSources: [{ x: 100, y: -400, active: true, object: token(20, 15) }] };
-      canvas.walls.placeables = [{ document: { id: 'low', c: [-200, -200, 400, -200], sight: 20, door: 0 } }];
+      canvas.walls.quadtree = { getObjects: () => new Set([{ document: { id: 'low', c: [-200, -200, 400, -200], sight: 20, door: 0 } }]) };
     });
 
     it('shows when the sight line to Door Top clears a 10 ft wall', () => {

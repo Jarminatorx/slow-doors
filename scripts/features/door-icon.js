@@ -50,7 +50,7 @@ function doorControlRetest(doc, visible) {
   // picture) the same way under wall heights; that's
   // left to Wall Profile, which handles the look of every wall and door.
   if (!doors.get(doc.id)?.edges.length && !doorFlags(doc).enabled) return visible;
-  if (doc.door === CONST.WALL_DOOR_TYPES?.SECRET && !game.user.isGM) return visible;
+  if (doc.door === CONST.WALL_DOOR_TYPES.SECRET && !game.user.isGM) return visible;
   if (!canvas.edges?.has(realEdgeId(doc))) return visible;
   const [x1, y1, x2, y2] = doc.c;
   const L = Math.hypot(x2 - x1, y2 - y1);
@@ -88,7 +88,7 @@ function doorControlRetest(doc, visible) {
 
 // The line-of-sight shapes of this client's active vision sources, lit or not.
 function losShapes() {
-  return activeVisionSources().filter(v => typeof v.los?.contains === "function").map(v => v.los);
+  return activeVisionSources().map(v => v.los).filter(Boolean);
 }
 
 // Whether a vision source sees `p` at the door's height past every other wall's height band on the way.
@@ -109,16 +109,10 @@ function doorSeenIn3D(doc, p) {
 
 function sightLineBlocked3D(doc, ox, oy, eye, px, py, target) {
   const rx = px - ox, ry = py - oy;
-  const box = { x: Math.min(ox, px), y: Math.min(oy, py), width: Math.abs(rx) || 1, height: Math.abs(ry) || 1 };
-  const rect = typeof PIXI?.Rectangle === "function" ? new PIXI.Rectangle(box.x, box.y, box.width, box.height) : box;
-  let walls = null;
-  try { walls = canvas.walls?.quadtree?.getObjects?.(rect); } catch { walls = null; }
-  walls = walls ? [...walls] : (canvas.walls?.placeables ?? []);
-  const NONE = CONST.EDGE_SENSE_TYPES?.NONE ?? 0;
-  for (const wall of walls) {
-    const w = wall?.document ?? wall;
-    if (!w?.c || w.id === doc.id || (w.sight ?? NONE) === NONE) continue;
-    if (w.door && w.ds === CONST.WALL_DOOR_STATES?.OPEN) continue;
+  const rect = new PIXI.Rectangle(Math.min(ox, px), Math.min(oy, py), Math.abs(rx) || 1, Math.abs(ry) || 1);
+  for (const { document: w } of canvas.walls.quadtree.getObjects(rect)) {
+    if (w.id === doc.id || w.sight === CONST.EDGE_SENSE_TYPES.NONE) continue;
+    if (w.door && w.ds === CONST.WALL_DOOR_STATES.OPEN) continue;
     const [x1, y1, x2, y2] = w.c, sx = x2 - x1, sy = y2 - y1;
     const den = rx * sy - ry * sx;
     if (Math.abs(den) < 1e-9) continue;

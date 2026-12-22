@@ -10,8 +10,8 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 beforeAll(async () => {
   env = installFoundry({ user: me });
   const macros = {
-    Trap: { name: 'Trap', documentName: 'Macro', execute: (ctx) => executed.push(ctx) },
-    Creak: { name: 'Creak', documentName: 'Macro', execute: (ctx) => executed.push({ ...ctx, by: 'Creak' }) },
+    Trap: { name: 'Trap', documentName: 'Macro', canUserExecute: () => true, execute: (ctx) => executed.push(ctx) },
+    Creak: { name: 'Creak', documentName: 'Macro', canUserExecute: () => true, execute: (ctx) => executed.push({ ...ctx, by: 'Creak' }) },
   };
   globalThis.fromUuid = async (uuid) => (uuid === 'Macro.abc' ? macros.Trap : null);
   Object.assign(game, { users: { activeGM: me, get: (id) => ({ id }) }, macros: { getName: (n) => macros[n] ?? null } });

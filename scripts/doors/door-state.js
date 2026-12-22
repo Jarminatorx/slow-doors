@@ -36,7 +36,7 @@ export function isPassThroughDoor(doorDoc) {
   // A door that turns looks the same open or shut: either way it turns (not locked).
   const state = doorDoc.ds === CLOSED || (type.passThrough.turns && doorDoc.ds === OPEN);
   if (!isStandingDoor(doorDoc) || !state) return false;
-  if (Number(doorDoc.door) === (CONST.WALL_DOOR_TYPES?.SECRET ?? 2)) return false; // walking through would give it away
+  if (Number(doorDoc.door) === CONST.WALL_DOOR_TYPES.SECRET) return false; // walking through would give it away
   if (!type.passThrough.allowed) return false;
   if (type.ring && f.fragmentRing) return false; // a Closed Ring is a cage, shut too, until a macro lets go
   return f.passThrough ?? type.passThrough.default;

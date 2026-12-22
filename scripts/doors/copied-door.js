@@ -8,7 +8,7 @@ let copiedDoor = null; // { from, flags, animation, doorSound }: this client's, 
 
 const docOf = docOrId => (typeof docOrId === "string" ? wallDocOf(docOrId) ?? canvas.scene?.walls?.get?.(docOrId) : docOrId?.document ?? docOrId);
 
-const cloneData = v => (globalThis.foundry?.utils?.deepClone ? foundry.utils.deepClone(v) : JSON.parse(JSON.stringify(v ?? null)));
+const cloneData = v => foundry.utils.deepClone(v ?? null);
 
 export function copyDoorSettings(docOrId) {
   const doc = docOf(docOrId);

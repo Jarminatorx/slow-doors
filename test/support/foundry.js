@@ -39,6 +39,15 @@ export class Container {
   destroy() { this.destroyed = true; for (const c of this.children) c.destroyed = true; }
 }
 
+export class Graphics extends Container {
+  constructor() { super(); this.visible = true; }
+  clear() { this.poly = null; }
+  lineStyle() {}
+  beginFill() {}
+  endFill() {}
+  drawPolygon(p) { this.poly = p; }
+}
+
 export class Sprite extends Container {
   constructor(t) {
     super();
@@ -69,14 +78,17 @@ export function installFoundry({ settings = {}, modules = [], user = { id: 'me',
   const clock = { now: 0 };
   vi.spyOn(performance, 'now').mockImplementation(() => clock.now);
 
-  globalThis.PIXI = { Point, Rectangle, Container, Sprite, Texture, ColorMatrixFilter, UPDATE_PRIORITY: { HIGH: 25 } };
+  globalThis.PIXI = { Point, Rectangle, Container, Graphics, Sprite, Texture, ColorMatrixFilter, UPDATE_PRIORITY: { HIGH: 25 } };
   globalThis.CONST = {
     EDGE_SENSE_TYPES: { NONE: 0, LIMITED: 10, NORMAL: 20, PROXIMITY: 30, DISTANCE: 40 },
     WALL_DOOR_STATES: { CLOSED: 0, OPEN: 1, LOCKED: 2 },
     WALL_DOOR_TYPES: { NONE: 0, DOOR: 1, SECRET: 2 },
   };
   globalThis.CONFIG = { Wall: { animationTypes: { slide: {}, ascend: {}, swivel: {} } } };
-  globalThis.foundry = { canvas: { groups: { PrimaryCanvasGroup: { SORT_LAYERS: { TOKENS: 700, WEATHER: 1000 } } } } };
+  globalThis.foundry = {
+    canvas: { groups: { PrimaryCanvasGroup: { SORT_LAYERS: { TOKENS: 700, WEATHER: 1000 } } } },
+    utils: { deepClone: structuredClone },
+  };
   globalThis.Hooks = {
     on: (n, f) => (hooks[n] ??= []).push(f),
     once: (n, f) => (hooks[n] ??= []).push(f),

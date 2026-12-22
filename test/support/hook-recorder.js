@@ -260,7 +260,7 @@ export async function installScene(importEntry) {
   hooks = installHooks();
   watchModule();
   await installWallProfile();
-  Object.assign(game, { users: { activeGM: game.user, get: (id) => ({ id }) }, macros: { getName: () => ({ name: 'Any', documentName: 'Macro', execute: (c) => note(`macro ${c.event} ${c.door.id}`) }) } });
+  Object.assign(game, { users: { activeGM: game.user, get: (id) => ({ id }) }, macros: { getName: () => ({ name: 'Any', documentName: 'Macro', canUserExecute: () => true, execute: (c) => note(`macro ${c.event} ${c.door.id}`) }) } });
   globalThis.ui = { notifications: { warn: (text) => note(`warn ${text}`) }, controls: { controls: {} } };
   class WallTab { rendered = true; render() { note('Walls tab drawn'); } }
   foundry.applications = { instances: new Map([['walls', new WallTab()]]) };

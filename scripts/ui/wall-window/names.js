@@ -13,7 +13,7 @@ export function showNameInTitle(app, root) {
 
 // A fallback for features/walls-tab.js, for a Walls tab whose labels are drawn another way.
 export function namesInWallTab(root) {
-  const walls = globalThis.canvas?.scene?.walls;
+  const walls = canvas.scene?.walls;
   if (!root?.querySelectorAll || !walls) return;
   for (const entry of root.querySelectorAll("[data-entry-id], [data-document-id]")) {
     const id = entry.dataset.entryId ?? entry.dataset.documentId;
@@ -28,7 +28,7 @@ export function namesInWallTab(root) {
 }
 
 export function refreshWallTabs() {
-  for (const app of foundry.applications?.instances?.values?.() ?? []) {
-    if (app?.constructor?.name === "WallTab" && app.rendered) app.render();
+  for (const app of foundry.applications.instances.values()) {
+    if (app.constructor.name === "WallTab" && app.rendered) app.render();
   }
 }

@@ -48,7 +48,7 @@ beforeAll(async () => {
   canvas.walls = { placeables: [placeable], doors: [placeable], get: (id) => (id === 'door1' ? placeable : null) };
   token = { name: 'T', width: 1, height: 1, parent: canvas.scene, getCenterPoint: (p) => ({ x: p.x + 50, y: p.y + 50 }), object: {} };
 
-  const macro = { name: 'Any', documentName: 'Macro', execute: (ctx) => note(`macro ${ctx.event}`) };
+  const macro = { name: 'Any', documentName: 'Macro', canUserExecute: () => true, execute: (ctx) => note(`macro ${ctx.event}`) };
   Object.assign(game, { users: { activeGM: game.user, get: (id) => ({ id }) }, macros: { getName: () => macro } });
 
   Hooks.callAll = (name, doc, ctx) => {

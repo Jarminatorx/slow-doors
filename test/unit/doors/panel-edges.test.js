@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Container, Edge, doorScene, installFoundry } from '../../support/foundry.js';
+import { Edge, doorScene, installFoundry } from '../../support/foundry.js';
 import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 import { registered } from '../../support/wall-profile.js';
 import { barLayout } from '../../../scripts/core/bars.js';
@@ -67,13 +67,6 @@ const wallMurals = {
 let doc, flags;
 const dump = {};
 
-class Graphics extends Container {
-  clear() {}
-  lineStyle() {}
-  beginFill() {}
-  endFill() {}
-  drawPolygon() {}
-}
 
 const plain = (_key, value) => {
   if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
@@ -132,7 +125,6 @@ const BAR_CASES = [['solid', [], true], ['barred', BARS, true], ['slipped', BARS
 
 beforeAll(async () => {
   const env = installFoundry({ settings, modules: [['penumbra', { active: true, api: {} }]] });
-  PIXI.Graphics = Graphics;
   ({ wallDoc: doc, flags } = doorScene({ c }));
   for (const k of Object.keys(flags)) delete flags[k];
   await loadSlowDoors({ penumbra: { MODULE: 'penumbra', isActive: () => true, readsHeightBounds: () => heights.read }, wallMurals });

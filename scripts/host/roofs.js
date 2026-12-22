@@ -10,7 +10,7 @@ const ROOF_FILL = 0x3b3f46, ROOF_EDGE = 0x1f2125;
 // A roofed door's roof, drawn over its footprint at Door Top for this client. `roof`: { polygon, top, wallTop, angle }, or null to drop it.
 export function syncRoof(door, roof) {
   const doorDoc = door.doc;
-  if (!roof || typeof PIXI?.Graphics !== "function") {
+  if (!roof) {
     if (door.roof) dropRoof(door);
     return;
   }
@@ -20,8 +20,7 @@ export function syncRoof(door, roof) {
     const mesh = doorMeshesOf(doorDoc)[0];
     (mesh?.parent ?? canvas.primary)?.addChild(g);
     // Just under tokens at the same elevation: showRoofs sets its elevation so the viewing tokens draw above it.
-    const layers = foundry.canvas?.groups?.PrimaryCanvasGroup?.SORT_LAYERS;
-    g.sortLayer = (layers?.TOKENS ?? 700) - 1;
+    g.sortLayer = foundry.canvas.groups.PrimaryCanvasGroup.SORT_LAYERS.TOKENS - 1;
     g.elevation = roof.top;
     if (g.parent) g.parent.sortDirty = true;
     g.visible = false;
@@ -53,11 +52,9 @@ function syncRoofImage(entry, roof, src) {
     if (!old.mask.destroyed) old.mask.destroy();
     entry.image = null;
   }
-  if (!src || typeof PIXI?.Sprite !== "function") return;
-  const load = foundry.canvas?.loadTexture ?? globalThis.loadTexture;
-  if (typeof load !== "function") return;
+  if (!src) return;
   const want = src;
-  Promise.resolve(load(src)).then(texture => {
+  foundry.canvas.loadTexture(src).then(texture => {
     const doc = wallDocOf(entry.doorId);
     if (!texture || entry.g.destroyed || (doc && doorFlags(doc).roofImage !== want)) return;
     const sprite = new PIXI.Sprite(texture), mask = new PIXI.Graphics();

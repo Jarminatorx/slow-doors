@@ -1,4 +1,4 @@
-import { Container, doorScene, Edge, installFoundry } from './foundry.js';
+import { doorScene, Edge, installFoundry } from './foundry.js';
 import { host, loadSlowDoors } from './slow-doors.js';
 
 import { api as wallProfileApi } from './wall-profile.js';
@@ -26,15 +26,6 @@ export const cfgs = {
   airlock: { animType: 'airlock', direction: 1, duration: 1000, isDoubleDoor: false },
 };
 
-class Graphics extends Container {
-  constructor() { super(); this.visible = true; }
-  clear() { this.poly = null; }
-  lineStyle() {}
-  beginFill() {}
-  endFill() {}
-  drawPolygon(p) { this.poly = p; }
-}
-
 // The one-door scene the 1.44 height suites share: Wall Profile heights on,
 // Penumbra reading height bounds (so the sweep wrappers
 // run), quality High.
@@ -43,7 +34,6 @@ export async function loadHeights() {
     settings: { quality: 'high' },
     modules: [['penumbra', { active: true, api: {} }]],
   });
-  PIXI.Graphics = Graphics;
   const { wallDoc, flags } = doorScene();
   Object.defineProperty(canvas, 'scene', {
     get: () => { wallDoc.parent.levels ??= []; return wallDoc.parent; },
