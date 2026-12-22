@@ -1,5 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
+import { asPolygon } from '../../support/geometry.js';
+
 import { token } from '../../support/wall-profile.js';
 import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
@@ -44,7 +46,7 @@ const sweep = (type, covers) => {
   murals.covers = covers;
   const set = new Set(canvas.edges.values());
   const before = set.size;
-  features.revealIdentifyEdges.call({ origin: { x: 100, y: 200 }, config: { type, source: { object: viewer } }, edges: set }, () => null);
+  features.revealIdentifyEdges.call(asPolygon({ origin: { x: 100, y: 200 }, config: { type, source: { object: viewer } }, edges: set }), () => null);
   return { before, after: set.size, ids: [...set].map((e) => e.id), set };
 };
 

@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { asPolygon } from '../../support/geometry.js';
 import { loadHeights, token } from '../../support/heights.js';
 import { features, host, loadFlags } from '../../support/slow-doors.js';
 import { lightBounds } from '../../support/wall-profile.js';
@@ -19,7 +20,7 @@ beforeEach(() => {
 
 const shell = () => door.edges((e) => e.id?.includes('door1-leaf'));
 const lintels = () => door.edges((e) => e.id?.includes('door1-lintel'));
-const fromEye = (viewer, eye) => ({ origin: viewer, config: { source: { object: token(eye) } } });
+const fromEye = (viewer, eye) => asPolygon({ origin: viewer, config: { source: { object: token(eye) } } });
 
 describe('Ceiling', () => {
   it('no longer reads the old Airlock Ceiling flag (1.47.42)', async () => {

@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Edge, installFoundry } from '../../support/foundry.js';
+import { asPolygon } from '../../support/geometry.js';
+
 import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 import { REVEAL_FUNNEL, revealFlat } from '../../../scripts/core/reveal.js';
 
@@ -25,7 +27,7 @@ function remaining(viewer) {
   const record = host.doors.ensure({ id: 'ascend' });
   for (const [id, tag] of tags) record.addEdge(id, tag);
   const edges = new Set(placed.map((p, i) => new Edge({ x: p.segment[0], y: p.segment[1] }, { x: p.segment[2], y: p.segment[3] }, { id: `r${i}`, [host.REVEAL_TAG]: p.tag })));
-  features.revealIdentifyEdges.call({ origin: viewer, edges }, () => null);
+  features.revealIdentifyEdges.call(asPolygon({ origin: viewer, edges }), () => null);
   const counts = (e) => {
     const t = tags.get(e.id);
     return Math.sign((t.bx - t.ax) * (viewer.y - t.ay) - (t.by - t.ay) * (viewer.x - t.ax)) === -t.side;

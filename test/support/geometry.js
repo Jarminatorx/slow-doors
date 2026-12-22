@@ -29,7 +29,7 @@ export function doorDoc(flags = {}, more = {}) {
 // revealEdgeInclusion (every edge included by the next wrapper).
 export function seenReveal(revealEdgeInclusion, REVEAL_TAG, bound, o) {
   return bound
-    .filter(({ tag }) => revealEdgeInclusion.call({ origin: { x: o[0], y: o[1] } }, () => true, { [REVEAL_TAG]: tag }))
+    .filter(({ tag }) => revealEdgeInclusion.call(asPolygon({ origin: { x: o[0], y: o[1] } }), () => true, { [REVEAL_TAG]: tag }))
     .map((e) => e.segment);
 }
 
@@ -47,3 +47,17 @@ export const piecesOf = (shape, role) => shape.pieces.filter((p) => p.role === r
 
 // The pieces api.doorPieces reports as leaves.
 export const leavesOf = (shape) => shape.pieces.filter((p) => ROLES[p.role].leaf);
+
+const EVERYWHERE = { x: -1e7, y: -1e7, width: 2e7, height: 2e7 };
+
+// A sweep polygon as Foundry initializes one: an origin with an elevation, a config with a bounding box and an external
+// radius, a level and a Set of edges.
+export function asPolygon({ origin, config = {}, edges = new Set(), level = {}, ...rest }) {
+  return {
+    ...rest,
+    origin: origin.elevation === undefined ? { ...origin, elevation: config.source?.elevation ?? 0 } : origin,
+    config: { externalRadius: 0, boundingBox: EVERYWHERE, ...config },
+    level: { id: 'level', ...level },
+    edges
+  };
+}

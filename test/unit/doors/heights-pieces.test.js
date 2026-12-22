@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Edge } from '../../support/foundry.js';
-import { piecesOf } from '../../support/geometry.js';
+import { asPolygon, piecesOf } from '../../support/geometry.js';
 import { cfgs, coords, loadHeights, token } from '../../support/heights.js';
 import { lightBounds } from '../../support/wall-profile.js';
 import { ringPartInRoom } from '../../../scripts/core/reveal.js';
@@ -166,7 +166,7 @@ describe('Sci-fi', () => {
     // 1.47.39: movement by the token's feet within the ring's band (a 10 ft ring let a token at 5 ft out).
     describe('movement through the placed ring (1.47.39)', () => {
       let ring, rb, midH, tall;
-      const move = (origin, object) => host.revealEdgeInclusion.call({ origin, config: { type: 'move', source: { object } } }, () => true, ring);
+      const move = (origin, object) => host.revealEdgeInclusion.call(asPolygon({ origin, config: { type: 'move', source: { object } } }), () => true, ring);
 
       beforeEach(() => {
         flags.fragmentRing = true;
@@ -193,16 +193,12 @@ describe('Sci-fi', () => {
         expect(move({ x: 0, y: 0, elevation: rb.top }, tall)).toBe(false);
       });
 
-      it("uses the token's elevation when the origin has none", () => {
-        expect(move({ x: 0, y: 0 }, { document: { elevation: midH } })).toBe(true);
-      });
-
       it('lets a token above the ring pass', () => {
-        expect(move({ x: 0, y: 0 }, { document: { elevation: rb.top + 1 } })).toBe(false);
+        expect(move({ x: 0, y: 0, elevation: rb.top + 1 }, tall)).toBe(false);
       });
 
       it("keeps Wall Profile's span rule for sight sweeps", () => {
-        const sight = { origin: { x: 0, y: 0 }, config: { type: 'sight', source: { object: tall } } };
+        const sight = asPolygon({ origin: { x: 0, y: 0 }, config: { type: 'sight', source: { object: tall } } });
         expect(host.revealEdgeInclusion.call(sight, () => true, ring)).toBe(false);
       });
 
@@ -328,7 +324,7 @@ describe('Sci-fi', () => {
 
     describe('placed', () => {
       let floating;
-      const eyeSweep = (eye) => ({ origin: { x: 0, y: 50 }, config: { source: { object: token(eye) } } });
+      const eyeSweep = (eye) => asPolygon({ origin: { x: 0, y: 50 }, config: { source: { object: token(eye) } } });
       const look = (eye) => host.revealEdgeInclusion.call(eyeSweep(eye), () => true, floating);
 
       beforeEach(() => {
@@ -353,11 +349,11 @@ describe('Sci-fi', () => {
       });
 
       it('blocks as before with no elevation known', () => {
-        expect(host.revealEdgeInclusion.call({ origin: { x: 0, y: 50 } }, () => true, floating)).toBe(true);
+        expect(host.revealEdgeInclusion.call(asPolygon({ origin: { x: 0, y: 50 } }), () => true, floating)).toBe(true);
       });
 
       it("takes a light at 0 ft by its elevation, as Wall Profile's span for a light", () => {
-        const light = { origin: { x: 0, y: 50 }, config: { source: { object: { document: { elevation: 0 } } } } };
+        const light = asPolygon({ origin: { x: 0, y: 50 }, config: { source: { object: { document: { elevation: 0 } } } } });
         expect(host.revealEdgeInclusion.call(light, () => true, floating)).toBe(false);
       });
 

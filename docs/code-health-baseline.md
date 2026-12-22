@@ -1523,8 +1523,9 @@ Recorded 2026-12-22 after a C2 audit of the whole of `scripts/` and a file-level
 | `scripts/doors/door-pushes.js` | 8.61 | 9.68 |
 | `scripts/features/api.js` | 8.21 | 8.81 |
 | `scripts/host/images.js` | 5.95 | 8.08 |
-| `scripts/host/sweep.js` | 5.97 | 7.84 |
-| `scripts/core/reveal.js` | 6.97 | 7.36 |
+| `scripts/host/sweep.js` | 5.97 | 9.68 |
+| `scripts/core/reveal.js` | 6.97 | 9.32 |
+| `scripts/host/edges.js` | 7.78 | 8.03 |
 | `tools/dependency-rules.mjs` | 7.90 | 8.34 |
 
 The project scan taken before the file-level pass gave 9.58 for the project and 9.84 for its hotspots.
@@ -1533,9 +1534,20 @@ The project scan taken before the file-level pass gave 9.58 for the project and 
 
 | Item | Reason |
 |---|---|
-| `linkEdgeCrossings` and `nearEdges` in `host/edges.js`, 7.78 | Their box tests stay written out: a shared helper cost a moving door a fifth of its frame |
+| `linkEdgeCrossings` and `nearEdges` in `host/edges.js` | Their box tests stay written out: a shared helper cost a moving door a fifth of its frame |
 | `test/unit/doors/type-shapes.test.js`, 8.44 | Its loops name the snapshots; a change of structure renames them |
 | `barLayout`'s `spreadPx` | Tests pin its behaviour at a spread above 0, though every caller passes 0 |
 | The unit-vector arithmetic repeated at 13 sites | The sites differ in how they treat a zero length, and one helper would change numbers the snapshots hold |
 | The `<div ` patches of panel-kit markup | They need an option in the panel kit, a separate package |
 | `followSettings`' unused flag read, `refreshOptions`, the `findWall` alias, the `Motions` shim | Each touches the hook trace or the public API |
+
+### Guards the platform makes unnecessary
+
+`host/sweep.js` runs inside Foundry's sweep and trusts what Foundry 14.371 guarantees there, read from its source: every edge has two ends and an `applyThreshold`; a polygon has an origin with an elevation, a config with a bounding box and an external radius, a level and a Set of edges. Three reads stay optional because the value can be absent: a sweep's source object, a door's record for an edge, and a band's frame.
+
+| Change | Reason |
+|---|---|
+| A moved or clipped edge is built as `Edge#clone` builds one, from the edge itself | The hand-written copy left out `darkness` and `priority` |
+| A movement sweep reads the feet from `origin.elevation` alone | Foundry fills it from the source or the level's base |
+| The threshold test is `edge.applyThreshold` | It makes the checks the wrapper repeated |
+| The test stubs build polygons with `asPolygon`, and the `Edge` stub takes Foundry's named options alone | A copy of a stub edge now loses its tags, as a real one does |

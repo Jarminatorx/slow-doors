@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { asPolygon } from '../../support/geometry.js';
 import { coords, cfgs, giveBand, loadHeights, token, wallProfileApi } from '../../support/heights.js';
 import { features, host } from '../../support/slow-doors.js';
 
@@ -13,19 +14,19 @@ beforeEach(() => door.reset());
 
 const lintels = () => door.edges((e) => e.id?.includes('door1-lintel'));
 const bounds = (edges) => edges.map((e) => [host.pieceBand(e).bottom, host.pieceBand(e).top]);
-const fromEye = (origin, eye, more = {}) => ({ origin, config: { source: { object: token(eye) } }, ...more });
+const fromEye = (origin, eye, more = {}) => asPolygon({ origin, config: { source: { object: token(eye) } }, ...more });
 const blocks = (sweep, edge) => host.revealEdgeInclusion.call(sweep, () => true, edge);
 // Runs the _identifyEdges wrapper over one edge and returns what the sweep keeps in its place.
 const identify = (sweep, edge) => {
   const set = new Set([edge]);
-  features.revealIdentifyEdges.call({ ...sweep, edges: set }, () => null);
+  features.revealIdentifyEdges.call(asPolygon({ ...sweep, edges: set }), () => null);
   return [...set][0];
 };
 
 // 1.44.6: the wall above / below an open doorway stops sight for eyes there.
 describe('lintels (1.44.6)', () => {
   const origin = { x: 100, y: 300 };
-  const sees = (edge, eye) => blocks(eye === undefined ? { origin } : fromEye(origin, eye), edge) === false;
+  const sees = (edge, eye) => blocks(eye === undefined ? asPolygon({ origin }) : fromEye(origin, eye), edge) === false;
   const place = (openness) => door.place(door.shape(openness));
 
   beforeEach(() => door.animate('ascend'));
@@ -227,7 +228,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
   });
 
   describe("Wall Profile's floorAt (1.47.30)", () => {
-    const sweepThis = () => ({ origin: viewer, level: { elevation: { base: 5 } }, config: { source: { object: token(30.3) } } });
+    const sweepThis = () => asPolygon({ origin: viewer, level: { elevation: { base: 5 } }, config: { source: { object: token(30.3) } } });
     const floorAt = wallProfileApi.floorAt;
     afterEach(() => { wallProfileApi.floorAt = floorAt; });
 
@@ -246,17 +247,17 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
   describe('Proximity pieces (1.47.18)', () => {
     const sightSweep = () => ({ origin: viewer, config: { type: 'sight', externalRadius: 7, source: { object: token(30.3) } } });
     const piece = (sight, pass) => {
-      const p = new leaf.constructor(leaf.a, leaf.b, { id: leaf.id, object: leaf.object, sight, threshold: { sight: 10 } });
+      const p = new leaf.constructor(leaf.a, leaf.b, { id: leaf.id, object: leaf.object, sight, threshold: { sight: pass ? 1e6 : 1e-3 } });
       giveBand(wallDoc, p, host.pieceBand(leaf));
-      p.applyThreshold = (type, o, r) => { p.asked = [type, o, r]; return pass; };
+      const applyThreshold = p.applyThreshold;
+      p.applyThreshold = (type, o, r) => { p.asked = [type, o, r]; return applyThreshold.call(p, type, o, r); };
       return p;
     };
 
     it("leaves a piece seen through alone, asking its threshold with the sweep's origin and radius", () => {
       const through = piece(30, true);
       expect(identify(sightSweep(), through)).toBe(through);
-      expect(through.asked).toEqual(['sight', viewer, 7]);
-      expect(through.asked[1]).toBe(viewer);
+      expect(through.asked).toEqual(['sight', { ...viewer, elevation: 0 }, 7]);
     });
 
     it('pushes a piece that blocks for this viewer, as before', () => {
@@ -339,7 +340,7 @@ describe('a shut Swing in a raised wall (1.47.1)', () => {
       const real = onLine(wallDoc.object.edge.id, { document: wallDoc });
       const set = new Set([real]);
       const box = { x: viewer.x - 5, y: viewer.y - 5, width: 10, height: 10 };
-      features.revealIdentifyEdges.call({ origin: viewer, config: { source: { object: token(40) }, boundingBox: box }, edges: set }, () => null);
+      features.revealIdentifyEdges.call(asPolygon({ origin: viewer, config: { source: { object: token(40) }, boundingBox: box }, edges: set }), () => null);
       expect(set.size).toBe(0);
     });
   });

@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { animatedDoor, listDoor, play } from '../../support/animation.js';
+import { asPolygon } from '../../support/geometry.js';
+
 import { features } from '../../support/slow-doors.js';
 
 let env, wallDoc, reset;
@@ -15,7 +17,7 @@ describe("the sweep wrapper's early exit", () => {
   const sweep = () => {
     const edges = new Set();
     const walked = vi.spyOn(edges, Symbol.iterator);
-    features.revealIdentifyEdges.call({ origin: { x: 100, y: 300 }, edges }, () => null);
+    features.revealIdentifyEdges.call(asPolygon({ origin: { x: 100, y: 300 }, edges }), () => null);
     return walked.mock.calls.length;
   };
   let before, during, after;

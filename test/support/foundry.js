@@ -1,7 +1,27 @@
 import { vi } from 'vitest';
 
+const EDGE_OPTIONS = ['id', 'object', 'direction', 'type', 'light', 'darkness', 'move', 'sight', 'sound', 'threshold', 'priority'];
+
+// As Foundry's Edge: the constructor takes the named options alone, so a copy loses any tag set on the edge.
 export class Edge {
-  constructor(a, b, o) { Object.assign(this, o); this.a = a; this.b = b; }
+  constructor(a, b, options = {}) {
+    for (const key of EDGE_OPTIONS) if (options[key] !== undefined) this[key] = options[key];
+    this.a = a;
+    this.b = b;
+  }
+
+  applyThreshold(type, origin, externalRadius = 0) {
+    const d = this.threshold?.[type];
+    const sense = this[type];
+    if (!d || sense < 30) return false;
+    const [ax, ay, bx, by] = [this.a.x, this.a.y, this.b.x, this.b.y];
+    const len2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+    const t = Math.min(Math.max(((origin.x - ax) * (bx - ax) + (origin.y - ay) * (by - ay)) / len2, 0), 1);
+    const distance = Math.hypot(ax + (bx - ax) * t - origin.x, ay + (by - ay) * t - origin.y);
+    return sense === 30 ? Math.max(distance - externalRadius, 0) < d : distance + externalRadius > d;
+  }
+
+  static identifyEdgeIntersections() {}
 }
 
 export class Container {

@@ -13,7 +13,7 @@ const REVEAL_FAR_REACH = 1e5; // px a far line is stretched each way in a viewer
 // A piece's or lintel's band { bottom, top, frame?, lintel?, risen? }: its frame, lintel and risen marks from its door's
 // record, its bottom and top as Wall Profile holds them. undefined for any other edge.
 export function pieceBand(edge) {
-  const own = doors.edge(edge?.id)?.band;
+  const own = doors.edge(edge.id)?.band;
   return own && { ...own, ...edgeBounds(edge) };
 }
 
@@ -24,7 +24,7 @@ function dropMuralSightPieces(sweep, edges, muralDraws) {
   if (senseOf(sweep) !== "sight") return;
   const covers = doorSightCover();
   if (!covers) return;
-  const viewer = sweep.config?.source?.object ?? sweep.origin?.object ?? null;
+  const viewer = sweep.config.source?.object ?? null;
   // On a type whose pieces Murals cannot draw it casts nothing, so those pieces stay whatever it answers.
   const drawn = oncePerWall(doc => hasMural(doc) && muralDraws(doc) && covers(doc.id, viewer));
   for (const e of [...edges]) {
@@ -33,7 +33,8 @@ function dropMuralSightPieces(sweep, edges, muralDraws) {
   }
 }
 
-const senseOf = sweep => sweep?.config?.type ?? "sight";
+// A polygon made with no type blocks as sight does.
+const senseOf = sweep => sweep.config.type ?? "sight";
 
 function oncePerWall(test) {
   const asked = new Map();
@@ -49,9 +50,9 @@ function oncePerWall(test) {
 // The door whose sight this edge carries: a door piece (not a lintel, a reveal boundary or a light copy), found by id
 // because a sweep may hold a copy of the edge, or the shut door's own wall.
 function sightWallId(e) {
-  const placed = doors.edge(e?.id);
+  const placed = doors.edge(e.id);
   if (placed?.piece) return placed.door.id;
-  if (isSyntheticEdgeId(e?.id)) return null;
+  if (isSyntheticEdgeId(e.id)) return null;
   const doc = edgeWallDoc(e);
   return managesDoc(doc) ? doc.id : null;
 }
@@ -62,20 +63,15 @@ function applyRules(view, e, managed) {
     if (!(managed && seeUnderShutWall(view, e))) fitReveal(view, e);
     return;
   }
-  if (!hasEnds(e)) return fitReveal(view, e);
   if (passesThreshold(e, view.sweep)) return;
   if (band.lintel) seePastLintel(view, e, band);
   else seeUnderPiece(view, e, band);
 }
 
-const hasEnds = e => !!e?.a && !!e?.b;
-
 // The polygon is built from crossings: those of a moved, clipped or dropped edge are redone.
 function redoCrossings(sweep, edges) {
-  try {
-    const EdgeClass = [...edges][0]?.constructor;
-    EdgeClass?.identifyEdgeIntersections?.(edges, sweep.level?.id);
-  } catch (err) { log(`crossings not redone: ${err?.message ?? err}`); }
+  const [first] = edges;
+  first?.constructor.identifyEdgeIntersections(edges, sweep.level.id);
 }
 
 // The WRAPPER on ClockwiseSweepPolygon#_identifyEdges. `muralDraws(doc)`: whether Wall Murals can draw the pieces of
@@ -85,7 +81,6 @@ export function identifyEdgesWith(muralDraws) {
   return function revealIdentifyEdges(wrapped, ...args) {
     const result = wrapped(...args);
     const origin = this.origin, edges = this.edges;
-    if (!origin || !(edges instanceof Set)) return result;
     if (muralsActive()) dropMuralSightPieces(this, edges, muralDraws);
     const managed = heightsApply();
     if (!doors.edgeCount && !managed) return result;
@@ -112,7 +107,7 @@ function readEye(view, spanOf) {
 function seeUnderShutWall(view, e) {
   // Found by its Wall: in Foundry the edge's id can differ from the Wall's.
   const doc = edgeWallDoc(e);
-  if (!hasEnds(e) || isSyntheticEdgeId(e.id) || !managesDoc(doc)) return false;
+  if (isSyntheticEdgeId(e.id) || !managesDoc(doc)) return false;
   if (passesThreshold(e, view.sweep)) return true;
   // The wall's own bottom and top alone: doorBand reads every door flag, too slow for every shut door in every sweep.
   const bounds = getWallBounds(doc);
@@ -128,8 +123,7 @@ function seeUnderShutWall(view, e) {
 
 // Pushed right out of the sweep's box: nothing of it to see.
 function dropOutsideBox({ sweep, edges }, moved) {
-  const box = sweep.config?.boundingBox ?? sweep.bounds;
-  if (box && Number.isFinite(box.width) && !segmentMeetsRect(moved, box)) edges.delete(moved);
+  if (!segmentMeetsRect(moved, sweep.config.boundingBox)) edges.delete(moved);
 }
 
 // The wall above an open doorway, for an eye within it: looking down through the opening, the floor beyond shows out
@@ -140,7 +134,7 @@ function seePastLintel(view, e, band) {
 
 // The bottom a piece in the door's line is seen under: the wall's, or the piece's own once it has risen off the floor.
 function lineBottom(band) {
-  const wallBottom = band.frame?.wallBottom;
+  const wallBottom = band.frame.wallBottom;
   return band.risen ? Math.max(Number(wallBottom ?? -Infinity), band.bottom) : wallBottom;
 }
 
@@ -163,10 +157,8 @@ function pushUnder(view, e, { frame, bottom, line = null }) {
   if (k) pushEdge(view, e, k, line);
 }
 
-const edgeAlong = (e, [ax, ay, bx, by]) => new e.constructor(new PIXI.Point(ax, ay), new PIXI.Point(bx, by), {
-  id: e.id, type: e.type, object: e.object, direction: e.direction, threshold: e.threshold,
-  light: e.light, sight: e.sight, sound: e.sound, move: e.move
-});
+// A copy of the edge along another segment, made as Foundry's own Edge#clone makes one.
+const edgeAlong = (e, [ax, ay, bx, by]) => new e.constructor({ x: ax, y: ay }, { x: bx, y: by }, e);
 
 const stretched = ([ax, ay, bx, by], reach) => {
   const len = Math.hypot(bx - ax, by - ay) || 1;
@@ -186,18 +178,18 @@ function wedgePart(e, tag, o, sB) {
 }
 
 function swapEdge(view, e, segment) {
-  try {
-    const next = edgeAlong(e, segment);
-    view.edges.delete(e); view.edges.add(next);
-    view.changed = true;
-    return next;
-  } catch { return false; }
+  const next = edgeAlong(e, segment);
+  view.edges.delete(e);
+  view.edges.add(next);
+  view.changed = true;
+  return next;
 }
 
 // A reveal edge is fitted to the wedge from the viewer through the doorway's two ends.
 function fitReveal(view, e) {
-  const tag = e?.[REVEAL_TAG] ?? doors.edge(e?.id)?.tag;
-  if (!tag || !hasEnds(e)) return;
+  // Foundry's sweep works on copies of edges, which carry the id and lose the tag.
+  const tag = e[REVEAL_TAG] ?? doors.edge(e.id)?.tag;
+  if (!tag) return;
   const o = view.origin;
   const sB = Math.sign((tag.ax - o.x) * (tag.by - o.y) - (tag.ay - o.y) * (tag.bx - o.x));
   // The wedge bounds a viewer's own sweep, and a flat reveal's funnel sides could cut across a slanted view.
@@ -211,19 +203,12 @@ function fitReveal(view, e) {
 // Whether the edge lets this sweep's viewer through by its Proximity threshold. Then it is not there for them, and
 // there is no seeing under it to work out.
 function passesThreshold(e, poly) {
-  const type = senseOf(poly);
-  if (!thresholdApplies(e, type)) return false;
-  try { return !!e.applyThreshold(type, poly.origin, poly.config?.externalRadius ?? 0); } catch { return false; }
-}
-
-function thresholdApplies(e, type) {
-  if (!e?.threshold?.[type] || typeof e.applyThreshold !== "function") return false;
-  return Number(e[type]) >= CONST.EDGE_SENSE_TYPES.PROXIMITY;
+  return e.applyThreshold(senseOf(poly), poly.origin, poly.config.externalRadius);
 }
 
 // The WallDocument an Edge belongs to. A wall's Edge carries it as `object`; older paths hand the Wall placeable.
 function edgeWallDoc(e) {
-  const o = e?.object;
+  const o = e.object;
   if (!o) return null;
   if (o.documentName === "Wall") return o;
   return o.document?.documentName === "Wall" || o.document?.door !== undefined ? o.document : null;
@@ -259,17 +244,13 @@ function pushEdge(view, e, k, line = null) {
 
 // A source on a reveal Edge's own side of the door line ignores it.
 function onOwnSide(tag, o) {
-  if (!o) return true;
   const cross = (tag.bx - tag.ax) * (o.y - tag.ay) - (tag.by - tag.ay) * (o.x - tag.ax);
   return Math.sign(cross) !== -tag.side;
 }
 
-// A piece stops a token while its feet are within the piece's band, bottom included, top excluded.
-function stopsFeet(poly, band) {
-  const feet = moveFeet(poly);
-  if (feet === null) return !band.lintel;
-  return feet >= band.bottom && feet < band.top;
-}
+// A piece stops a token while its feet are within the piece's band, bottom included, top excluded. A movement
+// polygon's origin carries the feet's elevation.
+const stopsFeet = (poly, band) => poly.origin.elevation >= band.bottom && poly.origin.elevation < band.top;
 
 function blocksSense(poly, edge, band) {
   const span = sweepSpan(poly);
@@ -280,27 +261,13 @@ function blocksSense(poly, edge, band) {
 // The MIXED wrapper on ClockwiseSweepPolygon#_testEdgeInclusion. A reveal Edge is ignored by a source on its own side
 // of the door line, so each viewer is limited only by the boundary in the far room.
 export function revealEdgeInclusion(wrapped, edge, ...args) {
-  if (edge?.[LIGHT_TAG]) return false; // light blockers with heights: Penumbra's, never Foundry's sweep
-  const tag = edge?.[REVEAL_TAG];
+  if (edge[LIGHT_TAG]) return false; // light blockers with heights: Penumbra's, never Foundry's sweep
+  const tag = edge[REVEAL_TAG];
   if (tag && onOwnSide(tag, this.origin)) return false;
   const included = wrapped(edge, ...args);
   const band = pieceBand(edge);
   if (!included || !band) return included;
   // Without height-aware sight Foundry's rule holds: a piece blocks at every height, and a lintel never, the doorway being open.
   if (!heightsApply()) return !band.lintel;
-  return this.config?.type === "move" ? stopsFeet(this, band) : blocksSense(this, edge, band);
-}
-
-const sweepObject = poly => poly?.config?.source?.object ?? poly?.origin?.object ?? poly?.object;
-
-// A movement sweep's token feet: the origin's elevation, else the token's own, else Wall Profile's span bottom. null
-// when none is known.
-function moveFeet(poly) {
-  const fromOrigin = Number(poly?.origin?.elevation);
-  if (Number.isFinite(fromOrigin)) return fromOrigin;
-  const object = sweepObject(poly);
-  const own = Number(object?.document?.elevation ?? object?.elevation);
-  if (Number.isFinite(own)) return own;
-  const span = sweepSpan(poly);
-  return Number.isFinite(span?.b) ? span.b : null;
+  return this.config.type === "move" ? stopsFeet(this, band) : blocksSense(this, edge, band);
 }

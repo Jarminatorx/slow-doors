@@ -1,5 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
+import { asPolygon } from '../../support/geometry.js';
+
 import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 import { lightBounds } from '../../support/wall-profile.js';
 
@@ -46,7 +48,7 @@ describe('ascend', () => {
     expect(lightBounds(L[0]).bottom).toBeCloseTo(4, 2);
     expect(lightBounds(L[0]).top).toBe(Infinity);
     expect(L[0]).toMatchObject({ light: 20, sight: 0, move: 0, sound: 0 });
-    expect(host.revealEdgeInclusion.call({ origin: { x: 0, y: 50 } }, () => true, L[0])).toBe(false);
+    expect(host.revealEdgeInclusion.call(asPolygon({ origin: { x: 0, y: 50 } }), () => true, L[0])).toBe(false);
   });
 
   it('open: the wall above the doorway still blocks, from 8 ft', async () => {
