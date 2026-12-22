@@ -4,7 +4,9 @@ const TEST = 'Slow Doors – Doors';
 
 const clear = (page) => page.evaluate(async (name) => {
   await Scene.deleteDocuments(game.scenes.filter((s) => s.flags['guided-test']?.checks?.test === name).map((s) => s.id));
-  await Folder.deleteDocuments(game.folders.filter((f) => f.type === 'Scene' && f.name === name).map((f) => f.id));
+  // Importing the whole compendium puts its scenes' folder in one named for the compendium.
+  const names = [name, game.packs.get('slow-doors.check-scenes').title];
+  await Folder.deleteDocuments(game.folders.filter((f) => f.type === 'Scene' && names.includes(f.name)).map((f) => f.id));
 }, TEST);
 
 test.beforeEach(({ gmPage }) => clear(gmPage));
