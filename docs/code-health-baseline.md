@@ -1499,3 +1499,43 @@ The same bench file then ran on both trees as native modules under Node 24, the 
 | low, Scatter + Piece Scale 50% | 51,394 (44,637 to 51,782) | 51,856 (48,572 to 54,317) | +0.9% | -1.9% |
 
 No row is slower in both rounds beyond the range of the old tree's runs. The proximity check rose by 1.3% and 2.7%, and swing by 0.4% and 1.8%. `npm run bench` still suits a comparison of two trees with the same file layout; a step that moves code between files needs the native run.
+
+## After the audit of 2026-12-22
+
+Recorded 2026-12-22 after a C2 audit of the whole of `scripts/` and a file-level pass over the files CodeScene's project scan flagged. 2,234 tests pass with every snapshot unchanged, and the rule checker reports no breach.
+
+### Structure
+
+| Before | After |
+|---|---|
+| Thirteen files of door behaviour sat among the platform services in `host/` | `scripts/doors/` holds them, a layer between `host/` and `features/` |
+| Each shape function read the door's settings, scene and band for itself | One door view per door per frame reads them once: `doorView` and `doorNow` in `doors/door-shapes.js` |
+| `passThroughDoor` played a push, an echo and a rattle behind a `settle` flag | `passThroughDoor` plays a push; `closeEcho` and `rattleDoor` share `settle` |
+| The frame and lintel arithmetic lived in `host/heights.js` | `doorwayFrame` and `lintelsOf` in `core/heights.js`, pure |
+| Sprites carried `_sdAlpha`, `_sdFade` and `sortLayerBefore` | Two weak maps in `host/images.js` |
+
+### Scores
+
+| File | Before | After |
+|---|---|---|
+| `scripts/features/transition.js` | 8.59 | 9.66 |
+| `scripts/features/ceilings.js` | 6.05 | 9.38 |
+| `scripts/doors/door-pushes.js` | 8.61 | 9.68 |
+| `scripts/features/api.js` | 8.21 | 8.81 |
+| `scripts/host/images.js` | 5.95 | 8.08 |
+| `scripts/host/sweep.js` | 5.97 | 7.84 |
+| `scripts/core/reveal.js` | 6.97 | 7.36 |
+| `tools/dependency-rules.mjs` | 7.90 | 8.34 |
+
+The project scan taken before the file-level pass gave 9.58 for the project and 9.84 for its hotspots.
+
+### Left as they are
+
+| Item | Reason |
+|---|---|
+| `linkEdgeCrossings` and `nearEdges` in `host/edges.js`, 7.78 | Their box tests stay written out: a shared helper cost a moving door a fifth of its frame |
+| `test/unit/doors/type-shapes.test.js`, 8.44 | Its loops name the snapshots; a change of structure renames them |
+| `barLayout`'s `spreadPx` | Tests pin its behaviour at a spread above 0, though every caller passes 0 |
+| The unit-vector arithmetic repeated at 13 sites | The sites differ in how they treat a zero length, and one helper would change numbers the snapshots hold |
+| The `<div ` patches of panel-kit markup | They need an option in the panel kit, a separate package |
+| `followSettings`' unused flag read, `refreshOptions`, the `findWall` alias, the `Motions` shim | Each touches the hook trace or the public API |
