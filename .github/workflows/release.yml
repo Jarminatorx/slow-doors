@@ -17,6 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Foundry compares module.json's version, so a tag that disagrees with it is a forgotten bump.
+      - name: Check the tag against the version in the files
+        run: |
+          for file in module.json package.json; do
+            version=$(jq -r '.version // empty' "$file")
+            if [ "$file" = package.json ] && [ -z "$version" ]; then continue; fi
+            if [ "$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error file=$file::$file has version '$version' and the tag is '$GITHUB_REF_NAME'"
+              exit 1
+            fi
+          done
+
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -32,11 +44,10 @@ jobs:
       - run: npm test
 
       # The URLs name the repository that ran the release, so a fork's manifest installs and updates from the fork.
-      - name: Stamp version and URLs in module.json
+      - name: Stamp URLs in module.json
         run: |
           jq --arg v "$GITHUB_REF_NAME" --arg repo "https://github.com/$GITHUB_REPOSITORY" \
-            '.version = $v
-              | .manifest = "\($repo)/releases/latest/download/module.json"
+            '.manifest = "\($repo)/releases/latest/download/module.json"
               | .download = "\($repo)/releases/download/\($v)/slow-doors.zip"' \
             module.json > module.tmp
           mv module.tmp module.json
