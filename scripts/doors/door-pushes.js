@@ -33,10 +33,12 @@ export function slamsShut(doorDoc) {
   return wantsCloseEcho(doorDoc) && wantsDoorImages(doorDoc) && doorType(doorDoc).slams;
 }
 
+const atRest = doorDoc => !isOpen(doorDoc) && !doors.motions.has(doorDoc.id);
+const canRattle = doorDoc => isStandingDoor(doorDoc) && atRest(doorDoc) && doorType(doorDoc).passThrough.echoes;
+
 // Shakes a shut door this module runs in its frame, small and quick. Each client shows its own.
 export function rattleDoor(doorDoc, { times = 2, strength = 0.25 } = {}) {
-  if (!isStandingDoor(doorDoc) || isOpen(doorDoc) || doors.motions.has(doorDoc.id)) return false;
-  if (!doorType(doorDoc).passThrough.echoes) return false;
+  if (!canRattle(doorDoc)) return false;
   settle(doorDoc, { echo: clamp(Math.round(Number(times) || 2), 1, 6), amplitude: clamp(Number(strength) || 0.25, 0.05, 1), firstMs: RATTLE_FIRST_MS });
   return true;
 }
@@ -50,23 +52,27 @@ function settle(doorDoc, { echo, amplitude, firstMs = null }) {
   swingAside(doorDoc, { at: { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }, side: openSide(doorAnimation(doorDoc).direction), gap: 0, echo, amplitude, firstMs, fromHump: 1 });
 }
 
+const gridSize = () => canvas.dimensions?.size ?? 100;
+
+function tokenReached(tokenDoc, at) {
+  const center = tokenDoc?.object?.center;
+  return !!center && Math.hypot(center.x - at.x, center.y - at.y) <= gridSize() * 0.75;
+}
+
+function walkedThrough(doorDoc, tokenDoc, user) {
+  doorEvent(doorDoc, "passThrough", { runHere: !!user && user.id === game.user?.id, token: tokenDoc, userId: user?.id ?? null });
+}
+
 /** Plays the door a token pushes aside, settling back behind it; its `ds` stays. `at`: where the token crosses. */
-export function passThroughDoor(doorDoc, tokenDoc, at, side = 1, user = null) {
-  const walkedThrough = () => doorEvent(doorDoc, "passThrough", { runHere: !!user && user.id === game.user?.id, token: tokenDoc, userId: user?.id ?? null });
+export function passThroughDoor(doorDoc, tokenDoc, { at, side }, user = null) {
   // Unseen: the door stays at rest, but the macro still runs for the mover.
-  if (!doorInView(doorDoc)) return walkedThrough();
-  const size = canvas.dimensions?.size ?? 100;
-  const reach = size * 0.75;
-  const arrived = () => {
-    const center = tokenDoc?.object?.center;
-    return !!center && Math.hypot(center.x - at.x, center.y - at.y) <= reach;
-  };
+  if (!doorInView(doorDoc)) return walkedThrough(doorDoc, tokenDoc, user);
   swingAside(doorDoc, {
     at, side, walked: true,
-    gap: Math.max(Number(tokenDoc?.width) || 1, 0.5) * size * 0.35,
+    gap: Math.max(Number(tokenDoc?.width) || 1, 0.5) * gridSize() * 0.35,
     echo: passEcho(doorDoc),
-    waitFor: waited => arrived() || waited >= PASS_WAIT_MS,
-    onStart: walkedThrough
+    waitFor: waited => tokenReached(tokenDoc, at) || waited >= PASS_WAIT_MS,
+    onStart: () => walkedThrough(doorDoc, tokenDoc, user)
   });
 }
 

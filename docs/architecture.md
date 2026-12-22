@@ -235,6 +235,8 @@ scripts/
     │
  features/           transition, rest, pass-through, proximity, peek, ceilings,
     │                events and macros, names, copy and paste, api
+ doors/              door behaviour: shapes, state, movement, rest panels, pictures
+    │
  host/               Foundry, PIXI and the required modules
     │
  types/              one file per door type, and the registry
@@ -242,15 +244,16 @@ scripts/
  core/               pure geometry, the flag schema, the shape contract
 ```
 
-Each layer imports only from layers below it. Step 10 put `types/` below `host/`: shared code that asks the registry also needs Foundry, and the type files import `core/` alone. The target has no `compat/` directory; the section Other modules gives each of its six files a home.
+Each layer imports only from layers below it. The audit of 2026-12-22 split `doors/` from `host/`: thirteen files of door behaviour that several features share had gathered among the platform services, and `host/` now holds the services alone. Step 10 put `types/` below `host/`: shared code that asks the registry also needs Foundry, and the type files import `core/` alone. The target has no `compat/` directory; the section Other modules gives each of its six files a home.
 
-The three modules share one layout. All source sits under `scripts/`: `core/`, `host/`, `ui/`, and an entry file with the API at the top. No module has a `compat/` directory or an adapter file. A required module is called through its API from the one `host/` file that needs it; an optional module is asked from the one file that uses the answer. `host/` is everything the module can rely on being there: Foundry, PIXI and the required modules. An optional module is outside it. Wall Profile and libWrapper are required, so heights and wrapping are host services. The other layers are each module's own: `types/` and `features/` here, `height-model/` and `vision/` in Wall Profile, `light/` and `effects/` in Penumbra. Paths in this document are relative to `scripts/`. To match, Wall Profile moves its source under `scripts/` while `client/` stays at its root, because that path is published.
+The three modules share one layout. All source sits under `scripts/`: `core/`, `host/`, `ui/`, and an entry file with the API at the top. No module has a `compat/` directory or an adapter file. A required module is called through its API from the one `host/` file that needs it; an optional module is asked from the one file that uses the answer. `host/` is everything the module can rely on being there: Foundry, PIXI and the required modules. An optional module is outside it. Wall Profile and libWrapper are required, so heights and wrapping are host services. The other layers are each module's own: `types/`, `doors/` and `features/` here, `height-model/` and `vision/` in Wall Profile, `light/` and `effects/` in Penumbra. Paths in this document are relative to `scripts/`. To match, Wall Profile moves its source under `scripts/` while `client/` stays at its root, because that path is published.
 
 | Layer | Contents | Globals permitted |
 |---|---|---|
 | `core/` | `segment` (length, crossing, distance, polygon tests), `random` (the seeded generator that bars and fragments share), `leaves`, `bars`, `reveal` (funnel and iris boundary), `fragments`, `curtain`, `louvre`, `iris`, `airlock`, `garage`, `revolving`, `swing-timing`, `heights` (band and see-under arithmetic), `shape` (the piece contract), `flag-schema` | none |
 | `host/` | The services listed below | `game`, `canvas`, `CONFIG`, `CONST`, `foundry`, `Hooks`, `PIXI`, `performance` |
 | `types/` | `registry.js` and thirteen type files | none; a type receives what it needs as arguments |
+| `doors/` | `door-state`, `door-shapes` (the door view and its shapes), `movement` and `movement-runner`, `rest-panels`, `door-pushes`, `door-pictures`, `door-pieces`, `door-events`, `door-names`, `copied-door`, `busy-icon`, `unseen` | as `host/` |
 | `features/` | The parts listed above, each exporting one feature object | as `host/` |
 | `ui/` | `wall-window/` (section, name block, height section, macro list, loop switch, relevance, layout), `settings-rows` | as `host/`, plus `document` and the panel kit |
 
@@ -312,14 +315,14 @@ The registry exposes `get(id)`, `ensure(doc)`, `edge(id)`, `edgeCount`, `motions
 
 ### Movement runner
 
-`features/transition.js` owns one runner:
+`doors/movement-runner.js` holds the one runner, and `doors/movement.js` builds it with the door services:
 
 ```js
 const { run } = movementRunner(host)
-run(door, { motion, targetState, duration, slam, holds, returns, waitFor, picture, alive, onStart, onFrame, onEnd })
+run(door, { motion, targetState, duration, slam, graphic, holds, returns, waitFor, picture, alive, onStart, onFrame, onEnd })
 ```
 
-Built in step 7. `motion(elapsedMs, frameMs)` returns `{ openness, done }` and an optional `shapeArgs`. The runner owns the ticker callback, the quality throttle, the unseen skip, supersession, cancellation, the hold and hand-back of the real edge, the busy icon and the final perception refresh. A clicked transition, a pass-through swing, a revolving turn, a closing echo, a rattle and a peek each supply a motion. `host.shape` reads the door's settings each frame, so `animateDoorEdges` takes the door, the target state and `{ userId, loop }`.
+Built in step 7. `motion(elapsedMs, frameMs)` returns `{ openness, done }` and an optional `shapeArgs`. The runner owns the ticker callback, the quality throttle, the unseen skip, supersession, cancellation, the hold and hand-back of the real edge, the busy icon and the final perception refresh. A clicked transition, a pass-through swing, a revolving turn, a closing echo, a rattle and a peek each supply a motion. `host.shape` builds one door view each frame (`doorView` in `doors/door-shapes.js`), which reads the door's settings, scene and height band once, so `animateDoorEdges` takes the door, the target state and `{ userId, loop }`.
 
 | Field | Meaning |
 |---|---|
@@ -347,7 +350,7 @@ Built in step 7. `motion(elapsedMs, frameMs)` returns `{ openness, done }` and a
 | `host/flags.js` | `readDoorFlags`, `doorFlags`, the per-frame cache, and one `writeFlags(doc, changes)` |
 | `host/settings.js` | Registration and reads of the six settings |
 | `host/wrap.js` | The five libWrapper registrations through one `wrap(target, fn, type)` that reports a missing target once, as Wall Profile's does; `compat/lib-wrapper.js` |
-| `host/heights.js` | `doorBand`, `doorFrame`, `doorElevations`, the provider registration, `readsHeightBounds`, and `eyeOf`, `floorAt`, `tokenHeight` from `compat/wall-profile.js`; the only file that calls Wall Profile's API, asked for at each call because Wall Profile attaches it at `init` |
+| `host/heights.js` | `doorBand`, the provider registration, `readsHeightBounds`, and `eyeOf`, `floorAt`, `tokenHeight` from `compat/wall-profile.js`; the only file that calls Wall Profile's API, asked for at each call because Wall Profile attaches it at `init`. The frame and lintel arithmetic is `doorwayFrame` and `lintelsOf` in `core/heights.js` |
 | `host/murals.js` | `compat/wall-murals.js` merged with the six `mural*` helpers that wrap it, and the two `penumbraWallMurals.*` listeners |
 
 ### Other modules

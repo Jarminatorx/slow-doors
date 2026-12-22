@@ -57,7 +57,7 @@ function pushCrossedDoors(tokenDoc, movement, operation, user) {
     const contact = firstDoorContact(path, doc);
     if (!contact) continue;
     log(`moveToken: ${tokenDoc.name} passes through door=${wall.id} toward side ${contact.side}`);
-    passThroughDoor(doc, tokenDoc, contact.at, contact.side, user);
+    passThroughDoor(doc, tokenDoc, contact, user);
   }
 }
 
