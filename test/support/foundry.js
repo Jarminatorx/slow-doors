@@ -28,6 +28,10 @@ export class Edge {
   removeIntersections() {}
 }
 
+export class ColorMatrixFilter {
+  brightness(amount) { this.amount = amount; }
+}
+
 export class Container {
   constructor() { this.children = []; this.parent = null; this.destroyed = false; }
   addChild(c) { c.parent?.removeChild?.(c); this.children.push(c); c.parent = this; return c; }
@@ -65,7 +69,7 @@ export function installFoundry({ settings = {}, modules = [], user = { id: 'me',
   const clock = { now: 0 };
   vi.spyOn(performance, 'now').mockImplementation(() => clock.now);
 
-  globalThis.PIXI = { Point, Rectangle, Container, Sprite, Texture, UPDATE_PRIORITY: { HIGH: 25 } };
+  globalThis.PIXI = { Point, Rectangle, Container, Sprite, Texture, ColorMatrixFilter, UPDATE_PRIORITY: { HIGH: 25 } };
   globalThis.CONST = {
     EDGE_SENSE_TYPES: { NONE: 0, LIMITED: 10, NORMAL: 20, PROXIMITY: 30, DISTANCE: 40 },
     WALL_DOOR_STATES: { CLOSED: 0, OPEN: 1, LOCKED: 2 },

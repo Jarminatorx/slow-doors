@@ -107,8 +107,8 @@ function wallDoc(id, c, door, type, flags) {
   Object.assign(mesh, { texture: new Texture({ valid: true }, { x: 0, y: 0, width: 400, height: 300 }), scale: { x: 0.5, y: 0.1 }, renderable: true, elevation: 0, sort: 5 });
   canvas.primary.addChild(mesh);
   const icon = {};
-  let tint = 0xffffff;
-  Object.defineProperty(icon, 'tint', { get: () => tint, set(v) { tint = v; note(`${id} icon tint ${v.toString(16)}`); } });
+  let filters = null;
+  Object.defineProperty(icon, 'filters', { get: () => filters, set(v) { filters = v; note(`${id} icon ${v ? 'greyed' : 'clear'}`); } });
   doc.object = {
     id, isDoor: door > 0, document: doc, doorMeshes: door ? [mesh] : [], doorControl: { icon },
     edge: new Edge({ x: c[0], y: c[1] }, { x: c[2], y: c[3] }, { id, ...SENSE }),

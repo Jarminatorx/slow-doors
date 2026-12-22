@@ -111,7 +111,7 @@ function state() {
   return [
     `open=${r2(Math.round(features.api.doorOpenness('door1') * 1e4) / 100)}%`,
     motion ? `motion=${motion.targetState}/${motion.duration}/${motion.slam ? 'slam' : '-'}/${motion.graphic ?? '-'}` : 'rest',
-    `busy=${wallDoc.object.doorControl.icon.tint === 0x404040 ? 1 : 0}`,
+    `busy=${wallDoc.object.doorControl.icon.filters?.length ? 1 : 0}`,
     `real=${sense(real)}`,
     `edges=${synthetic}`,
     `pic=${picture}`,

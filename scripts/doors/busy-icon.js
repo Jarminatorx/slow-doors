@@ -4,12 +4,9 @@ const BUSY_BRIGHTNESS = 0.25; // the look of a 0x404040 tint
 let busyFilter;
 
 function doorBusyFilter() {
-  if (busyFilter !== undefined) return busyFilter;
-  const Filter = globalThis.PIXI?.ColorMatrixFilter ?? globalThis.PIXI?.filters?.ColorMatrixFilter;
-  busyFilter = null;
-  if (Filter) {
-    try { busyFilter = new Filter(); busyFilter.brightness(BUSY_BRIGHTNESS, false); } catch { busyFilter = null; }
-  }
+  if (busyFilter) return busyFilter;
+  busyFilter = new PIXI.ColorMatrixFilter();
+  busyFilter.brightness(BUSY_BRIGHTNESS, false);
   return busyFilter;
 }
 
@@ -20,11 +17,6 @@ export function markDoorBusy(doorDoc, busy) {
   if (!icon) return;
   const want = !!(busy && doorFlags(doorDoc).lockout);
   const filter = doorBusyFilter();
-  if (!filter) { // no filters available: fall back to the tint
-    const tint = want ? 0x404040 : 0xffffff;
-    if (icon.tint !== tint) icon.tint = tint;
-    return;
-  }
   const list = icon.filters ?? [];
   const has = list.includes(filter);
   if (want && !has) icon.filters = [...list, filter];

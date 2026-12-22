@@ -389,7 +389,7 @@ exports[`the airlock door > reacts to a setting changed while it moves, to a reb
     "airlock onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "airlock icon tint ffffff",
+    "airlock icon clear",
     "changed airlock",
   ],
   "rebuilt": [
@@ -809,7 +809,7 @@ exports[`the ascend door > reacts to a setting changed while it moves, to a rebu
     "ascend onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "ascend icon tint ffffff",
+    "ascend icon clear",
     "changed ascend",
   ],
   "rebuilt": [
@@ -1185,7 +1185,7 @@ exports[`the blast door > reacts to a setting changed while it moves, to a rebui
     "blast onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "blast icon tint ffffff",
+    "blast icon clear",
     "changed blast",
   ],
   "rebuilt": [
@@ -1552,7 +1552,7 @@ exports[`the curtains door > reacts to a setting changed while it moves, to a re
     "curtains onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "curtains icon tint ffffff",
+    "curtains icon clear",
     "changed curtains",
   ],
   "rebuilt": [
@@ -1928,7 +1928,7 @@ exports[`the descend door > reacts to a setting changed while it moves, to a reb
     "descend onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "descend icon tint ffffff",
+    "descend icon clear",
     "changed descend",
   ],
   "rebuilt": [
@@ -2304,7 +2304,7 @@ exports[`the garage door > reacts to a setting changed while it moves, to a rebu
     "garage onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "garage icon tint ffffff",
+    "garage icon clear",
     "changed garage",
   ],
   "rebuilt": [
@@ -3031,7 +3031,7 @@ exports[`the hooks of tokens, walls and other modules > answers each 1`] = `
     "descend flags read",
     "ticker - tick",
     "curtains.motion=null",
-    "curtains icon tint ffffff",
+    "curtains icon clear",
     "edges -6 +0 #33773f91",
     "curtains.pieces=null",
     "curtains.images=null",
@@ -3252,7 +3252,7 @@ exports[`the iris door > reacts to a setting changed while it moves, to a rebuil
     "iris onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "iris icon tint ffffff",
+    "iris icon clear",
     "changed iris",
   ],
   "rebuilt": [
@@ -3628,7 +3628,7 @@ exports[`the louvres door > reacts to a setting changed while it moves, to a reb
     "louvres onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "louvres icon tint ffffff",
+    "louvres icon clear",
     "changed louvres",
   ],
   "rebuilt": [
@@ -4003,7 +4003,7 @@ exports[`the portal door > reacts to a setting changed while it moves, to a rebu
     "portal onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "portal icon tint ffffff",
+    "portal icon clear",
     "changed portal",
   ],
   "rebuilt": [
@@ -4357,7 +4357,7 @@ exports[`the revolving door > reacts to a setting changed while it moves, to a r
     "revolving onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "revolving icon tint ffffff",
+    "revolving icon clear",
     "changed revolving",
   ],
   "rebuilt": [
@@ -4777,7 +4777,7 @@ exports[`the scifi door > reacts to a setting changed while it moves, to a rebui
     "scifi onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "scifi icon tint ffffff",
+    "scifi icon clear",
     "changed scifi",
   ],
   "rebuilt": [
@@ -5157,7 +5157,7 @@ exports[`the slide door > reacts to a setting changed while it moves, to a rebui
     "slide onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "slide icon tint ffffff",
+    "slide icon clear",
     "changed slide",
   ],
   "rebuilt": [
@@ -5577,7 +5577,7 @@ exports[`the swing door > reacts to a setting changed while it moves, to a rebui
     "swing onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "swing icon tint ffffff",
+    "swing icon clear",
     "changed swing",
   ],
   "rebuilt": [
@@ -5951,7 +5951,7 @@ exports[`the swivel door > reacts to a setting changed while it moves, to a rebu
     "swivel onEdgeChange",
     "13 doors drop icon=null (13)",
     "13 doors drop roomWalls=null revealLimits=null (26)",
-    "swivel icon tint ffffff",
+    "swivel icon clear",
     "changed swivel",
   ],
   "rebuilt": [
