@@ -24,95 +24,111 @@ import { refreshRestPanel } from "../doors/rest-panels.js";
 // moved, then stays as the open leaf.
 // Closing: the real Edge blocks again at once, too early for the picture, so its sense is held open until the panel arrives.
 export function animateDoorEdges(doorDoc, targetState, { userId = null, loop = false } = {}) {
-  const runHere = userId === game.user?.id;
-  const finishedEvent = () => doorEvent(doorDoc, targetState === 1 ? "opened" : "closed", { runHere, userId });
+  const opens = targetState === 1;
+  const report = reportFor(userId);
+  const finished = () => doorEvent(doorDoc, opens ? "opened" : "closed", report);
   // The timing stays as the movement starts; a frame reads every other setting itself.
   const { duration, strength, direction, animType } = doorAnimation(doorDoc);
   log(`animateDoorEdges: door=${doorDoc.id} targetState=${targetState} duration=${duration} strength=${strength} animType=${animType} direction=${direction}`);
 
-  // A newer transition on the same door replaces the running one and reverses
-  // from wherever that one had got to (0 closed .. 1 open), over its own full duration.
   const door = doors.ensure(doorDoc);
   const interrupted = door.motion;
-  const toOpenness = targetState === 1 ? 1 : 0;
-
-  // Blast doors don't reassemble: closing is instant. The real Edge already
-  // blocks (the door is closed), so just clear what the blast left behind.
   const type = typeOf(animType);
-  if (type.snapsShut && targetState === 0) {
-    interrupted?.cancel("superseded");
-    try { setRealEdgeSense(doorDoc, closedSense(doorDoc)); } catch { /* best-effort */ }
-    deleteDoorEdgesOnly(doorDoc.id);
-    drawRestImages(doorDoc);
-    if (!doors.motions.has(doorDoc.id)) markDoorBusy(doorDoc, false);
-    if (canvas.ready) refreshPerception(doorDoc);
-    log(`animateDoorEdges: blast door=${doorDoc.id} snapped closed`);
-    finishedEvent();
-    return;
-  }
-  // Nobody sees a door move on another scene or a level not being viewed:
-  // it goes straight to its end state (no per-frame work), and its Opened /
-  // Closed macro still fires when the animation would have finished.
-  if (!doorInView(doorDoc)) {
-    const ms = durationMs(duration);
-    if (doorDoc.parent === canvas.scene) {
-      interrupted?.cancel("superseded");
-      refreshRestPanel(doorDoc);
-      markDoorBusy(doorDoc, false);
-    }
-    log(`animateDoorEdges: door=${doorDoc.id} not in view, jumped to its end state`);
-    setTimeout(finishedEvent, ms);
-    return;
-  }
-  const fromOpenness = Number.isFinite(interrupted?.openness) ? interrupted.openness : 1 - toOpenness;
+  if (type.snapsShut && !opens) return snapShut(doorDoc, interrupted, finished);
+  if (!doorInView(doorDoc)) return jumpUnseen(doorDoc, interrupted, duration, finished);
+  const from = startOpenness(interrupted, opens);
   // Before the slam is read: a pushed door's motion names the mode its picture is drawn in.
   interrupted?.cancel("superseded");
-
-  // Closing with a Closing Echo on a door we draw: it speeds up into the
-  // frame (not while the wall window's Loop runs it: no echoes there).
-  const slams = targetState === 0 && !loop && slamsShut(doorDoc);
-
+  // The wall window's Loop plays no echoes, so a looped door closes at its usual ease.
+  const echoes = !opens && !loop;
+  const slams = echoes && slamsShut(doorDoc);
   if (!edgeClassOf(doorDoc)) {
     console.warn(`${MODULE_ID} | animateDoorEdges: no real edge found for door=${doorDoc.id}, aborting transition`);
     return;
   }
-
-  if (debugEnabled()) {
-    const { bottom, top } = getWallBounds(doorDoc);
-    const levels = doorEdgeCollections(doorDoc).map(c => c.level?.id ?? "(viewed)").join(",");
-    log(`animateDoorEdges: door=${doorDoc.id} bounds=${bottom}..${top} levels=${levels} bars=${doorBarLayout(doorDoc).length}`);
-  }
-
-  // The blast event fires once, as the explosion starts.
-  const explodesAt = targetState === 1 ? type.explodesAt({ duration }) : null;
-  let exploded = explodesAt === null || fromOpenness >= explodesAt;
-
-  const safeDuration = durationMs(duration);
-  // A type that times its own phases takes plain elapsed time.
-  const ease = type.ease === "linear" ? (p => p) : slams ? (p => p * p) : easeInOut;
+  logBounds(doorDoc);
 
   run(door, {
     targetState,
     duration,
     slam: slams,
     // Only closing needs the real Edge held open: opening, it stops blocking the instant `ds` flips.
-    holds: targetState === 0,
-    motion(elapsed) {
-      const linear = Math.min(elapsed / safeDuration, 1);
-      return { openness: fromOpenness + (toOpenness - fromOpenness) * ease(linear), done: linear >= 1 };
-    },
-    onFrame(openness) {
-      if (exploded || openness < explodesAt) return;
-      exploded = true;
-      doorEvent(doorDoc, DOOR_EVENT.blast, { runHere, userId });
-    },
+    holds: !opens,
+    motion: easedMotion(from, targetState, durationMs(duration), easeOf(type, slams)),
+    onFrame: blastReporter(doorDoc, opens ? type.explodesAt({ duration }) : null, from, report),
     onEnd(outcome) {
       log(`animateDoorEdges: finishing door=${doorDoc.id} targetState=${targetState} outcome=${outcome}`);
       if (outcome !== "complete") return;
-      finishedEvent();
-      if (targetState === 0 && !loop && !doors.motions.has(doorDoc.id) && wantsCloseEcho(doorDoc)) closeEcho(doorDoc);
+      finished();
+      if (echoes) echoIfWanted(doorDoc);
     }
   });
+}
+
+const reportFor = userId => ({ runHere: userId === game.user?.id, userId });
+
+// A newer transition reverses from wherever the running one had got to, over its own full duration.
+function startOpenness(interrupted, opens) {
+  if (Number.isFinite(interrupted?.openness)) return interrupted.openness;
+  return opens ? 0 : 1;
+}
+
+// A Blast door stays in pieces until it shuts, and shuts at once. The real Edge already blocks.
+function snapShut(doorDoc, interrupted, finished) {
+  interrupted?.cancel("superseded");
+  try { setRealEdgeSense(doorDoc, closedSense(doorDoc)); } catch { /* best-effort */ }
+  deleteDoorEdgesOnly(doorDoc.id);
+  drawRestImages(doorDoc);
+  if (!doors.motions.has(doorDoc.id)) markDoorBusy(doorDoc, false);
+  if (canvas.ready) refreshPerception(doorDoc);
+  log(`animateDoorEdges: blast door=${doorDoc.id} snapped closed`);
+  finished();
+}
+
+// Nobody sees a door move on another scene or an unviewed level: it goes straight to its end state, and its Opened or
+// Closed macro still fires when the animation would have finished.
+function jumpUnseen(doorDoc, interrupted, duration, finished) {
+  if (doorDoc.parent === canvas.scene) {
+    interrupted?.cancel("superseded");
+    refreshRestPanel(doorDoc);
+    markDoorBusy(doorDoc, false);
+  }
+  log(`animateDoorEdges: door=${doorDoc.id} not in view, jumped to its end state`);
+  setTimeout(finished, durationMs(duration));
+}
+
+function logBounds(doorDoc) {
+  if (!debugEnabled()) return;
+  const { bottom, top } = getWallBounds(doorDoc);
+  const levels = doorEdgeCollections(doorDoc).map(c => c.level?.id ?? "(viewed)").join(",");
+  log(`animateDoorEdges: door=${doorDoc.id} bounds=${bottom}..${top} levels=${levels} bars=${doorBarLayout(doorDoc).length}`);
+}
+
+const linear = p => p, speedingUp = p => p * p;
+
+// A type that times its own phases takes plain elapsed time.
+function easeOf(type, slams) {
+  if (type.ease === "linear") return linear;
+  return slams ? speedingUp : easeInOut;
+}
+
+const easedMotion = (from, to, ms, ease) => elapsed => {
+  const share = Math.min(elapsed / ms, 1);
+  return { openness: from + (to - from) * ease(share), done: share >= 1 };
+};
+
+// The blast event fires once, as the explosion starts.
+function blastReporter(doorDoc, explodesAt, from, report) {
+  let exploded = explodesAt === null || from >= explodesAt;
+  return openness => {
+    if (exploded || openness < explodesAt) return;
+    exploded = true;
+    doorEvent(doorDoc, DOOR_EVENT.blast, report);
+  };
+}
+
+function echoIfWanted(doorDoc) {
+  if (!doors.motions.has(doorDoc.id) && wantsCloseEcho(doorDoc)) closeEcho(doorDoc);
 }
 
 // The state each door was last seen in, so a shut door being locked or unlocked replays no closing. A door not seen yet
@@ -134,6 +150,18 @@ function lockOnlyChange(before, after) {
   return before !== undefined && before !== OPEN && after !== OPEN;
 }
 
+// Nothing to animate: a destroyed door keeps blocking nothing.
+function restDestroyed(doc) {
+  doors.motions.get(doc.id)?.cancel("cancelled");
+  refreshRestPanel(doc);
+}
+
+function announce(doc, opens, options, userId) {
+  const report = reportFor(userId);
+  if (options?.slowDoorsProximity) doorEvent(doc, "proximity", report);
+  doorEvent(doc, opens ? "opening" : "closing", { ...report, detail: { timing: doorTiming(doc, opens) } });
+}
+
 function followState(doc, change, options, userId) {
   if (isGloballyDisabled() || change.ds === undefined) return;
   const { enabled } = doorFlags(doc);
@@ -142,18 +170,12 @@ function followState(doc, change, options, userId) {
   const before = door.caches.seenState;
   door.caches.seenState = change.ds;
   if (!enabled) return;
-  if (lockOnlyChange(before, change.ds)) { log(`updateWall: door=${doc.id} locked / unlocked while shut, nothing moves`); return; }
+  if (lockOnlyChange(before, change.ds)) return log(`updateWall: door=${doc.id} locked / unlocked while shut, nothing moves`);
   door.peek = null; // opening ends a peek; the animation takes over
-  if (isDestroyedDoor(doc)) { // nothing to animate; it keeps blocking nothing
-    doors.motions.get(doc.id)?.cancel("cancelled");
-    refreshRestPanel(doc);
-    return;
-  }
-  const targetState = change.ds === CONST.WALL_DOOR_STATES.OPEN ? 1 : 0; // locked = closed
-  const runHere = userId === game.user?.id;
-  if (options?.slowDoorsProximity) doorEvent(doc, "proximity", { runHere, userId });
-  doorEvent(doc, targetState === 1 ? "opening" : "closing", { runHere, userId, detail: { timing: doorTiming(doc, targetState === 1) } });
-  animateDoorEdges(doc, targetState, { userId, loop: !!options?.slowDoorsLoop });
+  if (isDestroyedDoor(doc)) return restDestroyed(doc);
+  const opens = change.ds === CONST.WALL_DOOR_STATES.OPEN; // locked = closed
+  announce(doc, opens, options, userId);
+  animateDoorEdges(doc, opens ? 1 : 0, { userId, loop: !!options?.slowDoorsLoop });
 }
 
 export const transition = {
