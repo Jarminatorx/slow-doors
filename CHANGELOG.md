@@ -1,5 +1,39 @@
 # Changelog
 
+## 2.0.1
+- `module.json` gives the install address of Wall Profile, so Foundry can install it with this module.
+- **Panel kit 2.0.0.** A menu closed by a choice drops its listeners, so the door menu in the wall window takes every choice; before, every second one was lost. The kit's form rows and rows built from field descriptions come with it, and Slow Doors uses none of what the kit removed.
+
+## 2.0.0
+- **Penumbra, Wall Profile and Slow Doors release together as 2.0.0.** Penumbra and Slow Doors read every height and edge change through Wall Profile's new API, so both need Wall Profile 2.0.0, and Slow Doors works with Penumbra from 2.0.0. Update all three together.
+- **Perceptive's door movement stays off on a Slow Doors door.** Saving a door with both set turns Perceptive's swing or slide to None and tells the GM, and the field is locked in the wall window. A door with Slow Doors unticked keeps it.
+- The Slow Doors section of the wall window sits under Foundry's Door Animation.
+- Ticking Loop on a locked door says that the door must be unlocked first.
+- Unticking Loop and ticking it again at once no longer leaves the door open.
+- **`api.debug` holds the diagnostics.** Their old names on `api` keep working for one release line.
+- An error in one part of Slow Doors no longer stops the parts that start after it.
+- The entry file is `scripts/slow-doors.js`. Return to Setup after updating so Foundry reads the new path.
+- **Wall Profile and libWrapper are required.** `module.json` moves both from `recommends` to `requires`, with Wall Profile 0.9.0 as the minimum. Wall Profile conflicts with the Wall Height module, so a world that runs Wall Height can no longer run Slow Doors. A scene with Advanced Vision off, and a wall with no height set, behave as before: full height.
+- **Wall Profile holds the heights of door edges.** Slow Doors registers each piece, lintel and light copy with Wall Profile by edge id and unregisters it when the edge goes, and registers as the provider that looks under its own door walls. Its sweep code reads a piece's bounds back from Wall Profile. Every other edge it places (a reveal funnel, a piece with no bounds of its own) is registered with the role `other`.
+- **No height markers on edges.** Slow Doors no longer writes `edge.slowDoorsPieceBounds` or `edge.heightBounds`; a reader asks Wall Profile (`edgeBounds`, `edgeRole`). Penumbra 0.56.0 is the first that does, and `module.json` names it as the minimum Penumbra. The `slowDoorsLight` and `slowDoorsReveal` tags and `api.managesWall` stay.
+- **The `slowDoors.edgesChanged` hook is gone.** Wall Profile fires `wallProfile.edgesChanged` when a door's edges change, once a tick. Slow Doors tells Wall Profile when it holds a door's own Edge open or hands it back (`edgesChanged`). A macro or module that listened for the old hook listens for Wall Profile's; it carries no door.
+- Light-only door edges are placed while Wall Profile says a module reads them (`lightEdgesRead`). Slow Doors no longer asks whether Penumbra is active.
+- Slow Doors answers Wall Profile's questions about a wall's window as a provider: whether it saves each change itself (`appliesWallChanges`) and which fields are its own (`ownsConfigField`).
+- `compat/wall-profile-adapter.js` is Wall Profile's client adapter, vendored unchanged; a unit test compares it with the published file. `compat/wall-profile.js` is built on it and loses its copies of Wall Profile's rules: the sweep span, the inclusion rule, the flag paths, the fieldset lookup, the level-base fallback for the ground and the push-factor arithmetic.
+- A token's height for ceilings is its eye above its feet, from Wall Profile alone; the fallback to the token's depth × the grid distance is gone.
+- An error inside Wall Profile's API now surfaces in the console; before, Slow Doors swallowed it and treated the wall as full height.
+- The paths for a missing libWrapper are gone: the start-up warning, and doors that stayed solid in place of the reveal. Lights follow a moving door at the rate the Quality setting allows; the slower rate for Penumbra older than 0.11 is gone.
+- `scripts/core/` holds the module's pure geometry in 13 files, moved unchanged out of `slow-doors.js`, and the release zip ships `scripts/`.
+- `tools/dependency-rules.mjs` checks the dependency rules of `docs/architecture.md`, and a unit test fails when a file gains a breach beyond `test/unit/dependency-breaches.json`.
+- **The Slow Doors Test Scenes compendium** holds ten scenes with 22 checks: every door type, sight, light, walking through, proximity, locks, events, ceilings and the wall window. **Open test scenes** in the settings lists them, with Penumbra's when it is on. A panel sets up each check and says what to look for. `test/scenes/doors-check-macro.js` is their source.
+- e2e runs on foundry-test 0.9.0, which can log in to Foundry 14, against the shared world `foundry-test` (`npx foundry-test create-world`).
+- Tests sit in `test/unit` and `test/e2e`. `npm test` runs the unit tests under vitest (`node test/run-all.mjs` is gone); `npm run test:e2e` runs a smoke test against a real Foundry through `foundry-test`. Run `npm install` after pulling.
+- `node tools/release.mjs` builds the release zip from an allowlist and fails if `test/`, `package.json`, `package-lock.json` or any `node_modules` entry but `panel-kit` gets in.
+- The panel kit is the `panel-kit` npm package (`github:rune-goblin/panel-kit`, pinned in `package.json`), loaded from `node_modules/panel-kit/`; the `kit/` folder is gone. Run `npm install` after pulling. The release zip carries `node_modules/panel-kit/` and still leaves out the rest of `node_modules`.
+- **Heights come from Wall Profile.** Slow Doors reads and writes every height through Wall Profile's API (`game.modules.get("wall-profile").api`), asked for each time a feature runs: wall tops and bottoms, a token's eye, a sweep's span, the ground for seeing under, and the token height that ceilings hold. `compat/wall-profile.js`, the one file that talks to it, replaces `wall-bounds.js`, `compat/wall-height.js` and `compat/enhanced-wall-height.js`. Scenes made for Wall Height load with full-height walls.
+- `wall-profile` takes the place of `wall-height` in `module.json`. Walls saved with Slow Doors' own wall height (`flags.slow-doors.wallBounds`) load at full height.
+- The wall window's height section is now called **Heights**. Wall Top and Wall Bottom save through Wall Profile and hide its own two boxes.
+
 ## 1.47.42
 - **Wall Murals can draw Slow Doors' own door types** (Jarminator and the Murals chat, 12-07). `api.doorPieces` now gives each piece its slice of the door picture (`u`, the same slice Slow Doors draws it with) for **Louvres** (each slat), **Curtains** (each fold), **Airlock** (the shell's sections), **Sci-fi** and **Blast** (each fragment, with its own `bottom` / `top` when Height Scatter lifts it), and **Garage** reports one rising panel, as Ascend does. While Murals draws such a door for a token, all its pieces leave that token's sight sweep, as for Swing / Slide. Not yet: Iris (blades hang overhead) and Revolving (each wing shows half the picture), and Sci-fi pieces grown past 100% (they float overhead).
 - **Old setting names no longer read** (Jarminator): the old Close Echo checkbox (`closeEcho`), bar Randomness / Seed standing in for a Blast or Sci-fi door's own (from before 1.26), the Airlock-only Ceiling (`airlockCeiling`, 1.44.0–1.44.2) and Roof Opacity (`roofFade`). A door last saved under one of those now shows the setting's default: Closing Echo 0, Fragments Randomness / Seed 0, Ceiling off, Overhead Opacity 25%.

@@ -1,0 +1,320 @@
+{
+  "navigation": false,
+  "width": 1400,
+  "height": 1100,
+  "padding": 0,
+  "grid": {
+    "size": 100,
+    "distance": 5,
+    "units": "ft",
+    "type": 1,
+    "style": "solidLines",
+    "thickness": 1,
+    "color": "#000000",
+    "alpha": 0.2
+  },
+  "tokenVision": false,
+  "fog": {
+    "mode": 0,
+    "colors": {
+      "explored": null,
+      "unexplored": null
+    }
+  },
+  "environment": {
+    "darknessLevel": 0,
+    "globalLight": {
+      "enabled": true,
+      "alpha": 0.5,
+      "bright": false,
+      "color": null,
+      "coloration": 1,
+      "luminosity": 0,
+      "saturation": 0,
+      "contrast": 0,
+      "shadows": 0,
+      "darkness": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    "darknessLock": false,
+    "cycle": true,
+    "base": {
+      "hue": 0,
+      "intensity": 0,
+      "luminosity": 0,
+      "saturation": 0,
+      "shadows": 0
+    },
+    "dark": {
+      "hue": 0.7138888888888889,
+      "intensity": 0,
+      "luminosity": -0.25,
+      "saturation": 0,
+      "shadows": 0
+    }
+  },
+  "name": "The wall window",
+  "folder": "JYzqcZC26zh3BlmJ",
+  "sort": 1000000,
+  "_id": "qCaq5uWZKCRsvjkw",
+  "active": false,
+  "navOrder": 0,
+  "thumb": null,
+  "shiftX": 0,
+  "shiftY": 0,
+  "initial": {
+    "x": null,
+    "y": null,
+    "scale": null
+  },
+  "initialLevel": "defaultLevel0000",
+  "transition": {
+    "type": null,
+    "duration": 1500,
+    "activeOnly": false
+  },
+  "drawings": [],
+  "tokens": [],
+  "levels": [
+    {
+      "_id": "defaultLevel0000",
+      "name": "Level",
+      "elevation": {
+        "top": 20,
+        "bottom": 0
+      },
+      "background": {
+        "color": "#999999",
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "foreground": {
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "fog": {
+        "src": null
+      },
+      "textures": {
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fit": "fill",
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0
+      },
+      "visibility": {
+        "levels": []
+      },
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "coreVersion": "14.371"
+      },
+      "_key": "!scenes.levels!qCaq5uWZKCRsvjkw.defaultLevel0000"
+    }
+  ],
+  "lights": [],
+  "notes": [],
+  "sounds": [],
+  "regions": [],
+  "tiles": [],
+  "walls": [
+    {
+      "c": [
+        600,
+        300,
+        900,
+        300
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false
+        },
+        "guided-test": {
+          "id": "door"
+        }
+      },
+      "animation": {
+        "type": "louvres",
+        "duration": 250,
+        "texture": "modules/slow-doors/assets/samples/louvres-wood.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "9iiyIZJ5SiR9BSba",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!qCaq5uWZKCRsvjkw.9iiyIZJ5SiR9BSba"
+    }
+  ],
+  "playlist": null,
+  "playlistSound": null,
+  "journal": null,
+  "journalEntryPage": null,
+  "weather": "",
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "guided-test": {
+      "checks": {
+        "test": "Slow Doors – Doors",
+        "key": "window",
+        "order": 9,
+        "baseline": [
+          {
+            "do": "setting",
+            "key": "slow-doors.globalDisable",
+            "value": false
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "door",
+            "changes": {
+              "flags": {
+                "slow-doors": {
+                  "bars": 0
+                }
+              }
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "door",
+            "changes": {
+              "ds": 1
+            }
+          },
+          {
+            "do": "pan",
+            "x": 400,
+            "y": 500,
+            "scale": 1
+          }
+        ],
+        "steps": [
+          {
+            "title": "Slow Doors sits under Door Animation",
+            "did": "Opened the door's wall window.",
+            "you": "Scroll the window down.",
+            "look": "The sections of the window.",
+            "pass": "Name, Wall Coordinates and Levels stay at the top. Slow Doors is the first section under Door Animation.",
+            "fail": "The Slow Doors section is missing or sits elsewhere.",
+            "setup": [
+              {
+                "do": "sheet",
+                "type": "Wall",
+                "id": "door"
+              }
+            ],
+            "press": [
+              {
+                "label": "Close the window",
+                "actions": [
+                  {
+                    "do": "close"
+                  }
+                ],
+                "back": {
+                  "label": "Open the window",
+                  "actions": [
+                    {
+                      "do": "sheet",
+                      "type": "Wall",
+                      "id": "door"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "title": "A change shows on the door at once",
+            "did": "Opened a louvre door and its wall window.",
+            "you": "Press Four slats, then Twelve slats. Leave Update Wall alone.",
+            "look": "The door on the map, at the top.",
+            "pass": "The open door shows four long slats, then twelve short ones.",
+            "fail": "The slats stay as they were.",
+            "setup": [
+              {
+                "do": "sheet",
+                "type": "Wall",
+                "id": "door",
+                "position": {
+                  "left": 600,
+                  "top": 420,
+                  "height": 380
+                }
+              }
+            ],
+            "press": [
+              {
+                "label": "Four slats",
+                "actions": [
+                  {
+                    "do": "field",
+                    "name": "flags.slow-doors.bars",
+                    "value": 4
+                  }
+                ],
+                "back": {
+                  "label": "Twelve slats",
+                  "actions": [
+                    {
+                      "do": "field",
+                      "name": "flags.slow-doors.bars",
+                      "value": 12
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "report": {
+          "modules": [
+            "slow-doors",
+            "wall-profile",
+            "penumbra",
+            "lib-wrapper"
+          ],
+          "settings": [
+            "slow-doors.globalDisable",
+            "slow-doors.allDoors",
+            "slow-doors.quality",
+            "slow-doors.liveWallConfig"
+          ]
+        }
+      }
+    }
+  },
+  "_stats": {
+    "coreVersion": "14.371"
+  },
+  "_key": "!scenes!qCaq5uWZKCRsvjkw"
+}

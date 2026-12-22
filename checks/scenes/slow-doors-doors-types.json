@@ -1,0 +1,2108 @@
+{
+  "navigation": false,
+  "width": 1600,
+  "height": 1700,
+  "padding": 0,
+  "grid": {
+    "size": 100,
+    "distance": 5,
+    "units": "ft",
+    "type": 1,
+    "style": "solidLines",
+    "thickness": 1,
+    "color": "#000000",
+    "alpha": 0.2
+  },
+  "tokenVision": false,
+  "fog": {
+    "mode": 0,
+    "colors": {
+      "explored": null,
+      "unexplored": null
+    }
+  },
+  "environment": {
+    "darknessLevel": 0,
+    "globalLight": {
+      "enabled": true,
+      "alpha": 0.5,
+      "bright": false,
+      "color": null,
+      "coloration": 1,
+      "luminosity": 0,
+      "saturation": 0,
+      "contrast": 0,
+      "shadows": 0,
+      "darkness": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    "darknessLock": false,
+    "cycle": true,
+    "base": {
+      "hue": 0,
+      "intensity": 0,
+      "luminosity": 0,
+      "saturation": 0,
+      "shadows": 0
+    },
+    "dark": {
+      "hue": 0.7138888888888889,
+      "intensity": 0,
+      "luminosity": -0.25,
+      "saturation": 0,
+      "shadows": 0
+    }
+  },
+  "name": "Every door type",
+  "folder": "JYzqcZC26zh3BlmJ",
+  "sort": 100000,
+  "_id": "NfjxsNIIilA7Vbmh",
+  "active": false,
+  "navOrder": 0,
+  "thumb": null,
+  "shiftX": 0,
+  "shiftY": 0,
+  "initial": {
+    "x": null,
+    "y": null,
+    "scale": null
+  },
+  "initialLevel": "defaultLevel0000",
+  "transition": {
+    "type": null,
+    "duration": 1500,
+    "activeOnly": false
+  },
+  "drawings": [
+    {
+      "x": 1260,
+      "y": 39.99999999999999,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "ascend",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "qaHXaRvGL5l1cMWL",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.qaHXaRvGL5l1cMWL"
+    },
+    {
+      "x": 1260,
+      "y": 440.00000000000006,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "iris",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "aMr7fDXBUqZUbPmH",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.aMr7fDXBUqZUbPmH"
+    },
+    {
+      "x": 1260,
+      "y": 840,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "airlock",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "ulZpN6axzT5RKl9q",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.ulZpN6axzT5RKl9q"
+    },
+    {
+      "x": 459.99999999999994,
+      "y": 39.99999999999999,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "swivel",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "n7TinhmzI5ThyP6r",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.n7TinhmzI5ThyP6r"
+    },
+    {
+      "x": 459.99999999999994,
+      "y": 440.00000000000006,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "curtains",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "Df6aWnZoYbylBwwh",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.Df6aWnZoYbylBwwh"
+    },
+    {
+      "x": 459.99999999999994,
+      "y": 840,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "blast",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "MDEDT8xtYT9vMwAa",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.MDEDT8xtYT9vMwAa"
+    },
+    {
+      "x": 60,
+      "y": 1240,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "scifi",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "XIYENuQRLgACF8Zz",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.XIYENuQRLgACF8Zz"
+    },
+    {
+      "x": 60,
+      "y": 39.99999999999999,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "swing",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "tKrNh0UxQRA7hXlZ",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.tKrNh0UxQRA7hXlZ"
+    },
+    {
+      "x": 60,
+      "y": 440.00000000000006,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "descend",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "iSfdDuckXNGaDQTQ",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.iSfdDuckXNGaDQTQ"
+    },
+    {
+      "x": 60,
+      "y": 840,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "garage",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "3cO1wPH4gAPZmPxm",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.3cO1wPH4gAPZmPxm"
+    },
+    {
+      "x": 860,
+      "y": 39.99999999999999,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "slide",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "rjaNF2NrFxmX4GiM",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.rjaNF2NrFxmX4GiM"
+    },
+    {
+      "x": 860,
+      "y": 440.00000000000006,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "louvres",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "8Jflbb5bjCUPvw0r",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.8Jflbb5bjCUPvw0r"
+    },
+    {
+      "x": 860,
+      "y": 840,
+      "shape": {
+        "type": "r",
+        "width": 280,
+        "height": 40,
+        "radius": null,
+        "points": []
+      },
+      "strokeWidth": 0,
+      "fillType": 0,
+      "text": "revolving",
+      "fontSize": 40,
+      "textColor": "#ffffff",
+      "interface": true,
+      "_id": "EXaV8r4DdmLN39mM",
+      "elevation": 0,
+      "levels": [],
+      "sort": 0,
+      "rotation": 0,
+      "bezierFactor": 0,
+      "fillColor": "#bdcc28",
+      "fillAlpha": 0.5,
+      "strokeColor": "#bdcc28",
+      "strokeAlpha": 1,
+      "texture": null,
+      "fontFamily": "",
+      "textAlpha": 1,
+      "hidden": false,
+      "locked": false,
+      "flags": {},
+      "_key": "!scenes.drawings!NfjxsNIIilA7Vbmh.EXaV8r4DdmLN39mM"
+    }
+  ],
+  "tokens": [],
+  "levels": [
+    {
+      "_id": "defaultLevel0000",
+      "name": "Level",
+      "elevation": {
+        "top": 20,
+        "bottom": 0
+      },
+      "background": {
+        "color": "#999999",
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "foreground": {
+        "src": null,
+        "tint": "#ffffff",
+        "alphaThreshold": 0.75
+      },
+      "fog": {
+        "src": null
+      },
+      "textures": {
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fit": "fill",
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0
+      },
+      "visibility": {
+        "levels": []
+      },
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "coreVersion": "14.371"
+      },
+      "_key": "!scenes.levels!NfjxsNIIilA7Vbmh.defaultLevel0000"
+    }
+  ],
+  "lights": [],
+  "notes": [],
+  "sounds": [],
+  "regions": [],
+  "tiles": [],
+  "walls": [
+    {
+      "c": [
+        100,
+        1050,
+        300,
+        1050
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "garage"
+        }
+      },
+      "animation": {
+        "type": "garage",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/garage-steel.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "8KiDuozwC7Sl9j7x",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.8KiDuozwC7Sl9j7x"
+    },
+    {
+      "c": [
+        100,
+        1450,
+        300,
+        1450
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "scifi"
+        }
+      },
+      "animation": {
+        "type": "scifi",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/scifi-cyan.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "q92ePojylLF5UKaV",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.q92ePojylLF5UKaV"
+    },
+    {
+      "c": [
+        100,
+        250,
+        300,
+        250
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "swing"
+        }
+      },
+      "animation": {
+        "type": "swing",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/swing-oak-iron.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "50NxPeXONcEHfxAu",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.50NxPeXONcEHfxAu"
+    },
+    {
+      "c": [
+        100,
+        650,
+        300,
+        650
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "descend"
+        }
+      },
+      "animation": {
+        "type": "descend",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/descend-stone-slab.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "Jhxo8J8UJ9HnOFbH",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.Jhxo8J8UJ9HnOFbH"
+    },
+    {
+      "c": [
+        1300,
+        1050,
+        1500,
+        1050
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "airlock"
+        }
+      },
+      "animation": {
+        "type": "airlock",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/airlock-hull.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "rTg8VEdJAwHt1oSQ",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.rTg8VEdJAwHt1oSQ"
+    },
+    {
+      "c": [
+        1300,
+        250,
+        1500,
+        250
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "ascend"
+        }
+      },
+      "animation": {
+        "type": "ascend",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/ascend-portcullis.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "u34jxhFCzWpgUCU1",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.u34jxhFCzWpgUCU1"
+    },
+    {
+      "c": [
+        1300,
+        650,
+        1500,
+        650
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "iris"
+        }
+      },
+      "animation": {
+        "type": "iris",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/iris-brass.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "SeLvtDHZc0KihvlZ",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.SeLvtDHZc0KihvlZ"
+    },
+    {
+      "c": [
+        500,
+        1050,
+        700,
+        1050
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "blast"
+        }
+      },
+      "animation": {
+        "type": "blast",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/blast-vault.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "DqZGEmOcBCQEmYtH",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.DqZGEmOcBCQEmYtH"
+    },
+    {
+      "c": [
+        500,
+        250,
+        700,
+        250
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "swivel"
+        }
+      },
+      "animation": {
+        "type": "swivel",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/swing-painted-panel.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "FxrFXpOms6gyIADq",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.FxrFXpOms6gyIADq"
+    },
+    {
+      "c": [
+        500,
+        650,
+        700,
+        650
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "curtains"
+        }
+      },
+      "animation": {
+        "type": "curtains",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/curtains-velvet.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "YWE4xiRkWvIQgHER",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.YWE4xiRkWvIQgHER"
+    },
+    {
+      "c": [
+        900,
+        1050,
+        1100,
+        1050
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "revolving"
+        }
+      },
+      "animation": {
+        "type": "revolving",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/revolving-brass.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "2AZM9ETrhUKfxBmS",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.2AZM9ETrhUKfxBmS"
+    },
+    {
+      "c": [
+        900,
+        250,
+        1100,
+        250
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "slide"
+        }
+      },
+      "animation": {
+        "type": "slide",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/slide-steel.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "dkd4obFKzul01dDg",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.dkd4obFKzul01dDg"
+    },
+    {
+      "c": [
+        900,
+        650,
+        1100,
+        650
+      ],
+      "move": 20,
+      "sight": 20,
+      "light": 20,
+      "sound": 20,
+      "door": 1,
+      "ds": 0,
+      "flags": {
+        "slow-doors": {
+          "enabled": true,
+          "passThrough": false,
+          "proximity": false,
+          "blastRadius": 5
+        },
+        "guided-test": {
+          "id": "louvres"
+        }
+      },
+      "animation": {
+        "type": "louvres",
+        "duration": 1500,
+        "texture": "modules/slow-doors/assets/samples/louvres-wood.webp",
+        "direction": 1,
+        "double": false,
+        "flip": false,
+        "strength": 1
+      },
+      "_id": "ZGBCnMUTkBhfyHR1",
+      "levels": [],
+      "dir": 0,
+      "threshold": {
+        "light": null,
+        "sight": null,
+        "sound": null,
+        "attenuation": false
+      },
+      "_key": "!scenes.walls!NfjxsNIIilA7Vbmh.ZGBCnMUTkBhfyHR1"
+    }
+  ],
+  "playlist": null,
+  "playlistSound": null,
+  "journal": null,
+  "journalEntryPage": null,
+  "weather": "",
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "guided-test": {
+      "checks": {
+        "test": "Slow Doors – Doors",
+        "key": "types",
+        "order": 0,
+        "baseline": [
+          {
+            "do": "setting",
+            "key": "slow-doors.globalDisable",
+            "value": false
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "swing",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "swivel",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "slide",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "ascend",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "descend",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "curtains",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "louvres",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "iris",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "garage",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "blast",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "revolving",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "airlock",
+            "changes": {
+              "ds": 0
+            }
+          },
+          {
+            "do": "update",
+            "type": "Wall",
+            "id": "scifi",
+            "changes": {
+              "ds": 0
+            }
+          }
+        ],
+        "steps": [
+          {
+            "title": "Every door shut",
+            "did": "Opened a scene with one door of each of the thirteen types, and shut them all.",
+            "you": "Wait two seconds for the doors to stop. Open every door and Shut every door show each one move.",
+            "look": "The picture on each doorway, under its name.",
+            "pass": "All thirteen show a picture across their doorway. The revolving door shows as a round drum and the airlock as a curved shell.",
+            "fail": "A doorway is empty, or shows a door part-way open.",
+            "setup": [
+              {
+                "do": "pan",
+                "x": 260,
+                "y": 900,
+                "scale": 0.45
+              }
+            ],
+            "hold": 4,
+            "press": [
+              {
+                "label": "Open every door",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "swing",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "swivel",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "slide",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "ascend",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "descend",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "curtains",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "louvres",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "iris",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "garage",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "blast",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "revolving",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "airlock",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "scifi",
+                    "changes": {
+                      "ds": 1
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Shut every door",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "swing",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "swivel",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "slide",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "ascend",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "descend",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "curtains",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "louvres",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "iris",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "garage",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "blast",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "revolving",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "airlock",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "scifi",
+                      "changes": {
+                        "ds": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "title": "Every door opens",
+            "did": "Shut every door.",
+            "you": "Press Open every door and watch for a second and a half.",
+            "look": "Each door while it moves.",
+            "pass": "Every door moves over about a second and a half, each in its own way. The revolving door turns to the next wing.",
+            "fail": "A door jumps to its end, stays shut, or shows two pictures at once.",
+            "setup": [
+              {
+                "do": "pan",
+                "x": 260,
+                "y": 900,
+                "scale": 0.45
+              }
+            ],
+            "hold": 4,
+            "press": [
+              {
+                "label": "Open every door",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "swing",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "swivel",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "slide",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "ascend",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "descend",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "curtains",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "louvres",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "iris",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "garage",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "blast",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "revolving",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "airlock",
+                    "changes": {
+                      "ds": 1
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "scifi",
+                    "changes": {
+                      "ds": 1
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Shut every door",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "swing",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "swivel",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "slide",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "ascend",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "descend",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "curtains",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "louvres",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "iris",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "garage",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "blast",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "revolving",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "airlock",
+                      "changes": {
+                        "ds": 0
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "scifi",
+                      "changes": {
+                        "ds": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "title": "Every door shuts again",
+            "did": "Opened every door.",
+            "you": "Wait two seconds for the doors to stop. Press Shut every door.",
+            "look": "Each doorway once the doors stop.",
+            "pass": "All thirteen look as they did in the first check. Blast snaps back at once.",
+            "fail": "A picture is missing, sits away from its doorway, or leaves pieces behind.",
+            "press": [
+              {
+                "label": "Shut every door",
+                "actions": [
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "swing",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "swivel",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "slide",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "ascend",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "descend",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "curtains",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "louvres",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "iris",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "garage",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "blast",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "revolving",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "airlock",
+                    "changes": {
+                      "ds": 0
+                    }
+                  },
+                  {
+                    "do": "update",
+                    "type": "Wall",
+                    "id": "scifi",
+                    "changes": {
+                      "ds": 0
+                    }
+                  }
+                ],
+                "back": {
+                  "label": "Open every door",
+                  "actions": [
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "swing",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "swivel",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "slide",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "ascend",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "descend",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "curtains",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "louvres",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "iris",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "garage",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "blast",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "revolving",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "airlock",
+                      "changes": {
+                        "ds": 1
+                      }
+                    },
+                    {
+                      "do": "update",
+                      "type": "Wall",
+                      "id": "scifi",
+                      "changes": {
+                        "ds": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "setup": [
+              {
+                "do": "pan",
+                "x": 260,
+                "y": 900,
+                "scale": 0.45
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "swing",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "swivel",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "slide",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "ascend",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "descend",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "curtains",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "louvres",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "iris",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "garage",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "blast",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "revolving",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "airlock",
+                "changes": {
+                  "ds": 1
+                }
+              },
+              {
+                "do": "update",
+                "type": "Wall",
+                "id": "scifi",
+                "changes": {
+                  "ds": 1
+                }
+              }
+            ],
+            "hold": 4
+          }
+        ],
+        "report": {
+          "modules": [
+            "slow-doors",
+            "wall-profile",
+            "penumbra",
+            "lib-wrapper"
+          ],
+          "settings": [
+            "slow-doors.globalDisable",
+            "slow-doors.allDoors",
+            "slow-doors.quality",
+            "slow-doors.liveWallConfig"
+          ]
+        }
+      }
+    }
+  },
+  "_stats": {
+    "coreVersion": "14.371"
+  },
+  "_key": "!scenes!NfjxsNIIilA7Vbmh"
+}

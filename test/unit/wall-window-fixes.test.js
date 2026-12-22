@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { installEntry, makeWall, resetWorld, settle, windowOf } from '../support/window-recorder.js';
+
+const { OPEN, CLOSED, LOCKED } = { CLOSED: 0, OPEN: 1, LOCKED: 2 };
+let page, warn;
+
+const open = async (wall = {}) => {
+  page = windowOf(makeWall({ flags: { name: 'Vault' }, bounds: { bottom: 0, top: 12 }, ...wall }));
+  await page.open();
+};
+
+beforeAll(installEntry);
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance', 'Date'] });
+  resetWorld();
+  warn = vi.fn();
+  globalThis.ui = { ...globalThis.ui, notifications: { warn, info: vi.fn() } };
+});
+afterEach(() => {
+  page.app.element?.remove();
+  vi.useRealTimers();
+});
+
+describe('Loop', () => {
+  const box = () => page.$('.sd-footer-switch input');
+
+  it('says why it refuses a locked door', async () => {
+    await open({ ds: LOCKED });
+    await page.put(box(), true);
+    expect(box().checked).toBe(false);
+    expect(warn).toHaveBeenCalledExactlyOnceWith('Slow Doors: unlock the door to loop it.');
+  });
+
+  it.each([
+    ['while the door is being put back', 100],
+    ['while its first step is on its way', 1]
+  ])('ticked again %s, still ends on the state the door had', async (_, ranFor) => {
+    await open();
+    box().click();
+    await settle(ranFor);
+    box().click();
+    box().click();
+    await settle(600);
+    expect({ ticked: box().checked, ds: page.wall.ds }).toEqual({ ticked: true, ds: OPEN });
+    box().click();
+    await settle(100);
+    expect({ ticked: box().checked, ds: page.wall.ds }).toEqual({ ticked: false, ds: CLOSED });
+    page.writes.length = 0;
+    await settle(5000);
+    expect(page.writes).toEqual([]);
+  });
+
+  it('stays off when it is unticked again before the door is back', async () => {
+    await open();
+    box().click();
+    await settle(100);
+    for (let i = 0; i < 3; i++) box().click();
+    await settle(3000);
+    expect({ ticked: box().checked, ds: page.wall.ds }).toEqual({ ticked: false, ds: CLOSED });
+  });
+});
+
+describe('the order of the sections', () => {
+  const titles = () => page.all('fieldset > legend').map((el) => el.textContent.trim().replace(/\s+/g, ' '));
+  const order = ['Door Configuration', 'Heights', 'Door Animation', 'Slow Doors'];
+  const doorTitles = () => titles().map((title) => order.find((name) => title.startsWith(name))).filter(Boolean);
+
+  it("puts Slow Doors under Foundry's Door Animation", async () => {
+    await open();
+    expect(doorTitles()).toEqual(order);
+  });
+
+  it('puts a moved Door Animation back', async () => {
+    await open();
+    const form = page.$('.slow-doors-config-fieldset').parentElement;
+    form.append(page.$('fieldset.door-animation'));
+    vi.useRealTimers();
+    await new Promise((resolve) => { setTimeout(resolve); });
+    expect(doorTitles()).toEqual(order);
+  });
+
+  it('leaves Door Animation in place, so its file picker is not rebuilt', async () => {
+    page = windowOf(makeWall());
+    const removed = [];
+    const watch = new MutationObserver((records) => removed.push(...records.flatMap((r) => [...r.removedNodes])));
+    watch.observe(document.body, { childList: true, subtree: true });
+    await page.open();
+    expect(removed).not.toContain(page.$('fieldset.door-animation'));
+    watch.disconnect();
+  });
+});
