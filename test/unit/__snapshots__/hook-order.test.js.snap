@@ -320,6 +320,7 @@ exports[`startup > writes nothing on import and listens to these hooks 1`] = `
   "penumbraWallMurals.doorSightChanged",
   "penumbraWallMurals.glassChanged",
   "preMoveToken",
+  "preUpdateWall",
   "ready",
   "refreshToken",
   "refreshWall",
