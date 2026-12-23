@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.4
 - **Proximity doors work on a scene the active GM isn't viewing.** Only the active GM's client watched for tokens, and only on the scene it had open, so the doors of any other scene stayed as they were. Now another GM who views the scene watches its doors, and with no GM there one player's client does and asks the GM's to move them. A GM must still be connected.
 - **Wall Coordinates stays at the top of the wall window** with Name and Levels, as it should. Foundry's box for it has no field name, so it scrolled away.
 - The refresh at the start and the end of a door's movement does less work: calls that repeated what Foundry's own refresh does are gone, and so are `api.refreshOptions` and `api.setRefreshOption`, which switched them for testing.
