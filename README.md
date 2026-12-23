@@ -135,7 +135,7 @@ In Game Settings, Slow Doors' rows are one compact line each: the full descripti
 
 - **libWrapper** (required): Wall Profile needs it, and so do the click lock, the darkened icon, door icons staying visible past open panels, and the Iris/Ascend reveal.
 - **Wall Profile** (required, 2.0.0 or later): holds the height of every wall and of every edge a door places, and answers every height question. Slow Doors calls its API from `scripts/host/heights.js`. It registers each piece, lintel and light copy with Wall Profile by edge id (`registerEdge`), and registers as the provider that looks under its own door walls (`registerProvider`). The wall window's Heights sliders save the wall's top and bottom through it, and Wall Profile's own two boxes are hidden. A door with Ceiling has no wall height, so it blocks at every elevation. Wall Profile conflicts with the Wall Height module, so a world that runs Wall Height cannot run Slow Doors.
-- **Penumbra** (recommended): light through moving doors (above). Needs Penumbra 0.4.2 or later.
+- **Penumbra** (recommended): light through moving doors (above). Needs Penumbra 2.0.0 or later.
 - Scene Levels: door panels go on the same Levels as their door.
 - **Perceptive** (recommended, by Saibot393): lock peeking works with Slow Doors doors. Peek through a closed Curtain or Louvres and everyone sees it: the fabric pulled aside toward the peeker, or the slats at the peek tilted open, at Perceptive's own peek position and width. The seeing itself is Perceptive's (only the peeker sees through). Slow Doors turns Perceptive's door movement (mouse-wheel opening) off for its own doors and tells the GM, because the door picture would swing fully open while Perceptive's wall sits part-way. A door with Slow Doors unticked keeps it. Wheel-driven Slow Doors doors are planned. Perceptive resets door icons' colour each time vision is rebuilt; since 1.31 the darkened icon of a locked-out moving door uses a filter instead, so it no longer flickers.
 
@@ -146,7 +146,7 @@ Data/modules/slow-doors/
   module.json
   scripts/          (the module's source: slow-doors.js, core, types, host, features, ui)
   styles/           (the wall window's style sheet)
-  node_modules/panel-kit/  (panel kit 1.10.2, from npm install: kit.js, preview.js, fx.js, README.md, INSTALL.md; don't edit here)
+  node_modules/panel-kit/  (panel kit 2.0.0, from npm install: kit.js, preview.js, fx.js, README.md, INSTALL.md; don't edit here)
   macros/           (the ready-made macros as .js files, README.md, RECIPES.md)
   packs/macros/     (the Slow Doors Macros compendium)
   packs/check-scenes/  (the Slow Doors Test Scenes compendium)
