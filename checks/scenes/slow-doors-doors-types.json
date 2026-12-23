@@ -1270,10 +1270,10 @@
         "steps": [
           {
             "title": "Every door shut",
-            "did": "Opened a scene with one door of each of the thirteen types, and shut them all.",
+            "conditions": "The scene holds one door of each of the thirteen types. Every door is shut.",
             "you": "Wait two seconds for the doors to stop. Open every door and Shut every door show each one move.",
-            "look": "The picture on each doorway, under its name.",
-            "pass": "All thirteen show a picture across their doorway. The revolving door shows as a round drum and the airlock as a curved shell.",
+            "expect": "Each of the thirteen doorways shows a door picture that spans it, under the door's name.",
+            "pass": "All thirteen doorways are filled. The revolving door is a round drum and the airlock a curved shell.",
             "fail": "A doorway is empty, or shows a door part-way open.",
             "setup": [
               {
@@ -1507,10 +1507,10 @@
           },
           {
             "title": "Every door opens",
-            "did": "Shut every door.",
+            "conditions": "Every door is shut.",
             "you": "Press Open every door and watch for a second and a half.",
-            "look": "Each door while it moves.",
-            "pass": "Every door moves over about a second and a half, each in its own way. The revolving door turns to the next wing.",
+            "expect": "Each door moves from shut to open over about a second and a half, in its own way.",
+            "pass": "All thirteen doors move. The revolving door turns to the next wing.",
             "fail": "A door jumps to its end, stays shut, or shows two pictures at once.",
             "setup": [
               {
@@ -1744,9 +1744,9 @@
           },
           {
             "title": "Every door shuts again",
-            "did": "Opened every door.",
+            "conditions": "Every door is open.",
             "you": "Wait two seconds for the doors to stop. Press Shut every door.",
-            "look": "Each doorway once the doors stop.",
+            "expect": "Each of the thirteen doorways shows its shut door again once the doors stop.",
             "pass": "All thirteen look as they did in the first check. Blast snaps back at once.",
             "fail": "A picture is missing, sits away from its doorway, or leaves pieces behind.",
             "press": [

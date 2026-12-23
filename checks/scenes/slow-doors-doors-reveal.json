@@ -543,10 +543,10 @@
         "steps": [
           {
             "title": "A garage door uncovers the room from the doorway out",
-            "did": "Put the Player POV token south of the garage door, and shut the door.",
+            "conditions": "The garage door is shut. The Player POV token stands south of it.",
             "you": "Press Open the door and watch it for three seconds.",
-            "look": "The floor north of the garage door.",
-            "pass": "The seen floor starts at the doorway and grows north as the door rises.",
+            "expect": "The seen floor north of the garage door starts at the doorway and grows north as the door rises.",
+            "pass": "The far edge of the seen floor moves north with the door.",
             "fail": "The whole view north opens at once, or grows from side to side as a swinging door's does.",
             "setup": [
               {
@@ -594,10 +594,10 @@
           },
           {
             "title": "An iris opens a round view",
-            "did": "Moved the Player POV token south of the iris, and shut the iris.",
+            "conditions": "The iris is shut. The Player POV token stands south of it.",
             "you": "Press Open the door and watch the iris for three seconds.",
-            "look": "The floor north of the iris while it opens.",
-            "pass": "At first the seen floor ends in a curve. It grows from the middle of the doorway until the whole view is open.",
+            "expect": "The seen floor north of the iris ends in a curve at first, and grows from the middle of the doorway as the iris opens.",
+            "pass": "The edge is curved at first, and the whole view is open at the end.",
             "fail": "The view has no curved edge, or opens at once.",
             "setup": [
               {

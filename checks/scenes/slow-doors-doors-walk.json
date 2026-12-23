@@ -626,10 +626,10 @@
         "steps": [
           {
             "title": "Curtains part round a token",
-            "did": "Put the walker south of the doorway. The door is shut.",
+            "conditions": "The door is shut. The walker stands south of its doorway.",
             "you": "Press Walk north and watch.",
-            "look": "The curtains.",
-            "pass": "The fabric bulges round the walker and hangs still again after it. The line under the button says row 2.",
+            "expect": "The curtains bulge round the walker and hang still again after it.",
+            "pass": "The fabric moves aside for the walker and comes back. The line under the row of buttons says row 2.",
             "fail": "The fabric stays still, or stays pushed aside.",
             "setup": [
               {
@@ -648,10 +648,10 @@
           },
           {
             "title": "A swing door is pushed and swings back",
-            "did": "Put the walker south of the doorway. The door is shut.",
+            "conditions": "The door is shut. The walker stands south of its doorway.",
             "you": "Press Walk north and watch.",
-            "look": "The swing door.",
-            "pass": "The door swings north ahead of the walker, swings back past shut and settles. The line under the button says row 2.",
+            "expect": "The swing door swings north ahead of the walker, swings back past shut and settles.",
+            "pass": "The door moves with the walker and ends shut. The line under the row of buttons says row 2.",
             "fail": "The door stays still, or stays open.",
             "setup": [
               {
@@ -670,10 +670,10 @@
           },
           {
             "title": "A revolving door turns one wing",
-            "did": "Put the walker south of the doorway. The door is shut.",
+            "conditions": "The door is shut. The walker stands south of its doorway.",
             "you": "Press Walk north and watch.",
-            "look": "The wings inside the drum.",
-            "pass": "The wings turn once as the walker goes through, then stop. The line under the button says row 2.",
+            "expect": "The wings inside the drum turn once as the walker goes through, then stop.",
+            "pass": "The wings move on by one and stand still. The line under the row of buttons says row 2.",
             "fail": "The wings stay still, or the walker stops at the drum.",
             "setup": [
               {

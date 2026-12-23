@@ -163,10 +163,10 @@ After changing `module.json`, return to Setup (not just reload) so Foundry resca
 The **Slow Doors Test Scenes** compendium holds ten scenes with 22 checks: every door type, sight, light, walking through, proximity, locks, events, ceilings and the wall window. Use them to see what a door does, or to find out whether it does so in your world.
 
 1. Unpause the game.
-2. In Slow Doors' settings, press **Open test scenes** and choose a test. Its scenes are imported if the world has none of them, and the checks panel opens with the first one.
+2. In Slow Doors' settings, press **Open test library** and choose a test. Its scenes are imported if the world has none of them, and the checks panel opens on the first check.
 3. View a scene of your own to close the panel.
 
-Each check sets up its scene, says where to look, and takes Pass or Fail. **Copy** puts the answers on the clipboard for a bug report. Viewing a test scene also opens the panel. Penumbra has test scenes too: with both modules on, one panel lists the tests of both.
+Each check sets up its scene, says what you should see, and takes Pass or Fail. **Copy results** puts the answers on the clipboard for a bug report. Viewing a test scene also opens the panel. Penumbra has test scenes too: with both modules on, the test library lists the tests of both.
 
 ## Development
 
@@ -175,7 +175,7 @@ Run `npm install` after cloning: Slow Doors loads the panel kit from `node_modul
 - `npm test` runs the unit tests in `test/unit` with Vitest. They import each part from its own file with Foundry stubbed (`test/support`); the wall-window tests run in Vitest's jsdom environment.
 - `npm run bench` times door frames on a large scene (`test/unit/doors/frames.bench.js`).
 - `npm run test:e2e` runs `test/e2e` against a headless Foundry v14 through `foundry-test`. It needs a licensed Foundry and the shared test world, built once per machine with `npx foundry-test create-world`. Set `TEST_WORLD` to use another world.
-- `npx foundry-test guide test/scenes/doors-check-macro.js` builds ten check scenes in the test world and opens the join page. A panel sets up each of the 22 checks, says where to look, and records Pass or Fail. `--report` prints the answers, and `--only <key>` builds one scene again. After a change to the macro, `npm run checks -- --scenes` builds the compendium from it (`checks/README.md`).
+- `npx foundry-test guide test/scenes/doors-check-macro.js` builds ten check scenes in the test world and opens the join page. A panel sets up each of the 22 checks, says what you should see, and records Pass or Fail. `--report` prints the answers, and `--only <key>` builds one scene again. After a change to the macro, `npm run checks -- --scenes` builds the compendium from it (`checks/README.md`).
 - `node tools/release.mjs` builds the release zip from the files listed under Install.
 
 ## Macros and hooks

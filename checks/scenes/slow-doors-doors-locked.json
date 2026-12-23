@@ -444,10 +444,10 @@
         "steps": [
           {
             "title": "A locked door rattles",
-            "did": "Shut the door and locked it.",
+            "conditions": "The door is shut and locked.",
             "you": "Wait until the door stands still, then press Rattle the door.",
-            "look": "The door in its frame.",
-            "pass": "The door shakes a little, twice, and stays shut.",
+            "expect": "The door shakes twice in its frame and stays shut.",
+            "pass": "Both shakes are small, and the doorway stays filled.",
             "fail": "The door stays still, or opens.",
             "setup": [
               {
@@ -469,10 +469,10 @@
           },
           {
             "title": "A moving door ignores clicks",
-            "did": "Shut the door. Lock while moving is on.",
+            "conditions": "The left-hand door is shut, and its Lock while moving is on.",
             "you": "Press Open the door, then click the door's icon within two seconds, while the door moves.",
-            "look": "The door's icon, and the door.",
-            "pass": "The icon is dark while the door moves, and the door goes on opening.",
+            "expect": "The door's icon is dark while the door moves, and the door goes on opening after the click.",
+            "pass": "The icon darkens, and the door ends open.",
             "fail": "The icon stays bright, or the click turns the door back.",
             "setup": [],
             "hold": 5,
@@ -507,10 +507,10 @@
           },
           {
             "title": "A destroyed door lets a token through",
-            "did": "Put the walker south of the right-hand doorway. Its door is shut, with Destroyed ticked.",
+            "conditions": "The right-hand door is shut, with Destroyed ticked. The walker stands south of its doorway.",
             "you": "Press Walk north.",
-            "look": "The right-hand doorway, and the line under the button.",
-            "pass": "The doorway has no picture, and the line says row 2.",
+            "expect": "The right-hand doorway is empty, and the walker goes through it.",
+            "pass": "The doorway has no picture, and the line under the row of buttons says row 2.",
             "fail": "The door's picture shows, or the line says a row above 4.",
             "setup": [],
             "hold": 4,

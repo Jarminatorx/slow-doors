@@ -686,10 +686,10 @@
         "steps": [
           {
             "title": "A shut door hides the room",
-            "did": "Opened a room cut in two by a wall with a swing door, and shut the door. You look through the Player POV token, south of the wall.",
+            "conditions": "A wall with a swing door cuts the room in two. The door is shut. You see through the Player POV token, south of the wall.",
             "you": "Look while the door is shut. Open the door shows what it hides, and Shut the door hides it again.",
-            "look": "The half of the room north of the wall.",
-            "pass": "With the door shut, the north half is black, and tokens A and B are hidden.",
+            "expect": "The half of the room north of the wall is black while the door is shut.",
+            "pass": "No floor shows north of the shut door, and tokens A and B are hidden.",
             "fail": "Any floor or token shows north of the shut door.",
             "setup": [
               {
@@ -731,10 +731,10 @@
           },
           {
             "title": "The view opens with the door",
-            "did": "Shut the door.",
+            "conditions": "The door is shut. You see through the Player POV token, south of the wall.",
             "you": "Press Open the door and watch it for three seconds.",
-            "look": "The floor north of the doorway.",
-            "pass": "The view starts as a narrow strip at the right of the doorway and widens as the leaf turns.",
+            "expect": "The view north of the doorway starts as a narrow strip at the right and widens as the leaf turns.",
+            "pass": "The strip widens with the leaf until the door stands open.",
             "fail": "The whole view opens at once, or shows through the moving leaf.",
             "setup": [
               {
@@ -776,10 +776,10 @@
           },
           {
             "title": "The view closes with the door",
-            "did": "Opened the door.",
+            "conditions": "The door is open. You see through the Player POV token, south of the wall.",
             "you": "Wait until the door stands open, three seconds. Press Shut the door and watch it.",
-            "look": "The floor north of the doorway while the door shuts.",
-            "pass": "The view narrows with the leaf and goes black as the door meets its frame.",
+            "expect": "The view north of the doorway narrows as the door shuts, and goes black as the door meets its frame.",
+            "pass": "The view narrows with the leaf and is gone once the door is shut.",
             "fail": "The view goes black while the door still stands open, or stays after it is shut.",
             "setup": [
               {

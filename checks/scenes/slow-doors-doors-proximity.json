@@ -376,11 +376,11 @@
         "steps": [
           {
             "title": "It opens as the walker comes and shuts as it leaves",
-            "did": "Shut a sci-fi door that opens within 10 ft, and put the walker 20 ft south of it.",
+            "conditions": "The sci-fi door is shut and opens when a token is within 10 ft. The walker stands 20 ft south of it.",
             "you": "Press Walk up to the door. Once it is open, press Walk away.",
-            "look": "The line under each button, and the door.",
-            "pass": "The first line says the door is open, and the second says it is shut.",
-            "fail": "The first line says shut, or the second says open.",
+            "expect": "The door opens after the walker comes up to it, and shuts after the walker leaves.",
+            "pass": "Under the row of buttons, Walk up to the door says the door is open, and Walk away says it is shut.",
+            "fail": "Walk up to the door says shut, or Walk away says open.",
             "setup": [],
             "run": [
               {

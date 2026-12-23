@@ -15,7 +15,7 @@ describe('checks/, the guided test Slow Doors ships', () => {
     for (const file of files) expect(readFileSync(PANEL + file, 'utf8'), file).toBe(readFileSync(MODULE + file, 'utf8'));
   });
 
-  it('says for every check where to look, what passes and what fails', () => {
+  it('says for every check what to expect, what passes and what fails', () => {
     const checks = readdirSync(SCENES).map((f) => JSON.parse(readFileSync(SCENES + f, 'utf8')).flags?.['guided-test']?.checks).filter(Boolean);
     expect(checks.map((c) => c.test)).toEqual(Array(10).fill('Slow Doors – Doors'));
     expect(testProblems(checks)).toEqual([]);
