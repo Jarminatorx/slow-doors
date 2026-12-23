@@ -25,10 +25,6 @@
     {
       "src": "styles/wall-window.css",
       "layer": null
-    },
-    {
-      "src": "checks/panel/styles/guided-test.css",
-      "layer": "modules"
     }
   ],
   "languages": [
@@ -36,11 +32,6 @@
       "lang": "en",
       "name": "English",
       "path": "lang/en.json"
-    },
-    {
-      "lang": "en",
-      "name": "English",
-      "path": "checks/panel/lang/en.json"
     }
   ],
   "packs": [
