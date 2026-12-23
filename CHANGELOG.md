@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **The checks panel keeps its own look and wording beside another module's copy.** With Penumbra on at another version, the older panel's styles squeezed the check titles into a narrow column and changed some labels (foundry-test 0.12.1).
+
 ## 2.0.2
 - **The checks panel has three pages: the test library, a test and a check.** Each check states its initial conditions and the result to expect, and a new test opens on its first check. **Open test library** in the settings replaces Open test scenes. A world that holds the old test scenes keeps them: delete their folder to import the new ones.
 - **A pass can have a note, as a failure can.** Pass with note stands under Pass. The results page has **Copy results** and **Export results**, which saves the answers and notes as a file.
