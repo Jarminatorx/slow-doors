@@ -2,7 +2,8 @@
 
 ## Unreleased
 - **The checks panel has three pages: the test library, a test and a check.** Each check states its initial conditions and the result to expect, and a new test opens on its first check. **Open test library** in the settings replaces Open test scenes. A world that holds the old test scenes keeps them: delete their folder to import the new ones.
-- The panel and the e2e tests come from foundry-test 0.11.1.
+- **A pass can have a note, as a failure can.** Pass with note stands under Pass. The results page has **Copy results** and **Export results**, which saves the answers and notes as a file.
+- The panel and the e2e tests come from foundry-test 0.12.0.
 
 ## 2.0.1
 - `module.json` gives the install address of Wall Profile, so Foundry can install it with this module.

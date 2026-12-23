@@ -166,7 +166,7 @@ The **Slow Doors Test Scenes** compendium holds ten scenes with 22 checks: every
 2. In Slow Doors' settings, press **Open test library** and choose a test. Its scenes are imported if the world has none of them, and the checks panel opens on the first check.
 3. View a scene of your own to close the panel.
 
-Each check sets up its scene, says what you should see, and takes Pass or Fail. **Copy results** puts the answers on the clipboard for a bug report. Viewing a test scene also opens the panel. Penumbra has test scenes too: with both modules on, the test library lists the tests of both.
+Each check sets up its scene, says what you should see, and takes Pass or Fail, with a note if you write one. On the results page, **Copy results** puts the answers and notes on the clipboard for a bug report, and **Export results** saves them as a file. Viewing a test scene also opens the panel. Penumbra has test scenes too: with both modules on, the test library lists the tests of both.
 
 ## Development
 
