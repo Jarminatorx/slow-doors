@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { doorScene, installFoundry } from '../../support/foundry.js';
 import { features, host, loadFlags, loadSlowDoors } from '../../support/slow-doors.js';
 
@@ -147,6 +147,68 @@ describe('proximity (the GM decides, any token)', () => {
     expect(writes).toHaveLength(2);
     expect(writes[1].updates[0].ds).toBe(0);
     await settle();
+  });
+
+  describe('with the active GM on another scene', () => {
+    const me = { id: 'me', active: true, viewedScene: 'here' };
+    const gm = { id: 'gm', active: true, isGM: true, viewedScene: 'elsewhere' };
+    const others = [];
+    const emitted = [];
+    let kept;
+
+    beforeEach(async () => {
+      kept = { user: game.user, users: game.users, socket: game.socket, id: canvas.scene.id };
+      others.length = 0;
+      emitted.length = 0;
+      canvas.scene.id = 'here';
+      gm.viewedScene = 'elsewhere';
+      Object.assign(me, { isGM: false });
+      game.user = me;
+      game.users = { activeGM: gm, get: (id) => ({ id }), filter: (f) => [gm, me, ...others].filter(f) };
+      game.socket = { emit: (_, msg) => emitted.push(msg), on() {} };
+      flags.proximity = true;
+      wallDoc.ds = 0;
+      far();
+      await settle();
+      writes.length = 0;
+    });
+
+    afterEach(() => {
+      Object.assign(game, { user: kept.user, users: kept.users, socket: kept.socket });
+      canvas.scene.id = kept.id;
+    });
+
+    it('a player who views the scene asks the GM', async () => {
+      near();
+      await flush();
+      expect(writes).toHaveLength(0);
+      expect(emitted).toEqual([{ action: 'proximity', sceneId: 'here', doorId: wallDoc.id, near: true }]);
+    });
+
+    it('one player asks, not each', async () => {
+      others.push({ id: 'a', active: true, viewedScene: 'here' });
+      near();
+      await flush();
+      expect(emitted).toHaveLength(0);
+    });
+
+    it('another GM who views the scene moves the door, whichever player is there', async () => {
+      me.isGM = true;
+      others.push({ id: 'a', active: true, viewedScene: 'here' });
+      near();
+      await flush();
+      expect(writes).toHaveLength(1);
+      expect(emitted).toHaveLength(0);
+    });
+
+    it('nobody else acts while the active GM views the scene', async () => {
+      gm.viewedScene = 'here';
+      me.isGM = true;
+      near();
+      await flush();
+      expect(writes).toHaveLength(0);
+      expect(emitted).toHaveLength(0);
+    });
   });
 
   describe('with nobody near and the door shut', () => {

@@ -3,8 +3,7 @@ import { doors } from "../host/doors.js";
 import { doorEdgeCollections, realEdgeId, realEdgeOf, senseOf, syntheticEdgeIds } from "../host/edges.js";
 import { doorFlags, mayWriteFlags, solidChanges, writeFlags } from "../host/flags.js";
 import { doorHeightUnits, getWallBounds, managesWall } from "../host/heights.js";
-import { refreshOptions } from "../host/perception.js";
-import { MODULE_ID } from "../host/settings.js";
+import { MODULE_ID, SOCKET } from "../host/settings.js";
 import { wallDocOf } from "../host/walls.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings } from "../doors/copied-door.js";
 import { doorEvent, doorTiming } from "../doors/door-events.js";
@@ -12,10 +11,8 @@ import { findDoorByName } from "../doors/door-names.js";
 import { doorPieces } from "../doors/door-pieces.js";
 import { rattleDoor } from "../doors/door-pushes.js";
 import { doorBarLayout, doorNow, lightBlockers, lightPiecesWanted } from "../doors/door-shapes.js";
-import { isOpen } from "../doors/door-state.js";
+import { isOpen, isProximityDoor } from "../doors/door-state.js";
 import { reapplyEdges, resetAllAnimations } from "../doors/rest-panels.js";
-
-const SOCKET = `module.${MODULE_ID}`;
 
 // The ds value for api.setDoorState's state name, or null.
 function doorStateValue(state) {
@@ -25,12 +22,6 @@ function doorStateValue(state) {
 
 const debug = {
   activeAnimations: doors.motions,
-  refreshOptions,
-  setRefreshOption(name, value) {
-    if (!(name in refreshOptions)) return `Unknown option "${name}". Known: ${Object.keys(refreshOptions).join(", ")}`;
-    refreshOptions[name] = !!value;
-    return `${name} = ${refreshOptions[name]}`;
-  },
   syntheticEdges: () => syntheticEdgeIds(),
   getWallBounds: wall => getWallBounds(wall),
   // Foundry's own test of a point. It passes over the vision mask on screen, so it shows whether the data is right.
@@ -177,6 +168,13 @@ const playerRequests = {
     const ds = doorStateValue(msg.state);
     if (ds === null || !doc.door || doc.ds === ds) return;
     await doc.update({ ds });
+  },
+  // A Proximity door on a scene that only players view: one of them watches its tokens (features/proximity.js).
+  async proximity(doc, msg) {
+    const { OPEN, CLOSED, LOCKED } = CONST.WALL_DOOR_STATES;
+    const ds = msg.near ? OPEN : CLOSED;
+    if (!isProximityDoor(doc) || doc.ds === LOCKED || doc.ds === ds) return;
+    await doc.update({ ds }, { slowDoorsProximity: true, render: false });
   }
 };
 
@@ -187,7 +185,8 @@ async function applyForPlayer(msg) {
   catch (err) { console.error(`${MODULE_ID} | ${msg.action} for a player failed:`, err); }
 }
 
-// Every client shows a rattle. The active GM applies a player's requests: setSolid's two flags, and setDoorState's `ds` on a door.
+// Every client shows a rattle. The active GM applies a player's requests: setSolid's two flags, and `ds` on a door for
+// setDoorState and proximity.
 function listenForRequests() {
   game.socket?.on?.(SOCKET, msg => {
     if (msg?.action === "rattle") return rattleHere(msg);

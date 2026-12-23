@@ -18,7 +18,7 @@ const update = (doc, change, options = {}, by = user) => fire('updateWall', doc,
 
 const API_NAMES = [
   'activeAnimations', 'leavesGlassViewToMurals', 'managesWall', 'doorPieces', 'findDoor', 'findWall', 'copyDoorSettings', 'pasteDoorSettings',
-  'copiedDoorSettings', 'doorName', 'refreshOptions', 'setRefreshOption', 'syntheticEdges', 'getWallBounds', 'canSeeThrough',
+  'copiedDoorSettings', 'doorName', 'syntheticEdges', 'getWallBounds', 'canSeeThrough',
   'forceVisibilityRefresh', 'wallState', 'reapplyEdges', 'doorOpenness', 'isDoorMoving', 'doorTiming', 'doorLightBlockers', 'doorEvents',
   'runDoorMacro', 'resetAllAnimations', 'rattle', 'setSolid', 'setDoorState',
 ];

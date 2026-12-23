@@ -6,8 +6,7 @@ Recorded 2026-12-22. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5, 6, 7, 8, 9 and 10 are don
 
 - `docs/step-11-prompt.md` holds the full prompt for step 11. Start a session with it, and delete the file when step 11 lands.
 - `scripts/slow-doors.js` is 35 lines: the list of 19 features and the call that registers each hook once. `docs/code-health-baseline.md` lists the features, the hook table, the decisions and the open C2 findings under "After step 10". `npm test` passes 2,231 tests.
-- Step 10 has not run in a live Foundry. The window of step 9 ran in Foundry 14.371 on 2026-12-22.
-- Still open from step 1: `refreshOptions`, which waits on a live-scene test of each switch. It lives in `scripts/host/perception.js`.
+- 2.0.2 ran in a live Foundry 14.367 on 2026-12-23: 20 of the 22 checks passed, and the other two (a Proximity door with the active GM on another scene, Wall Coordinates in the pinned block) are fixed since.
 - Still open from step 10: `api.activeAnimations` is the live map. A read-only view changes the public API and needs the owner's word.
 - `npm run bench` slows calls between files, which a browser does not. A step that moves code between files needs a native run too; "After step 10" explains it.
 
@@ -444,7 +443,7 @@ Each step leaves the module releasable with all tests passing. The registry come
 | Step | Work | Removes | Risk |
 |---|---|---|---|
 | 0 | Done 2026-12-20. `tools/dependency-rules.mjs` checks the nine rules, `test/unit/dependency-breaches.json` records today's breaches, and `docs/code-health-baseline.md` holds the scores and the census at `1c65ff8`. | — | none |
-| 1 | Done 2026-12-20 except `refreshOptions`, which waits on a live-scene test of each switch. Settle and delete `refreshOptions`. Delete the test-harness guards and the two unused `deps` keys. Delete what the required modules made dead: the libWrapper-absent paths, the light throttle, and the second `try` around each Murals call. Move version history out of comments, keeping each live constraint as one line. | The 120 version-tagged comment lines and the bug stories around them, six switches, dead paths | low |
+| 1 | Done 2026-12-20, and `refreshOptions` on 2026-12-23. Settle and delete `refreshOptions`. Delete the test-harness guards and the two unused `deps` keys. Delete what the required modules made dead: the libWrapper-absent paths, the light throttle, and the second `try` around each Murals call. Move version history out of comments, keeping each live constraint as one line. | The 120 version-tagged comment lines and the bug stories around them, six switches, dead paths | low |
 | 2 | Done 2026-12-20. `scripts/core/` holds 50 pure functions in 13 files, and their tests import those files directly. The census counts 75 pure functions under the stated test, where step 0 recorded 83; `docs/code-health-baseline.md` lists the 25 that stay and the step that moves each. `garage` and `revolving` have no file yet: every function of theirs reads `quality` or `doorFlags`. | Pure code from the hub; 25 names from `_test` | low: moves only |
 | 3a | Done 2026-12-20. `core/flag-schema.js` declares 40 keys in 7 kinds, and `host/flags.js` holds the reader, the per-frame cache and the writers. The 6 path-building sites of `slow-doors.js` go through `writeFlags` and `writeFlagsOfMany`; the other 11 of the 17 sit in `wall-config.js`. `docs/code-health-baseline.md` records the outcome and the two disagreements with `wall-config.js`. | 19 loose limit constants, 54 raw flag sites in `slow-doors.js`, 10 names from `_test` | low |
 | 3b | Done 2026-12-21. `wall-config.js` imports `FLAG_SCHEMA`, `DOOR_EVENTS` and `DOOR_FULL` from `scripts/core/`, and `deps` fell from 30 keys to 14. The arc slider runs to 300°, the seed boxes lost their ceiling of 9999, and the slider steps stay in the window. `docs/code-health-baseline.md` records each decision. The 11 write sites of `wall-config.js` stay until a step is given them. | 16 `deps` keys, the arc-limit disagreement | low |
@@ -474,7 +473,7 @@ Commits are grouped into logical units: one service extracted, one type converte
 
 **Shared code with Penumbra and Wall Profile.** All three modules carry a wrap helper, a flag reader and segment maths. The panel kit shows that a shared package works. Extracting a second shared package waits until Slow Doors' `host/` services exist and can be compared with Penumbra's.
 
-**`refreshOptions`.** Four of the five switches are on and one is off. Step 1 needs a decision on each: keep the call or delete it. The traces quoted in the comments decided `tickRestrictVisibility`; the other four need the same test in a live scene. The sixth, `onEdgeChange`, went on 2026-12-22: it called `WallDocument#_onEdgeChange` with no arguments inside an empty catch, and in Foundry 14 that call throws before it does anything.
+**`refreshOptions`.** Settled 2026-12-23: all five went. In a live scene, sight, light, token visibility and door icons came out the same with each switch off and with all off. Before that: four of the five switches are on and one is off. Step 1 needs a decision on each: keep the call or delete it. The traces quoted in the comments decided `tickRestrictVisibility`; the other four need the same test in a live scene. The sixth, `onEdgeChange`, went on 2026-12-22: it called `WallDocument#_onEdgeChange` with no arguments inside an empty catch, and in Foundry 14 that call throws before it does anything.
 
 ## Part 5: Findings by C2 name
 

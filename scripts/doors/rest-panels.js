@@ -51,7 +51,7 @@ export function refreshRestPanel(doorDoc) {
   if (!canvas.ready || !canvas.edges) return;
   clearRestPanel(doorDoc);
   if (!isGloballyDisabled()) placeRestPanel(doorDoc);
-  refreshPerception(doorDoc);
+  refreshPerception();
 }
 
 export function restoreDoorPanels({ refresh = true } = {}) {

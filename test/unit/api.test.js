@@ -3,8 +3,8 @@ import { installFoundry } from '../support/foundry.js';
 import { loadSlowDoors } from '../support/slow-doors.js';
 
 const DIAGNOSTICS = [
-  'activeAnimations', 'canSeeThrough', 'doorLightBlockers', 'forceVisibilityRefresh', 'getWallBounds', 'reapplyEdges', 'refreshOptions',
-  'setRefreshOption', 'syntheticEdges', 'wallState',
+  'activeAnimations', 'canSeeThrough', 'doorLightBlockers', 'forceVisibilityRefresh', 'getWallBounds', 'reapplyEdges',
+  'syntheticEdges', 'wallState',
 ];
 
 let api;

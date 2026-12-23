@@ -160,6 +160,28 @@ describe('a door\'s window', () => {
     });
   });
 
+  describe('pinned block with Foundry 14\'s Wall Coordinates, a box with an id and no name', () => {
+    const row = (value) => `<div class="form-group"><label for="W-1-coordinates">Wall Coordinates</label><div class="form-fields"><input id="W-1-coordinates" type="text" value="${value}" disabled></div></div>`;
+    const redraw = async (value) => {
+      const fresh = document.createElement('div');
+      fresh.innerHTML = page(true).replace(/<fieldset><legend>Wall Coordinates[\s\S]*?<\/fieldset>/, row(value));
+      for (const el of [...form().children]) if (!el.classList.contains('sd-pin-top')) el.remove();
+      form().append(...fresh.querySelector('form').children);
+      await render();
+    };
+
+    it('holds the row once, and the fresh one after a redraw that keeps the form', async () => {
+      form().querySelector('.sd-pin-top').remove();
+      for (const value of ['one', 'two']) {
+        await redraw(value);
+        const block = form().querySelector('.sd-pin-top');
+        expect([...block.children].map((el) => /Wall Coordinates/.test(el.textContent))).toEqual([false, true, false]);
+        expect(form().querySelectorAll('#W-1-coordinates')).toHaveLength(1);
+        expect(block.querySelector('#W-1-coordinates').value).toBe(value);
+      }
+    });
+  });
+
   describe('section order', () => {
     it('runs Door Configuration, Heights, Door Animation, Slow Doors', () => {
       const order = [...form().children].filter((el) => el.tagName === 'FIELDSET').map((f) => {

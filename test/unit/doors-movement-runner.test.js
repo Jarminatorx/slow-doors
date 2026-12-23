@@ -6,7 +6,7 @@ vi.mock('../../scripts/host/edges.js', () => ({ heldOpenSense: () => 'held', set
 vi.mock('../../scripts/host/perception.js', () => ({
   edgesDue: () => due,
   refreshPerception: () => { calls.push(['refresh']); },
-  movingRefresh: () => { calls.push(['refreshMoving']); },
+  movingDoorRefresh: () => { calls.push(['refreshMoving']); },
 }));
 
 let clock, ticks, calls, seen, due, door, run;

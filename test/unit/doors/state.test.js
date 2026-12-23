@@ -121,6 +121,23 @@ describe('api.setDoorState', () => {
     expect(updates[0]?.ds).toBe(2);
   });
 
+  it("moves a Proximity door for a player's client, and leaves a locked one", () => {
+    let hear;
+    game.socket.on = (_, fn) => { hear = fn; };
+    env.run('ready');
+    const ask = (near) => hear({ action: 'proximity', sceneId: 's1', doorId: 'door1', near });
+    game.user.isActiveGM = true;
+    flags.proximity = true;
+    ask(true);
+    expect(updates).toEqual([{ ds: 1 }]);
+    wallDoc.ds = 2;
+    ask(false);
+    flags.proximity = false;
+    wallDoc.ds = 0;
+    ask(true);
+    expect(updates).toHaveLength(1);
+  });
+
   it("sends a player's change to the GM", async () => {
     wallDoc.ds = 2;
     mayUpdate = false;

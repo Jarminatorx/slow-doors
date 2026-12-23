@@ -43,15 +43,17 @@ export function pruneStalePin(root) {
       if ([...root.querySelectorAll(".sd-name-block")].some(outside)) el.remove();
       continue;
     }
-    const names = [...el.querySelectorAll("[name]")].map(f => f.getAttribute("name")).filter(Boolean);
-    if (names.length && names.every(n => [...root.querySelectorAll(`[name="${n.replace(/["\\]/g, "\\$&")}"]`)].some(outside))) el.remove();
+    // Foundry's Wall Coordinates box has an id and no name.
+    const attribute = el.querySelector("[name]") ? "name" : "id";
+    const keys = [...el.querySelectorAll(`[${attribute}]`)].map(f => f.getAttribute(attribute)).filter(Boolean);
+    if (keys.length && keys.every(k => [...root.querySelectorAll(`[${attribute}="${k.replace(/["\\]/g, "\\$&")}"]`)].some(outside))) el.remove();
   }
 }
 
 // What the pinned block holds, in order.
 export function topElements(root, nameBlock) {
   const doorFieldset = doorSelect(root)?.closest("fieldset");
-  const coords = findCoreFieldset(root, ['[name="c"]', '[name="c.0"]', '[name^="c."]', '[name="x0"]'], /coordinat/i, /^(c(\.\d+)?|[xy][01])$/);
+  const coords = findCoreFieldset(root, ['[name="c"]', '[name="c.0"]', '[name^="c."]', '[name="x0"]', 'input[id$="-coordinates"]'], /coordinat/i, /^(c(\.\d+)?|[xy][01])$/);
   const levels = findCoreFieldset(root, ['[name="levels"]', '[name^="levels."]', '[name="level"]'], /\blevels?\b/i, /^levels?(\.|$)/);
   return [nameBlock, coords, levels].filter(el => el && el !== doorFieldset && !el.contains(doorFieldset));
 }
