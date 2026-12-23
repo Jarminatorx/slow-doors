@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.3
 - **The checks panel keeps its own look and wording beside another module's copy.** With Penumbra on at another version, the older panel's styles squeezed the check titles into a narrow column and changed some labels (foundry-test 0.12.1).
 
 ## 2.0.2
