@@ -1163,6 +1163,11 @@
             "value": false
           },
           {
+            "do": "setting",
+            "key": "slow-doors.allDoors",
+            "value": true
+          },
+          {
             "do": "update",
             "type": "Wall",
             "id": "swing",

@@ -41,7 +41,7 @@
   const opens = id => [{ label: "Open the door", actions: [state(id, OPEN)], back: { label: "Shut the door", actions: [state(id, CLOSED)] } }];
   const shuts = id => [{ label: "Shut the door", actions: [state(id, CLOSED)], back: { label: "Open the door", actions: [state(id, OPEN)] } }];
   const put = (x, y) => ({ do: "viewer", id: "walker", x: sq(x), y: sq(y) });
-  const base = [{ do: "setting", key: "slow-doors.globalDisable", value: false }];
+  const base = [{ do: "setting", key: "slow-doors.globalDisable", value: false }, { do: "setting", key: "slow-doors.allDoors", value: true }];
 
   const FIND = `const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags["guided-test"]?.id === id);
     const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
