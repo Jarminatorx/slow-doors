@@ -192,6 +192,11 @@
             "value": false
           },
           {
+            "do": "setting",
+            "key": "slow-doors.allDoors",
+            "value": true
+          },
+          {
             "do": "update",
             "type": "Wall",
             "id": "door",
@@ -209,10 +214,10 @@
         "steps": [
           {
             "title": "A blast door tells macros what happens, in order",
-            "did": "Shut a blast door that takes a second and a half to open.",
+            "conditions": "The blast door is shut. It takes a second and a half to open.",
             "you": "Press Open the door and wait three seconds.",
-            "look": "The lines under the button.",
-            "pass": "Three lines, in this order: opening near 0 ms, blast before 1500 ms, opened near 1500 ms.",
+            "expect": "Three lines show under the row of buttons, in this order: opening, blast, opened.",
+            "pass": "Opening is near 0 ms, blast before 1500 ms and opened near 1500 ms.",
             "fail": "A line is missing, repeated or out of order.",
             "setup": [],
             "run": [

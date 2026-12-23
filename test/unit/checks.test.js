@@ -15,7 +15,13 @@ describe('checks/, the guided test Slow Doors ships', () => {
     for (const file of files) expect(readFileSync(PANEL + file, 'utf8'), file).toBe(readFileSync(MODULE + file, 'utf8'));
   });
 
-  it('says for every check where to look, what passes and what fails', () => {
+  it('turns Slow Doors on for every door, whatever the world has set', () => {
+    const scenes = readdirSync(SCENES).map((f) => JSON.parse(readFileSync(SCENES + f, 'utf8')).flags?.['guided-test']?.checks).filter(Boolean);
+    const settings = scenes.map(({ baseline }) => Object.fromEntries(baseline.filter((a) => a.do === 'setting').map((a) => [a.key, a.value])));
+    expect(settings).toEqual(Array(10).fill({ 'slow-doors.globalDisable': false, 'slow-doors.allDoors': true }));
+  });
+
+  it('says for every check what to expect, what passes and what fails', () => {
     const checks = readdirSync(SCENES).map((f) => JSON.parse(readFileSync(SCENES + f, 'utf8')).flags?.['guided-test']?.checks).filter(Boolean);
     expect(checks.map((c) => c.test)).toEqual(Array(10).fill('Slow Doors – Doors'));
     expect(testProblems(checks)).toEqual([]);

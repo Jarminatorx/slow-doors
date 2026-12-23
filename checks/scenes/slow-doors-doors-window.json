@@ -191,6 +191,11 @@
             "value": false
           },
           {
+            "do": "setting",
+            "key": "slow-doors.allDoors",
+            "value": true
+          },
+          {
             "do": "update",
             "type": "Wall",
             "id": "door",
@@ -220,10 +225,10 @@
         "steps": [
           {
             "title": "Slow Doors sits under Door Animation",
-            "did": "Opened the door's wall window.",
+            "conditions": "The door's wall window is open.",
             "you": "Scroll the window down.",
-            "look": "The sections of the window.",
-            "pass": "Name, Wall Coordinates and Levels stay at the top. Slow Doors is the first section under Door Animation.",
+            "expect": "Slow Doors is the first section under Door Animation in the wall window.",
+            "pass": "Slow Doors comes straight after Door Animation. Name, Wall Coordinates and Levels stay at the top.",
             "fail": "The Slow Doors section is missing or sits elsewhere.",
             "setup": [
               {
@@ -255,10 +260,10 @@
           },
           {
             "title": "A change shows on the door at once",
-            "did": "Opened a louvre door and its wall window.",
+            "conditions": "The louvre door is open, and so is its wall window.",
             "you": "Press Four slats, then Twelve slats. Leave Update Wall alone.",
-            "look": "The door on the map, at the top.",
-            "pass": "The open door shows four long slats, then twelve short ones.",
+            "expect": "The open door at the top of the map shows four long slats, then twelve short ones.",
+            "pass": "The slats change at each press.",
             "fail": "The slats stay as they were.",
             "setup": [
               {

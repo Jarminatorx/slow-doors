@@ -1,6 +1,6 @@
 # Slow Doors' test scenes
 
-Slow Doors ships a guided test as the Slow Doors Test Scenes compendium, with a panel that walks a GM through it. A release holds `index.js`, `panel/` and the compendium; the rest of this folder builds them.
+Slow Doors ships a guided test as the Slow Doors Test Scenes compendium, with a panel that walks a GM through it. **Open test library** in the module's settings lists it. A release holds `index.js`, `panel/` and the compendium; the rest of this folder builds them.
 
 - `scenes/`: the guided test in `test/scenes/`, as compendium source. Generated: change the macro instead.
 - `panel/`: a copy of the checks panel from foundry-test. Generated too.

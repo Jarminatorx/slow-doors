@@ -303,6 +303,11 @@
             "value": false
           },
           {
+            "do": "setting",
+            "key": "slow-doors.allDoors",
+            "value": true
+          },
+          {
             "do": "update",
             "type": "Wall",
             "id": "door",
@@ -344,10 +349,10 @@
         "steps": [
           {
             "title": "The roof stops a rising token",
-            "did": "Put the walker inside a revolving door whose roof is at 10 ft and holds tokens.",
+            "conditions": "The walker stands at 0 ft inside a revolving door. The door's roof is at 10 ft and holds tokens.",
             "you": "Press Fly up to 30 ft.",
-            "look": "The line under the button.",
-            "pass": "The elevation is above 0 and below 10 ft, and a warning says the ceiling stopped the walker.",
+            "expect": "The line under the row of buttons gives an elevation above 0 and below 10 ft.",
+            "pass": "The elevation is between 0 and 10 ft, and a warning says a ceiling stopped the walker.",
             "fail": "The line says 30 ft or 0 ft.",
             "setup": [],
             "run": [
@@ -359,9 +364,9 @@
           },
           {
             "title": "With Ceiling Holds Tokens off it rises through",
-            "did": "Turned Ceiling Holds Tokens off.",
+            "conditions": "The walker stands at 0 ft inside the revolving door. The door's Ceiling Holds Tokens is off.",
             "you": "Press Fly up to 30 ft.",
-            "look": "The line under the button.",
+            "expect": "The line under the row of buttons says the walker is at 30 ft.",
             "pass": "The line says 30 ft.",
             "fail": "The line says any other height.",
             "setup": [
