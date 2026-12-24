@@ -1,13 +1,14 @@
 import { blastExplodesAt, blastKnocks, fragmentPieces } from "../core/fragments.js";
 import { doorway } from "../core/leaves.js";
 import { seededRandom } from "../core/random.js";
-import { barredLeaves, move, pushedOpen } from "../core/shape.js";
+import { barredLeaves, move, pieceInfo, pushOpenness, pushToward, pushedOpen } from "../core/shape.js";
 import { fragmentBlockers, fragmentLayout, liftFragments } from "../core/spray.js";
 import { durationMs } from "../core/swing-timing.js";
 import { defineType } from "./define.js";
 
 const KEY = "blast";
 const BASH_MS = 90;
+const RATTLE_SQUARES = 0.35;   // how far the hardest rattle knocks the door, in grid squares
 
 // Always chaotic; Randomness makes it wilder.
 function layout(door, env) {
@@ -45,6 +46,18 @@ function shape(door, openness, env) {
   return { pieces: blockers([], drawn), images: { pieces: drawn, byHeight: true } };
 }
 
+// Shut and whole, its picture knocked aside. It blocks as it does at rest.
+function rattleShape(door, push, env) {
+  const [x1, y1, x2, y2] = door.coords;
+  const length = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const by = pushOpenness(push) * pushToward(push) * RATTLE_SQUARES * env.gridSize;
+  const dx = -(y2 - y1) / length * by, dy = (x2 - x1) / length * by;
+  const shut = shape(door, 0, env);
+  shut.images.pieces = shut.images.pieces.map(p => ({ ...p, segment: p.segment.map((v, i) => v + (i % 2 ? dy : dx)) }));
+  shut.pieceInfo = pieceInfo(KEY, 0, door.coords);
+  return shut;
+}
+
 // Blast doors do not reassemble: closing takes no time.
 function timing(door, opening) {
   if (!opening) return { duration: 0, bashes: [], blast: null };
@@ -73,6 +86,7 @@ export const blast = defineType({
   ease: "linear",
   shape,
   passShape: (door, push, env) => pushedOpen(blast, door, push, env),
+  rattleShape,
   timing,
   explodesAt: door => blastExplodesAt(door.duration)
 });

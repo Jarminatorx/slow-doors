@@ -4,8 +4,8 @@
 // harder with every good shove, and after SHOVES good ones it opens.
 // Everyone's shoves count together. The count is kept in the chat log, so
 // clearing the chat starts it again. A player's last shove goes to the GM's
-// computer, so a GM must be connected. Blast and Revolving doors open too,
-// but don't shudder. The roll is D&D 5e's Strength; change FORMULA for your
+// computer, so a GM must be connected. A Revolving door opens too, but
+// doesn't shudder. The roll is D&D 5e's Strength; change FORMULA for your
 // system.
 // @name Jammed door
 // @folder Locked doors

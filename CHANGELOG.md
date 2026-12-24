@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
 - The pencil that Monk's Wall Enhancement adds beside Wall Coordinates stays when the wall window redraws. It went with the old copy of the row.
 - **Three new macros in the Slow Doors Macros compendium:** Reveal secret door, Locked look and Jammed door.
+- **Blast doors shudder.** A rattle knocks a shut Blast door in its frame, still whole and still blocking. Before, `api.rattle` and the macros that use it left it still.
 - **New for macros:** `api.resolveDoor`, `api.getSolid` and `api.controlDoor`. The ready-made macros use them, do what they did before, and need this version. Imported copies of the older ones keep working.
 
 ## 2.0.4

@@ -4,7 +4,7 @@
 // still plays its own locked-door sound and keeps it shut).
 // Optional: set SOUND to a sound file for an extra rattle (it plays for
 // everyone).
-// Works on doors Slow Doors runs (not Blast or Revolving doors).
+// Works on doors Slow Doors runs (not Revolving doors).
 // @name Rattle locked door
 // @folder Locked doors
 // @img icons/svg/padlock.svg

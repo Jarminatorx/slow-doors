@@ -2,7 +2,7 @@
 // Put it in a door's Macros list and tick Locked. Clicking the locked door
 // knocks: the door shudders a little for everyone, a knock sound plays for
 // everyone, and the GM gets a whisper saying who knocked on which door.
-// Suits any door Slow Doors runs (no rattle on Blast or Revolving doors; the
+// Suits any door Slow Doors runs (no rattle on Revolving doors; the
 // sound and whisper still happen).
 // @name Knock
 // @folder Locked doors

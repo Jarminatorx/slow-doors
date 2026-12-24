@@ -196,7 +196,7 @@ Every client also fires `Hooks.callAll("slowDoors.<event>", door, { door, wall, 
 
 ## Rattle
 
-`api.rattle(doorId, { times, strength })` shakes a shut door in its frame for everyone on the scene, without opening it: the closing echo's rattle, small and quick. `times` is the number of bounces (1–6, default 2), `strength` how far it moves (0.05–1, default 0.25). Not for Blast or Revolving doors, or a door that's open or moving.
+`api.rattle(doorId, { times, strength })` shakes a shut door in its frame for everyone on the scene, without opening it: the closing echo's rattle, small and quick. `times` is the number of bounces (1–6, default 2), `strength` how far it moves (0.05–1, default 0.25). Not for Revolving doors, or a door that's open or moving.
 
 The **Slow Doors Macros** compendium has a ready macro, **Rattle locked door**: put it in a door's Macros list (drag it in, or import it first) and tick **Locked**. Then a player trying the locked door sees and hears it rattle.
 

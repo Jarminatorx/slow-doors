@@ -34,7 +34,8 @@ export function slamsShut(doorDoc) {
 }
 
 const atRest = doorDoc => !isOpen(doorDoc) && !doors.motions.has(doorDoc.id);
-const canRattle = doorDoc => isStandingDoor(doorDoc) && atRest(doorDoc) && doorType(doorDoc).passThrough.echoes;
+const rattles = type => type.passThrough.echoes || !!type.rattleShape;
+const canRattle = doorDoc => isStandingDoor(doorDoc) && atRest(doorDoc) && rattles(doorType(doorDoc));
 
 // Shakes a shut door this module runs in its frame, small and quick. Each client shows its own.
 export function rattleDoor(doorDoc, { times = 2, strength = 0.25 } = {}) {

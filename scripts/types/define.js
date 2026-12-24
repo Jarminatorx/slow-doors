@@ -21,6 +21,7 @@ const stillShape = door => leavesShape(stillLeaves(door.coords, door.isDoubleDoo
 //
 // shape(door, openness, env) and passShape(door, push, env) answer { pieces, images }, the pieces made by core/shape.js.
 // timing(door, opening) and explodesAt(door) are on every type.
+// rattleShape(door, push, env) is how a rattle draws a type whose pushed shape doesn't suit one; null: as pushed.
 // lightBlockers(door, openness, env), peek(door, look, env), roof(door, env) and touch(door, env) are null where a type has none.
 // door  { id, coords, flags, strength, direction, isDoubleDoor, duration, slam, bars, closing, glassGaps }: settings the caller read
 // env   { gridSize, gridDistance, pixelsPerUnit, detail, lightStrips, band, revealLimits, meshCount, roomWalls }: what the scene supplies
@@ -60,6 +61,7 @@ const DEFAULTS = {
   ease: "inOut",
   shape: stillShape,
   passShape: stillShape,
+  rattleShape: null,
   timing: plainTiming,
   explodesAt: neverExplodes,
   roof: null,

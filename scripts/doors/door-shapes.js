@@ -202,9 +202,11 @@ export function panelShape(view, openness, { passable = false } = {}) {
   return finished(view, bare, openness, passable);
 }
 
-/** The panel of a door a token pushes aside. `push`: { s, side, at, gap }, as core/shape.js describes it. */
-export function pushedShape(view, push, { passable = false } = {}) {
-  return finished(view, view.type.passShape(view.settings, push, view.env), pushOpenness(push), passable);
+/** The panel of a door pushed aside: by a token, or `rattled` in its frame. `push`: { s, side, at, gap }, as core/shape.js describes it. */
+export function pushedShape(view, push, { passable = false, rattled = false } = {}) {
+  const { passShape, rattleShape } = view.type;
+  const shape = rattled && rattleShape ? rattleShape : passShape;
+  return finished(view, shape(view.settings, push, view.env), pushOpenness(push), passable);
 }
 
 /** The roof over a door whose type has a ceiling, whatever its Ceiling tick says. */

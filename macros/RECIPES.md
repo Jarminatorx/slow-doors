@@ -50,7 +50,7 @@ The macro runs on one computer, so pick something that reaches everyone:
 | You want | Use |
 |---|---|
 | A sound | `foundry.audio.AudioHelper.play({ src, volume, autoplay: true, loop: false }, true)`. The `true` sends it to everyone. Foundry's own door sounds are in `CONFIG.Wall.doorSounds`. |
-| The door to shake | `api.rattle(doorId, { times, strength })`. Not Blast or Revolving doors, nor an open or moving one. |
+| The door to shake | `api.rattle(doorId, { times, strength })`. Not Revolving doors, nor an open or moving one. |
 | Visual effects | Sequencer: `new Sequence().effect()…play()` plays for everyone. Check JB2A paths with `Sequencer.Database.entryExists(path)`. |
 | Screen shake | Sequencer's `.canvasPan().shake({ duration, strength })` (Sequencer 3). |
 | A glow or filter on a token or tile | Token Magic FX: `TokenMagic.addFilters(placeable, [params])`, and `TokenMagic.deleteFilters(placeable, filterId)` to remove it. It saves to the token, so only its owner or the GM can do it. On Pass-through that's the mover. |
