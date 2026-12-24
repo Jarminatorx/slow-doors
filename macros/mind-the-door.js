@@ -14,8 +14,8 @@ const SOUND = "";     // a crunch for when it shuts; blank for none
 const WARN = "The door is closing!";
 
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.doorTiming) return ui.notifications.warn("Slow Doors 1.47.0 or later is needed for this macro.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
+const doorDoc = api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn("Run this from a door's Closing event, or select a door first.");
 const t = (typeof timing !== "undefined" && timing) ? timing : api.doorTiming(doorDoc.id, false);
 

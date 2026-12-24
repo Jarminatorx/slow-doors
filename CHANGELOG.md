@@ -4,6 +4,19 @@
 - **Wall Murals 2.0.0 has a new module id, `wall-murals`, and Slow Doors reads that id alone.** Update the two together: a Wall Murals before 2.0.0 (`penumbra-wall-murals`) no longer reaches a door, and murals from it are set up again. The rule for murals from before 0.10.0 is gone.
 - **A barred door's bars stay solid under a see-through mural.** The bars act as a mask: the mural's picture and base show between them. A barred door with a see-through mural showed the picture alone before; set Bars to 0 for that. `api.glassParts` is no longer asked of Wall Murals.
 - `api.doorPieces` gives a door's `bars`, `[{ segment, bottom?, top? }]`, so Wall Murals draws them in its shadows and its view.
+
+## 2.1.0
+- The pencil that Monk's Wall Enhancement adds beside Wall Coordinates stays when the wall window redraws. It went with the old copy of the row.
+- **Three new macros in the Slow Doors Macros compendium:** Reveal secret door, Locked look and Jammed door.
+- **Blast doors shudder.** A rattle knocks a shut Blast door in its frame, still whole and still blocking. Before, `api.rattle` and the macros that use it left it still.
+- **New for macros:** `api.resolveDoor`, `api.getSolid` and `api.controlDoor`. The ready-made macros use them, do what they did before, and need this version. Imported copies of the older ones keep working.
+
+## 2.0.4
+- **Proximity doors work on a scene the active GM isn't viewing.** Only the active GM's client watched for tokens, and only on the scene it had open, so the doors of any other scene stayed as they were. Now another GM who views the scene watches its doors, and with no GM there one player's client does and asks the GM's to move them. A GM must still be connected.
+- **Wall Coordinates stays at the top of the wall window** with Name and Levels, as it should. Foundry's box for it has no field name, so it scrolled away.
+- The refresh at the start and the end of a door's movement does less work: calls that repeated what Foundry's own refresh does are gone, and so are `api.refreshOptions` and `api.setRefreshOption`, which switched them for testing.
+
+## 2.0.3
 - **The checks panel keeps its own look and wording beside another module's copy.** With Penumbra on at another version, the older panel's styles squeezed the check titles into a narrow column and changed some labels (foundry-test 0.12.1).
 
 ## 2.0.2

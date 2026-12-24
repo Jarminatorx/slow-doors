@@ -60,7 +60,7 @@ function dropDeletedDoor(doc) {
   if (!canvas.ready || doc.parent !== canvas.scene) return;
   const had = doors.get(doc.id)?.edges.length;
   forgetDoor(doc.id);
-  if (had) refreshPerception(doc);
+  if (had) refreshPerception();
 }
 
 function redrawImages(wall) {

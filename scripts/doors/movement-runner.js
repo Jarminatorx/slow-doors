@@ -1,5 +1,5 @@
 import { heldOpenSense, setRealEdgeSense } from "../host/edges.js";
-import { edgesDue, movingRefresh, refreshPerception } from "../host/perception.js";
+import { edgesDue, movingDoorRefresh, refreshPerception } from "../host/perception.js";
 import { MODULE_ID } from "../host/settings.js";
 
 const USUAL_FRAME_MS = 16.7;
@@ -73,8 +73,8 @@ function move(host, door, spec) {
     paint(to, edges);
     if (!edges) return;
     // The full refresh runs at the start and the end only: every frame, it queues more work than the renderer keeps up with.
-    if (first) refreshPerception(door.doc);
-    else movingRefresh(door);
+    if (first) refreshPerception();
+    else movingDoorRefresh(door);
   };
 
   const begin = () => {
@@ -90,7 +90,7 @@ function move(host, door, spec) {
     if (returns && !canvas.ready) return;
     if (returns) host.backToRest(door);
     else if (motion.targetState === 0) host.shut(door);
-    if (canvas.ready) refreshPerception(door.doc);
+    if (canvas.ready) refreshPerception();
   };
 
   // `restore`: the door is still on the canvas and nobody else owns its cleanup.

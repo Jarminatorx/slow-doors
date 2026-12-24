@@ -19,9 +19,9 @@ const SHAKE = true;
 const SOUND = "";                               // a boom; blank for none (Bash sounds has one too)
 
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.rattle) return ui.notifications.warn("Slow Doors 1.47.0 or later is needed for this macro.");
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
 if (!globalThis.Sequence) return ui.notifications.warn("Blast aftermath needs the Sequencer module.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+const doorDoc = api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn("Run this from a door's Blast event, or select a door first.");
 
 // A file that Sequencer can play (a path, or a database entry that exists).

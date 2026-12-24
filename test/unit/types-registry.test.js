@@ -7,7 +7,7 @@ const FIELDS = {
   peek: 'function|null', reveals: 'boolean', lightBlockers: 'function|null', ceiling: 'boolean', overhead: 'boolean', strength: 'boolean',
   barsGroup: 'boolean', pieceScale: 'boolean', fragments: 'boolean', ring: 'boolean', wings: 'boolean', arc: 'boolean', passThrough: 'object',
   closedPanel: 'boolean', proximity: 'boolean', slams: 'boolean', barred: 'boolean', slats: 'boolean', sinks: 'boolean', snapsShut: 'boolean',
-  ease: 'string', shape: 'function', passShape: 'function', timing: 'function', explodesAt: 'function', roof: 'function|null', touch: 'function|null',
+  ease: 'string', shape: 'function', passShape: 'function', rattleShape: 'function|null', timing: 'function', explodesAt: 'function', roof: 'function|null', touch: 'function|null',
 };
 const PASS_FIELDS = {
   allowed: 'boolean', default: 'boolean', signed: 'boolean', amplitude: 'number', echoes: 'boolean', echo: 'number', turns: 'boolean', firstMs: 'number|null',
@@ -106,6 +106,7 @@ describe('the registry answers as the lookup tables did', () => {
     ['NO_STRENGTH_TYPES', (t) => !t.strength, 'iris,garage,blast,scifi,revolving,airlock'],
     ['PASS_TYPES', (t) => t.passThrough.allowed, 'swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,scifi,revolving,airlock'],
     ['ECHO_TYPES', (t) => t.passThrough.echoes, 'swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,scifi,airlock'],
+    ['a rattle of their own', (t) => t.rattleShape !== null, 'blast'],
     ['SCALE_TYPES', (t) => t.pieceScale, 'iris,scifi'],
     ['FRAGMENT_TYPES', (t) => t.fragments, 'blast,scifi'],
     ['BAR_TYPES', (t) => t.barsGroup, 'swing,swivel,slide,ascend,descend,curtains,louvres,iris,garage,blast,scifi'],
@@ -156,7 +157,7 @@ describe('the registry answers as the lookup tables did', () => {
       key: null, label: null, imageFrom: null, texture: 'door.webp', drawn: false, mural: null, peek: null, reveals: false,
       lightBlockers: null, ceiling: false, overhead: false, strength: true, barsGroup: false, pieceScale: false, fragments: false,
       ring: false, wings: false, arc: false, closedPanel: false, proximity: false, slams: true, barred: true, slats: false,
-      sinks: false, snapsShut: false, ease: 'inOut', roof: null, touch: null,
+      sinks: false, snapsShut: false, ease: 'inOut', rattleShape: null, roof: null, touch: null,
     });
     expect(passThrough).toEqual({ allowed: true, default: false, signed: false, amplitude: 0.75, echoes: true, echo: 0, turns: false, firstMs: null });
   });

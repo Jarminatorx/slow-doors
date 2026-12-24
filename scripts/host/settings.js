@@ -1,6 +1,7 @@
 import { setEveryDoor } from "./flags.js";
 
 export const MODULE_ID = "slow-doors";
+export const SOCKET = `module.${MODULE_ID}`;
 
 export function debugEnabled() {
   return game.settings.get(MODULE_ID, "debug") === true;

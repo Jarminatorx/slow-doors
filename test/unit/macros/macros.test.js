@@ -21,7 +21,7 @@ let log, doors, api;
 
 function makeDoor(id, name, ds = S.CLOSED) {
   return {
-    id, name, ds, door: 1, c: [0, 0, 200, 0], flags: {},
+    id, uuid: `Scene.s.Wall.${id}`, name, ds, door: 1, c: [0, 0, 200, 0], flags: {},
     getFlag(m, k) { return this.flags[k]; },
     async update(d) { log.updates.push({ id, ...d }); Object.assign(this, d); },
   };
@@ -33,6 +33,15 @@ function reset({ isGM = false, sequencer = true, tmfx = true } = {}) {
   const player = { id: 'p1', name: 'Ann', isGM: false, character: { name: 'Brisa' } };
   doors = [makeDoor('d1', 'Front'), makeDoor('d2', 'Gate 2'), makeDoor('d3', 'Gate 3'), makeDoor('d4', 'Airlock outer', S.OPEN)];
   api = {
+    resolveDoor: ({ door, name } = {}) => door ?? (name ? api.findDoor(name) : null) ?? canvas.walls.controlled[0]?.document ?? null,
+    getSolid: (id) => ({ bars: true, ring: doors.find((d) => d.id === id)?.flags.fragmentRing === true }),
+    controlDoor: async (id, action) => {
+      const d = doors.find((x) => x.id === id);
+      if (action === 'toggle' && d.ds === S.LOCKED) return 'locked';
+      if (action === 'unlock' && d.ds !== S.LOCKED) return 'not locked';
+      const state = { open: 'open', close: 'closed', lock: 'locked', unlock: 'closed', toggle: d.ds === S.OPEN ? 'closed' : 'open' }[action];
+      return api.setDoorState(id, state);
+    },
     rattle: (id, o) => { log.rattles.push({ id, ...o }); return 'Rattled'; },
     findDoor: (n) => doors.find((d) => d.name.toLowerCase() === String(n).toLowerCase()) ?? null,
     doorName: (id) => doors.find((d) => d.id === id)?.name ?? null,
@@ -55,13 +64,14 @@ function reset({ isGM = false, sequencer = true, tmfx = true } = {}) {
     },
   };
   globalThis.game = {
-    modules: new Map([['slow-doors', { api, version: '1.47.34' }]]),
+    modules: new Map([['slow-doors', { api, version: '2.1.0' }]]),
     user: isGM ? gm : player,
     users: [gm, player],
     macros: { getName: () => null },
+    messages: { contents: [] },
   };
   globalThis.ui = { notifications: { warn: (m) => log.warn.push(m), info: (m) => log.info.push(m) } };
-  globalThis.CONST = { WALL_DOOR_STATES: S };
+  globalThis.CONST = { WALL_DOOR_STATES: S, WALL_DOOR_TYPES: { NONE: 0, DOOR: 1, SECRET: 2 } };
   globalThis.CONFIG = { Wall: { doorSounds: { woodHeavy: { close: ['c1.ogg', 'c2.ogg'] } } } };
   globalThis.foundry = {
     utils: {
@@ -77,10 +87,10 @@ function reset({ isGM = false, sequencer = true, tmfx = true } = {}) {
   globalThis.Roll = class {
     constructor(f) { this.formula = f; }
     async evaluate() { this.total = globalThis.nextRoll ?? 10; return this; }
-    async toMessage() {}
+    async toMessage(data) { game.messages.contents.push(data); }
   };
   globalThis.canvas = {
-    walls: { controlled: [] },
+    walls: { controlled: [], placeables: doors.map((document) => ({ document })) },
     tokens: { placeables: [], controlled: [{ actor: { name: 'Brisa', getRollData: () => ({}) } }] },
     grid: { size: 100 },
   };
@@ -120,10 +130,16 @@ function reset({ isGM = false, sequencer = true, tmfx = true } = {}) {
 // Runs a macro file as Foundry runs a Script macro: speaker, actor, token,
 // character and scope first, then each scope key, and the macro's code inside
 // a block so its own const/let can share a name with a variable it's given.
-async function run(file, scope = {}) {
+// `edits` replaces text in the macro first, as someone setting its constants would.
+async function run(file, scope = {}, edits = {}) {
+  let code = source[file];
+  for (const [from, to] of Object.entries(edits)) {
+    expect(code).toContain(from);
+    code = code.replace(from, to);
+  }
   const fixed = ['speaker', 'actor', 'token', 'character', 'scope'];
   const names = Object.keys(scope).filter((n) => !fixed.includes(n));
-  const fn = new AsyncFunction(...fixed, ...names, `{${source[file]}\n}`);
+  const fn = new AsyncFunction(...fixed, ...names, `{${code}\n}`);
   const result = await fn({}, null, scope.token ?? null, null, scope, ...names.map((n) => scope[n]));
   await flush();
   return result;
@@ -163,7 +179,7 @@ describe('every macro', () => {
   });
 
   it.each(files)('%s checks the Slow Doors version with a friendly warning', (f) => {
-    expect(source[f]).toMatch(/ui\.notifications\.warn\(.Slow Doors 1\.47\.\d+ or later/);
+    expect(source[f]).toMatch(/ui\.notifications\.warn\(.Slow Doors \d+\.\d+\.\d+ or later/);
   });
 
   it.each(files)('%s never redeclares a variable it is given (Foundry\'s or a door event\'s)', (f) => {
@@ -175,6 +191,12 @@ describe('every macro', () => {
     const covered = new Set(files.flatMap((f) => readMacro(f, source[f]).meta.events));
     expect(DOOR_EVENTS).toBeDefined();
     for (const e of DOOR_EVENTS) expect(covered).toContain(e);
+  });
+
+  it.each(files)('%s warns on an older Slow Doors in place of throwing', async (f) => {
+    game.modules.set('slow-doors', { api: {}, version: '1.46.0' });
+    await run(f, ev(doors[0], 'opened'));
+    expect(log.warn[0]).toMatch(/^Slow Doors .* or later/);
   });
 
   it.each(files.filter((f) => f !== 'chain-reaction.js'))('%s, run by hand with nothing selected, says something', async (f) => {
@@ -370,11 +392,9 @@ describe('cage.js', () => {
     expect(Sequencer.EffectManager.ended[0]).toBe('slow-doors-ring-d1');
   });
 
-  it('needs Slow Doors 1.47.34 for the ring', async () => {
-    game.modules.get('slow-doors').version = '1.47.33';
-    await run('cage.js', ev(doors[0], 'opened'));
-    expect(log.solid).toHaveLength(0);
-    expect(log.warn[0]).toMatch(/1\.47\.34/);
+  it('takes the door named in DOOR before the event\'s', async () => {
+    await run('cage.js', ev(doors[0], 'opened'), { 'const DOOR = "";': 'const DOOR = "Gate 2";' });
+    expect(log.solid[0]?.id).toBe('d2');
   });
 });
 
@@ -568,5 +588,152 @@ describe('door-in-the-wind.js', () => {
     await advance(30000);
     expect(log.rattles).toHaveLength(gusts);
     expect(globalThis.slowDoorsWind).toBeFalsy();
+  });
+});
+
+describe('reveal-secret-door.js', () => {
+  const searcher = (x, y) => ({ center: { x, y }, document: {}, actor: { getRollData: () => ({}) } });
+
+  beforeEach(() => {
+    reset({ isGM: true });
+    doors[0].door = 2;
+    doors[0].animation = { texture: 'door.webp', double: false };
+    canvas.tokens.controlled = [];
+  });
+
+  it('turns the nearest secret door into a door when the token\'s check succeeds, once the picture has faded in', async () => {
+    canvas.tokens.controlled = [searcher(100, 150)];
+    globalThis.nextRoll = 20;
+    const done = run('reveal-secret-door.js');
+    await advance(1000);
+    expect(doors[0].door).toBe(2);
+    await advance(600);
+    await done;
+    expect(doors[0].door).toBe(1);
+    expect(log.seq[0].calls.filter((c) => c[0] === 'file')).toEqual([['file', 'door.webp']]);
+  });
+
+  it('stays secret on a failure', async () => {
+    canvas.tokens.controlled = [searcher(100, 150)];
+    globalThis.nextRoll = 3;
+    await run('reveal-secret-door.js');
+    expect(doors[0].door).toBe(2);
+    expect(log.seq).toHaveLength(0);
+  });
+
+  it('finds nothing out of reach', async () => {
+    canvas.tokens.controlled = [searcher(100, 500)];
+    globalThis.nextRoll = 20;
+    await run('reveal-secret-door.js');
+    expect(doors[0].door).toBe(2);
+    expect(log.warn).toHaveLength(1);
+  });
+
+  it('fades a double door in as two leaves', async () => {
+    doors[0].animation.double = true;
+    canvas.walls.controlled = [{ document: doors[0] }];
+    const done = run('reveal-secret-door.js');
+    await advance(2000);
+    await done;
+    expect(log.seq[0].calls.filter((c) => c[0] === 'stretchTo')).toHaveLength(2);
+    expect(doors[0].door).toBe(1);
+  });
+
+  it('reveals a selected door at once without Sequencer', async () => {
+    delete globalThis.Sequence;
+    canvas.walls.controlled = [{ document: doors[0] }];
+    await run('reveal-secret-door.js');
+    expect(doors[0].door).toBe(1);
+  });
+
+  it('leaves a destroyed door alone', async () => {
+    doors[0].flags.destroyed = true;
+    canvas.walls.controlled = [{ document: doors[0] }];
+    await run('reveal-secret-door.js');
+    expect(log.updates).toHaveLength(0);
+  });
+
+  it('is for the GM', async () => {
+    game.user = game.users[1];
+    canvas.walls.controlled = [{ document: doors[0] }];
+    await run('reveal-secret-door.js');
+    expect(log.updates).toHaveLength(0);
+    expect(log.warn).toHaveLength(1);
+  });
+});
+
+describe('locked-look.js', () => {
+  const withImage = { 'const IMAGE = "";': 'const IMAGE = "chained.webp";' };
+
+  beforeEach(() => {
+    reset({ isGM: true });
+    doors[0].animation = { texture: 'door.webp' };
+    doors[0].update = async function update(d) {
+      log.updates.push(d);
+      if ('ds' in d) this.ds = d.ds;
+      if ('animation.texture' in d) this.animation = { texture: d['animation.texture'] };
+      if ('flags.world.slowDoorsLockedLook' in d) this.flags.slowDoorsLockedLook = d['flags.world.slowDoorsLockedLook'];
+    };
+    canvas.walls.controlled = [{ document: doors[0] }];
+  });
+
+  it('locks and swaps the picture, then puts both back', async () => {
+    await run('locked-look.js', {}, withImage);
+    expect([doors[0].ds, doors[0].animation.texture]).toEqual([S.LOCKED, 'chained.webp']);
+    await run('locked-look.js', {}, withImage);
+    expect([doors[0].ds, doors[0].animation.texture]).toEqual([S.CLOSED, 'door.webp']);
+  });
+
+  it('gives an opened door its picture back without shutting it', async () => {
+    await run('locked-look.js', {}, withImage);
+    doors[0].ds = S.OPEN;
+    await run('locked-look.js', {}, withImage);
+    expect([doors[0].ds, doors[0].animation.texture]).toEqual([S.OPEN, 'door.webp']);
+  });
+
+  it('gives a door without a picture none back', async () => {
+    doors[0].animation = null;
+    await run('locked-look.js', {}, withImage);
+    await run('locked-look.js', {}, withImage);
+    expect([doors[0].ds, doors[0].animation.texture]).toEqual([S.CLOSED, null]);
+  });
+
+  it('only locks without an image', async () => {
+    await run('locked-look.js');
+    expect(log.updates).toEqual([{ ds: S.LOCKED }]);
+  });
+});
+
+describe('jammed-door.js', () => {
+  const shove = async (total) => {
+    globalThis.nextRoll = total;
+    await run('jammed-door.js', ev(doors[0], 'locked'));
+  };
+
+  beforeEach(() => { doors[0].ds = S.LOCKED; });
+
+  it('gives way on the third good shove, and a bad one costs nothing', async () => {
+    await shove(20);
+    await shove(2);
+    await shove(20);
+    expect(log.states).toHaveLength(0);
+    expect(log.rattles).toHaveLength(3);
+    await shove(20);
+    expect(log.states).toEqual([{ id: 'd1', state: 'open', toGM: true }]);
+  });
+
+  it('counts afresh when it jams again', async () => {
+    for (let i = 0; i < 3; i++) await shove(20);
+    await shove(20);
+    expect(log.states).toHaveLength(1);
+  });
+
+  it('counts each door by itself', async () => {
+    doors[1].ds = S.LOCKED;
+    await shove(20);
+    await shove(20);
+    globalThis.nextRoll = 20;
+    await run('jammed-door.js', ev(doors[1], 'locked'));
+    expect(log.states).toHaveLength(0);
   });
 });

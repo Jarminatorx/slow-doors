@@ -2,7 +2,7 @@
 // Put it in a door's Macros list and tick Locked. Clicking the locked door
 // knocks: the door shudders a little for everyone, a knock sound plays for
 // everyone, and the GM gets a whisper saying who knocked on which door.
-// Suits any door Slow Doors runs (no rattle on Blast or Revolving doors; the
+// Suits any door Slow Doors runs (no rattle on Revolving doors; the
 // sound and whisper still happen).
 // @name Knock
 // @folder Locked doors
@@ -16,8 +16,8 @@ const VOLUME = 0.5;
 const TELL_GM = true;          // whisper the GM who knocked
 
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.rattle) return ui.notifications.warn("Slow Doors 1.47.0 or later is needed for this macro.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
+const doorDoc = api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn("Run this from a door's Locked event, or select a door first.");
 const by = (typeof user !== "undefined" && user) ? user : game.user;
 

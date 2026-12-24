@@ -317,6 +317,39 @@ describe('api.rattle', () => {
     expect(features.api.rattle('door1')).toContain('open');
   });
 
+  it('knocks a Blast door aside whole, still blocking, and lets it settle', async () => {
+    atRest('blast', { echo: 0 });
+    wallDoc.ds = 2;
+    expect(features.api.rattle('door1', { times: 2, strength: 0.25 })).toBe('Rattled door1');
+    const sprites = () => host.doors.get('door1').images.sprites;
+    const xs = sprites().map((s) => s.x);
+    let far = 0;
+    for (let i = 0; i < 12; i++) {
+      env.step(25);
+      const ys = sprites().map((s) => s.y);
+      expect(new Set(ys.map((y) => y.toFixed(6))).size).toBe(1);
+      expect(sprites().every((s) => s.visible)).toBe(true);
+      expect(sprites().map((s) => s.x)).toEqual(xs);
+      far = Math.max(far, Math.abs(ys[0]));
+      const { pieces } = features.api.doorPieces(wallDoc);
+      expect(pieces.length).toBeGreaterThan(0);
+      if (host.doors.motions.has('door1')) {
+        const panel = [...canvas.edges.values()].filter((e) => String(e.id).includes('door1') && String(e.id).includes('leafA'));
+        expect(panel.some((e) => e.sight === 20 && e.move === 20 && e.light === 20)).toBe(true);
+      }
+    }
+    expect(far).toBeGreaterThan(1);
+    expect(far).toBeLessThan(15);
+    await run(1500);
+    expect(host.doors.motions.has('door1')).toBe(false);
+    expect({ ds: wallDoc.ds, sight: real.sight, y: Math.abs(sprites()[0].y) }).toEqual({ ds: 2, sight: 20, y: 0 });
+  });
+
+  it('leaves a Revolving door alone', () => {
+    atRest('revolving');
+    expect(features.api.rattle('door1')).not.toContain('Rattled');
+  });
+
   it('offers a Locked event for macros', () => {
     expect(features.api.doorEvents).toContain('locked');
   });

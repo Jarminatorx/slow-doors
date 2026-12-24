@@ -4,7 +4,7 @@
 // again to stop. Only closed doors rattle; open or moving ones wait.
 // The wind blows from your computer, so it stops if you reload. Best run by
 // the GM.
-// Suits doors Slow Doors runs (not Blast or Revolving doors).
+// Suits doors Slow Doors runs (not Revolving doors).
 // @name Door in the wind
 // @folder Sound and shake
 // @img icons/svg/daze.svg

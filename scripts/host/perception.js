@@ -2,23 +2,9 @@ import { unionBox } from "../core/segment.js";
 import { doorEdgeCollections } from "./edges.js";
 import { quality } from "./settings.js";
 
-// Switches under test for refreshPerception and the frame path; they reset on reload. api.setRefreshOption(name, value)
-// turns one off, to find which calls are needed.
-export const refreshOptions = {
-  perceptionInitialize: true,   // canvas.perception.initialize() — probably duplicates the initialize* flags
-  visibilityCalls: true,        // canvas.visibility.refreshVisibility() + restrictVisibility() on start/end frames
-  tokenVisionInit: true,        // per-token initializeVisionSource()
-  tokenVisibilityFlags: true,   // per-token refreshVisibility render flag + applyRenderFlags()
-  // canvas.visibility.restrictVisibility() on every frame. Off: the door's tick runs before Foundry's render pass of the
-  // same frame, and that pass hides tokens with the fresh polygons.
-  tickRestrictVisibility: false
-};
-
-// The heavy, scene-wide recompute, for the start and the end of a movement. Every call beyond perception.update() is
-// under test through refreshOptions.
-export function refreshPerception(doorDoc = null) {
-  if (refreshOptions.perceptionInitialize) canvas.perception.initialize();
-  // Required: every source's polygon is run again against the changed edges.
+// The heavy, scene-wide recompute, for the start and the end of a movement: every source's polygon is run again against
+// the changed edges.
+export function refreshPerception() {
   canvas.perception.update({
     initializeVision: true, refreshVision: true, refreshVisionSources: true,
     initializeLighting: true, refreshLighting: true, initializeLightSources: true, refreshLightSources: true,
@@ -27,21 +13,6 @@ export function refreshPerception(doorDoc = null) {
   });
   // The queued flags apply now, so the start and the end state show at once.
   canvas.perception.applyRenderFlags?.();
-  if (refreshOptions.visibilityCalls) {
-    // CanvasVisibility is apart from PerceptionManager: refreshVisibility() updates vision and fog, restrictVisibility() shows and hides tokens.
-    canvas.visibility?.refreshVisibility?.();
-    canvas.visibility?.restrictVisibility?.();
-  }
-  if (refreshOptions.tokenVisionInit || refreshOptions.tokenVisibilityFlags) {
-    for (const token of canvas.tokens.placeables) {
-      if (refreshOptions.tokenVisionInit) token.initializeVisionSource?.();
-      if (refreshOptions.tokenVisibilityFlags) {
-        // The render-flag path token movement uses.
-        token.renderFlags?.set?.({ refreshVisibility: true });
-        token.applyRenderFlags?.();
-      }
-    }
-  }
 }
 
 // When the lights and the sounds were last rebuilt for a moving door, whichever door it was.
@@ -136,11 +107,4 @@ export function edgesDue(door, now) {
   if (now - (door.caches.edgeFrame ?? -Infinity) < ms) return false;
   door.caches.edgeFrame = now;
   return true;
-}
-
-// The refresh of a frame between a movement's first and last.
-export function movingRefresh(door) {
-  movingDoorRefresh(door);
-  // Shows and hides tokens by the polygons already computed.
-  if (refreshOptions.tickRestrictVisibility) canvas.visibility?.restrictVisibility?.();
 }

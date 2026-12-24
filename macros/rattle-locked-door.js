@@ -4,7 +4,7 @@
 // still plays its own locked-door sound and keeps it shut).
 // Optional: set SOUND to a sound file for an extra rattle (it plays for
 // everyone).
-// Works on doors Slow Doors runs (not Blast or Revolving doors).
+// Works on doors Slow Doors runs (not Revolving doors).
 // @name Rattle locked door
 // @folder Locked doors
 // @img icons/svg/padlock.svg
@@ -14,8 +14,8 @@ const STRENGTH = 0.25;    // how far it moves (0.05-1)
 const SOUND = "";         // e.g. "sounds/doors/industrial/lock.ogg"; blank for none
 
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.rattle) return ui.notifications.warn("Slow Doors 1.47.0 or later is needed for this macro.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;   // from the door's Locked event, or a selected wall when run by hand
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
+const doorDoc = api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn("Run this from a door's Locked event, or select a door first.");
 api.rattle(doorDoc.id, { times: TIMES, strength: STRENGTH });
 if (SOUND) {

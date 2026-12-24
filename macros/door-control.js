@@ -15,7 +15,7 @@ const DOORS = [];          // door names, used when nothing is passed in; empty:
 const ACTION = "toggle";   // open, close, toggle, lock or unlock
 
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.setDoorState) return ui.notifications.warn("Slow Doors 1.47.17 or later is needed for this macro.");
+if (!api?.controlDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
 // What was passed in: { doors, action } from execute(), or MATT's arguments.
 const given = (typeof scope !== "undefined" && scope) || {};
 const margs = (typeof args !== "undefined" && Array.isArray(args)) ? args : [];
@@ -27,12 +27,6 @@ const docs = doorNames.length
   : canvas.walls.controlled.filter(w => w.document.door).map(w => w.document);
 if (!docs.length) return ui.notifications.warn("Door control: name some doors, or select them first.");
 
-const S = CONST.WALL_DOOR_STATES;
-for (const doc of docs) {
-  const target = { open: "open", close: "closed", unlock: "closed", lock: "locked",
-    toggle: doc.ds === S.OPEN ? "closed" : "open" }[todo];
-  if (!target) return ui.notifications.warn(`Door control: "${todo}" isn't an action (open, close, toggle, lock, unlock).`);
-  if (todo === "toggle" && doc.ds === S.LOCKED) continue;   // a locked door doesn't toggle
-  if (todo === "unlock" && doc.ds !== S.LOCKED) continue;     // unlocking an open door shouldn't shut it
-  await api.setDoorState(doc.id, target);
-}
+const ACTIONS = ["open", "close", "toggle", "lock", "unlock"];
+if (!ACTIONS.includes(todo)) return ui.notifications.warn(`Door control: "${todo}" isn't an action (${ACTIONS.join(", ")}).`);
+for (const doc of docs) await api.controlDoor(doc.id, todo);

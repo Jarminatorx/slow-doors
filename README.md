@@ -196,7 +196,7 @@ Every client also fires `Hooks.callAll("slowDoors.<event>", door, { door, wall, 
 
 ## Rattle
 
-`api.rattle(doorId, { times, strength })` shakes a shut door in its frame for everyone on the scene, without opening it: the closing echo's rattle, small and quick. `times` is the number of bounces (1–6, default 2), `strength` how far it moves (0.05–1, default 0.25). Not for Blast or Revolving doors, or a door that's open or moving.
+`api.rattle(doorId, { times, strength })` shakes a shut door in its frame for everyone on the scene, without opening it: the closing echo's rattle, small and quick. `times` is the number of bounces (1–6, default 2), `strength` how far it moves (0.05–1, default 0.25). Not for Revolving doors, or a door that's open or moving.
 
 The **Slow Doors Macros** compendium has a ready macro, **Rattle locked door**: put it in a door's Macros list (drag it in, or import it first) and tick **Locked**. Then a player trying the locked door sees and hears it rattle.
 
@@ -213,11 +213,13 @@ await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: "Inte
 if (roll.total >= 15) await game.modules.get("slow-doors").api.setSolid(doorId, { ring: false });
 ```
 
-Set it back with `{ ring: true }`.
+Set it back with `{ ring: true }`. `api.getSolid(doorId)` (2.1.0) answers both as they are now: `{ bars, ring }`.
 
 ## Door state from a macro
 
 `api.setDoorState(doorId, state)` opens, closes or locks a door: `state` is `"open"`, `"closed"` or `"locked"` (closed also unlocks). A change the user may make anyway (the GM's; a player opening or closing an unlocked door) applies at once; anything else (a player locking or unlocking) goes to the connected GM, with a warning when no GM is connected. It returns a short message. Like `setSolid`, any player could call it from the console. Locking or unlocking a shut door doesn't move it or fire Closing / Closed.
+
+`api.controlDoor(doorId, action)` (2.1.0) does the same by action: `"open"`, `"close"`, `"toggle"`, `"lock"` or `"unlock"`. A locked door doesn't toggle, and unlocking a door that isn't locked leaves it as it is.
 
 ## Copying door settings
 
@@ -230,7 +232,7 @@ The door's name, Destroyed and the wall's own height aren't copied. A pasted doo
 
 ## Console API
 
-`game.modules.get("slow-doors").api`: `findDoor(name, scene)` / `findWall(name, scene)` (a wall's WallDocument by its Name, this scene by default; any named wall), `doorName(doorId)`, `wallState(doorId)`, `doorOpenness(doorId)` (0 closed .. 1 open, live while moving), `isDoorMoving(doorId)`, `doorTiming(doorId, opening)`, `doorLightBlockers(doorId, openness)`, `runDoorMacro(doorId, event)`, `rattle(doorId, { times, strength })`, `setSolid(doorId, { bars, fragments })`, `setDoorState(doorId, state)`, `syntheticEdges()`, `getWallBounds(wall)`, `canSeeThrough(x, y)`, `reapplyEdges()`, `resetAllAnimations()`, `setRefreshOption(name, on)`.
+`game.modules.get("slow-doors").api`: `findDoor(name, scene)` / `findWall(name, scene)` (a wall's WallDocument by its Name, this scene by default; any named wall), `resolveDoor({ door, name })` (the door given, else the one named, else the selected one; a macro passes its `scope`), `doorName(doorId)`, `wallState(doorId)`, `doorOpenness(doorId)` (0 closed .. 1 open, live while moving), `isDoorMoving(doorId)`, `doorTiming(doorId, opening)`, `doorLightBlockers(doorId, openness)`, `runDoorMacro(doorId, event)`, `rattle(doorId, { times, strength })`, `setSolid(doorId, { bars, ring })`, `getSolid(doorId)`, `setDoorState(doorId, state)`, `controlDoor(doorId, action)`, `syntheticEdges()`, `getWallBounds(wall)`, `canSeeThrough(x, y)`, `reapplyEdges()`, `resetAllAnimations()`.
 
 `doorPieces(doorOrId)` (for Wall Murals): where a door's pieces are right now, `{ state: "closed" | "moving" | "open", open: 0..1, live, doorway: { bottom, top }, pieces: [{ segment: [ax, ay, bx, by], u: [u0, u1] | null, bottom?, top? }], bars: [{ segment, bottom?, top? }] }` for any door wall (`null` for a wall that isn't a door). `live: true` is what Slow Doors has laid down this moment (moving, or resting with a panel). `live: false` is the door at rest, worked out from its own animation settings by the same layout Slow Doors' edges follow; this covers doors Slow Doors doesn't run, which report their new state the moment they're clicked, as core's own edges do. `u` is the slice of the door's width a piece carries (0 = end a). It is mapped for Swing, Swivel, Slide, Ascend and Descend, and since 1.47.42 for Garage (one rising panel, as Ascend), Louvres (each slat), Curtains (each fold), Airlock (the shell's sections) and Sci-fi / Blast (each fragment, with its own `bottom` / `top` when Height Scatter lifts it); `null` (don't cast) for Iris and Revolving, and for Sci-fi pieces grown to float overhead (Piece Scale over 100%) or a door drawn with Foundry's own image. An open door's leaves are where they stand open. A slid-away leaf has an empty `u` range, because it's inside the wall. Ascend, Descend and Garage pieces carry their current `bottom` / `top` elevations (from Door Bottom), raised or sunk by the door's height when open. `doorway` is the hole in the wall, Door Bottom to Door Top (absolute, scene units; `top: Infinity` on a wall with no top when Door Top is ∞), for every door, moving or at rest, by the same height model as the door's edges (see *Heights*). A destroyed door is open with no pieces.
 

@@ -80,7 +80,7 @@ function snapShut(doorDoc, interrupted, finished) {
   deleteDoorEdgesOnly(doorDoc.id);
   drawRestImages(doorDoc);
   if (!doors.motions.has(doorDoc.id)) markDoorBusy(doorDoc, false);
-  if (canvas.ready) refreshPerception(doorDoc);
+  if (canvas.ready) refreshPerception();
   log(`animateDoorEdges: blast door=${doorDoc.id} snapped closed`);
   finished();
 }

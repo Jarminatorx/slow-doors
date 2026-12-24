@@ -17,8 +17,8 @@ const STEP_MS = 600;                // pause before each next door
 const SAME_WAY = true;              // false: opening this one closes the others, and the other way round
 
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.setDoorState) return ui.notifications.warn("Slow Doors 1.47.17 or later is needed for this macro.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
+const doorDoc = api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn("Run this from a door's Opened or Closed event, or select a door first.");
 const S = CONST.WALL_DOOR_STATES;
 const ev = typeof event === "string" ? event : (doorDoc.ds === S.OPEN ? "opened" : "closed");

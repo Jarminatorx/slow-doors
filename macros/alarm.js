@@ -19,8 +19,8 @@ const COOLDOWN = 20;                 // seconds
 const TELL_GM = true;
 
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.rattle) return ui.notifications.warn("Slow Doors 1.47.0 or later is needed for this macro.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
+const doorDoc = api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn("Run this from a door's Proximity or Opening event, or select a door first.");
 // Proximity fires on closing too: only an opening sets it off.
 if (typeof event === "string" && event === "proximity" && doorDoc.ds !== CONST.WALL_DOOR_STATES.OPEN) return;

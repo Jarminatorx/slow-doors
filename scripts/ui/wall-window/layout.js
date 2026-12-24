@@ -32,6 +32,12 @@ function findCoreFieldset(root, selectors, titleTest, nameTest) {
   return fresh(titled);
 }
 
+// A module that adds a button to the window's first row (Monk's Wall Enhancement's pencil) finds the pinned copy first.
+function keepAddedButtons(stale, field) {
+  const has = button => [...field.parentElement.children].some(el => el.tagName === "BUTTON" && el.className === button.className);
+  for (const button of stale.querySelectorAll(".form-fields > button")) if (!has(button)) field.after(button);
+}
+
 // A redraw that keeps the form renders new Wall Coordinates, Levels and Name while the pinned block holds the last
 // render's, and the kit's pinTop would keep those.
 export function pruneStalePin(root) {
@@ -43,15 +49,20 @@ export function pruneStalePin(root) {
       if ([...root.querySelectorAll(".sd-name-block")].some(outside)) el.remove();
       continue;
     }
-    const names = [...el.querySelectorAll("[name]")].map(f => f.getAttribute("name")).filter(Boolean);
-    if (names.length && names.every(n => [...root.querySelectorAll(`[name="${n.replace(/["\\]/g, "\\$&")}"]`)].some(outside))) el.remove();
+    // Foundry's Wall Coordinates box has an id and no name.
+    const attribute = el.querySelector("[name]") ? "name" : "id";
+    const keys = [...el.querySelectorAll(`[${attribute}]`)].map(f => f.getAttribute(attribute)).filter(Boolean);
+    const fresh = keys.map(k => [...root.querySelectorAll(`[${attribute}="${k.replace(/["\\]/g, "\\$&")}"]`)].find(outside));
+    if (!fresh.length || !fresh.every(Boolean)) continue;
+    keepAddedButtons(el, fresh[0]);
+    el.remove();
   }
 }
 
 // What the pinned block holds, in order.
 export function topElements(root, nameBlock) {
   const doorFieldset = doorSelect(root)?.closest("fieldset");
-  const coords = findCoreFieldset(root, ['[name="c"]', '[name="c.0"]', '[name^="c."]', '[name="x0"]'], /coordinat/i, /^(c(\.\d+)?|[xy][01])$/);
+  const coords = findCoreFieldset(root, ['[name="c"]', '[name="c.0"]', '[name^="c."]', '[name="x0"]', 'input[id$="-coordinates"]'], /coordinat/i, /^(c(\.\d+)?|[xy][01])$/);
   const levels = findCoreFieldset(root, ['[name="levels"]', '[name^="levels."]', '[name="level"]'], /\blevels?\b/i, /^levels?(\.|$)/);
   return [nameBlock, coords, levels].filter(el => el && el !== doorFieldset && !el.contains(doorFieldset));
 }

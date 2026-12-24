@@ -6,7 +6,7 @@
 // change FORMULA for your system). A player's change goes to the GM.
 // It can also sit in a door's Macros list (any event), e.g. on Opened.
 // Freeing the ring also clears the Closed ring macro's glow, if one is showing.
-// Suits Sci-fi doors (Slow Doors 1.47.34 or later).
+// Suits Sci-fi doors (Slow Doors 2.1.0 or later).
 // @name Cage
 // @folder Door logic
 // @img icons/svg/net.svg
@@ -17,13 +17,9 @@ const CHECK = false;    // roll before it switches
 const FORMULA = "1d20 + @abilities.int.mod";
 const DC = 15;
 
-const MODULE = game.modules.get("slow-doors");
-const api = MODULE?.api;
-if (!api?.setSolid || foundry.utils.isNewerVersion("1.47.34", MODULE.version)) {
-  return ui.notifications.warn("Slow Doors 1.47.34 or later is needed for this macro.");
-}
-const doorDoc = (DOOR ? api.findDoor(DOOR) : null)
-  ?? (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+const api = game.modules.get("slow-doors")?.api;
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
+const doorDoc = api.findDoor(DOOR) ?? api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn(DOOR ? `No door named "${DOOR}" on this scene.` : "Select a door first, or set DOOR to its Name.");
 
 if (CHECK) {
@@ -33,6 +29,6 @@ if (CHECK) {
   await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor: roller }), flavor: `Working the cage (DC ${DC})` });
   if (roll.total < DC) return;
 }
-const ring = SOLID ?? !(doorDoc.getFlag("slow-doors", "fragmentRing") === true);
+const ring = SOLID ?? !api.getSolid(doorDoc.id)?.ring;
 await api.setSolid(doorDoc.id, { ring });
 if (!ring && globalThis.Sequencer) Sequencer.EffectManager.endEffects({ name: `slow-doors-ring-${doorDoc.id}` });

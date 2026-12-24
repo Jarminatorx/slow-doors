@@ -11,8 +11,8 @@
 const DELAY_MS = 300;   // a short click after it shuts
 
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.setDoorState) return ui.notifications.warn("Slow Doors 1.47.17 or later is needed for this macro.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
+const doorDoc = api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn("Run this from a door's Closed event, or select a door first.");
 
 setTimeout(() => {

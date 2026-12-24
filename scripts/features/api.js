@@ -1,10 +1,9 @@
 import { DOOR_EVENTS } from "../core/flag-schema.js";
 import { doors } from "../host/doors.js";
 import { doorEdgeCollections, realEdgeId, realEdgeOf, senseOf, syntheticEdgeIds } from "../host/edges.js";
-import { doorFlags, mayWriteFlags, solidChanges, writeFlags } from "../host/flags.js";
+import { doorFlags, mayWriteFlags, readFlag, solidChanges, writeFlags } from "../host/flags.js";
 import { doorHeightUnits, getWallBounds, managesWall } from "../host/heights.js";
-import { refreshOptions } from "../host/perception.js";
-import { MODULE_ID } from "../host/settings.js";
+import { MODULE_ID, SOCKET } from "../host/settings.js";
 import { wallDocOf } from "../host/walls.js";
 import { copiedDoorSettings, copyDoorSettings, pasteDoorSettings } from "../doors/copied-door.js";
 import { doorEvent, doorTiming } from "../doors/door-events.js";
@@ -12,10 +11,8 @@ import { findDoorByName } from "../doors/door-names.js";
 import { doorPieces } from "../doors/door-pieces.js";
 import { rattleDoor } from "../doors/door-pushes.js";
 import { doorBarLayout, doorNow, lightBlockers, lightPiecesWanted } from "../doors/door-shapes.js";
-import { isOpen } from "../doors/door-state.js";
+import { isOpen, isProximityDoor } from "../doors/door-state.js";
 import { reapplyEdges, resetAllAnimations } from "../doors/rest-panels.js";
-
-const SOCKET = `module.${MODULE_ID}`;
 
 // The ds value for api.setDoorState's state name, or null.
 function doorStateValue(state) {
@@ -23,14 +20,17 @@ function doorStateValue(state) {
   return { open: S.OPEN, closed: S.CLOSED, locked: S.LOCKED }[state] ?? null;
 }
 
+// For api.controlDoor: the state an action asks of a door now in state `ds`, or null when it leaves the door alone.
+const DOOR_ACTIONS = {
+  open: () => "open",
+  close: () => "closed",
+  toggle: (ds, S) => (ds === S.LOCKED ? null : ds === S.OPEN ? "closed" : "open"),
+  lock: () => "locked",
+  unlock: (ds, S) => (ds === S.LOCKED ? "closed" : null)
+};
+
 const debug = {
   activeAnimations: doors.motions,
-  refreshOptions,
-  setRefreshOption(name, value) {
-    if (!(name in refreshOptions)) return `Unknown option "${name}". Known: ${Object.keys(refreshOptions).join(", ")}`;
-    refreshOptions[name] = !!value;
-    return `${name} = ${refreshOptions[name]}`;
-  },
   syntheticEdges: () => syntheticEdgeIds(),
   getWallBounds: wall => getWallBounds(wall),
   // Foundry's own test of a point. It passes over the vision mask on screen, so it shows whether the data is right.
@@ -84,6 +84,9 @@ export const api = {
   findDoor: (name, scene) => findDoorByName(name, scene ?? canvas.scene),
   findWall: (name, scene) => findDoorByName(name, scene ?? canvas.scene),
   doorName: doorId => { const doc = wallDocOf(doorId); return doc ? doorFlags(doc).name : null; },
+  // The door a macro is for: the event's (`scope.door`), else the one named `scope.name`, else the selected one, else null.
+  resolveDoor: ({ door, name } = {}) =>
+    door ?? findDoorByName(name, canvas.scene) ?? canvas.walls.controlled[0]?.document ?? null,
   copyDoorSettings: door => copyDoorSettings(door),
   // Answers how many doors changed. Without `doors`, the selected ones.
   pasteDoorSettings: (doors, settings) => pasteDoorSettings(doors ?? null, settings ?? copiedDoorSettings()),
@@ -116,6 +119,11 @@ export const api = {
     if (!rattleDoor(doc, opts)) return `Door ${doorId} is moving, open, or not one Slow Doors runs`;
     game.socket?.emit?.(SOCKET, { action: "rattle", sceneId: canvas.scene?.id, doorId, options: opts });
     return `Rattled ${doorId}`;
+  },
+  // What setSolid sets, as { bars, ring }, or null without such a wall.
+  getSolid(doorId) {
+    const doc = wallDocOf(doorId);
+    return doc ? { bars: readFlag(doc, "barsSolid"), ring: readFlag(doc, "fragmentRing") } : null;
   },
   // Makes a door's bars, or a Sci-fi door's Closed Ring, solid or not. The GM's change applies at once; a player's goes
   // to the connected GM.
@@ -156,6 +164,16 @@ export const api = {
     game.socket.emit(SOCKET, { action: "setDoorState", sceneId, doorId, state });
     return `Asked the GM to make door ${doorId} ${state}`;
   },
+  // `action` is "open", "close", "toggle", "lock" or "unlock". A locked door doesn't toggle, and unlocking a door that
+  // isn't locked leaves it as it is. Answers and permissions are setDoorState's.
+  async controlDoor(doorId, action, sceneId = canvas.scene?.id) {
+    if (!Object.hasOwn(DOOR_ACTIONS, action)) return `Unknown action "${action}": use ${Object.keys(DOOR_ACTIONS).join(", ")}`;
+    const doc = game.scenes.get(sceneId)?.walls.get(doorId);
+    if (!doc?.door) return `No door found with id ${doorId}`;
+    const state = DOOR_ACTIONS[action](doc.ds, CONST.WALL_DOOR_STATES);
+    if (!state) return `Door ${doorId} is ${doc.ds === CONST.WALL_DOOR_STATES.LOCKED ? "locked" : "not locked"}: nothing to ${action}`;
+    return api.setDoorState(doorId, state, sceneId);
+  },
   resetAllAnimations: () => resetAllAnimations(),
   ...handshake,
   ...debug,
@@ -177,6 +195,13 @@ const playerRequests = {
     const ds = doorStateValue(msg.state);
     if (ds === null || !doc.door || doc.ds === ds) return;
     await doc.update({ ds });
+  },
+  // A Proximity door on a scene that only players view: one of them watches its tokens (features/proximity.js).
+  async proximity(doc, msg) {
+    const { OPEN, CLOSED, LOCKED } = CONST.WALL_DOOR_STATES;
+    const ds = msg.near ? OPEN : CLOSED;
+    if (!isProximityDoor(doc) || doc.ds === LOCKED || doc.ds === ds) return;
+    await doc.update({ ds }, { slowDoorsProximity: true, render: false });
   }
 };
 
@@ -187,7 +212,8 @@ async function applyForPlayer(msg) {
   catch (err) { console.error(`${MODULE_ID} | ${msg.action} for a player failed:`, err); }
 }
 
-// Every client shows a rattle. The active GM applies a player's requests: setSolid's two flags, and setDoorState's `ds` on a door.
+// Every client shows a rattle. The active GM applies a player's requests: setSolid's two flags, and `ds` on a door for
+// setDoorState and proximity.
 function listenForRequests() {
   game.socket?.on?.(SOCKET, msg => {
     if (msg?.action === "rattle") return rattleHere(msg);

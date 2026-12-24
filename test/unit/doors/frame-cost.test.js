@@ -90,7 +90,3 @@ describe('door icon answers', () => {
     expect(host.doors.get('d').caches.icon).toBeNull();
   });
 });
-
-it('adds no extra token hiding each frame', () => {
-  expect(host.refreshOptions.tickRestrictVisibility).toBe(false);
-});

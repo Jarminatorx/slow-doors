@@ -160,6 +160,47 @@ describe('a door\'s window', () => {
     });
   });
 
+  describe('pinned block with Foundry 14\'s Wall Coordinates, a box with an id and no name', () => {
+    const row = (value) => `<div class="form-group"><label for="W-1-coordinates">Wall Coordinates</label><div class="form-fields"><input id="W-1-coordinates" type="text" value="${value}" disabled></div></div>`;
+    const redraw = async (value) => {
+      const fresh = document.createElement('div');
+      fresh.innerHTML = page(true).replace(/<fieldset><legend>Wall Coordinates[\s\S]*?<\/fieldset>/, row(value));
+      for (const el of [...form().children]) if (!el.classList.contains('sd-pin-top')) el.remove();
+      form().append(...fresh.querySelector('form').children);
+      await render();
+    };
+
+    it('holds the row once, and the fresh one after a redraw that keeps the form', async () => {
+      form().querySelector('.sd-pin-top').remove();
+      for (const value of ['one', 'two']) {
+        await redraw(value);
+        const block = form().querySelector('.sd-pin-top');
+        expect([...block.children].map((el) => /Wall Coordinates/.test(el.textContent))).toEqual([false, true, false]);
+        expect(form().querySelectorAll('#W-1-coordinates')).toHaveLength(1);
+        expect(block.querySelector('#W-1-coordinates').value).toBe(value);
+      }
+    });
+
+    // Monk's Wall Enhancement adds its pencil on each render, after the first row's box, before Slow Doors' turn.
+    it('keeps one button another module adds to the row, however often the window redraws', async () => {
+      form().querySelector('.sd-pin-top').remove();
+      await redraw('zero');
+      let clicks = 0;
+      for (const value of ['one', 'two', 'three']) {
+        const pencil = document.createElement('button');
+        pencil.className = 'edit-wall-points';
+        pencil.addEventListener('click', () => { clicks += 1; });
+        form().querySelector('.sd-pin-top #W-1-coordinates').after(pencil);
+        await redraw(value);
+        expect(form().querySelectorAll('.edit-wall-points')).toHaveLength(1);
+        expect(form().querySelector('#W-1-coordinates').nextElementSibling.className).toBe('edit-wall-points');
+        expect(form().querySelector('#W-1-coordinates').value).toBe(value);
+      }
+      form().querySelector('.edit-wall-points').click();
+      expect(clicks).toBe(1);
+    });
+  });
+
   describe('section order', () => {
     it('runs Door Configuration, Heights, Door Animation, Slow Doors', () => {
       const order = [...form().children].filter((el) => el.tagName === 'FIELDSET').map((f) => {

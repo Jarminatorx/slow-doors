@@ -16,7 +16,7 @@ function movingShape(door, motion, { openness, shapeArgs }) {
   const view = doorView(doorDoc, { coords: motion.coords, animation, closing: motion.targetState !== 1 });
   if (shapeArgs) {
     const { walked, ...push } = shapeArgs;
-    return pushedShape(view, push, { passable: walked || isPassThroughDoor(doorDoc) });
+    return pushedShape(view, push, { passable: walked || isPassThroughDoor(doorDoc), rattled: !walked });
   }
   // Turning, it still lets tokens through.
   return panelShape(view, openness, { passable: view.type.passThrough.turns && isPassThroughDoor(doorDoc) });
