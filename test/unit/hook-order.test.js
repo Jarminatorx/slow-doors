@@ -47,7 +47,7 @@ describe('startup', () => {
     const { api } = game.modules.get('slow-doors');
     const members = Object.getOwnPropertyDescriptors(api);
     expect(API_NAMES.map((name) => `${name} ${members[name].get ? 'getter' : typeof members[name].value}`)).toMatchSnapshot();
-    expect(Object.keys(members).filter((name) => !API_NAMES.includes(name))).toEqual(['debug']);
+    expect(Object.keys(members).filter((name) => !API_NAMES.includes(name)).sort()).toEqual(['controlDoor', 'debug', 'getSolid', 'resolveDoor']);
   });
 
   it('keeps the order of the three calls of the banner, the settings and the style sheet', async () => {
