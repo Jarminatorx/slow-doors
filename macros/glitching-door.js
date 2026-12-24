@@ -16,9 +16,9 @@ const BUZZ = "";      // a buzz or zap sound; blank for none
 const CHANCE = 1;     // 0-1: how often the door glitches at all (0.3 = about one time in three)
 
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.doorTiming) return ui.notifications.warn("Slow Doors 1.47.0 or later is needed for this macro.");
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
 if (!globalThis.Sequence) return ui.notifications.warn("Glitching door needs the Sequencer module.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+const doorDoc = api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn("Run this from a door's Opening event, or select a door first.");
 if (Math.random() > CHANCE) return;
 if (!SPARKS.includes("/") && !Sequencer.Database.entryExists(SPARKS)) {

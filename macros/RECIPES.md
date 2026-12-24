@@ -19,8 +19,8 @@ Don't declare your own `const` or `let` with any of those names (or Foundry's ow
 
 ```js
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.rattle) return ui.notifications.warn("Slow Doors 1.47.0 or later is needed for this macro.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
+const doorDoc = api.resolveDoor(scope);   // the event's door, else the selected one; add a name with { ...scope, name: "Gate 2" }
 if (!doorDoc) return ui.notifications.warn("Run this from a door event, or select a door first.");
 const ev = typeof event === "string" ? event : null;   // the browser has its own `event`: check the type
 ```
@@ -59,7 +59,8 @@ The macro runs on one computer, so pick something that reaches everyone:
 ## Changing things a player can't
 
 - Door states: `api.setDoorState(doorId, "open" | "closed" | "locked")`. A change the user may make (opening or closing an unlocked door) applies at once; anything else goes to the active GM, with a warning if none is connected. It returns a short message, "already …" when nothing changes. Locking or unlocking a shut door doesn't fire Closing or Closed.
-- A Sci-fi door's Closed Ring: `api.setSolid(doorId, { ring: true })` (1.47.34 or later), sent to the GM the same way.
+- The same by action: `api.controlDoor(doorId, "open" | "close" | "toggle" | "lock" | "unlock")` (2.1.0). A locked door doesn't toggle, and unlocking an open door doesn't shut it.
+- A Sci-fi door's Closed Ring: `api.setSolid(doorId, { ring: true })` (1.47.34 or later), sent to the GM the same way. `api.getSolid(doorId)` answers `{ bars, ring }` as they are now (2.1.0).
 - Walls, lights and other people's tokens are GM-only and Slow Doors has no relay for them: do it when `game.user.isGM`, or whisper the GM.
 - Write to the database once per event, never per frame.
 

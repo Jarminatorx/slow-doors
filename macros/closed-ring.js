@@ -6,7 +6,7 @@
 // them, or both. It goes away as the door starts to close.
 // Run it by hand with the door selected to switch the look on or off.
 // Needs Sequencer (no JB2A needed: it draws its own shapes).
-// Suits Sci-fi doors with Closed Ring on (Slow Doors 1.47.33 or later).
+// Suits Sci-fi doors with Closed Ring on (Slow Doors 2.1.0 or later).
 // @name Closed ring
 // @folder Effects
 // @img icons/svg/aura.svg
@@ -20,13 +20,10 @@ const SHIMMER_ALPHA = 0.18;   // how strong the floor circle is at its brightest
 const SHIMMER_MS = 1600;      // one shimmer, bright to faint and back
 const FADE_MS = 400;
 
-const MODULE = game.modules.get("slow-doors");
-const api = MODULE?.api;
-if (!api?.doorPieces || foundry.utils.isNewerVersion("1.47.33", MODULE.version)) {
-  return ui.notifications.warn("Slow Doors 1.47.33 or later is needed for this macro.");
-}
+const api = game.modules.get("slow-doors")?.api;
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
 if (!globalThis.Sequence) return ui.notifications.warn("Closed ring needs the Sequencer module.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+const doorDoc = api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn("Run this from a door's Opened or Closing event, or select a door first.");
 const ev = typeof event === "string" ? event : null;
 const NAME = `slow-doors-ring-${doorDoc.id}`;
@@ -35,7 +32,7 @@ const running = () => Sequencer.EffectManager.getEffects({ name: NAME }).length 
 
 if (ev === "closing" || (!ev && running())) return stop();
 if (ev && ev !== "opened") return;
-if (doorDoc.getFlag("slow-doors", "fragmentRing") !== true) {
+if (!api.getSolid(doorDoc.id)?.ring) {
   if (!ev) ui.notifications.warn("This door's Closed Ring is off.");
   return;
 }

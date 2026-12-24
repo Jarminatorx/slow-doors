@@ -1,0 +1,23 @@
+{
+  "_id": "nEadCWktCmOC5hHb",
+  "_key": "!macros!nEadCWktCmOC5hHb",
+  "name": "Locked look",
+  "type": "script",
+  "scope": "global",
+  "img": "icons/svg/door-closed.svg",
+  "command": "// Slow Doors macro: Locked look.\n// [TEXT NEEDED 5]\nconst DOOR = \"\";    // a door's Name; blank: the selected doors\nconst IMAGE = \"\";   // the picture to show while it's locked; blank: the door only locks\n\nconst api = game.modules.get(\"slow-doors\")?.api;\nif (!api?.resolveDoor) return ui.notifications.warn(\"Slow Doors 2.1.0 or later is needed for this macro.\");\nif (!game.user.isGM) return ui.notifications.warn(\"[TEXT NEEDED 3]\");\n\nconst given = api.resolveDoor({ ...scope, name: DOOR });\nconst picked = canvas.walls.controlled.map(w => w.document);\nconst docs = (picked.includes(given) ? picked : [given]).filter(doc => doc?.door);\nif (!docs.length) return ui.notifications.warn(\"Select a door first, or set DOOR to its Name.\");\n\nconst S = CONST.WALL_DOOR_STATES;\nfor (const doc of docs) {\n  const kept = doc.getFlag(\"world\", \"slowDoorsLockedLook\");   // the door's own picture, while the locked one shows\n  if (kept || doc.ds === S.LOCKED) {\n    // Opened or unlocked some other way since: only the picture goes back.\n    await doc.update({\n      ...(doc.ds === S.LOCKED ? { ds: S.CLOSED } : {}),\n      ...(kept ? { \"animation.texture\": kept.texture, \"flags.world.slowDoorsLockedLook\": null } : {})\n    });\n  } else {\n    await doc.update({\n      ds: S.LOCKED,\n      ...(IMAGE ? { \"animation.texture\": IMAGE, \"flags.world.slowDoorsLockedLook\": { texture: doc.animation?.texture ?? null } } : {})\n    });\n  }\n}\n",
+  "folder": "ojttnZA9BXKtY396",
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "slow-doors": {
+      "file": "locked-look.js",
+      "events": [
+        "manual"
+      ],
+      "needs": null
+    }
+  }
+}

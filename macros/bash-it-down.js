@@ -18,8 +18,8 @@ const SOUND_SET = "woodHeavy";   // Foundry door sounds; its Close sound is the 
 const SHAKE = true;              // shake everyone's screen on a failed bash (needs Sequencer)
 
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.setDoorState) return ui.notifications.warn("Slow Doors 1.47.17 or later is needed for this macro.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
+const doorDoc = api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn("Run this from a door's Locked event, or select a door first.");
 const roller = canvas.tokens.controlled[0]?.actor ?? game.user.character;
 if (!roller) return ui.notifications.warn("Select your token first.");

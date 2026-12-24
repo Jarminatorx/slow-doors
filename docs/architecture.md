@@ -2,9 +2,9 @@
 
 ## Resume here
 
-Recorded 2026-12-22. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5, 6, 7, 8, 9 and 10 are done. The next step is 11: the macro review.
+Recorded 2026-12-22. Steps 0, 1, 2, 3a, 3b, 4a, 4b, 5, 6, 7, 8, 9, 10 and 11 are done: every step of Part 4.
 
-- `docs/step-11-prompt.md` holds the full prompt for step 11. Start a session with it, and delete the file when step 11 lands.
+- Step 11 (2026-12-23) added `api.resolveDoor`, `api.getSolid` and `api.controlDoor`. "After step 11" in `docs/code-health-baseline.md` holds its outcome.
 - `scripts/slow-doors.js` is 35 lines: the list of 19 features and the call that registers each hook once. `docs/code-health-baseline.md` lists the features, the hook table, the decisions and the open C2 findings under "After step 10". `npm test` passes 2,231 tests.
 - 2.0.2 ran in a live Foundry 14.367 on 2026-12-23: 20 of the 22 checks passed, and the other two (a Proximity door with the active GM on another scene, Wall Coordinates in the pinned block) are fixed since.
 - Still open from step 10: `api.activeAnimations` is the live map. A read-only view changes the public API and needs the owner's word.

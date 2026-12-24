@@ -18,8 +18,8 @@ const VOLUME = 0.9;
 const SHAKE = true;             // needs Sequencer
 
 const api = game.modules.get("slow-doors")?.api;
-if (!api?.doorTiming) return ui.notifications.warn("Slow Doors 1.47.0 or later is needed for this macro.");
-const doorDoc = (typeof door !== "undefined" ? door : null) ?? canvas.walls.controlled[0]?.document;
+if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
+const doorDoc = api.resolveDoor(scope);
 if (!doorDoc) return ui.notifications.warn("Run this from a door's Opening event, or select a door first.");
 // From the Opening event, or worked out from the door when run by hand.
 const t = (typeof timing !== "undefined" && timing) ? timing : api.doorTiming(doorDoc.id, true);

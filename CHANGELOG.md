@@ -2,6 +2,8 @@
 
 ## Unreleased
 - The pencil that Monk's Wall Enhancement adds beside Wall Coordinates stays when the wall window redraws. It went with the old copy of the row.
+- **Three new macros in the Slow Doors Macros compendium:** Reveal secret door, Locked look and Jammed door.
+- **New for macros:** `api.resolveDoor`, `api.getSolid` and `api.controlDoor`. The ready-made macros use them, do what they did before, and need this version. Imported copies of the older ones keep working.
 
 ## 2.0.4
 - **Proximity doors work on a scene the active GM isn't viewing.** Only the active GM's client watched for tokens, and only on the scene it had open, so the doors of any other scene stayed as they were. Now another GM who views the scene watches its doors, and with no GM there one player's client does and asks the GM's to move them. A GM must still be connected.
