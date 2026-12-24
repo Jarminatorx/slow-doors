@@ -32,6 +32,12 @@ function findCoreFieldset(root, selectors, titleTest, nameTest) {
   return fresh(titled);
 }
 
+// A module that adds a button to the window's first row (Monk's Wall Enhancement's pencil) finds the pinned copy first.
+function keepAddedButtons(stale, field) {
+  const has = button => [...field.parentElement.children].some(el => el.tagName === "BUTTON" && el.className === button.className);
+  for (const button of stale.querySelectorAll(".form-fields > button")) if (!has(button)) field.after(button);
+}
+
 // A redraw that keeps the form renders new Wall Coordinates, Levels and Name while the pinned block holds the last
 // render's, and the kit's pinTop would keep those.
 export function pruneStalePin(root) {
@@ -46,7 +52,10 @@ export function pruneStalePin(root) {
     // Foundry's Wall Coordinates box has an id and no name.
     const attribute = el.querySelector("[name]") ? "name" : "id";
     const keys = [...el.querySelectorAll(`[${attribute}]`)].map(f => f.getAttribute(attribute)).filter(Boolean);
-    if (keys.length && keys.every(k => [...root.querySelectorAll(`[${attribute}="${k.replace(/["\\]/g, "\\$&")}"]`)].some(outside))) el.remove();
+    const fresh = keys.map(k => [...root.querySelectorAll(`[${attribute}="${k.replace(/["\\]/g, "\\$&")}"]`)].find(outside));
+    if (!fresh.length || !fresh.every(Boolean)) continue;
+    keepAddedButtons(el, fresh[0]);
+    el.remove();
   }
 }
 

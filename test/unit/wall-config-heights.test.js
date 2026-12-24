@@ -180,6 +180,25 @@ describe('a door\'s window', () => {
         expect(block.querySelector('#W-1-coordinates').value).toBe(value);
       }
     });
+
+    // Monk's Wall Enhancement adds its pencil on each render, after the first row's box, before Slow Doors' turn.
+    it('keeps one button another module adds to the row, however often the window redraws', async () => {
+      form().querySelector('.sd-pin-top').remove();
+      await redraw('zero');
+      let clicks = 0;
+      for (const value of ['one', 'two', 'three']) {
+        const pencil = document.createElement('button');
+        pencil.className = 'edit-wall-points';
+        pencil.addEventListener('click', () => { clicks += 1; });
+        form().querySelector('.sd-pin-top #W-1-coordinates').after(pencil);
+        await redraw(value);
+        expect(form().querySelectorAll('.edit-wall-points')).toHaveLength(1);
+        expect(form().querySelector('#W-1-coordinates').nextElementSibling.className).toBe('edit-wall-points');
+        expect(form().querySelector('#W-1-coordinates').value).toBe(value);
+      }
+      form().querySelector('.edit-wall-points').click();
+      expect(clicks).toBe(1);
+    });
   });
 
   describe('section order', () => {

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- The pencil that Monk's Wall Enhancement adds beside Wall Coordinates stays when the wall window redraws. It went with the old copy of the row.
+
 ## 2.0.4
 - **Proximity doors work on a scene the active GM isn't viewing.** Only the active GM's client watched for tokens, and only on the scene it had open, so the doors of any other scene stayed as they were. Now another GM who views the scene watches its doors, and with no GM there one player's client does and asks the GM's to move them. A GM must still be connected.
 - **Wall Coordinates stays at the top of the wall window** with Name and Levels, as it should. Foundry's box for it has no field name, so it scrolled away.
