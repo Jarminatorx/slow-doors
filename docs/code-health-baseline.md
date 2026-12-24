@@ -1587,7 +1587,7 @@ Open: `host/murals.js` keeps checks for Wall Murals builds before 0.10.0, becaus
 - **New members.** `resolveDoor({ door, name })` takes a macro's `scope` as it is, so no macro tests for a missing `door`. `getSolid(doorId)` answers what `setSolid` takes. `controlDoor(doorId, action)` works through `setDoorState`, so its permissions and answers are the same.
 - **Kept as they were:** `decontamination.js` and `door-in-the-wind.js`, which share no door rule. `cage.js` still puts its DOOR before the event's door.
 - **Behaviour.** The old and new macros ran side by side in 8,400 cases (every event and by hand, three door states, GM and player, ring on and off, a door selected or not, a good and a bad roll). Calls, warnings, chat, sounds and effects were the same in all.
-- **New macros:** `reveal-secret-door.js`, `locked-look.js`, `jammed-door.js`. They hold `[TEXT NEEDED n]` where the owner writes the wording. `reveal-secret-door.js` reads the flag `destroyed` raw, for no member answers it.
+- **New macros:** `reveal-secret-door.js`, `locked-look.js`, `jammed-door.js`. Their wording is a draft that the owner will rewrite. `reveal-secret-door.js` reads the flag `destroyed` raw, for no member answers it.
 - **Pack.** 18 ids as before, 3 new.
 - **Tests.** 2,313, with the 85 snapshots that differ on x86.
 - **Not run:** the C2 audit and the CodeScene comparison, and a check in a live Foundry.

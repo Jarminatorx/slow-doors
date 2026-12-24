@@ -1,5 +1,12 @@
 // Slow Doors macro: Jammed door.
-// [TEXT NEEDED 6]
+// Put it in a door's Macros list, tick Locked, and lock the door. Each
+// click on the door is a Strength check to shove it. The door shudders,
+// harder with every good shove, and after SHOVES good ones it opens.
+// Everyone's shoves count together. The count is kept in the chat log, so
+// clearing the chat starts it again. A player's last shove goes to the GM's
+// computer, so a GM must be connected. Blast and Revolving doors open too,
+// but don't shudder. The roll is D&D 5e's Strength; change FORMULA for your
+// system.
 // @name Jammed door
 // @folder Locked doors
 // @img icons/svg/anchor.svg
@@ -7,7 +14,7 @@
 const SHOVES = 3;       // good shoves before it gives way, whoever makes them
 const FORMULA = "1d20 + @abilities.str.mod";
 const DC = 13;
-const FLAVOR = "[TEXT NEEDED 7]";
+const FLAVOR = "Shoving the jammed door";
 
 const api = game.modules.get("slow-doors")?.api;
 if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");

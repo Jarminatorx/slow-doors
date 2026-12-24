@@ -1,5 +1,10 @@
 // Slow Doors macro: Reveal secret door.
-// [TEXT NEEDED 1]
+// Run it from the hotbar as the GM, with the searching token selected. It
+// rolls a Wisdom check, and on a success the nearest secret door within
+// REACH becomes a normal door that everyone can see. To reveal a door
+// without a roll, select the door itself on the Walls layer. If the door
+// has an image, the image fades in first (needs Sequencer). The roll is D&D
+// 5e's Wisdom; change FORMULA for your system.
 // @name Reveal secret door
 // @folder Door logic
 // @img icons/svg/eye.svg
@@ -10,12 +15,12 @@ const REACH = 2;        // how near the token must be, in grid squares
 const CHECK = true;     // roll for the selected token first
 const FORMULA = "1d20 + @abilities.wis.mod";
 const DC = 15;
-const FLAVOR = "[TEXT NEEDED 2]";
+const FLAVOR = "Searching for hidden doors";
 const FADE_MS = 1500;   // how long the door's picture takes to fade in; 0 for none
 
 const api = game.modules.get("slow-doors")?.api;
 if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
-if (!game.user.isGM) return ui.notifications.warn("[TEXT NEEDED 3]");
+if (!game.user.isGM) return ui.notifications.warn("Only the GM can run this macro.");
 
 const { SECRET, DOOR: NORMAL } = CONST.WALL_DOOR_TYPES;
 // A destroyed door is a secret door too, and stays one.
@@ -32,7 +37,7 @@ const nearest = () => canvas.walls.placeables.map(w => w.document).filter(isSecr
   .sort((a, b) => a.d - b.d)[0]?.doc;
 
 const doorDoc = api.resolveDoor({ ...scope, name: DOOR }) ?? (searcher ? nearest() : null);
-if (!doorDoc || !isSecret(doorDoc)) return ui.notifications.warn("[TEXT NEEDED 4]");
+if (!doorDoc || !isSecret(doorDoc)) return ui.notifications.warn("There is no secret door selected or close enough to the token.");
 
 if (CHECK && searcher?.actor) {
   const roll = await new Roll(FORMULA, searcher.actor.getRollData()).evaluate();

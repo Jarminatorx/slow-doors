@@ -1,5 +1,9 @@
 // Slow Doors macro: Locked look.
-// [TEXT NEEDED 5]
+// Run it from the hotbar as the GM, with a door selected. It locks the door
+// and changes its image to IMAGE (a chained or barred door, say). Run it
+// again to unlock the door and put its own image back. Import the macro
+// first and set IMAGE in your copy. If the door is unlocked or opened some
+// other way, it keeps the locked image until you run this again.
 // @name Locked look
 // @folder Locked doors
 // @img icons/svg/door-closed.svg
@@ -9,7 +13,7 @@ const IMAGE = "";   // the picture to show while it's locked; blank: the door on
 
 const api = game.modules.get("slow-doors")?.api;
 if (!api?.resolveDoor) return ui.notifications.warn("Slow Doors 2.1.0 or later is needed for this macro.");
-if (!game.user.isGM) return ui.notifications.warn("[TEXT NEEDED 3]");
+if (!game.user.isGM) return ui.notifications.warn("Only the GM can run this macro.");
 
 const given = api.resolveDoor({ ...scope, name: DOOR });
 const picked = canvas.walls.controlled.map(w => w.document);

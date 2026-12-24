@@ -13,8 +13,8 @@ Slow Doors 2.1.0 or later. A copy imported from an older version keeps working. 
 | Knock | Locked | Shudder and knock sound for everyone, and a whisper to the GM saying who knocked. | |
 | Pick the lock | Locked | A check: success unlocks it, failure rattles. | a GM connected* |
 | Bash it down | Locked | A Strength check: success bursts it open (a Blast door explodes), failure thuds and shakes. | a GM connected*; Sequencer for the shake |
-| Jammed door | Locked | [TEXT NEEDED 8] | a GM connected* |
-| Locked look | the hotbar | [TEXT NEEDED 9] | the GM runs it |
+| Jammed door | Locked | A Strength check for each shove: the door shudders, and gives way after a few good ones. | a GM connected* |
+| Locked look | the hotbar | Locks the door and changes its image. Run it again to undo both. | the GM runs it |
 | **Door logic** | | | |
 | Auto-close | Opened | Closes the door again after a few seconds. | |
 | Chain reaction | Opened, Closed | The named doors follow, one after another. | a GM, for locked ones* |
@@ -22,7 +22,7 @@ Slow Doors 2.1.0 or later. A copy imported from an older version keeps working. 
 | Relock on close | Closed | Locks the door again once it's shut. | a GM connected* |
 | Airlock cycle | Opening | The partner door closes, so both are never open together. | |
 | Cage | Opened, or the hotbar | Locks or frees a Sci-fi door's Closed Ring, optionally after a check. | |
-| Reveal secret door | the hotbar | [TEXT NEEDED 10] | the GM runs it; Sequencer for the fade |
+| Reveal secret door | the hotbar | A check for the selected token: on a success, the nearest secret door fades in as a normal door. | the GM runs it; Sequencer for the fade |
 | **Sound and shake** | | | |
 | Bash sounds | Opening (Blast doors) | A thud on each bash and a boom at the blast, timed to the door. | Sequencer for shakes |
 | Alarm | Proximity or Opening | Alarm sound, a flashing light and a whisper to the GM, with a cooldown. | Sequencer + JB2A for the light |
