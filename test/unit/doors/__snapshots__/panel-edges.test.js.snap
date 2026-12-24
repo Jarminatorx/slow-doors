@@ -58,35 +58,6 @@ exports[`the edges of the airlock type > are the same at every openness, full 1`
 }
 `;
 
-exports[`the edges of the airlock type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "71942e6819dbd859 edges=33",
-  "closing double barred passable": "6e46a279a828ad3e edges=33",
-  "closing double slipped": "71942e6819dbd859 edges=33",
-  "closing double slipped passable": "6e46a279a828ad3e edges=33",
-  "closing double solid": "14f0a5cbd501fc3d edges=66",
-  "closing double solid passable": "67e678350d62e47e edges=66",
-  "closing single barred": "8447135644149118 edges=29",
-  "closing single barred passable": "b6e45c89d445b1b4 edges=29",
-  "closing single slipped": "8447135644149118 edges=29",
-  "closing single slipped passable": "b6e45c89d445b1b4 edges=29",
-  "closing single solid": "a3047c90e7745164 edges=58",
-  "closing single solid passable": "efb619e2ca7c7010 edges=58",
-  "opening double barred": "71942e6819dbd859 edges=33",
-  "opening double barred passable": "6e46a279a828ad3e edges=33",
-  "opening double slipped": "71942e6819dbd859 edges=33",
-  "opening double slipped passable": "6e46a279a828ad3e edges=33",
-  "opening double solid": "14f0a5cbd501fc3d edges=66",
-  "opening double solid passable": "67e678350d62e47e edges=66",
-  "opening single barred": "8447135644149118 edges=29",
-  "opening single barred passable": "b6e45c89d445b1b4 edges=29",
-  "opening single slipped": "8447135644149118 edges=29",
-  "opening single slipped passable": "b6e45c89d445b1b4 edges=29",
-  "opening single solid": "a3047c90e7745164 edges=58",
-  "opening single solid passable": "efb619e2ca7c7010 edges=58",
-}
-`;
-
 exports[`the edges of the airlock type > are the same at every openness, glassBars 1`] = `
 {
   "closing double barred": "e6db292c9f429dac edges=28",
@@ -301,35 +272,6 @@ exports[`the edges of the airlock type > are the same when pushed through, full 
 }
 `;
 
-exports[`the edges of the airlock type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "20903c1bda050be9 edges=68",
-  "double barred side -1 at 0.7": "20903c1bda050be9 edges=68",
-  "double barred side 1 at 0.3": "20903c1bda050be9 edges=68",
-  "double barred side 1 at 0.7": "20903c1bda050be9 edges=68",
-  "double slipped side -1 at 0.3": "20903c1bda050be9 edges=68",
-  "double slipped side -1 at 0.7": "20903c1bda050be9 edges=68",
-  "double slipped side 1 at 0.3": "20903c1bda050be9 edges=68",
-  "double slipped side 1 at 0.7": "20903c1bda050be9 edges=68",
-  "double solid side -1 at 0.3": "c09b7085d653ccf2 edges=136",
-  "double solid side -1 at 0.7": "c09b7085d653ccf2 edges=136",
-  "double solid side 1 at 0.3": "c09b7085d653ccf2 edges=136",
-  "double solid side 1 at 0.7": "c09b7085d653ccf2 edges=136",
-  "single barred side -1 at 0.3": "146ac1323259045d edges=62",
-  "single barred side -1 at 0.7": "146ac1323259045d edges=62",
-  "single barred side 1 at 0.3": "146ac1323259045d edges=62",
-  "single barred side 1 at 0.7": "146ac1323259045d edges=62",
-  "single slipped side -1 at 0.3": "146ac1323259045d edges=62",
-  "single slipped side -1 at 0.7": "146ac1323259045d edges=62",
-  "single slipped side 1 at 0.3": "146ac1323259045d edges=62",
-  "single slipped side 1 at 0.7": "146ac1323259045d edges=62",
-  "single solid side -1 at 0.3": "a24bf3e35706bc19 edges=124",
-  "single solid side -1 at 0.7": "a24bf3e35706bc19 edges=124",
-  "single solid side 1 at 0.3": "a24bf3e35706bc19 edges=124",
-  "single solid side 1 at 0.7": "a24bf3e35706bc19 edges=124",
-}
-`;
-
 exports[`the edges of the airlock type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "a2c5504a71478658 edges=56",
@@ -530,35 +472,6 @@ exports[`the edges of the ascend type > are the same at every openness, full 1`]
   "opening single slipped passable": "3efb73f1ac4d92ee edges=16",
   "opening single solid": "ccd107abe70f45ba edges=27",
   "opening single solid passable": "18fdd44398c531a1 edges=24",
-}
-`;
-
-exports[`the edges of the ascend type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "1756bf27f2057de8 edges=25",
-  "closing double barred passable": "3114a1e9d8e49438 edges=21",
-  "closing double slipped": "3114a1e9d8e49438 edges=21",
-  "closing double slipped passable": "3114a1e9d8e49438 edges=21",
-  "closing double solid": "8f4ec60f6874fdd7 edges=32",
-  "closing double solid passable": "75ec179e0e5e9613 edges=29",
-  "closing single barred": "1756bf27f2057de8 edges=25",
-  "closing single barred passable": "3114a1e9d8e49438 edges=21",
-  "closing single slipped": "3114a1e9d8e49438 edges=21",
-  "closing single slipped passable": "3114a1e9d8e49438 edges=21",
-  "closing single solid": "8f4ec60f6874fdd7 edges=32",
-  "closing single solid passable": "75ec179e0e5e9613 edges=29",
-  "opening double barred": "1756bf27f2057de8 edges=25",
-  "opening double barred passable": "3114a1e9d8e49438 edges=21",
-  "opening double slipped": "3114a1e9d8e49438 edges=21",
-  "opening double slipped passable": "3114a1e9d8e49438 edges=21",
-  "opening double solid": "8f4ec60f6874fdd7 edges=32",
-  "opening double solid passable": "75ec179e0e5e9613 edges=29",
-  "opening single barred": "1756bf27f2057de8 edges=25",
-  "opening single barred passable": "3114a1e9d8e49438 edges=21",
-  "opening single slipped": "3114a1e9d8e49438 edges=21",
-  "opening single slipped passable": "3114a1e9d8e49438 edges=21",
-  "opening single solid": "8f4ec60f6874fdd7 edges=32",
-  "opening single solid passable": "75ec179e0e5e9613 edges=29",
 }
 `;
 
@@ -776,35 +689,6 @@ exports[`the edges of the ascend type > are the same when pushed through, full 1
 }
 `;
 
-exports[`the edges of the ascend type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "6b751fa1ad03876e edges=44",
-  "double barred side -1 at 0.7": "6b751fa1ad03876e edges=44",
-  "double barred side 1 at 0.3": "6b751fa1ad03876e edges=44",
-  "double barred side 1 at 0.7": "6b751fa1ad03876e edges=44",
-  "double slipped side -1 at 0.3": "80c0caf1d780fa2c edges=32",
-  "double slipped side -1 at 0.7": "80c0caf1d780fa2c edges=32",
-  "double slipped side 1 at 0.3": "80c0caf1d780fa2c edges=32",
-  "double slipped side 1 at 0.7": "80c0caf1d780fa2c edges=32",
-  "double solid side -1 at 0.3": "88691aabe52ffa77 edges=48",
-  "double solid side -1 at 0.7": "88691aabe52ffa77 edges=48",
-  "double solid side 1 at 0.3": "88691aabe52ffa77 edges=48",
-  "double solid side 1 at 0.7": "88691aabe52ffa77 edges=48",
-  "single barred side -1 at 0.3": "87d183586955c93f edges=40",
-  "single barred side -1 at 0.7": "87d183586955c93f edges=40",
-  "single barred side 1 at 0.3": "87d183586955c93f edges=40",
-  "single barred side 1 at 0.7": "87d183586955c93f edges=40",
-  "single slipped side -1 at 0.3": "cc7e342f4f244de2 edges=34",
-  "single slipped side -1 at 0.7": "cc7e342f4f244de2 edges=34",
-  "single slipped side 1 at 0.3": "cc7e342f4f244de2 edges=34",
-  "single slipped side 1 at 0.7": "cc7e342f4f244de2 edges=34",
-  "single solid side -1 at 0.3": "0b28fc684987ea8f edges=36",
-  "single solid side -1 at 0.7": "0b28fc684987ea8f edges=36",
-  "single solid side 1 at 0.3": "0b28fc684987ea8f edges=36",
-  "single solid side 1 at 0.7": "0b28fc684987ea8f edges=36",
-}
-`;
-
 exports[`the edges of the ascend type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "ad7a01ca4e02faa5 edges=32",
@@ -1005,35 +889,6 @@ exports[`the edges of the blast type > are the same at every openness, full 1`] 
   "opening single slipped passable": "d9d8ada6ec106913 edges=27",
   "opening single solid": "8f5b2c2474ba8710 edges=49",
   "opening single solid passable": "07c8874d467f1c1f edges=48",
-}
-`;
-
-exports[`the edges of the blast type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "9c9a34d833e2002a edges=34",
-  "closing double barred passable": "42ec714f3d756220 edges=32",
-  "closing double slipped": "e3ca2c048bc686c7 edges=33",
-  "closing double slipped passable": "42ec714f3d756220 edges=32",
-  "closing double solid": "7b3323971f4e2873 edges=59",
-  "closing double solid passable": "943ffa70e9012caa edges=58",
-  "closing single barred": "9c9a34d833e2002a edges=34",
-  "closing single barred passable": "42ec714f3d756220 edges=32",
-  "closing single slipped": "e3ca2c048bc686c7 edges=33",
-  "closing single slipped passable": "42ec714f3d756220 edges=32",
-  "closing single solid": "7b3323971f4e2873 edges=59",
-  "closing single solid passable": "943ffa70e9012caa edges=58",
-  "opening double barred": "9c9a34d833e2002a edges=34",
-  "opening double barred passable": "42ec714f3d756220 edges=32",
-  "opening double slipped": "e3ca2c048bc686c7 edges=33",
-  "opening double slipped passable": "42ec714f3d756220 edges=32",
-  "opening double solid": "7b3323971f4e2873 edges=59",
-  "opening double solid passable": "943ffa70e9012caa edges=58",
-  "opening single barred": "9c9a34d833e2002a edges=34",
-  "opening single barred passable": "42ec714f3d756220 edges=32",
-  "opening single slipped": "e3ca2c048bc686c7 edges=33",
-  "opening single slipped passable": "42ec714f3d756220 edges=32",
-  "opening single solid": "7b3323971f4e2873 edges=59",
-  "opening single solid passable": "943ffa70e9012caa edges=58",
 }
 `;
 
@@ -1251,35 +1106,6 @@ exports[`the edges of the blast type > are the same when pushed through, full 1`
 }
 `;
 
-exports[`the edges of the blast type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "e1c1713c5dc42d24 edges=75",
-  "double barred side -1 at 0.7": "e1c1713c5dc42d24 edges=75",
-  "double barred side 1 at 0.3": "e1c1713c5dc42d24 edges=75",
-  "double barred side 1 at 0.7": "e1c1713c5dc42d24 edges=75",
-  "double slipped side -1 at 0.3": "0477b44f35c44199 edges=74",
-  "double slipped side -1 at 0.7": "0477b44f35c44199 edges=74",
-  "double slipped side 1 at 0.3": "0477b44f35c44199 edges=74",
-  "double slipped side 1 at 0.7": "0477b44f35c44199 edges=74",
-  "double solid side -1 at 0.3": "ecbd56cc7557bfa5 edges=134",
-  "double solid side -1 at 0.7": "ecbd56cc7557bfa5 edges=134",
-  "double solid side 1 at 0.3": "ecbd56cc7557bfa5 edges=134",
-  "double solid side 1 at 0.7": "ecbd56cc7557bfa5 edges=134",
-  "single barred side -1 at 0.3": "e1c1713c5dc42d24 edges=75",
-  "single barred side -1 at 0.7": "e1c1713c5dc42d24 edges=75",
-  "single barred side 1 at 0.3": "e1c1713c5dc42d24 edges=75",
-  "single barred side 1 at 0.7": "e1c1713c5dc42d24 edges=75",
-  "single slipped side -1 at 0.3": "0477b44f35c44199 edges=74",
-  "single slipped side -1 at 0.7": "0477b44f35c44199 edges=74",
-  "single slipped side 1 at 0.3": "0477b44f35c44199 edges=74",
-  "single slipped side 1 at 0.7": "0477b44f35c44199 edges=74",
-  "single solid side -1 at 0.3": "ecbd56cc7557bfa5 edges=134",
-  "single solid side -1 at 0.7": "ecbd56cc7557bfa5 edges=134",
-  "single solid side 1 at 0.3": "ecbd56cc7557bfa5 edges=134",
-  "single solid side 1 at 0.7": "ecbd56cc7557bfa5 edges=134",
-}
-`;
-
 exports[`the edges of the blast type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "c6518f154e3ff9c3 edges=53",
@@ -1480,35 +1306,6 @@ exports[`the edges of the curtains type > are the same at every openness, full 1
   "opening single slipped passable": "1a75ffb5c31b00d6 edges=32",
   "opening single solid": "dae378283a497e9e edges=50",
   "opening single solid passable": "dae378283a497e9e edges=50",
-}
-`;
-
-exports[`the edges of the curtains type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "f4ca9029097de582 edges=40",
-  "closing double barred passable": "2a340d3b9ce6a43e edges=39",
-  "closing double slipped": "f4ca9029097de582 edges=40",
-  "closing double slipped passable": "2a340d3b9ce6a43e edges=39",
-  "closing double solid": "1df8a0eafe23996f edges=78",
-  "closing double solid passable": "1df8a0eafe23996f edges=78",
-  "closing single barred": "cec98954f34f9a4d edges=38",
-  "closing single barred passable": "7df372b13d509dcf edges=37",
-  "closing single slipped": "cec98954f34f9a4d edges=38",
-  "closing single slipped passable": "7df372b13d509dcf edges=37",
-  "closing single solid": "f0da71650794a46e edges=60",
-  "closing single solid passable": "f0da71650794a46e edges=60",
-  "opening double barred": "f4ca9029097de582 edges=40",
-  "opening double barred passable": "2a340d3b9ce6a43e edges=39",
-  "opening double slipped": "f4ca9029097de582 edges=40",
-  "opening double slipped passable": "2a340d3b9ce6a43e edges=39",
-  "opening double solid": "1df8a0eafe23996f edges=78",
-  "opening double solid passable": "1df8a0eafe23996f edges=78",
-  "opening single barred": "cec98954f34f9a4d edges=38",
-  "opening single barred passable": "7df372b13d509dcf edges=37",
-  "opening single slipped": "cec98954f34f9a4d edges=38",
-  "opening single slipped passable": "7df372b13d509dcf edges=37",
-  "opening single solid": "f0da71650794a46e edges=60",
-  "opening single solid passable": "f0da71650794a46e edges=60",
 }
 `;
 
@@ -1726,35 +1523,6 @@ exports[`the edges of the curtains type > are the same when pushed through, full
 }
 `;
 
-exports[`the edges of the curtains type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "52061b6581aa5a8d edges=72",
-  "double barred side -1 at 0.7": "834861e8189c8de4 edges=72",
-  "double barred side 1 at 0.3": "165f6a1076391778 edges=72",
-  "double barred side 1 at 0.7": "c3247d5917b1ae3d edges=72",
-  "double slipped side -1 at 0.3": "52061b6581aa5a8d edges=72",
-  "double slipped side -1 at 0.7": "834861e8189c8de4 edges=72",
-  "double slipped side 1 at 0.3": "165f6a1076391778 edges=72",
-  "double slipped side 1 at 0.7": "c3247d5917b1ae3d edges=72",
-  "double solid side -1 at 0.3": "daafb15230aad39c edges=72",
-  "double solid side -1 at 0.7": "94648655e483d44b edges=72",
-  "double solid side 1 at 0.3": "b4b11d207d88398d edges=72",
-  "double solid side 1 at 0.7": "af03e13c1ff9cfb7 edges=72",
-  "single barred side -1 at 0.3": "266511d515287675 edges=72",
-  "single barred side -1 at 0.7": "7631f70a2d5994a1 edges=72",
-  "single barred side 1 at 0.3": "41d6e92b7ba4fb1a edges=72",
-  "single barred side 1 at 0.7": "5d1a63e138eeac7d edges=72",
-  "single slipped side -1 at 0.3": "266511d515287675 edges=72",
-  "single slipped side -1 at 0.7": "7631f70a2d5994a1 edges=72",
-  "single slipped side 1 at 0.3": "41d6e92b7ba4fb1a edges=72",
-  "single slipped side 1 at 0.7": "5d1a63e138eeac7d edges=72",
-  "single solid side -1 at 0.3": "020e22f030735076 edges=72",
-  "single solid side -1 at 0.7": "9c362c0adab4a5ed edges=72",
-  "single solid side 1 at 0.3": "e7269f8b733862a5 edges=72",
-  "single solid side 1 at 0.7": "6cf075943ef26e10 edges=72",
-}
-`;
-
 exports[`the edges of the curtains type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "24eafffbe4175e87 edges=0",
@@ -1955,35 +1723,6 @@ exports[`the edges of the descend type > are the same at every openness, full 1`
   "opening single slipped passable": "3e51b57b242e5a81 edges=16",
   "opening single solid": "964ebe5cd9bc778f edges=31",
   "opening single solid passable": "950513684321ddd4 edges=28",
-}
-`;
-
-exports[`the edges of the descend type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "d682c9e60a38d148 edges=25",
-  "closing double barred passable": "af91ebb672c69753 edges=21",
-  "closing double slipped": "af91ebb672c69753 edges=21",
-  "closing double slipped passable": "af91ebb672c69753 edges=21",
-  "closing double solid": "14bdc102cae201ad edges=36",
-  "closing double solid passable": "7af32b87f92558f7 edges=33",
-  "closing single barred": "d682c9e60a38d148 edges=25",
-  "closing single barred passable": "af91ebb672c69753 edges=21",
-  "closing single slipped": "af91ebb672c69753 edges=21",
-  "closing single slipped passable": "af91ebb672c69753 edges=21",
-  "closing single solid": "14bdc102cae201ad edges=36",
-  "closing single solid passable": "7af32b87f92558f7 edges=33",
-  "opening double barred": "d682c9e60a38d148 edges=25",
-  "opening double barred passable": "af91ebb672c69753 edges=21",
-  "opening double slipped": "af91ebb672c69753 edges=21",
-  "opening double slipped passable": "af91ebb672c69753 edges=21",
-  "opening double solid": "14bdc102cae201ad edges=36",
-  "opening double solid passable": "7af32b87f92558f7 edges=33",
-  "opening single barred": "d682c9e60a38d148 edges=25",
-  "opening single barred passable": "af91ebb672c69753 edges=21",
-  "opening single slipped": "af91ebb672c69753 edges=21",
-  "opening single slipped passable": "af91ebb672c69753 edges=21",
-  "opening single solid": "14bdc102cae201ad edges=36",
-  "opening single solid passable": "7af32b87f92558f7 edges=33",
 }
 `;
 
@@ -2201,35 +1940,6 @@ exports[`the edges of the descend type > are the same when pushed through, full 
 }
 `;
 
-exports[`the edges of the descend type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "6b751fa1ad03876e edges=44",
-  "double barred side -1 at 0.7": "6b751fa1ad03876e edges=44",
-  "double barred side 1 at 0.3": "6b751fa1ad03876e edges=44",
-  "double barred side 1 at 0.7": "6b751fa1ad03876e edges=44",
-  "double slipped side -1 at 0.3": "80c0caf1d780fa2c edges=32",
-  "double slipped side -1 at 0.7": "80c0caf1d780fa2c edges=32",
-  "double slipped side 1 at 0.3": "80c0caf1d780fa2c edges=32",
-  "double slipped side 1 at 0.7": "80c0caf1d780fa2c edges=32",
-  "double solid side -1 at 0.3": "7bda19b185a8f5f7 edges=56",
-  "double solid side -1 at 0.7": "7bda19b185a8f5f7 edges=56",
-  "double solid side 1 at 0.3": "7bda19b185a8f5f7 edges=56",
-  "double solid side 1 at 0.7": "7bda19b185a8f5f7 edges=56",
-  "single barred side -1 at 0.3": "87d183586955c93f edges=40",
-  "single barred side -1 at 0.7": "87d183586955c93f edges=40",
-  "single barred side 1 at 0.3": "87d183586955c93f edges=40",
-  "single barred side 1 at 0.7": "87d183586955c93f edges=40",
-  "single slipped side -1 at 0.3": "cc7e342f4f244de2 edges=34",
-  "single slipped side -1 at 0.7": "cc7e342f4f244de2 edges=34",
-  "single slipped side 1 at 0.3": "cc7e342f4f244de2 edges=34",
-  "single slipped side 1 at 0.7": "cc7e342f4f244de2 edges=34",
-  "single solid side -1 at 0.3": "ee04006d6c27a808 edges=44",
-  "single solid side -1 at 0.7": "ee04006d6c27a808 edges=44",
-  "single solid side 1 at 0.3": "ee04006d6c27a808 edges=44",
-  "single solid side 1 at 0.7": "ee04006d6c27a808 edges=44",
-}
-`;
-
 exports[`the edges of the descend type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "ad7a01ca4e02faa5 edges=32",
@@ -2430,35 +2140,6 @@ exports[`the edges of the garage type > are the same at every openness, full 1`]
   "opening single slipped passable": "9d582ef5269bb9ee edges=16",
   "opening single solid": "3aae46dacb735f35 edges=26",
   "opening single solid passable": "11cabdd494127505 edges=24",
-}
-`;
-
-exports[`the edges of the garage type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "e1b1948424ec3519 edges=25",
-  "closing double barred passable": "92ae9500fac57b00 edges=21",
-  "closing double slipped": "92ae9500fac57b00 edges=21",
-  "closing double slipped passable": "92ae9500fac57b00 edges=21",
-  "closing double solid": "36734100f781669b edges=31",
-  "closing double solid passable": "c73836c3ab50a3d1 edges=29",
-  "closing single barred": "e1b1948424ec3519 edges=25",
-  "closing single barred passable": "92ae9500fac57b00 edges=21",
-  "closing single slipped": "92ae9500fac57b00 edges=21",
-  "closing single slipped passable": "92ae9500fac57b00 edges=21",
-  "closing single solid": "36734100f781669b edges=31",
-  "closing single solid passable": "c73836c3ab50a3d1 edges=29",
-  "opening double barred": "e1b1948424ec3519 edges=25",
-  "opening double barred passable": "92ae9500fac57b00 edges=21",
-  "opening double slipped": "92ae9500fac57b00 edges=21",
-  "opening double slipped passable": "92ae9500fac57b00 edges=21",
-  "opening double solid": "36734100f781669b edges=31",
-  "opening double solid passable": "c73836c3ab50a3d1 edges=29",
-  "opening single barred": "e1b1948424ec3519 edges=25",
-  "opening single barred passable": "92ae9500fac57b00 edges=21",
-  "opening single slipped": "92ae9500fac57b00 edges=21",
-  "opening single slipped passable": "92ae9500fac57b00 edges=21",
-  "opening single solid": "36734100f781669b edges=31",
-  "opening single solid passable": "c73836c3ab50a3d1 edges=29",
 }
 `;
 
@@ -2676,35 +2357,6 @@ exports[`the edges of the garage type > are the same when pushed through, full 1
 }
 `;
 
-exports[`the edges of the garage type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "bf929e55727b2ed6 edges=48",
-  "double barred side -1 at 0.7": "bf929e55727b2ed6 edges=48",
-  "double barred side 1 at 0.3": "bf929e55727b2ed6 edges=48",
-  "double barred side 1 at 0.7": "bf929e55727b2ed6 edges=48",
-  "double slipped side -1 at 0.3": "1bda310e0ca033dc edges=44",
-  "double slipped side -1 at 0.7": "1bda310e0ca033dc edges=44",
-  "double slipped side 1 at 0.3": "1bda310e0ca033dc edges=44",
-  "double slipped side 1 at 0.7": "1bda310e0ca033dc edges=44",
-  "double solid side -1 at 0.3": "ea54fb18cc48e1ea edges=64",
-  "double solid side -1 at 0.7": "ea54fb18cc48e1ea edges=64",
-  "double solid side 1 at 0.3": "ea54fb18cc48e1ea edges=64",
-  "double solid side 1 at 0.7": "ea54fb18cc48e1ea edges=64",
-  "single barred side -1 at 0.3": "bf929e55727b2ed6 edges=48",
-  "single barred side -1 at 0.7": "bf929e55727b2ed6 edges=48",
-  "single barred side 1 at 0.3": "bf929e55727b2ed6 edges=48",
-  "single barred side 1 at 0.7": "bf929e55727b2ed6 edges=48",
-  "single slipped side -1 at 0.3": "1bda310e0ca033dc edges=44",
-  "single slipped side -1 at 0.7": "1bda310e0ca033dc edges=44",
-  "single slipped side 1 at 0.3": "1bda310e0ca033dc edges=44",
-  "single slipped side 1 at 0.7": "1bda310e0ca033dc edges=44",
-  "single solid side -1 at 0.3": "ea54fb18cc48e1ea edges=64",
-  "single solid side -1 at 0.7": "ea54fb18cc48e1ea edges=64",
-  "single solid side 1 at 0.3": "ea54fb18cc48e1ea edges=64",
-  "single solid side 1 at 0.7": "ea54fb18cc48e1ea edges=64",
-}
-`;
-
 exports[`the edges of the garage type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "487b4bc4211f9900 edges=36",
@@ -2905,35 +2557,6 @@ exports[`the edges of the iris type > are the same at every openness, full 1`] =
   "opening single slipped passable": "4f58be9955e22e0a edges=95",
   "opening single solid": "9f734a6793232764 edges=201",
   "opening single solid passable": "f719de3fe397f105 edges=198",
-}
-`;
-
-exports[`the edges of the iris type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "3b083e545a017da5 edges=110",
-  "closing double barred passable": "abefe4b54ea7f967 edges=100",
-  "closing double slipped": "732bb4fafd3f1390 edges=103",
-  "closing double slipped passable": "7a6076e7e3165279 edges=100",
-  "closing double solid": "28aa3fac20022526 edges=206",
-  "closing double solid passable": "7344fd243bb80b4d edges=203",
-  "closing single barred": "3b083e545a017da5 edges=110",
-  "closing single barred passable": "abefe4b54ea7f967 edges=100",
-  "closing single slipped": "732bb4fafd3f1390 edges=103",
-  "closing single slipped passable": "7a6076e7e3165279 edges=100",
-  "closing single solid": "28aa3fac20022526 edges=206",
-  "closing single solid passable": "7344fd243bb80b4d edges=203",
-  "opening double barred": "3b083e545a017da5 edges=110",
-  "opening double barred passable": "abefe4b54ea7f967 edges=100",
-  "opening double slipped": "732bb4fafd3f1390 edges=103",
-  "opening double slipped passable": "7a6076e7e3165279 edges=100",
-  "opening double solid": "28aa3fac20022526 edges=206",
-  "opening double solid passable": "7344fd243bb80b4d edges=203",
-  "opening single barred": "3b083e545a017da5 edges=110",
-  "opening single barred passable": "abefe4b54ea7f967 edges=100",
-  "opening single slipped": "732bb4fafd3f1390 edges=103",
-  "opening single slipped passable": "7a6076e7e3165279 edges=100",
-  "opening single solid": "28aa3fac20022526 edges=206",
-  "opening single solid passable": "7344fd243bb80b4d edges=203",
 }
 `;
 
@@ -3151,35 +2774,6 @@ exports[`the edges of the iris type > are the same when pushed through, full 1`]
 }
 `;
 
-exports[`the edges of the iris type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "2a169c490bc4eadc edges=218",
-  "double barred side -1 at 0.7": "2a169c490bc4eadc edges=218",
-  "double barred side 1 at 0.3": "2a169c490bc4eadc edges=218",
-  "double barred side 1 at 0.7": "2a169c490bc4eadc edges=218",
-  "double slipped side -1 at 0.3": "472daddc8d39201d edges=211",
-  "double slipped side -1 at 0.7": "472daddc8d39201d edges=211",
-  "double slipped side 1 at 0.3": "472daddc8d39201d edges=211",
-  "double slipped side 1 at 0.7": "472daddc8d39201d edges=211",
-  "double solid side -1 at 0.3": "1417ff35a01188c5 edges=391",
-  "double solid side -1 at 0.7": "1417ff35a01188c5 edges=391",
-  "double solid side 1 at 0.3": "1417ff35a01188c5 edges=391",
-  "double solid side 1 at 0.7": "1417ff35a01188c5 edges=391",
-  "single barred side -1 at 0.3": "2a169c490bc4eadc edges=218",
-  "single barred side -1 at 0.7": "2a169c490bc4eadc edges=218",
-  "single barred side 1 at 0.3": "2a169c490bc4eadc edges=218",
-  "single barred side 1 at 0.7": "2a169c490bc4eadc edges=218",
-  "single slipped side -1 at 0.3": "472daddc8d39201d edges=211",
-  "single slipped side -1 at 0.7": "472daddc8d39201d edges=211",
-  "single slipped side 1 at 0.3": "472daddc8d39201d edges=211",
-  "single slipped side 1 at 0.7": "472daddc8d39201d edges=211",
-  "single solid side -1 at 0.3": "1417ff35a01188c5 edges=391",
-  "single solid side -1 at 0.7": "1417ff35a01188c5 edges=391",
-  "single solid side 1 at 0.3": "1417ff35a01188c5 edges=391",
-  "single solid side 1 at 0.7": "1417ff35a01188c5 edges=391",
-}
-`;
-
 exports[`the edges of the iris type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "df05e9020052fc26 edges=38",
@@ -3380,35 +2974,6 @@ exports[`the edges of the louvres type > are the same at every openness, full 1`
   "opening single slipped passable": "d95b4a0a025a7081 edges=30",
   "opening single solid": "175717f2330d4cee edges=60",
   "opening single solid passable": "175717f2330d4cee edges=60",
-}
-`;
-
-exports[`the edges of the louvres type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "e01c1acf6f0935ca edges=35",
-  "closing double barred passable": "e01c1acf6f0935ca edges=35",
-  "closing double slipped": "e01c1acf6f0935ca edges=35",
-  "closing double slipped passable": "e01c1acf6f0935ca edges=35",
-  "closing double solid": "b090f04d2816cfce edges=70",
-  "closing double solid passable": "b090f04d2816cfce edges=70",
-  "closing single barred": "fc261812a348d01d edges=35",
-  "closing single barred passable": "fc261812a348d01d edges=35",
-  "closing single slipped": "fc261812a348d01d edges=35",
-  "closing single slipped passable": "fc261812a348d01d edges=35",
-  "closing single solid": "5f45427a62d1baec edges=70",
-  "closing single solid passable": "5f45427a62d1baec edges=70",
-  "opening double barred": "e01c1acf6f0935ca edges=35",
-  "opening double barred passable": "e01c1acf6f0935ca edges=35",
-  "opening double slipped": "e01c1acf6f0935ca edges=35",
-  "opening double slipped passable": "e01c1acf6f0935ca edges=35",
-  "opening double solid": "b090f04d2816cfce edges=70",
-  "opening double solid passable": "b090f04d2816cfce edges=70",
-  "opening single barred": "fc261812a348d01d edges=35",
-  "opening single barred passable": "fc261812a348d01d edges=35",
-  "opening single slipped": "fc261812a348d01d edges=35",
-  "opening single slipped passable": "fc261812a348d01d edges=35",
-  "opening single solid": "5f45427a62d1baec edges=70",
-  "opening single solid passable": "5f45427a62d1baec edges=70",
 }
 `;
 
@@ -3626,35 +3191,6 @@ exports[`the edges of the louvres type > are the same when pushed through, full 
 }
 `;
 
-exports[`the edges of the louvres type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "6350befd88aa7e9c edges=84",
-  "double barred side -1 at 0.7": "628fd8a22cd039d7 edges=84",
-  "double barred side 1 at 0.3": "dc757cd3d2047aa2 edges=84",
-  "double barred side 1 at 0.7": "4bfd468bdada2f2a edges=84",
-  "double slipped side -1 at 0.3": "6350befd88aa7e9c edges=84",
-  "double slipped side -1 at 0.7": "628fd8a22cd039d7 edges=84",
-  "double slipped side 1 at 0.3": "dc757cd3d2047aa2 edges=84",
-  "double slipped side 1 at 0.7": "4bfd468bdada2f2a edges=84",
-  "double solid side -1 at 0.3": "55b0d8ce72011b08 edges=168",
-  "double solid side -1 at 0.7": "f90908cde494501e edges=168",
-  "double solid side 1 at 0.3": "0337d4c9a172a359 edges=168",
-  "double solid side 1 at 0.7": "6a5e65b44fe2ff2f edges=168",
-  "single barred side -1 at 0.3": "6350befd88aa7e9c edges=84",
-  "single barred side -1 at 0.7": "628fd8a22cd039d7 edges=84",
-  "single barred side 1 at 0.3": "dc757cd3d2047aa2 edges=84",
-  "single barred side 1 at 0.7": "4bfd468bdada2f2a edges=84",
-  "single slipped side -1 at 0.3": "6350befd88aa7e9c edges=84",
-  "single slipped side -1 at 0.7": "628fd8a22cd039d7 edges=84",
-  "single slipped side 1 at 0.3": "dc757cd3d2047aa2 edges=84",
-  "single slipped side 1 at 0.7": "4bfd468bdada2f2a edges=84",
-  "single solid side -1 at 0.3": "55b0d8ce72011b08 edges=168",
-  "single solid side -1 at 0.7": "f90908cde494501e edges=168",
-  "single solid side 1 at 0.3": "0337d4c9a172a359 edges=168",
-  "single solid side 1 at 0.7": "6a5e65b44fe2ff2f edges=168",
-}
-`;
-
 exports[`the edges of the louvres type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "011e26f3b8b61681 edges=0",
@@ -3855,35 +3391,6 @@ exports[`the edges of the portal type > are the same at every openness, full 1`]
   "opening single slipped passable": "899ee36b86085efd edges=20",
   "opening single solid": "c9c21a5f2db35607 edges=10",
   "opening single solid passable": "94270fed5ad16c6b edges=10",
-}
-`;
-
-exports[`the edges of the portal type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "d34ae776653fe755 edges=55",
-  "closing double barred passable": "fe9abf8fd9491c84 edges=45",
-  "closing double slipped": "99985019ad2667ab edges=45",
-  "closing double slipped passable": "99985019ad2667ab edges=45",
-  "closing double solid": "1f68ad4180ffb505 edges=30",
-  "closing double solid passable": "9ac70b9d6f64f375 edges=30",
-  "closing single barred": "7f6410f21318800c edges=30",
-  "closing single barred passable": "e6a484e61a9ab3e6 edges=25",
-  "closing single slipped": "ad3ec3e1686e5db8 edges=25",
-  "closing single slipped passable": "ad3ec3e1686e5db8 edges=25",
-  "closing single solid": "1fb0c3baa6814085 edges=20",
-  "closing single solid passable": "3af85f42eddb837b edges=20",
-  "opening double barred": "d34ae776653fe755 edges=55",
-  "opening double barred passable": "fe9abf8fd9491c84 edges=45",
-  "opening double slipped": "99985019ad2667ab edges=45",
-  "opening double slipped passable": "99985019ad2667ab edges=45",
-  "opening double solid": "1f68ad4180ffb505 edges=30",
-  "opening double solid passable": "9ac70b9d6f64f375 edges=30",
-  "opening single barred": "7f6410f21318800c edges=30",
-  "opening single barred passable": "e6a484e61a9ab3e6 edges=25",
-  "opening single slipped": "ad3ec3e1686e5db8 edges=25",
-  "opening single slipped passable": "ad3ec3e1686e5db8 edges=25",
-  "opening single solid": "1fb0c3baa6814085 edges=20",
-  "opening single solid passable": "3af85f42eddb837b edges=20",
 }
 `;
 
@@ -4101,35 +3608,6 @@ exports[`the edges of the portal type > are the same when pushed through, full 1
 }
 `;
 
-exports[`the edges of the portal type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "3cac9391c257f604 edges=120",
-  "double barred side -1 at 0.7": "3cac9391c257f604 edges=120",
-  "double barred side 1 at 0.3": "3cac9391c257f604 edges=120",
-  "double barred side 1 at 0.7": "3cac9391c257f604 edges=120",
-  "double slipped side -1 at 0.3": "98ed7d27a88ba634 edges=108",
-  "double slipped side -1 at 0.7": "98ed7d27a88ba634 edges=108",
-  "double slipped side 1 at 0.3": "98ed7d27a88ba634 edges=108",
-  "double slipped side 1 at 0.7": "98ed7d27a88ba634 edges=108",
-  "double solid side -1 at 0.3": "812ab61acdfd861f edges=72",
-  "double solid side -1 at 0.7": "812ab61acdfd861f edges=72",
-  "double solid side 1 at 0.3": "812ab61acdfd861f edges=72",
-  "double solid side 1 at 0.7": "812ab61acdfd861f edges=72",
-  "single barred side -1 at 0.3": "85013925e174f5fe edges=66",
-  "single barred side -1 at 0.7": "85013925e174f5fe edges=66",
-  "single barred side 1 at 0.3": "85013925e174f5fe edges=66",
-  "single barred side 1 at 0.7": "85013925e174f5fe edges=66",
-  "single slipped side -1 at 0.3": "e533a5e5e58a532e edges=60",
-  "single slipped side -1 at 0.7": "e533a5e5e58a532e edges=60",
-  "single slipped side 1 at 0.3": "e533a5e5e58a532e edges=60",
-  "single slipped side 1 at 0.7": "e533a5e5e58a532e edges=60",
-  "single solid side -1 at 0.3": "ce6566276defc526 edges=48",
-  "single solid side -1 at 0.7": "ce6566276defc526 edges=48",
-  "single solid side 1 at 0.3": "ce6566276defc526 edges=48",
-  "single solid side 1 at 0.7": "ce6566276defc526 edges=48",
-}
-`;
-
 exports[`the edges of the portal type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "9728547e66799b6f edges=108",
@@ -4330,35 +3808,6 @@ exports[`the edges of the revolving type > are the same at every openness, full 
   "opening single slipped passable": "113cb6ca73d7f412 edges=80",
   "opening single solid": "c758eef8c59f3cfb edges=160",
   "opening single solid passable": "93012cb853bc9adf edges=160",
-}
-`;
-
-exports[`the edges of the revolving type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "861d5ba46d15d700 edges=85",
-  "closing double barred passable": "e86e95e968b17c06 edges=85",
-  "closing double slipped": "861d5ba46d15d700 edges=85",
-  "closing double slipped passable": "e86e95e968b17c06 edges=85",
-  "closing double solid": "a5d604f29fe487da edges=170",
-  "closing double solid passable": "bf4539e53bd36c3b edges=170",
-  "closing single barred": "861d5ba46d15d700 edges=85",
-  "closing single barred passable": "e86e95e968b17c06 edges=85",
-  "closing single slipped": "861d5ba46d15d700 edges=85",
-  "closing single slipped passable": "e86e95e968b17c06 edges=85",
-  "closing single solid": "a5d604f29fe487da edges=170",
-  "closing single solid passable": "bf4539e53bd36c3b edges=170",
-  "opening double barred": "868d96b51b82abf8 edges=85",
-  "opening double barred passable": "092f79d55a0560d6 edges=85",
-  "opening double slipped": "868d96b51b82abf8 edges=85",
-  "opening double slipped passable": "092f79d55a0560d6 edges=85",
-  "opening double solid": "dd97b46e57833a5c edges=170",
-  "opening double solid passable": "7aa1bdb9c7239bca edges=170",
-  "opening single barred": "868d96b51b82abf8 edges=85",
-  "opening single barred passable": "092f79d55a0560d6 edges=85",
-  "opening single slipped": "868d96b51b82abf8 edges=85",
-  "opening single slipped passable": "092f79d55a0560d6 edges=85",
-  "opening single solid": "dd97b46e57833a5c edges=170",
-  "opening single solid passable": "7aa1bdb9c7239bca edges=170",
 }
 `;
 
@@ -4576,35 +4025,6 @@ exports[`the edges of the revolving type > are the same when pushed through, ful
 }
 `;
 
-exports[`the edges of the revolving type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "502577a2d2468149 edges=204",
-  "double barred side -1 at 0.7": "5ad913a7977f67ce edges=204",
-  "double barred side 1 at 0.3": "5ad913a7977f67ce edges=204",
-  "double barred side 1 at 0.7": "502577a2d2468149 edges=204",
-  "double slipped side -1 at 0.3": "502577a2d2468149 edges=204",
-  "double slipped side -1 at 0.7": "5ad913a7977f67ce edges=204",
-  "double slipped side 1 at 0.3": "5ad913a7977f67ce edges=204",
-  "double slipped side 1 at 0.7": "502577a2d2468149 edges=204",
-  "double solid side -1 at 0.3": "76d06aaf7758194d edges=408",
-  "double solid side -1 at 0.7": "f4b78d59ca56c4e4 edges=408",
-  "double solid side 1 at 0.3": "f4b78d59ca56c4e4 edges=408",
-  "double solid side 1 at 0.7": "76d06aaf7758194d edges=408",
-  "single barred side -1 at 0.3": "502577a2d2468149 edges=204",
-  "single barred side -1 at 0.7": "5ad913a7977f67ce edges=204",
-  "single barred side 1 at 0.3": "5ad913a7977f67ce edges=204",
-  "single barred side 1 at 0.7": "502577a2d2468149 edges=204",
-  "single slipped side -1 at 0.3": "502577a2d2468149 edges=204",
-  "single slipped side -1 at 0.7": "5ad913a7977f67ce edges=204",
-  "single slipped side 1 at 0.3": "5ad913a7977f67ce edges=204",
-  "single slipped side 1 at 0.7": "502577a2d2468149 edges=204",
-  "single solid side -1 at 0.3": "76d06aaf7758194d edges=408",
-  "single solid side -1 at 0.7": "f4b78d59ca56c4e4 edges=408",
-  "single solid side 1 at 0.3": "f4b78d59ca56c4e4 edges=408",
-  "single solid side 1 at 0.7": "76d06aaf7758194d edges=408",
-}
-`;
-
 exports[`the edges of the revolving type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "8361ee37a10117bb edges=192",
@@ -4805,35 +4225,6 @@ exports[`the edges of the scifi type > are the same at every openness, full 1`] 
   "opening single slipped passable": "fef9b2d591f02851 edges=64",
   "opening single solid": "18d96d4aa5dcf143 edges=103",
   "opening single solid passable": "f393956c5540cf3f edges=102",
-}
-`;
-
-exports[`the edges of the scifi type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "6298807ea619d8ab edges=71",
-  "closing double barred passable": "79b14adde4d42172 edges=69",
-  "closing double slipped": "4fd662ca181e1637 edges=70",
-  "closing double slipped passable": "79b14adde4d42172 edges=69",
-  "closing double solid": "16151944a4ee2b6c edges=113",
-  "closing double solid passable": "6e6b7a261a14d1de edges=112",
-  "closing single barred": "6298807ea619d8ab edges=71",
-  "closing single barred passable": "79b14adde4d42172 edges=69",
-  "closing single slipped": "4fd662ca181e1637 edges=70",
-  "closing single slipped passable": "79b14adde4d42172 edges=69",
-  "closing single solid": "16151944a4ee2b6c edges=113",
-  "closing single solid passable": "6e6b7a261a14d1de edges=112",
-  "opening double barred": "6298807ea619d8ab edges=71",
-  "opening double barred passable": "79b14adde4d42172 edges=69",
-  "opening double slipped": "4fd662ca181e1637 edges=70",
-  "opening double slipped passable": "79b14adde4d42172 edges=69",
-  "opening double solid": "16151944a4ee2b6c edges=113",
-  "opening double solid passable": "6e6b7a261a14d1de edges=112",
-  "opening single barred": "6298807ea619d8ab edges=71",
-  "opening single barred passable": "79b14adde4d42172 edges=69",
-  "opening single slipped": "4fd662ca181e1637 edges=70",
-  "opening single slipped passable": "79b14adde4d42172 edges=69",
-  "opening single solid": "16151944a4ee2b6c edges=113",
-  "opening single solid passable": "6e6b7a261a14d1de edges=112",
 }
 `;
 
@@ -5051,35 +4442,6 @@ exports[`the edges of the scifi type > are the same when pushed through, full 1`
 }
 `;
 
-exports[`the edges of the scifi type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "06391afa8813719b edges=203",
-  "double barred side -1 at 0.7": "06391afa8813719b edges=203",
-  "double barred side 1 at 0.3": "06391afa8813719b edges=203",
-  "double barred side 1 at 0.7": "06391afa8813719b edges=203",
-  "double slipped side -1 at 0.3": "a1a110f4f06e350e edges=202",
-  "double slipped side -1 at 0.7": "a1a110f4f06e350e edges=202",
-  "double slipped side 1 at 0.3": "a1a110f4f06e350e edges=202",
-  "double slipped side 1 at 0.7": "a1a110f4f06e350e edges=202",
-  "double solid side -1 at 0.3": "b669f8c8c587065d edges=310",
-  "double solid side -1 at 0.7": "b669f8c8c587065d edges=310",
-  "double solid side 1 at 0.3": "b669f8c8c587065d edges=310",
-  "double solid side 1 at 0.7": "b669f8c8c587065d edges=310",
-  "single barred side -1 at 0.3": "06391afa8813719b edges=203",
-  "single barred side -1 at 0.7": "06391afa8813719b edges=203",
-  "single barred side 1 at 0.3": "06391afa8813719b edges=203",
-  "single barred side 1 at 0.7": "06391afa8813719b edges=203",
-  "single slipped side -1 at 0.3": "a1a110f4f06e350e edges=202",
-  "single slipped side -1 at 0.7": "a1a110f4f06e350e edges=202",
-  "single slipped side 1 at 0.3": "a1a110f4f06e350e edges=202",
-  "single slipped side 1 at 0.7": "a1a110f4f06e350e edges=202",
-  "single solid side -1 at 0.3": "b669f8c8c587065d edges=310",
-  "single solid side -1 at 0.7": "b669f8c8c587065d edges=310",
-  "single solid side 1 at 0.3": "b669f8c8c587065d edges=310",
-  "single solid side 1 at 0.7": "b669f8c8c587065d edges=310",
-}
-`;
-
 exports[`the edges of the scifi type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "5f663b9da9c3288e edges=63",
@@ -5280,35 +4642,6 @@ exports[`the edges of the slide type > are the same at every openness, full 1`] 
   "opening single slipped passable": "c0d0d81d66c80d4b edges=10",
   "opening single solid": "018202cc61d305bd edges=10",
   "opening single solid passable": "15a233f617bd09ee edges=10",
-}
-`;
-
-exports[`the edges of the slide type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "a94794968f8f7982 edges=27",
-  "closing double barred passable": "a6e8b65ae187b82f edges=17",
-  "closing double slipped": "a6e8b65ae187b82f edges=17",
-  "closing double slipped passable": "a6e8b65ae187b82f edges=17",
-  "closing double solid": "9b8a6d5ed4513a5f edges=30",
-  "closing double solid passable": "c40b22fe8c54f2da edges=30",
-  "closing single barred": "7c81dcc55fec6371 edges=20",
-  "closing single barred passable": "8cf25dd03c53f719 edges=15",
-  "closing single slipped": "8cf25dd03c53f719 edges=15",
-  "closing single slipped passable": "8cf25dd03c53f719 edges=15",
-  "closing single solid": "663df576c1157cd7 edges=20",
-  "closing single solid passable": "717b5585e2b3ad79 edges=20",
-  "opening double barred": "a94794968f8f7982 edges=27",
-  "opening double barred passable": "a6e8b65ae187b82f edges=17",
-  "opening double slipped": "a6e8b65ae187b82f edges=17",
-  "opening double slipped passable": "a6e8b65ae187b82f edges=17",
-  "opening double solid": "9b8a6d5ed4513a5f edges=30",
-  "opening double solid passable": "c40b22fe8c54f2da edges=30",
-  "opening single barred": "7c81dcc55fec6371 edges=20",
-  "opening single barred passable": "8cf25dd03c53f719 edges=15",
-  "opening single slipped": "8cf25dd03c53f719 edges=15",
-  "opening single slipped passable": "8cf25dd03c53f719 edges=15",
-  "opening single solid": "663df576c1157cd7 edges=20",
-  "opening single solid passable": "717b5585e2b3ad79 edges=20",
 }
 `;
 
@@ -5526,35 +4859,6 @@ exports[`the edges of the slide type > are the same when pushed through, full 1`
 }
 `;
 
-exports[`the edges of the slide type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "1b858e8c7d61b177 edges=44",
-  "double barred side -1 at 0.7": "1b858e8c7d61b177 edges=44",
-  "double barred side 1 at 0.3": "1b858e8c7d61b177 edges=44",
-  "double barred side 1 at 0.7": "1b858e8c7d61b177 edges=44",
-  "double slipped side -1 at 0.3": "2caa9c2b44809bc9 edges=32",
-  "double slipped side -1 at 0.7": "2caa9c2b44809bc9 edges=32",
-  "double slipped side 1 at 0.3": "2caa9c2b44809bc9 edges=32",
-  "double slipped side 1 at 0.7": "2caa9c2b44809bc9 edges=32",
-  "double solid side -1 at 0.3": "5b9a4939a348565e edges=72",
-  "double solid side -1 at 0.7": "5b9a4939a348565e edges=72",
-  "double solid side 1 at 0.3": "5b9a4939a348565e edges=72",
-  "double solid side 1 at 0.7": "5b9a4939a348565e edges=72",
-  "single barred side -1 at 0.3": "976c42909d72ee48 edges=40",
-  "single barred side -1 at 0.7": "976c42909d72ee48 edges=40",
-  "single barred side 1 at 0.3": "976c42909d72ee48 edges=40",
-  "single barred side 1 at 0.7": "976c42909d72ee48 edges=40",
-  "single slipped side -1 at 0.3": "ce10a026af143963 edges=34",
-  "single slipped side -1 at 0.7": "ce10a026af143963 edges=34",
-  "single slipped side 1 at 0.3": "ce10a026af143963 edges=34",
-  "single slipped side 1 at 0.7": "ce10a026af143963 edges=34",
-  "single solid side -1 at 0.3": "c5c9647ef8884280 edges=48",
-  "single solid side -1 at 0.7": "c5c9647ef8884280 edges=48",
-  "single solid side 1 at 0.3": "c5c9647ef8884280 edges=48",
-  "single solid side 1 at 0.7": "c5c9647ef8884280 edges=48",
-}
-`;
-
 exports[`the edges of the slide type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "2be8e490a16cfc34 edges=32",
@@ -5755,35 +5059,6 @@ exports[`the edges of the swing type > are the same at every openness, full 1`] 
   "opening single slipped passable": "b15f5d5ba7529fd3 edges=20",
   "opening single solid": "b02d4f9c6ec4875f edges=10",
   "opening single solid passable": "6d5a5402a056f0a1 edges=10",
-}
-`;
-
-exports[`the edges of the swing type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "e4f3d624a45f5655 edges=35",
-  "closing double barred passable": "e1600fb384fab78e edges=25",
-  "closing double slipped": "e1600fb384fab78e edges=25",
-  "closing double slipped passable": "e1600fb384fab78e edges=25",
-  "closing double solid": "d8a0fe22d7eacab3 edges=30",
-  "closing double solid passable": "5f492813da0e4048 edges=30",
-  "closing single barred": "fb85c2ec9a4d392b edges=30",
-  "closing single barred passable": "25ba5cf617c9ac65 edges=25",
-  "closing single slipped": "25ba5cf617c9ac65 edges=25",
-  "closing single slipped passable": "25ba5cf617c9ac65 edges=25",
-  "closing single solid": "e5290b21f420283e edges=20",
-  "closing single solid passable": "69c9274d2ee17674 edges=20",
-  "opening double barred": "e4f3d624a45f5655 edges=35",
-  "opening double barred passable": "e1600fb384fab78e edges=25",
-  "opening double slipped": "e1600fb384fab78e edges=25",
-  "opening double slipped passable": "e1600fb384fab78e edges=25",
-  "opening double solid": "d8a0fe22d7eacab3 edges=30",
-  "opening double solid passable": "5f492813da0e4048 edges=30",
-  "opening single barred": "fb85c2ec9a4d392b edges=30",
-  "opening single barred passable": "25ba5cf617c9ac65 edges=25",
-  "opening single slipped": "25ba5cf617c9ac65 edges=25",
-  "opening single slipped passable": "25ba5cf617c9ac65 edges=25",
-  "opening single solid": "e5290b21f420283e edges=20",
-  "opening single solid passable": "69c9274d2ee17674 edges=20",
 }
 `;
 
@@ -6001,35 +5276,6 @@ exports[`the edges of the swing type > are the same when pushed through, full 1`
 }
 `;
 
-exports[`the edges of the swing type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "ba32fa5077fc8341 edges=72",
-  "double barred side -1 at 0.7": "ba32fa5077fc8341 edges=72",
-  "double barred side 1 at 0.3": "8a858eff5d9b5b80 edges=72",
-  "double barred side 1 at 0.7": "8a858eff5d9b5b80 edges=72",
-  "double slipped side -1 at 0.3": "453086d323f227a9 edges=60",
-  "double slipped side -1 at 0.7": "453086d323f227a9 edges=60",
-  "double slipped side 1 at 0.3": "d4d9b18f3353e348 edges=60",
-  "double slipped side 1 at 0.7": "d4d9b18f3353e348 edges=60",
-  "double solid side -1 at 0.3": "d0a5131e19657a8b edges=72",
-  "double solid side -1 at 0.7": "d0a5131e19657a8b edges=72",
-  "double solid side 1 at 0.3": "c45b1aed4811feb2 edges=72",
-  "double solid side 1 at 0.7": "c45b1aed4811feb2 edges=72",
-  "single barred side -1 at 0.3": "96ee4eef0d353ed2 edges=66",
-  "single barred side -1 at 0.7": "96ee4eef0d353ed2 edges=66",
-  "single barred side 1 at 0.3": "44f0509c39dc2fd8 edges=66",
-  "single barred side 1 at 0.7": "44f0509c39dc2fd8 edges=66",
-  "single slipped side -1 at 0.3": "52b01b0305258936 edges=60",
-  "single slipped side -1 at 0.7": "52b01b0305258936 edges=60",
-  "single slipped side 1 at 0.3": "dd574054c1654940 edges=60",
-  "single slipped side 1 at 0.7": "dd574054c1654940 edges=60",
-  "single solid side -1 at 0.3": "608d90e90360b1da edges=48",
-  "single solid side -1 at 0.7": "608d90e90360b1da edges=48",
-  "single solid side 1 at 0.3": "cf838617e9b48875 edges=48",
-  "single solid side 1 at 0.7": "cf838617e9b48875 edges=48",
-}
-`;
-
 exports[`the edges of the swing type > are the same when pushed through, glassBars 1`] = `
 {
   "double barred side -1 at 0.3": "11f09f9b18984676 edges=60",
@@ -6230,35 +5476,6 @@ exports[`the edges of the swivel type > are the same at every openness, full 1`]
   "opening single slipped passable": "aeeade8854e25408 edges=20",
   "opening single solid": "d2715d9b591fdc94 edges=10",
   "opening single solid passable": "d976f071b65307e0 edges=10",
-}
-`;
-
-exports[`the edges of the swivel type > are the same at every openness, glass 1`] = `
-{
-  "closing double barred": "94c1120b9c905e44 edges=35",
-  "closing double barred passable": "24a005a3519bfd5f edges=25",
-  "closing double slipped": "24a005a3519bfd5f edges=25",
-  "closing double slipped passable": "24a005a3519bfd5f edges=25",
-  "closing double solid": "429e9dc96845bf50 edges=30",
-  "closing double solid passable": "e5b629f85b32e941 edges=30",
-  "closing single barred": "3828389ce510cb07 edges=30",
-  "closing single barred passable": "f3be2263258af2e1 edges=25",
-  "closing single slipped": "f3be2263258af2e1 edges=25",
-  "closing single slipped passable": "f3be2263258af2e1 edges=25",
-  "closing single solid": "ce121ac44c057c12 edges=20",
-  "closing single solid passable": "19cfa33d288e35c6 edges=20",
-  "opening double barred": "94c1120b9c905e44 edges=35",
-  "opening double barred passable": "24a005a3519bfd5f edges=25",
-  "opening double slipped": "24a005a3519bfd5f edges=25",
-  "opening double slipped passable": "24a005a3519bfd5f edges=25",
-  "opening double solid": "429e9dc96845bf50 edges=30",
-  "opening double solid passable": "e5b629f85b32e941 edges=30",
-  "opening single barred": "3828389ce510cb07 edges=30",
-  "opening single barred passable": "f3be2263258af2e1 edges=25",
-  "opening single slipped": "f3be2263258af2e1 edges=25",
-  "opening single slipped passable": "f3be2263258af2e1 edges=25",
-  "opening single solid": "ce121ac44c057c12 edges=20",
-  "opening single solid passable": "19cfa33d288e35c6 edges=20",
 }
 `;
 
@@ -6473,35 +5690,6 @@ exports[`the edges of the swivel type > are the same when pushed through, full 1
   "single solid side -1 at 0.7": "fd4363ea9e0492d6 edges=24",
   "single solid side 1 at 0.3": "cef82210189a6195 edges=24",
   "single solid side 1 at 0.7": "cef82210189a6195 edges=24",
-}
-`;
-
-exports[`the edges of the swivel type > are the same when pushed through, glass 1`] = `
-{
-  "double barred side -1 at 0.3": "994ea41e05664fb2 edges=72",
-  "double barred side -1 at 0.7": "994ea41e05664fb2 edges=72",
-  "double barred side 1 at 0.3": "92dfd669d8e23e45 edges=72",
-  "double barred side 1 at 0.7": "92dfd669d8e23e45 edges=72",
-  "double slipped side -1 at 0.3": "09a2a735baf40961 edges=60",
-  "double slipped side -1 at 0.7": "09a2a735baf40961 edges=60",
-  "double slipped side 1 at 0.3": "a4961f2b74603e31 edges=60",
-  "double slipped side 1 at 0.7": "a4961f2b74603e31 edges=60",
-  "double solid side -1 at 0.3": "f9b2b0a2fb55c387 edges=72",
-  "double solid side -1 at 0.7": "f9b2b0a2fb55c387 edges=72",
-  "double solid side 1 at 0.3": "48b5b7729a2a8338 edges=72",
-  "double solid side 1 at 0.7": "48b5b7729a2a8338 edges=72",
-  "single barred side -1 at 0.3": "2053e392ebcb5e75 edges=66",
-  "single barred side -1 at 0.7": "2053e392ebcb5e75 edges=66",
-  "single barred side 1 at 0.3": "094cff852142e806 edges=66",
-  "single barred side 1 at 0.7": "094cff852142e806 edges=66",
-  "single slipped side -1 at 0.3": "a58c850aa7c0c61b edges=60",
-  "single slipped side -1 at 0.7": "a58c850aa7c0c61b edges=60",
-  "single slipped side 1 at 0.3": "aac979fc92fb20fd edges=60",
-  "single slipped side 1 at 0.7": "aac979fc92fb20fd edges=60",
-  "single solid side -1 at 0.3": "5f92d946ec1a0bf0 edges=48",
-  "single solid side -1 at 0.7": "5f92d946ec1a0bf0 edges=48",
-  "single solid side 1 at 0.3": "d4f5236ea0954c7e edges=48",
-  "single solid side 1 at 0.7": "d4f5236ea0954c7e edges=48",
 }
 `;
 

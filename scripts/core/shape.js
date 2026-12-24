@@ -1,4 +1,4 @@
-import { barGaps, barSegments } from "./bars.js";
+import { barSegments } from "./bars.js";
 import { smoothstep } from "./ease.js";
 import { clamp01 } from "./segment.js";
 
@@ -18,8 +18,6 @@ export const ROLES = Object.freeze({
   move: role({ move: DOOR, profile: "piece", laid: true, moveOnly: true }),
   barred: role({ leaf: true }),
   bar: role({ sight: DOOR, light: DOOR, sound: DOOR, profile: "piece", laid: true }),
-  solidBar: role({ sight: WALL, light: WALL, sound: DOOR, profile: "piece" }),
-  pane: role({ laid: true }),
   fabric: role({ sight: DOOR, light: DOOR, profile: "piece", laid: true }),
   fragment: role({ sight: DOOR, light: DOOR, sound: DOOR, profile: "piece", laid: true }),
   ring: role({ move: WALL, profile: "piece", laid: true, ring: true }),
@@ -57,18 +55,10 @@ export const lintel = (segment, n, band) => piece(segment, "lintel", `lintel${n}
 // The whole of a leaf laid with bars. It lays no edge.
 const barred = whole => piece(whole.segment, "barred", whole.id, whole.window);
 const bar = (segment, whole, k, band) => piece(segment, "bar", `${whole.id}-bar${k}`, null, band);
-// On a see-through door set to Gaps: a bar stops sight and light as the wall does, and a pane stops nothing.
-const solidBar = (segment, whole, k) => piece(segment, "solidBar", `${whole.id}-bar${k}`);
-const pane = (segment, whole, k) => piece(segment, "pane", `${whole.id}-pane${k}`);
 
 function barredLeaf(out, whole, door, band) {
   out.push(barred(whole));
   if (door.flags.barsSolid) out.push(piece(whole.segment, "move", `${whole.id}-move`));
-  if (door.glassGaps) {
-    barSegments(whole, door.bars).forEach((segment, k) => out.push(solidBar(segment, whole, k)));
-    barSegments(whole, barGaps(door.bars)).forEach((segment, k) => out.push(pane(segment, whole, k)));
-    return;
-  }
   barSegments(whole, door.bars).forEach((segment, k) => out.push(bar(segment, whole, k, band)));
 }
 

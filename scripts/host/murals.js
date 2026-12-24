@@ -50,15 +50,7 @@ export function drawsDoorSight(wall) {
   try { return fn.call(m.api, wall) === true; } catch (err) { console.warn(`${MODULE_ID} | Wall Murals' drawsDoorSight failed:`, err); return false; }
 }
 
-// "gaps": the bars of a see-through barred door stay solid. "bars", and a Murals without the call: the bars are see-through too.
-export function glassParts(wall) {
-  const m = mod();
-  const fn = m?.api?.glassParts;
-  if (!wall || typeof fn !== "function") return "bars";
-  try { return fn.call(m.api, wall) === "gaps" ? "gaps" : "bars"; } catch (err) { console.warn(`${MODULE_ID} | Wall Murals' glassParts failed:`, err); return "bars"; }
-}
-
-/** Fired when a mural's Glass box changes, with the wall as a document, a placeable or an id, or with none for every wall. */
+/** Fired when a mural starts or stops letting light through, with the wall as a document, a placeable or an id, or with none for every wall. */
 export const GLASS_CHANGED = `${HOOKS}.glassChanged`;
 /** Fired when Murals' eye shadow starts or stops drawing a door. */
 export const DOOR_SIGHT_CHANGED = `${HOOKS}.doorSightChanged`;

@@ -3,17 +3,15 @@ import { doorScene, installFoundry } from '../../support/foundry.js';
 import { features, host, loadSlowDoors } from '../../support/slow-doors.js';
 
 // 1.47.32: Slow Doors has no See-through tick: a door is see-through only
-// while Wall Murals says its mural lets light through (tintsLight), and which
-// parts while barred, Murals says too (glassParts: "bars" | "gaps"). No light
+// while Wall Murals says its mural lets light through (tintsLight). No light
 // filter anywhere (1.47.29). Wall Profile still hears of the door's own Edge.
 let env, wallDoc, flags;
-const murals = { tints: false, parts: undefined };
+const murals = { tints: false };
 const wallMurals = {
   isActive: () => true,
   hasMural: () => murals.tints,
   tintsLight: () => murals.tints,
   drawsDoorSight: () => false,
-  glassParts: () => (murals.parts === 'gaps' ? 'gaps' : 'bars'),
   touchesMural: () => false,
   doorSightCover: () => null,
 };
@@ -35,7 +33,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   features.api.resetAllAnimations();
   await flush();
-  Object.assign(murals, { tints: false, parts: undefined });
+  murals.tints = false;
   delete flags.bars;
   wallDoc.ds = 0;
   host.restoreDoorPanels();
@@ -75,20 +73,11 @@ describe('a barred door, shut', () => {
     for (const e of bars()) expect(e.sight).toBe(20);
   });
 
-  it('makes the bars see-through for Murals\' glass with parts Bars (the default)', () => {
+  it('makes the bars see-through for Murals\' glass', () => {
     murals.tints = true;
     host.restoreDoorPanels();
     expect(bars()).toHaveLength(3);
     for (const e of bars()) expect(e).toMatchObject({ sight: 0, light: 0 });
-  });
-
-  it('keeps the bars solid for Murals\' glass with parts Gaps, as the wall says, and places nothing in the gaps', () => {
-    Object.assign(murals, { tints: true, parts: 'gaps' });
-    host.restoreDoorPanels();
-    expect(bars()).toHaveLength(3);
-    for (const e of bars()) expect(e).toMatchObject({ sight: 20, light: 20 });
-    expect([...canvas.edges.keys()].filter((id) => /-pane\d/.test(id))).toEqual([]);
-    noLightFilter();
   });
 });
 

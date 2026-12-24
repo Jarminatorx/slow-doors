@@ -33,10 +33,6 @@ const VARIANTS = {
     flags: { revealDistance: 10, fragmentRing: true, fragmentLift: 0.4, pieceScale: 0.5, spray: 'inward', doorHeight: 12, ceiling: true, blastRadius: 3 },
     leaf: { strength: 1, direction: -1, duration: 600, slam: true }, bounds: { bottom: -5, top: 30 }, lights: true,
   },
-  glass: {
-    flags: { revealDistance: 15, fragmentRing: true, blastRadius: 2 },
-    leaf: { strength: 1, direction: 1, duration: 1000 }, bounds: { bottom: 0, top: 12 }, lights: true, glass: 'gaps',
-  },
   coarse: {
     flags: { revealDistance: 15, blastRadius: 4, fragmentLift: 0.5, fragmentRing: true },
     leaf: { strength: 1, direction: 1, duration: 1000 }, bounds: { bottom: 0, top: 12 }, lights: true, quality: 'low',
@@ -47,20 +43,19 @@ const VARIANTS = {
   },
   glassBars: {
     flags: { revealDistance: 15 },
-    leaf: { strength: 1, direction: 1, duration: 1000 }, glass: 'bars', sense: { move: 20, sight: 0, light: 0, sound: 20 },
+    leaf: { strength: 1, direction: 1, duration: 1000 }, glass: true, sense: { move: 20, sight: 0, light: 0, sound: 20 },
   },
 };
 
 const settings = { quality: 'high' };
 const heights = { read: false };
-const murals = { tints: false, parts: 'bars' };
+const murals = { tints: false };
 const wallMurals = {
   MODULE: 'wall-murals',
   isActive: () => true,
   hasMural: () => murals.tints,
   tintsLight: () => murals.tints,
   drawsDoorSight: () => false,
-  glassParts: () => murals.parts,
   touchesMural: () => false,
   doorSightCover: () => null,
 };
@@ -82,7 +77,7 @@ function use(name, key) {
   globalThis.WALL_HEIGHT_ON = !!variant.bounds;
   heights.read = !!variant.lights;
   settings.quality = variant.quality ?? 'high';
-  Object.assign(murals, { tints: !!variant.glass, parts: variant.glass ?? 'bars' });
+  murals.tints = !!variant.glass;
   doc.animation = { type: key, duration: variant.leaf.duration, strength: variant.leaf.strength, direction: variant.leaf.direction, double: false };
   return variant;
 }

@@ -16,7 +16,6 @@ const wallMurals = {
   touchesMural: (change) => murals.touches(change),
   doorSightCover: () => murals.covers,
   tintsLight: () => murals.tints,
-  glassParts: () => 'bars',
 };
 
 beforeAll(async () => {
