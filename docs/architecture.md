@@ -351,7 +351,7 @@ Built in step 7. `motion(elapsedMs, frameMs)` returns `{ openness, done }` and a
 | `host/settings.js` | Registration and reads of the six settings |
 | `host/wrap.js` | The five libWrapper registrations through one `wrap(target, fn, type)` that reports a missing target once, as Wall Profile's does; `compat/lib-wrapper.js` |
 | `host/heights.js` | `doorBand`, the provider registration, `edgesChanged`, `lightEdgesRead`, and `eyeOf`, `floorAt`, `tokenHeight` from `compat/wall-profile.js`; the only file that calls Wall Profile's API, asked for at each call because Wall Profile attaches it at `init`. The frame and lintel arithmetic is `doorwayFrame` and `lintelsOf` in `core/heights.js` |
-| `host/murals.js` | `compat/wall-murals.js` merged with the six `mural*` helpers that wrap it, and the two `penumbraWallMurals.*` listeners |
+| `host/murals.js` | `compat/wall-murals.js` merged with the six `mural*` helpers that wrap it, and the two `wallMurals.*` listeners |
 
 ### Other modules
 

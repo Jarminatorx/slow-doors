@@ -1,7 +1,7 @@
 import { MODULE_ID } from "./settings.js";
 
-const MODULE = "penumbra-wall-murals";
-const HOOKS = "penumbraWallMurals";
+const MODULE = "wall-murals";
+const HOOKS = "wallMurals";
 
 // Read at each call: Murals is optional, it may load after this module, and older builds lack parts of its api.
 function mod() {
@@ -23,20 +23,11 @@ export function touchesMural(change) {
   return change?.flags?.[MODULE] !== undefined;
 }
 
-// Murals before 0.10.0 has no api.tintsLight: the same test on its saved flags.
-function legacyTintsLight(wall) {
-  try {
-    const f = wall?.flags?.[MODULE]?.mural;
-    return !!f && String(f.image ?? "").trim() !== "" && Number(f.glass) > 0 && (f.opacity ?? 1) > 0;
-  } catch { return false; }
-}
-
 // Whether the door's mural lets light through somewhere, which makes the door see-through. `wall` is the WallDocument.
 export function tintsLight(wall) {
   const m = mod();
-  if (!m || !wall) return false;
-  const fn = m.api?.tintsLight;
-  if (typeof fn !== "function") return legacyTintsLight(wall);
+  const fn = m?.api?.tintsLight;
+  if (!wall || typeof fn !== "function") return false;
   try { return fn.call(m.api, wall) === true; } catch (err) { console.warn(`${MODULE_ID} | Wall Murals' tintsLight failed:`, err); return false; }
 }
 

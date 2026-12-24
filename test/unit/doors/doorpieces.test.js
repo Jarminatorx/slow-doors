@@ -223,7 +223,7 @@ describe('mural glass', () => {
 
   beforeAll(() => {
     reset({ animation: { type: 'swing' }, flags: { glass: true, glassColor: '#ff0000', glassStrength: 0.5, glassFrost: 0.25 } });
-    game.modules.set('penumbra-wall-murals', murals);
+    game.modules.set('wall-murals', murals);
     murals.api = { tintsLight: (w) => w === wallDoc && tints };
     animate('swing', 0);
     env.step(300);
@@ -231,7 +231,7 @@ describe('mural glass', () => {
 
   afterAll(() => {
     env.step(100);
-    game.modules.delete('penumbra-wall-murals');
+    game.modules.delete('wall-murals');
   });
 
   it('never puts a lightFilter of its own on an edge', () => {
@@ -246,10 +246,10 @@ describe('mural glass', () => {
     expect(features.api.glassTest).toBeUndefined();
   });
 
-  it('listens to penumbraWallMurals.glassChanged', () => {
+  it('listens to wallMurals.glassChanged', () => {
     const { caches } = host.doors.ensure(wallDoc);
     caches.seeThrough = undefined;
-    env.run('penumbraWallMurals.glassChanged', wallDoc);
+    env.run('wallMurals.glassChanged', wallDoc);
     expect(caches.seeThrough).toBe(host.isGlassDoor(wallDoc));
   });
 
@@ -293,7 +293,7 @@ describe('mural glass', () => {
   });
 
   it("has no doorLightChanged listener any more (picture bars are Murals' own, 1.47.28)", () => {
-    expect(env.hooks['penumbraWallMurals.doorLightChanged']).toBeUndefined();
+    expect(env.hooks['wallMurals.doorLightChanged']).toBeUndefined();
   });
 });
 

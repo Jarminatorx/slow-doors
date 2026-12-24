@@ -10,7 +10,7 @@ const PURE_LAYERS = new Set(["core", "types"]);
 
 const MODULE = "slow-doors";
 const MODULE_NAMES = new Set(["MODULE_ID"]);
-const OTHER_MODULES = new Set(["wall-profile", "lib-wrapper", "penumbra", "penumbra-wall-murals", "perceptive"]);
+const OTHER_MODULES = new Set(["wall-profile", "lib-wrapper", "penumbra", "wall-murals", "perceptive"]);
 const MODULE_HOMES = new Set(["host/heights.js", "host/wrap.js", "host/murals.js", "features/peek/perceptive.js"]);
 const WRAP_HOME = "host/wrap.js";
 const FLAG_HOME = "host/flags.js";

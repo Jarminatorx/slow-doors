@@ -9,7 +9,7 @@ let env, wallDoc, flags, viewer;
 const settings = {};
 const murals = {};
 const wallMurals = {
-  MODULE: 'penumbra-wall-murals',
+  MODULE: 'wall-murals',
   isActive: () => true,
   hasMural: () => murals.has,
   drawsDoorSight: () => murals.draws,
@@ -162,11 +162,11 @@ describe('flat view of a door whose mural lets light through', () => {
   });
 
   it("re-places a shut glass door's own edge on a mural change, without a Slow Doors flag change", () => {
-    murals.touches = (change) => change?.flags?.['penumbra-wall-murals'] !== undefined;
+    murals.touches = (change) => change?.flags?.['wall-murals'] !== undefined;
     host.placeRestPanel(wallDoc);
     expect(wallDoc.object.edge.sight, 'shut glass door: its own edge lets sight through').toBe(0);
     murals.draws = true;
-    env.run('updateWall', wallDoc, { flags: { 'penumbra-wall-murals': { mural: { sight: true } } } }, {}, 'me');
+    env.run('updateWall', wallDoc, { flags: { 'wall-murals': { mural: { sight: true } } } }, {}, 'me');
     expect(wallDoc.object.edge.sight, 'its mural now draws its sight: the shut edge blocks sight again').toBe(20);
   });
 });

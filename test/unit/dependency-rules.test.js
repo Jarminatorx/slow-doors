@@ -58,8 +58,8 @@ describe('the rule checker', () => {
 
   it("rule 4: another module's id outside its home, counted per file", () => {
     expect(breaches({
-      'features/rest.js': 'game.modules.get("penumbra"); const murals = "penumbra-wall-murals";',
-      'host/murals.js': 'game.modules.get("penumbra-wall-murals");'
+      'features/rest.js': 'game.modules.get("penumbra"); const murals = "wall-murals";',
+      'host/murals.js': 'game.modules.get("wall-murals");'
     }).moduleIds).toEqual({ 'features/rest.js': 2 });
   });
 

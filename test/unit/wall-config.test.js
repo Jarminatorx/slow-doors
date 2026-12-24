@@ -243,7 +243,7 @@ describe('fields shown', () => {
   });
 
   it('shows no See-through group with a Wall Murals mural on the door either (Murals decides)', async () => {
-    game.modules.set('penumbra-wall-murals', { active: true, api: { tintsLight: () => true } });
+    game.modules.set('wall-murals', { active: true, api: { tintsLight: () => true } });
     await render();
     expect(app.querySelector('.sd-sub[data-sd-key="sd:glass"]')).toBeNull();
   });

@@ -55,7 +55,7 @@ const settings = { quality: 'high' };
 const heights = { read: false };
 const murals = { tints: false, parts: 'bars' };
 const wallMurals = {
-  MODULE: 'penumbra-wall-murals',
+  MODULE: 'wall-murals',
   isActive: () => true,
   hasMural: () => murals.tints,
   tintsLight: () => murals.tints,

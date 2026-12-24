@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Wall Murals 2.0.0 has a new module id, `wall-murals`, and Slow Doors reads that id alone.** Update the two together: a Wall Murals before 2.0.0 (`penumbra-wall-murals`) no longer reaches a door, and murals from it are set up again. The rule for murals from before 0.10.0 is gone.
 - **The checks panel keeps its own look and wording beside another module's copy.** With Penumbra on at another version, the older panel's styles squeezed the check titles into a narrow column and changed some labels (foundry-test 0.12.1).
 
 ## 2.0.2

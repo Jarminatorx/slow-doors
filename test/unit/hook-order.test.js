@@ -91,7 +91,7 @@ describe.each(TYPES)('the %s door', (type) => {
     await step('moved', () => update(doc, { c: doc.c }));
     await step('sense', () => update(doc, { sight: 20 }));
     await step('heights', () => update(doc, { flags: { 'wall-profile': { top: 9 } } }));
-    await step('mural', () => update(doc, { flags: { 'penumbra-wall-murals': { mural: {} } } }));
+    await step('mural', () => update(doc, { flags: { 'wall-murals': { mural: {} } } }));
     await step('nothing of ours', () => update(doc, { flags: { other: 1 } }));
     await step('new type', () => update(doc, { animation: { type } }));
     await step('new type by another user', () => update(doc, { animation: { type } }, {}, 'gm2'));
@@ -198,11 +198,11 @@ describe('the hooks of tokens, walls and other modules', () => {
 
   it('answers Wall Murals', async () => {
     const trace = {};
-    await fire('penumbraWallMurals.glassChanged');
+    await fire('wallMurals.glassChanged');
     murals.tints.add('swing').add('iris');
-    trace.oneWall = await fire('penumbraWallMurals.glassChanged', 'swing');
-    trace.everyWall = await fire('penumbraWallMurals.glassChanged');
-    trace.doorSight = await fire('penumbraWallMurals.doorSightChanged');
+    trace.oneWall = await fire('wallMurals.glassChanged', 'swing');
+    trace.everyWall = await fire('wallMurals.glassChanged');
+    trace.doorSight = await fire('wallMurals.doorSightChanged');
     expect(trace).toMatchSnapshot();
   });
 
