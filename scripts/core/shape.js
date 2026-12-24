@@ -17,7 +17,8 @@ export const ROLES = Object.freeze({
   drum: role({ move: HELD, sight: DOOR, light: DOOR, sound: DOOR, profile: "piece", laid: true, leaf: true }),
   move: role({ move: DOOR, profile: "piece", laid: true, moveOnly: true }),
   barred: role({ leaf: true }),
-  bar: role({ sight: DOOR, light: DOOR, sound: DOOR, profile: "piece", laid: true }),
+  // The wall's: a mural that makes the door see-through leaves its bars solid.
+  bar: role({ sight: WALL, light: WALL, sound: DOOR, profile: "piece", laid: true }),
   fabric: role({ sight: DOOR, light: DOOR, profile: "piece", laid: true }),
   fragment: role({ sight: DOOR, light: DOOR, sound: DOOR, profile: "piece", laid: true }),
   ring: role({ move: WALL, profile: "piece", laid: true, ring: true }),

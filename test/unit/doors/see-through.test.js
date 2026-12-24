@@ -73,11 +73,17 @@ describe('a barred door, shut', () => {
     for (const e of bars()) expect(e.sight).toBe(20);
   });
 
-  it('makes the bars see-through for Murals\' glass', () => {
+  it('keeps the bars solid under Murals\' glass', () => {
     murals.tints = true;
     host.restoreDoorPanels();
     expect(bars()).toHaveLength(3);
-    for (const e of bars()) expect(e).toMatchObject({ sight: 0, light: 0 });
+    for (const e of bars()) expect(e).toMatchObject({ sight: 20, light: 20 });
+  });
+
+  it('tells Murals where the bars stand', () => {
+    host.restoreDoorPanels();
+    const segments = bars().map(({ a, b }) => [a.x, a.y, b.x, b.y]);
+    expect(features.api.doorPieces('door1').bars).toEqual(segments.map((segment) => ({ segment })));
   });
 });
 

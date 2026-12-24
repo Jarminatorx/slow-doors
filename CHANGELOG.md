@@ -2,7 +2,8 @@
 
 ## Unreleased
 - **Wall Murals 2.0.0 has a new module id, `wall-murals`, and Slow Doors reads that id alone.** Update the two together: a Wall Murals before 2.0.0 (`penumbra-wall-murals`) no longer reaches a door, and murals from it are set up again. The rule for murals from before 0.10.0 is gone.
-- `api.glassParts` is no longer asked of Wall Murals. It had answered "bars" since Murals 0.46.0, so no door changes.
+- **A barred door's bars stay solid under a see-through mural.** The bars act as a mask: the mural's picture and base show between them. A barred door with a see-through mural showed the picture alone before; set Bars to 0 for that. `api.glassParts` is no longer asked of Wall Murals.
+- `api.doorPieces` gives a door's `bars`, `[{ segment, bottom?, top? }]`, so Wall Murals draws them in its shadows and its view.
 - **The checks panel keeps its own look and wording beside another module's copy.** With Penumbra on at another version, the older panel's styles squeezed the check titles into a narrow column and changed some labels (foundry-test 0.12.1).
 
 ## 2.0.2
