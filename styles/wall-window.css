@@ -27,7 +27,7 @@
 .sd-section .sd-macro-events { display: flex; flex-wrap: wrap; gap: 0.1rem 0.7rem; }
 .sd-section .sd-macro-events .sd-check { font-size: 0.92em; }
 .sd-section .sd-macro-add { justify-self: start; width: auto; height: var(--sd-ctl-h); line-height: calc(var(--sd-ctl-h) - 2px); padding: 0 0.6rem; margin: 0.15rem 0 0; }
-.sd-section .sd-macro-empty { grid-column: 1 / -1; margin: 0; opacity: 0.6; font-style: italic; }
+.sd-section .sd-macro-empty { grid-column: 1 / -1; margin: 0; opacity: 0.7; font-style: italic; }
 .sd-section .sd-field > .sd-reroll { flex: 0 0 auto; width: auto; height: var(--sd-ctl-h); line-height: calc(var(--sd-ctl-h) - 2px); padding: 0 0.5rem; margin: 0; }
 
 /* Heights: door rows only on doors. */
