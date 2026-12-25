@@ -1,10 +1,13 @@
 import { DOOR_HEIGHT_SQUARES, fullFlag, heightUnits } from "../core/heights.js";
 import { clamp } from "../core/segment.js";
 import { doorFlags, slowDoorOn } from "./flags.js";
-import { MODULE_ID, appliesWallChanges } from "./settings.js";
+import { MODULE_ID } from "./settings.js";
 import { wallDocOf } from "./walls.js";
 
 const WALL_PROFILE = "wall-profile";
+
+/** Wall Profile's heights in the wall window, which this module's own stand in for. */
+export const WALL_PROFILE_HEIGHTS = { module: WALL_PROFILE, id: "heights" };
 
 // Asked for at each call: Wall Profile attaches its api at init, and this module may load first.
 const call = name => (...args) => game.modules.get(WALL_PROFILE).api[name](...args);
@@ -14,7 +17,6 @@ export const getWallBounds = call("getWallBounds");
 export const edgeBounds = call("edgeBounds");
 export const wallBoundsUpdate = call("wallBoundsUpdate");
 export const heightsChanged = call("heightsChanged");
-export const wallConfigSection = call("wallConfigSection");
 export const sweepSpan = call("sweepSpan");
 export const blocks = call("blocks");
 export const pushFactor = call("pushFactor");
@@ -46,12 +48,13 @@ export function tokenHeight(tokenDoc) {
   return height > 0 ? height : null;
 }
 
-// Called at setup: Wall Profile attaches its api at init, before or after this module's own.
+// Called at setup: Wall Profile attaches its api at init, before or after this module's own. The last two answers keep a
+// Wall Profile from before the panel kit's host from saving the window's fields a second time.
 export function registerHeightsProvider() {
   registerProvider(MODULE_ID, {
     seesUnder: managesWall,
-    appliesWallChanges,
-    ownsConfigField: el => !!el?.closest?.(".sd-section, .slow-doors-config-fieldset")
+    appliesWallChanges: () => true,
+    ownsConfigField: () => true
   });
 }
 
@@ -105,7 +108,7 @@ export function tokenSpan(tokenDoc, elevation = null) {
 
 // How far a token's span is above or below the doorway, in scene units. 0 inside it, and 0 where heights do not count.
 export function doorwayGap(doc, span) {
-  if (!span || !doorFlags(doc).useElevation || !heightsApply()) return 0;
+  if (!span || !heightsApply()) return 0;
   const { bottom, top } = doorBand(doc);
   return Math.max(bottom - span.t, span.b - top, 0);
 }

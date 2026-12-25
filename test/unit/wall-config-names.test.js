@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DOOR_FAKES, fire, installWallWindow, mountWindow } from '../support/wall-window.js';
 
-const PAGE = `<div class="window-content"><form>
+const PAGE = `<div class="window-content"><form><div data-application-part="body">
   <fieldset><legend>Door Configuration</legend>
     <div class="form-group"><label>Door</label><select name="door"><option value="0">None</option><option value="1" selected>Door</option></select><p class="hint">Door hint</p></div>
   </fieldset>
@@ -11,9 +11,9 @@ const PAGE = `<div class="window-content"><form>
     <div class="form-group"><label>Strength</label><input type="number" name="animation.strength" value="1"></div>
     <div class="form-group"><label>Duration</label><input type="number" name="animation.duration" value="500"></div>
   </fieldset>
-  <footer><button type="submit">Update Wall</button></footer></form></div>`;
+  </div><footer data-application-part="footer"><button type="submit">Update Wall</button></footer></form></div>`;
 
-const settings = { liveWallConfig: true, compactWallConfig: true };
+const settings = { compactWallConfig: true };
 let env, flags, wallDoc, writes, app, sheet;
 
 const tick = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
@@ -24,7 +24,7 @@ const typeName = async (name) => {
   await tick();
 };
 const render = async () => {
-  env.hooks.renderWallConfig(sheet, app);
+  env.draw(sheet);
   await tick();
 };
 
@@ -44,13 +44,9 @@ beforeEach(async () => {
     barsSolid: true, fragmentsSolid: false, wings: 4,
   };
   writes = [];
-  wallDoc = {
-    door: 1, ds: 0, animation: { type: 'ascend', duration: 500 }, parent: { grid: { units: 'ft' } },
-    getFlag: (_, key) => flags[key],
-    update: async (d, o) => { writes.push([d, o]); },
-  };
+  wallDoc = env.wall({ door: 1, animation: { type: 'ascend', duration: 500 }, flags: { 'slow-doors': flags } }, writes);
   app = mountWindow(PAGE);
-  sheet = { document: wallDoc, element: app, setPosition() {} };
+  sheet = env.sheet(wallDoc, { element: app });
   foundry.applications.instances.clear();
   foundry.applications.instances.set('s', sheet);
   await render();
@@ -92,7 +88,7 @@ describe('the Name row', () => {
     });
 
     it('shows a rename from elsewhere (a type change) in the open window', () => {
-      env.hooks.updateWall(wallDoc, { flags: { 'slow-doors': { name: 'blast door 01' } } });
+      env.change(wallDoc, { flags: { 'slow-doors': { name: 'blast door 01' } } });
       expect(nameBox().value).toBe('blast door 01');
     });
   });

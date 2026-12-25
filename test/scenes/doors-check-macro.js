@@ -275,6 +275,6 @@
 
   return guided.api.build({
     test, scenes: [types, sight, reveal, light, through, near, locked, events, ceiling, windowScene],
-    report: { modules: ["slow-doors", "wall-profile", "penumbra", "lib-wrapper"], settings: ["globalDisable", "allDoors", "quality", "liveWallConfig"].map(key => `slow-doors.${key}`) }
+    report: { modules: ["slow-doors", "wall-profile", "penumbra", "lib-wrapper"], settings: ["globalDisable", "allDoors", "quality"].map(key => `slow-doors.${key}`) }
   });
 })();

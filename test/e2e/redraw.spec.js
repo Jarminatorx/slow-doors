@@ -4,7 +4,7 @@ const SCENE = '__e2e_redraw';
 
 test.beforeEach(async ({ gmPage }) => {
   // Foundry refuses a scene switch while the first canvas loads, and that load may not have begun yet.
-  await gmPage.waitForFunction(() => !canvas.loading && (canvas.ready || !game.scenes.viewed));
+  await gmPage.waitForFunction(() => globalThis.game?.ready && !canvas.loading && (canvas.ready || !game.scenes.viewed));
   await gmPage.evaluate(async (name) => {
     const scene = await Scene.create({ name, width: 1000, height: 1000, padding: 0, walls: [{ c: [400, 500, 800, 500], door: 1 }] });
     await scene.view();
@@ -40,8 +40,9 @@ test('a wall window drawn again and again keeps one set of listeners, and its ro
     for (const type of types) {
       select.value = type;
       select.dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise((done) => setTimeout(done));
       for (const el of sheet.element.querySelectorAll('[data-sd-types]:not(.sd-row)')) {
-        if (el.classList.contains('sd-na') === el.dataset.sdTypes.split(',').includes(type)) wrong.push([type, el.dataset.sdKey]);
+        if (el.hidden === el.dataset.sdTypes.split(',').includes(type)) wrong.push([type, el.dataset.sdKey]);
       }
     }
     return { counts, types: types.length, groups: sheet.element.querySelectorAll('[data-sd-types]').length, wrong };

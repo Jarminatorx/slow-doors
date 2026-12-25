@@ -84,19 +84,9 @@ describe('the provider Slow Doors registers', () => {
     expect(seesUnder('nope')).toBe(false);
   });
 
-  it('answers for a wall\'s window: its own setting and its own section', () => {
+  it("keeps an old Wall Profile from saving in a wall's window", () => {
     door.env.run('setup');
     const { appliesWallChanges, ownsConfigField } = providers.get('slow-doors');
-    const get = game.settings.get;
-    try {
-      game.settings.get = (id, key) => id === 'slow-doors' && key === 'liveWallConfig';
-      expect(appliesWallChanges()).toBe(true);
-      game.settings.get = () => false;
-      expect(appliesWallChanges()).toBe(false);
-    } finally {
-      game.settings.get = get;
-    }
-    expect(ownsConfigField({ closest: (sel) => (sel.includes('.sd-section') ? {} : null) })).toBe(true);
-    expect(ownsConfigField({ closest: () => null })).toBe(false);
+    expect([appliesWallChanges(), ownsConfigField(null)]).toEqual([true, true]);
   });
 });

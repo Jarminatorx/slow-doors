@@ -15,8 +15,12 @@ test.afterEach(({ gmPage }) => clear(gmPage));
 test('the compendium imports every scene, and viewing one opens its checks', async ({ gmPage }) => {
   // Foundry refuses a scene switch while the first canvas loads, and that load may not have begun yet.
   await gmPage.waitForFunction(() => !canvas.loading && (canvas.ready || !game.scenes.viewed));
-  await gmPage.evaluate(() => game.packs.get('slow-doors.check-scenes').importAll());
   // A world with no scene in view opens an import by itself. A switch before its check is set up leaves the panel on that check.
+  await gmPage.evaluate(async () => {
+    const hadView = !!game.scenes.viewed;
+    await game.packs.get('slow-doors.check-scenes').importAll();
+    if (hadView) await game.scenes.find((s) => s.flags['guided-test']?.checks).view();
+  });
   await gmPage.waitForFunction(() => canvas.ready && canvas.scene?.flags['guided-test']?.checks);
   const panel = gmPage.locator('#guided-test');
   await expect(panel).toHaveCount(1);

@@ -7,7 +7,7 @@ import { installWallProfile, providers, registered } from './wall-profile.js';
 export const TYPES = ['swing', 'swivel', 'slide', 'ascend', 'descend', 'curtains', 'iris', 'louvres', 'garage', 'blast', 'scifi', 'revolving', 'airlock', 'portal'];
 const SENSE = { move: 20, sight: 20, light: 20, sound: 20 };
 const FRAME = 16;
-const settings = { quality: 'medium', allDoors: true, liveWallConfig: true, compactWallConfig: true };
+const settings = { quality: 'medium', allDoors: true, compactWallConfig: true };
 const peekers = new Set();
 const murals = { tints: new Set() };
 

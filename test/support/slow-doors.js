@@ -28,7 +28,7 @@ export async function loadSlowDoors({ libWrapper, penumbra, perceptive, wallMura
     const file = path('scripts/host/murals.js');
     vi.doMock(file, async () => ({ ...(await vi.importActual(file)), ...wallMurals, muralsActive: wallMurals.isActive }));
   }
-  vi.doMock(path('scripts/ui/wall-window/index.js'), () => ({ wallWindow: { id: 'wall-window', hooks: {} } }));
+  vi.doMock(path('scripts/ui/wall-window/index.js'), () => ({ offerWallWindow() {}, wallWindow: { id: 'wall-window', hooks: {} } }));
   await installWallProfile();
   await import('../../scripts/slow-doors.js');
   Object.assign(host, ...await exportsUnder('host'), ...await exportsUnder('doors'));
