@@ -2991,7 +2991,7 @@ exports[`a window with less in it > for a player 1`] = `
   <div class="form-group"><label>Wall Coordinates</label><div class="form-fields"><input type="text" value="[0, 0]" disabled=""></div></div>
   <div class="form-group"><label>levels<i class="fa-regular fa-circle-question sd-help" data-tooltip="About levels"></i></label><div class="form-fields">
   <select name="levels"><option value="a" selected="">a</option><option value="b">b</option></select></div><p class="hint sd-hint-tip">About levels</p></div>
-  <fieldset><legend data-sd-collapse="fs:Restrictions"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Restrictions" tabindex="0" aria-expanded="true"></i>Restrictions</legend><div class="form-group"><label>move<i class="fa-regular fa-circle-question sd-help" data-tooltip="About move"></i></label><div class="form-fields">
+  <fieldset><legend data-panel-collapse="fs:Restrictions"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Restrictions" tabindex="0" aria-expanded="true"></i>Restrictions</legend><div class="form-group"><label>move<i class="fa-regular fa-circle-question sd-help" data-tooltip="About move"></i></label><div class="form-fields">
   <select name="move"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint sd-hint-tip">About move</p></div><div class="form-group"><label>sight<i class="fa-regular fa-circle-question sd-help" data-tooltip="About sight"></i></label><div class="form-fields">
   <select name="sight"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint sd-hint-tip">About sight</p></div><div class="form-group"><label>light<i class="fa-regular fa-circle-question sd-help" data-tooltip="About light"></i></label><div class="form-fields">
   <select name="light"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint sd-hint-tip">About light</p></div><div class="form-group"><label>sound<i class="fa-regular fa-circle-question sd-help" data-tooltip="About sound"></i></label><div class="form-fields">
@@ -2999,13 +2999,13 @@ exports[`a window with less in it > for a player 1`] = `
     <div class="form-group"><label>threshold.light</label><div class="form-fields">
   <input type="number" name="threshold.light" value="" step="any"></div></div><div class="form-group"><label>dir<i class="fa-regular fa-circle-question sd-help" data-tooltip="About dir"></i></label><div class="form-fields">
   <select name="dir"><option value="0" selected="">0</option><option value="1">1</option><option value="2">2</option></select></div><p class="hint sd-hint-tip">About dir</p></div></fieldset>
-  <fieldset><legend data-sd-collapse="fs:Door Configuration"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Door Configuration" tabindex="0" aria-expanded="true"></i>Door Configuration</legend><div class="form-group"><label>door<i class="fa-regular fa-circle-question sd-help" data-tooltip="About door"></i></label><div class="form-fields">
+  <fieldset><legend data-panel-collapse="fs:Door Configuration"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Door Configuration" tabindex="0" aria-expanded="true"></i>Door Configuration</legend><div class="form-group"><label>door<i class="fa-regular fa-circle-question sd-help" data-tooltip="About door"></i></label><div class="form-fields">
   <select name="door"><option value="0">0</option><option value="1" selected="">1</option><option value="2">2</option></select></div><p class="hint sd-hint-tip">About door</p></div><div class="form-group"><label>ds<i class="fa-regular fa-circle-question sd-help" data-tooltip="About ds"></i></label><div class="form-fields">
   <select name="ds"><option value="0" selected="">0</option><option value="1">1</option><option value="2">2</option></select></div><p class="hint sd-hint-tip">About ds</p></div>
     <div class="form-group"><label>doorSound<i class="fa-regular fa-circle-question sd-help" data-tooltip="About doorSound"></i></label><div class="form-fields">
   <select name="doorSound"><option value="" selected=""></option><option value="metal">metal</option></select></div><p class="hint sd-hint-tip">About doorSound</p></div><div class="form-group"><label>animation.type<i class="fa-regular fa-circle-question sd-help" data-tooltip="About animation.type"></i></label><div class="form-fields">
   <select name="animation.type"><option value=""></option><option value="swing" selected="">swing</option><option value="swivel">swivel</option><option value="slide">slide</option><option value="ascend">ascend</option><option value="descend">descend</option><option value="curtains">curtains</option><option value="iris">iris</option><option value="louvres">louvres</option><option value="garage">garage</option><option value="blast">blast</option><option value="scifi">scifi</option><option value="revolving">revolving</option><option value="airlock">airlock</option></select></div><p class="hint sd-hint-tip">About animation.type</p></div></fieldset>
-  <fieldset class="door-animation"><legend data-sd-collapse="fs:Door Animation"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Door Animation" tabindex="0" aria-expanded="true"></i>Door Animation</legend>
+  <fieldset class="door-animation"><legend data-panel-collapse="fs:Door Animation"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Door Animation" tabindex="0" aria-expanded="true"></i>Door Animation</legend>
     <div class="form-group"><label>Texture</label><div class="form-fields"><file-picker name="animation.texture" type="image" value=""><input type="text" value=""></file-picker></div></div>
     <div class="form-group"><label>animation.flip</label><div class="form-fields">
   <input type="checkbox" name="animation.flip"></div></div><div class="form-group"><label>animation.double</label><div class="form-fields">
@@ -3014,7 +3014,7 @@ exports[`a window with less in it > for a player 1`] = `
     <div class="form-group"><label>animation.duration</label><div class="form-fields">
   <input type="number" name="animation.duration" value="500" step="any"></div></div><div class="form-group"><label>animation.strength</label><div class="form-fields">
   <input type="number" name="animation.strength" value="1" step="any"></div></div></fieldset>
-  <fieldset><legend data-sd-collapse="fs:Wall Profile"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Wall Profile" tabindex="0" aria-expanded="true"></i>Wall Profile</legend><div class="form-group"><label>flags.wall-profile.top</label><div class="form-fields">
+  <fieldset><legend data-panel-collapse="fs:Wall Profile"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Wall Profile" tabindex="0" aria-expanded="true"></i>Wall Profile</legend><div class="form-group"><label>flags.wall-profile.top</label><div class="form-fields">
   <input type="number" name="flags.wall-profile.top" value="" step="any"></div></div><div class="form-group"><label>flags.wall-profile.bottom</label><div class="form-fields">
   <input type="number" name="flags.wall-profile.bottom" value="" step="any"></div></div></fieldset>
 </div>
@@ -3057,7 +3057,7 @@ exports[`a window with less in it > with Slow Doors disabled 1`] = `
   <div class="form-group"><label>Wall Coordinates</label><div class="form-fields"><input type="text" value="[0, 0]" disabled=""></div></div>
   <div class="form-group"><label>levels<i class="fa-regular fa-circle-question sd-help" data-tooltip="About levels"></i></label><div class="form-fields">
   <select name="levels"><option value="a" selected="">a</option><option value="b">b</option></select></div><p class="hint sd-hint-tip">About levels</p></div>
-  <fieldset><legend data-sd-collapse="fs:Restrictions"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Restrictions" tabindex="0" aria-expanded="true"></i>Restrictions</legend><div class="form-group"><label>move<i class="fa-regular fa-circle-question sd-help" data-tooltip="About move"></i></label><div class="form-fields">
+  <fieldset><legend data-panel-collapse="fs:Restrictions"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Restrictions" tabindex="0" aria-expanded="true"></i>Restrictions</legend><div class="form-group"><label>move<i class="fa-regular fa-circle-question sd-help" data-tooltip="About move"></i></label><div class="form-fields">
   <select name="move"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint sd-hint-tip">About move</p></div><div class="form-group"><label>sight<i class="fa-regular fa-circle-question sd-help" data-tooltip="About sight"></i></label><div class="form-fields">
   <select name="sight"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint sd-hint-tip">About sight</p></div><div class="form-group"><label>light<i class="fa-regular fa-circle-question sd-help" data-tooltip="About light"></i></label><div class="form-fields">
   <select name="light"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint sd-hint-tip">About light</p></div><div class="form-group"><label>sound<i class="fa-regular fa-circle-question sd-help" data-tooltip="About sound"></i></label><div class="form-fields">
@@ -3065,13 +3065,13 @@ exports[`a window with less in it > with Slow Doors disabled 1`] = `
     <div class="form-group"><label>threshold.light</label><div class="form-fields">
   <input type="number" name="threshold.light" value="" step="any"></div></div><div class="form-group"><label>dir<i class="fa-regular fa-circle-question sd-help" data-tooltip="About dir"></i></label><div class="form-fields">
   <select name="dir"><option value="0" selected="">0</option><option value="1">1</option><option value="2">2</option></select></div><p class="hint sd-hint-tip">About dir</p></div></fieldset>
-  <fieldset><legend data-sd-collapse="fs:Door Configuration"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Door Configuration" tabindex="0" aria-expanded="true"></i>Door Configuration</legend><div class="form-group"><label>door<i class="fa-regular fa-circle-question sd-help" data-tooltip="About door"></i></label><div class="form-fields">
+  <fieldset><legend data-panel-collapse="fs:Door Configuration"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Door Configuration" tabindex="0" aria-expanded="true"></i>Door Configuration</legend><div class="form-group"><label>door<i class="fa-regular fa-circle-question sd-help" data-tooltip="About door"></i></label><div class="form-fields">
   <select name="door"><option value="0">0</option><option value="1" selected="">1</option><option value="2">2</option></select></div><p class="hint sd-hint-tip">About door</p></div><div class="form-group"><label>ds<i class="fa-regular fa-circle-question sd-help" data-tooltip="About ds"></i></label><div class="form-fields">
   <select name="ds"><option value="0" selected="">0</option><option value="1">1</option><option value="2">2</option></select></div><p class="hint sd-hint-tip">About ds</p></div>
     <div class="form-group"><label>doorSound<i class="fa-regular fa-circle-question sd-help" data-tooltip="About doorSound"></i></label><div class="form-fields">
   <select name="doorSound"><option value="" selected=""></option><option value="metal">metal</option></select></div><p class="hint sd-hint-tip">About doorSound</p></div><div class="form-group"><label>animation.type<i class="fa-regular fa-circle-question sd-help" data-tooltip="About animation.type"></i></label><div class="form-fields">
   <select name="animation.type"><option value=""></option><option value="swing" selected="">swing</option><option value="swivel">swivel</option><option value="slide">slide</option><option value="ascend">ascend</option><option value="descend">descend</option><option value="curtains">curtains</option><option value="iris">iris</option><option value="louvres">louvres</option><option value="garage">garage</option><option value="blast">blast</option><option value="scifi">scifi</option><option value="revolving">revolving</option><option value="airlock">airlock</option></select></div><p class="hint sd-hint-tip">About animation.type</p></div></fieldset>
-  <fieldset class="door-animation"><legend data-sd-collapse="fs:Door Animation"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Door Animation" tabindex="0" aria-expanded="true"></i>Door Animation</legend>
+  <fieldset class="door-animation"><legend data-panel-collapse="fs:Door Animation"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Door Animation" tabindex="0" aria-expanded="true"></i>Door Animation</legend>
     <div class="form-group"><label>Texture</label><div class="form-fields"><file-picker name="animation.texture" type="image" value=""><input type="text" value=""></file-picker></div></div>
     <div class="form-group"><label>animation.flip</label><div class="form-fields">
   <input type="checkbox" name="animation.flip"></div></div><div class="form-group"><label>animation.double</label><div class="form-fields">
@@ -3080,7 +3080,7 @@ exports[`a window with less in it > with Slow Doors disabled 1`] = `
     <div class="form-group"><label>animation.duration</label><div class="form-fields">
   <input type="number" name="animation.duration" value="500" step="any"></div></div><div class="form-group"><label>animation.strength</label><div class="form-fields">
   <input type="number" name="animation.strength" value="1" step="any"></div></div></fieldset>
-  <fieldset><legend data-sd-collapse="fs:Wall Profile"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Wall Profile" tabindex="0" aria-expanded="true"></i>Wall Profile</legend><div class="form-group"><label>flags.wall-profile.top</label><div class="form-fields">
+  <fieldset><legend data-panel-collapse="fs:Wall Profile"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Wall Profile" tabindex="0" aria-expanded="true"></i>Wall Profile</legend><div class="form-group"><label>flags.wall-profile.top</label><div class="form-fields">
   <input type="number" name="flags.wall-profile.top" value="" step="any"></div></div><div class="form-group"><label>flags.wall-profile.bottom</label><div class="form-fields">
   <input type="number" name="flags.wall-profile.bottom" value="" step="any"></div></div></fieldset>
 </div>
@@ -3126,7 +3126,7 @@ exports[`a window with less in it > without the compact layout 1`] = `
   <div class="form-group"><label>Wall Coordinates</label><div class="form-fields"><input type="text" value="[0, 0]" disabled=""></div></div>
   <div class="form-group"><label>levels</label><div class="form-fields">
   <select name="levels"><option value="a" selected="">a</option><option value="b">b</option></select></div><p class="hint">About levels</p></div>
-  <fieldset><legend>Restrictions</legend><div class="form-group"><label>move</label><div class="form-fields">
+  <fieldset><legend data-panel-collapse="fs:Restrictions"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Restrictions" tabindex="0" aria-expanded="true"></i>Restrictions</legend><div class="form-group"><label>move</label><div class="form-fields">
   <select name="move"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint">About move</p></div><div class="form-group"><label>sight</label><div class="form-fields">
   <select name="sight"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint">About sight</p></div><div class="form-group"><label>light</label><div class="form-fields">
   <select name="light"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint">About light</p></div><div class="form-group"><label>sound</label><div class="form-fields">
@@ -3134,7 +3134,7 @@ exports[`a window with less in it > without the compact layout 1`] = `
     <div class="form-group"><label>threshold.light</label><div class="form-fields">
   <input type="number" name="threshold.light" value="" step="any"></div></div><div class="form-group"><label>dir</label><div class="form-fields">
   <select name="dir"><option value="0" selected="">0</option><option value="1">1</option><option value="2">2</option></select></div><p class="hint">About dir</p></div></fieldset>
-  <fieldset><legend>Door Configuration</legend><div class="form-group"><label>door</label><div class="form-fields">
+  <fieldset><legend data-panel-collapse="fs:Door Configuration"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Door Configuration" tabindex="0" aria-expanded="true"></i>Door Configuration</legend><div class="form-group"><label>door</label><div class="form-fields">
   <select name="door"><option value="0">0</option><option value="1" selected="">1</option><option value="2">2</option></select></div><p class="hint">About door</p></div><div class="form-group"><label>ds</label><div class="form-fields">
   <select name="ds"><option value="0" selected="">0</option><option value="1">1</option><option value="2">2</option></select></div><p class="hint">About ds</p></div>
     <div class="form-group"><label>doorSound</label><div class="form-fields">
@@ -3172,7 +3172,7 @@ exports[`a window with less in it > without the compact layout 1`] = `
         <span class="sd-unit">ft</span>
       </div>
     </div></div></fieldset></div>
-  <fieldset class="door-animation"><legend>Door Animation</legend>
+  <fieldset class="door-animation"><legend data-panel-collapse="fs:Door Animation"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Door Animation" tabindex="0" aria-expanded="true"></i>Door Animation</legend>
     <div class="form-group"><label>Texture</label><div class="form-fields"><file-picker name="animation.texture" type="image" value=""><input type="text" value=""></file-picker></div></div>
     <div class="form-group"><label>animation.flip</label><div class="form-fields">
   <input type="checkbox" name="animation.flip"></div></div><div class="form-group"><label>animation.double</label><div class="form-fields">
@@ -3396,7 +3396,7 @@ exports[`a window with less in it > without the compact layout 1`] = `
       </div>
     </div>
   </fieldset></div>
-  <fieldset data-panel-hide=""><legend>Wall Profile</legend><div class="form-group"><label>flags.wall-profile.top</label><div class="form-fields">
+  <fieldset data-panel-hide=""><legend data-panel-collapse="fs:Wall Profile"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Wall Profile" tabindex="0" aria-expanded="true"></i>Wall Profile</legend><div class="form-group"><label>flags.wall-profile.top</label><div class="form-fields">
   <input type="number" name="flags.wall-profile.top" value="" step="any" disabled=""></div></div><div class="form-group"><label>flags.wall-profile.bottom</label><div class="form-fields">
   <input type="number" name="flags.wall-profile.bottom" value="" step="any" disabled=""></div></div></fieldset>
 </div>

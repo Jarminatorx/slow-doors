@@ -125,7 +125,7 @@ Proportions: the module's plank door is 512×48 (about 10.7:1), and these keep a
   | Sounds a moving door reaches | when it stops | every frame | every frame |
   | Light through moving doors (Penumbra) | off | on | on, finer Iris |
 
-- **Compact Wall Configuration** (client): tighter wall window with collapsible sections and hints as tooltips. Off = Foundry's layout; the Slow Doors section stays compact.
+- **Compact Wall Configuration** (client): tighter wall window with hints as tooltips. Its sections fold either way. Off = Foundry's layout; the Slow Doors section stays compact.
 - **Debug Logging** (client)
 
 In Game Settings, Slow Doors' rows are one compact line each: the full description sits behind the (?), a short one after it.

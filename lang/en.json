@@ -27,7 +27,7 @@
       "CompactWallConfig": {
         "Name": "Compact Wall Configuration",
         "Short": "Tighter wall window",
-        "Hint": "Tighter spacing in the wall configuration window, hints as (?) tooltips, and collapsible sections that remember their state. Off = Foundry's normal layout (the Slow Doors section stays compact). Takes effect the next time a wall is opened."
+        "Hint": "Tighter spacing in the wall configuration window, and hints as (?) tooltips. Off = Foundry's normal layout (the Slow Doors section stays compact). Takes effect the next time a wall is opened."
       }
     },
     "WallConfig": {

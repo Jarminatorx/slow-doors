@@ -27,7 +27,6 @@ function widenOnce(app) {
 function compactWindow(app, root) {
   const content = root.querySelector(".window-content") ?? root;
   kit.compact.hintsToTooltips(content);
-  kit.compact.makeDialogCollapsibles(app, content);
   kit.compact.pinFooter(root);
   widenOnce(app);
   kit.compact.pinTop(root, topElements(root));

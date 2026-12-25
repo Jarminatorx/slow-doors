@@ -2,6 +2,7 @@
 
 ## Unreleased
 - **The wall window edits the door live.** A slider or a number moves the door on your screen as you drag or type, and saves once you let go. Update Wall keeps the changes. The close button and Escape put back what the window opened with. Pasted settings, Destroyed, Save as World Default and the name an unnamed door gets stand.
+- **Every section of the wall window folds**, with Compact Wall Configuration off too. Foundry's own sections start open once: the shared panel kit now remembers them.
 - **Another GM's change shows in the open window**, and stays when you close it.
 - **Apply Wall Changes Immediately is gone from the settings.** It is always on.
 - **Use Elevation is gone from Proximity.** It is always on: a door saved with it off now measures in 3D too, where the scene's Advanced Vision is on. A token far above the doorway no longer opens such a door.
