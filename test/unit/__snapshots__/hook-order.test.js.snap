@@ -303,8 +303,6 @@ exports[`startup > writes nothing on import and listens to these hooks 1`] = `
   "init",
   "initializeEdges",
   "moveToken",
-  "penumbraWallMurals.doorSightChanged",
-  "penumbraWallMurals.glassChanged",
   "preMoveToken",
   "preUpdateWall",
   "ready",
@@ -316,6 +314,8 @@ exports[`startup > writes nothing on import and listens to these hooks 1`] = `
   "setup",
   "updateToken",
   "updateWall",
+  "wallMurals.doorSightChanged",
+  "wallMurals.glassChanged",
 ]
 `;
 

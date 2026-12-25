@@ -253,7 +253,7 @@ export async function installScene(importEntry) {
     modules: [
       ['penumbra', { active: true, api: {} }],
       ['perceptive', { active: true, api: { PerceptiveFlags: { isLockpeekedby: (wall) => peekers.has(wall.id), LockPeekingPosition: () => 0.3, LockPeekingSize: () => 0.1 } } }],
-      ['penumbra-wall-murals', { active: true, api: { tintsLight: (wall) => murals.tints.has(wall.id) } }],
+      ['wall-murals', { active: true, api: { tintsLight: (wall) => murals.tints.has(wall.id) } }],
     ],
   });
   world.env = env;

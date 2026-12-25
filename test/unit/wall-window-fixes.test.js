@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { installEntry, makeWall, resetWorld, settle, windowOf } from '../support/window-recorder.js';
+import { installEntry, makeWall, resetWorld, run, settle, windowOf } from '../support/window-recorder.js';
 
 const { OPEN, CLOSED, LOCKED } = { CLOSED: 0, OPEN: 1, LOCKED: 2 };
 let page, warn;
@@ -88,5 +88,19 @@ describe('the order of the sections', () => {
     await page.open();
     expect(removed).not.toContain(page.$('fieldset.door-animation'));
     watch.disconnect();
+  });
+});
+
+describe('A change from elsewhere', () => {
+  const shownAfterChange = async (state) => {
+    await open();
+    page.app.state = state;
+    run('updateWall', page.wall, { animation: { texture: 'other.webp' } }, {}, 'someone');
+    await settle(400);
+    return page.field('animation.texture').value === 'other.webp';
+  };
+
+  it('reaches an open window and leaves a closing one alone', async () => {
+    expect([await shownAfterChange(2), await shownAfterChange(-2)]).toEqual([true, false]);
   });
 });

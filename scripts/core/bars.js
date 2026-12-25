@@ -54,16 +54,6 @@ export function barLayout(doorId, count, ratio, randomness, seed, lengthPx, spre
   return layout;
 }
 
-// The gaps between bars: [[from, to]] over 0..1 (bars sorted, may overlap).
-export function barGaps(bars) {
-  const sorted = [...bars].map(([a, b]) => [Math.min(a, b), Math.max(a, b)]).sort((p, q) => p[0] - q[0]);
-  const out = [];
-  let at = 0;
-  for (const [a, b] of sorted) { if (a > at + 1e-6) out.push([at, a]); at = Math.max(at, b); }
-  if (at < 1 - 1e-6) out.push([at, 1]);
-  return out;
-}
-
 // The bar segments visible on one leaf right now.
 export function barSegments({ segment, window: [w0, w1] }, bars) {
   if (w1 < w0) { // fabric running toward c[0]: flip so the window ascends

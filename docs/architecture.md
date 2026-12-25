@@ -296,7 +296,7 @@ A type returns `{ pieces, images }`, and the host adds `pieceInfo`, `frame`, `ro
 { segment, role, window, band, id }
 ```
 
-`role` is one of `leaf`, `drum`, `move`, `barred`, `bar`, `solidBar`, `pane`, `fabric`, `fragment`, `ring`, `light`, `reveal`, `lintel`. `ROLES` in `core/shape.js` gives each role one row: the source of each sense it stops, the word Wall Profile is told, and its part in `api.doorPieces`. `core/shape.js` exports a constructor per role and `barredLeaves`, which expands a barred leaf into `barred`, `move`, and `bar` or `solidBar` and `pane` pieces. `id` is the end of the piece's edge id. `docs/code-health-baseline.md`, "After step 5", holds the table.
+`role` is one of `leaf`, `drum`, `move`, `barred`, `bar`, `fabric`, `fragment`, `ring`, `light`, `reveal`, `lintel`. `ROLES` in `core/shape.js` gives each role one row: the source of each sense it stops, the word Wall Profile is told, and its part in `api.doorPieces`. `core/shape.js` exports a constructor per role and `barredLeaves`, which expands a barred leaf into `barred`, `move` and `bar` pieces. `id` is the end of the piece's edge id. `docs/code-health-baseline.md`, "After step 5", holds the table.
 
 `placeDoorPanel` loops over the pieces, reads the role table, and names no role and no shape field beyond `pieces`, `frame`, `doorLight`, `ownLights` and `passable`. `piecesBox` and the piece report for `api.doorPieces` read the same list; the Wall Murals export reads `images.pieces`, the drawn pieces.
 
@@ -350,7 +350,7 @@ Built in step 7. `motion(elapsedMs, frameMs)` returns `{ openness, done }` and a
 | `host/settings.js` | Registration and reads of the six settings |
 | `host/wrap.js` | The five libWrapper registrations through one `wrap(target, fn, type)` that reports a missing target once, as Wall Profile's does; `compat/lib-wrapper.js` |
 | `host/heights.js` | `doorBand`, the provider registration, `edgesChanged`, `lightEdgesRead`, and `eyeOf`, `floorAt`, `tokenHeight` from `compat/wall-profile.js`; the only file that calls Wall Profile's API, asked for at each call because Wall Profile attaches it at `init`. The frame and lintel arithmetic is `doorwayFrame` and `lintelsOf` in `core/heights.js` |
-| `host/murals.js` | `compat/wall-murals.js` merged with the six `mural*` helpers that wrap it, and the two `penumbraWallMurals.*` listeners |
+| `host/murals.js` | `compat/wall-murals.js` merged with the six `mural*` helpers that wrap it, and the two `wallMurals.*` listeners |
 
 ### Other modules
 
@@ -368,7 +368,7 @@ Three rules follow for Slow Doors:
 | `compat/wall-profile.js` | Required | Folded into `host/heights.js` |
 | `compat/lib-wrapper.js` | Required | Folded into `host/wrap.js`. `isActive`, the `false` return, `lockoutAvailable`, the `ready` warning and its `NoLibWrapper` string go |
 | `compat/penumbra.js` | Optional, sibling | Deleted. `wantsLightThrottle` is false for every Penumbra since 0.11, and `module.json` names 0.56.0, so the throttle branch at `slow-doors.js:4795` goes with it. Whether any module draws `light` edges is Wall Profile's `lightEdgesRead`, asked through `host/heights.js`. |
-| `compat/wall-murals.js` | Optional, sibling | Merged into `host/murals.js` now. Murals is optional, so this file is the one recorded exception to the meaning of `host/`. Later a provider: Murals registers `{ tintsLight, drawsDoorSight, coversDoorSight, glassParts }` with Slow Doors and reports a change through one call, and `host/murals.js` goes |
+| `compat/wall-murals.js` | Optional, sibling | Merged into `host/murals.js` now. Murals is optional, so this file is the one recorded exception to the meaning of `host/`. Later a provider: Murals registers `{ tintsLight, drawsDoorSight, coversDoorSight }` with Slow Doors and reports a change through one call, and `host/murals.js` goes |
 | `compat/perceptive.js` | Optional, third party | Moved into the peek feature's own directory at step 10: `features/peek/perceptive.js` |
 
 Two of these were settled in Wall Profile on 2026-12-22, and one waits on another repository:
@@ -427,7 +427,7 @@ A unit test parses the imports of every source file and fails on a breach:
 5. `libWrapper` appears only in `host/wrap.js`.
 6. Raw `getFlag` and `flags.slow-doors` paths appear only in `host/flags.js`.
 7. A door type's key appears as a literal only in its own type file.
-8. The panel kit is imported only under `ui/`.
+8. The panel kit is imported only under `ui/`, apart from its `lib/`, which is pure.
 9. No import cycles.
 
 The test starts with the list of current breaches and fails when the list grows.

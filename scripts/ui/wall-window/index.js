@@ -19,8 +19,9 @@ const WALL_WINDOW_WIDTH = 560; // about the width of Foundry's light window
 
 const elementOf = (html, app) => (html instanceof HTMLElement ? html : html?.[0] ?? app?.element);
 
+// A closing window (its state is below 0) stays on the page while it fades, but Foundry has dropped the preview its fields write to.
 function windowsOf(doc) {
-  return [...foundry.applications.instances.values()].filter(app => app.document === doc && app.element);
+  return [...foundry.applications.instances.values()].filter(app => app.document === doc && app.element && !(app.state < 0));
 }
 
 // Update Wall sends every field of the form, so a field left behind would put the old value back.

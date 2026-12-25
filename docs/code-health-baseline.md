@@ -566,9 +566,7 @@ A role takes each sense from one of three sources: the door's sense now (door), 
 | `drum` | held | door | door | door | doorway | `piece` | yes | a leaf; counted as laid |
 | `move` | door | | | | doorway | `piece` | yes | left out while it stops movement |
 | `barred` | | | | | | | no | a leaf |
-| `bar` | | door | door | door | its own while rising, else doorway | `piece` | yes | counted as laid |
-| `solidBar` | | wall | wall | door | doorway | `piece` | yes | |
-| `pane` | | | | | | | no | counted as laid |
+| `bar` | | wall | wall | door | its own while rising, else doorway | `piece` | yes | counted as laid |
 | `fabric` | | door | door | | doorway | `piece` | yes | counted as laid |
 | `fragment` | | door | door | door | its own | `piece` | yes | counted as laid |
 | `ring` | wall | | | | its own | `piece` | yes | counted as laid; its edges carry `RING_TAG` |

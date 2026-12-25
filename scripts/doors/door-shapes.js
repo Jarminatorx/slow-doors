@@ -7,11 +7,9 @@ import { light, lintel, pieceInfo, pushOpenness } from "../core/shape.js";
 import { blastRadius } from "../core/spray.js";
 import { typeOf } from "../types/registry.js";
 import { doors } from "../host/doors.js";
-import { isGlassDoor } from "../host/edges.js";
 import { doorFlags } from "../host/flags.js";
 import { doorBand, gridDistance, lightEdgesRead } from "../host/heights.js";
 import { doorMeshesOf } from "../host/images.js";
-import { glassParts } from "../host/murals.js";
 import { pieceDetail, quality } from "../host/settings.js";
 import { animationOf, doorAnimation, doorType } from "./door-state.js";
 
@@ -131,8 +129,7 @@ class DoorView {
   #readSettings() {
     const { doc, coords, animation, bars, closing } = this;
     return { id: doc.id, coords, flags: doorFlags(doc), strength: animation.strength, direction: animation.direction,
-      isDoubleDoor: animation.isDoubleDoor, duration: animation.duration, slam: animation.slam, bars, closing,
-      glassGaps: bars.length > 0 && isGlassDoor(doc) && glassParts(doc) === "gaps" };
+      isDoubleDoor: animation.isDoubleDoor, duration: animation.duration, slam: animation.slam, bars, closing };
   }
 }
 

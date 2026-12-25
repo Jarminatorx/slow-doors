@@ -10,7 +10,7 @@ const PURE_LAYERS = new Set(["core", "types"]);
 
 const MODULE = "slow-doors";
 const MODULE_NAMES = new Set(["MODULE_ID"]);
-const OTHER_MODULES = new Set(["wall-profile", "lib-wrapper", "penumbra", "penumbra-wall-murals", "perceptive"]);
+const OTHER_MODULES = new Set(["wall-profile", "lib-wrapper", "penumbra", "wall-murals", "perceptive"]);
 const MODULE_HOMES = new Set(["host/heights.js", "host/wrap.js", "host/murals.js", "features/peek/perceptive.js"]);
 const WRAP_HOME = "host/wrap.js";
 const FLAG_HOME = "host/flags.js";
@@ -29,7 +29,7 @@ export const RULES = {
   wraps: `5. libWrapper appears only in ${WRAP_HOME}.`,
   rawFlags: `6. Raw getFlag and flags.${MODULE} paths appear only in ${FLAG_HOME}.`,
   typeKeys: "7. A door type's key appears as a literal only in its own type file.",
-  panelKit: "8. The panel kit is imported only under ui/.",
+  panelKit: "8. The panel kit is imported only under ui/, apart from its lib/, which is pure.",
   cycles: "9. No import cycles."
 };
 
@@ -119,7 +119,7 @@ function scan(source) {
   return found;
 }
 
-const isPanelKit = specifier => specifier === PANEL_KIT || specifier.split("/").includes(PANEL_KIT);
+const isPanelKit = specifier => specifier.split("/").includes(PANEL_KIT) && !specifier.includes(`${PANEL_KIT}/lib/`);
 
 function resolve(from, specifier, known) {
   if (!specifier.startsWith(".") || specifier.includes("node_modules/")) return null;

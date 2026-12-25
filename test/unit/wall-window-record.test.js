@@ -2,6 +2,12 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installEntry, makeWall, registeredSettings, resetWorld, run, settle, windowOf, windowSettings } from '../support/window-recorder.js';
 
+// The kit numbers its fields in one run across windows, so a number says only how many tests came before.
+expect.addSnapshotSerializer({
+  test: (value) => typeof value === 'string' && /sd-(field|hint)-\d/.test(value),
+  serialize: (value, config, indentation, depth, refs, printer) => printer(value.replace(/(sd-(?:field|hint))-\d+/g, '$1-n'), config, indentation, depth, refs),
+});
+
 const TYPES = ['swing', 'swivel', 'slide', 'ascend', 'descend', 'curtains', 'iris', 'louvres', 'garage', 'blast', 'scifi', 'revolving', 'airlock'];
 const PLAIN = { door: 0, type: '' };
 const NAMED = { name: 'Vault' };

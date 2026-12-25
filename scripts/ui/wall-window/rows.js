@@ -4,7 +4,7 @@ import { fieldOfFlag } from "../../host/flags.js";
 import { kit } from "../panel.js";
 import { text } from "./text.js";
 
-const { escapeAttr, helpIcon, ui } = kit;
+const { escapeAttr, escapeHtml, helpIcon, ui } = kit;
 
 export const typesWith = test => keysWhere(test).join(",");
 
@@ -15,8 +15,7 @@ const typeNames = types => types.split(",").map(key => {
 
 // `types`: the Animation Types the row matters for. The kit dims it on other doors.
 export function row(labelKey, control, { hint = `${labelKey}Hint`, types = "" } = {}) {
-  const html = ui.row(text(labelKey), text(hint), control);
-  return types ? html.replace("<div ", `<div data-sd-types="${types}" `) : html;
+  return ui.row(text(labelKey), text(hint), control, { types });
 }
 
 // `named: false` dims by type without listing the types in the title line.
@@ -27,7 +26,7 @@ export function group(key, titleKey, rows, { types = "", hint = "", named = true
 export function toggle(cls, checked, labelKey, flag = null) {
   return `
       <label class="sd-check">
-        <input type="checkbox" class="${cls}"${flag ? ` name="${fieldOfFlag(flag)}"` : ""} ${checked ? "checked" : ""}>${text(labelKey)}${helpIcon(text(`${labelKey}Hint`))}
+        <input type="checkbox" class="${cls}"${flag ? ` name="${fieldOfFlag(flag)}"` : ""} ${checked ? "checked" : ""}>${escapeHtml(text(labelKey))}${helpIcon(text(`${labelKey}Hint`))}
       </label>`;
 }
 
@@ -35,21 +34,18 @@ export function toggle(cls, checked, labelKey, flag = null) {
 export function controlsFor(f) {
   const slider = (key, step, unit = "", opts = {}) => {
     const { min, max } = FLAG_SCHEMA[key];
-    return ui.range(fieldOfFlag(key), f[key] ?? "", min, max, step, unit, opts);
+    return ui.range(fieldOfFlag(key), f[key] ?? "", { min, max, step, unit, ...opts });
   };
   // The kit's scale: the row shows 0-100 % and its named field keeps 0-1.
   const percent = (key, opts = {}) => {
     const { min, max } = FLAG_SCHEMA[key];
-    return ui.range(fieldOfFlag(key), f[key] ?? "", Math.round(min * 100), Math.round(max * 100), 5, "%", { scale: 100, ...opts });
+    return ui.range(fieldOfFlag(key), f[key] ?? "", { min: Math.round(min * 100), max: Math.round(max * 100), step: 5, unit: "%", scale: 100, ...opts });
   };
   const percentOrDefault = key => percent(key, { placeholder: Math.round(FLAG_SCHEMA[key].default * 100) });
-  const checkbox = (key, checked = f[key]) => `<input type="checkbox" name="${fieldOfFlag(key)}" ${checked ? "checked" : ""}>`;
+  const checkbox = (key, checked = f[key]) => ui.checkbox(fieldOfFlag(key), checked);
   const select = (key, options) => ui.select(fieldOfFlag(key), f[key], options.map(([value, labelKey]) => [value, text(labelKey)]));
-  const seed = key => `
-          <div class="sd-field">
-            <input type="number" name="${fieldOfFlag(key)}" step="any" data-sd-min="${FLAG_SCHEMA[key].min}" data-sd-step="1" value="${escapeAttr(f[key])}">
-            <button type="button" class="sd-reroll" data-sd-seed="${key}" data-tooltip="${escapeAttr(text("BarReroll"))}" aria-label="${escapeAttr(text("BarReroll"))}"><i class="fas fa-dice"></i></button>
-          </div>`;
+  const seed = key => ui.number(fieldOfFlag(key), f[key], { min: FLAG_SCHEMA[key].min, step: 1,
+    after: ui.button("", { icon: "fas fa-dice", hint: text("BarReroll"), cls: "sd-reroll", attrs: { "data-sd-seed": key } }) });
   // `kind` is "bar" or "fragment": each has a random layout of its own.
   const randomRows = kind => {
     const word = kind === "bar" ? "Bar" : "Fragment";

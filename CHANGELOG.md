@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- **Wall Murals 2.0.0 has a new module id, `wall-murals`, and Slow Doors reads that id alone.** Update the two together: a Wall Murals before 2.0.0 (`penumbra-wall-murals`) no longer reaches a door, and murals from it are set up again. The rule for murals from before 0.10.0 is gone.
+- **A barred door's bars stay solid under a see-through mural.** The bars act as a mask: the mural's picture and base show between them. A barred door with a see-through mural showed the picture alone before; set Bars to 0 for that. `api.glassParts` is no longer asked of Wall Murals.
+- `api.doorPieces` gives a door's `bars`, `[{ segment, bottom?, top? }]`, so Wall Murals draws them in its shadows and its view.
+
 ## 2.1.0
 - The pencil that Monk's Wall Enhancement adds beside Wall Coordinates stays when the wall window redraws. It went with the old copy of the row.
 - **Three new macros in the Slow Doors Macros compendium:** Reveal secret door, Locked look and Jammed door.

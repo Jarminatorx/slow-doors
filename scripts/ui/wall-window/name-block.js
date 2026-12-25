@@ -4,7 +4,7 @@ import { kit } from "../panel.js";
 import { showsDoor, showsSlowDoorsOn } from "./form-fields.js";
 import { text } from "./text.js";
 
-const { escapeAttr, ui } = kit;
+const { ui } = kit;
 
 // Any wall can have a name. A Slow Doors door always has one: a cleared box gives it a new automatic name.
 export function buildNameBlock(app, wallDoc) {
@@ -14,8 +14,8 @@ export function buildNameBlock(app, wallDoc) {
   const block = document.createElement("div");
   block.className = "sd-section sd-name-block";
   block.dataset.sdKey = "sd:name";
-  block.innerHTML = `<div class="sd-grid">${ui.row(text("Name"), text("NameHint"),
-    `<input type="text" name="${fieldOfFlag("name")}" form="sd-detached" value="${escapeAttr(f.name ?? "")}" placeholder="${escapeAttr(f.enabled && wallDoc.door ? autoDoorName(wallDoc) : text("NamePlaceholder"))}">`)}</div>`;
+  block.innerHTML = ui.grid(ui.row(text("Name"), text("NameHint"), ui.text(fieldOfFlag("name"), f.name,
+    { placeholder: f.enabled && wallDoc.door ? autoDoorName(wallDoc) : text("NamePlaceholder"), attrs: { form: "sd-detached" } })));
   const box = block.querySelector("input");
   box.addEventListener("focus", () => { box.placeholder = placeholderNow(); });
   box.addEventListener("change", async () => {
@@ -31,6 +31,6 @@ export function buildNameBlock(app, wallDoc) {
       writeFlags(wallDoc, { name: auto }, { render: false });
     }
   }
-  ui.finish(app, block, block);
+  ui.finish(app, block);
   return block;
 }
