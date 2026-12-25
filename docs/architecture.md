@@ -427,7 +427,7 @@ A unit test parses the imports of every source file and fails on a breach:
 5. `libWrapper` appears only in `host/wrap.js`.
 6. Raw `getFlag` and `flags.slow-doors` paths appear only in `host/flags.js`.
 7. A door type's key appears as a literal only in its own type file.
-8. The panel kit is imported only under `ui/`.
+8. The panel kit is imported only under `ui/`, apart from its `lib/`, which is pure.
 9. No import cycles.
 
 The test starts with the list of current breaches and fails when the list grows.

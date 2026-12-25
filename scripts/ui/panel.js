@@ -1,4 +1,4 @@
-import { createKit } from "../../node_modules/panel-kit/kit.js";
+import { createKit } from "../../node_modules/panel-kit/components/index.js";
 
 export const kit = createKit({
   prefix: "sd",

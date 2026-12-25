@@ -11,7 +11,7 @@ import { defaultEcho } from "./relevance.js";
 import { controlsFor, group, row, toggle, typesWith } from "./rows.js";
 import { text, unitsOf } from "./text.js";
 
-const { escapeAttr, ui } = kit;
+const { ui } = kit;
 
 const REROLL_MAX = 9999; // the button draws 1 to this; a typed seed may be any whole number
 
@@ -24,7 +24,7 @@ function appearanceRows(f, units) {
         ${row("PieceScale", percent("pieceScale", { placeholder: text("Auto"), rest: 100 }), { types: typesWith(type => type.pieceScale) })}
         ${row("Ceiling", checkbox("ceiling"), ceiling)}
         ${row("CeilingHolds", checkbox("ceilingHolds"), ceiling)}
-        ${row("RoofImage", `<file-picker name="${fieldOfFlag("roofImage")}" type="image" value="${escapeAttr(f.roofImage ?? "")}"></file-picker>`, ceiling)}
+        ${row("RoofImage", ui.file(fieldOfFlag("roofImage"), f.roofImage), ceiling)}
         ${row("RoofOverhead", checkbox("roofOverhead"), ceiling)}
         ${row("OverheadOpacity", percentOrDefault("overheadOpacity"), { types: typesWith(type => type.overhead) })}
 `;
@@ -152,6 +152,6 @@ export function buildSection(app, wallDoc) {
   wireMacroList(app, wallDoc, section);
   wireRerolls(section);
   attachDoorMenu(app, wallDoc, section);
-  ui.finish(app, section, section);
+  ui.finish(app, section);
   return section;
 }

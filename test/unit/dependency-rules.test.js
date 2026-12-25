@@ -22,7 +22,7 @@ describe('the rule checker', () => {
   it('accepts imports that run downward', () => {
     expect(breaches({
       'slow-doors.js': 'import "./ui/wall-window/section.js"; import "./features/peek/index.js";',
-      'ui/wall-window/section.js': 'import "../../features/peek/index.js"; import "../../node_modules/panel-kit/kit.js";',
+      'ui/wall-window/section.js': 'import "../../features/peek/index.js"; import "../../node_modules/panel-kit/components/index.js";',
       'features/peek/index.js': 'import "./perceptive.js"; import "../../types/registry.js"; const load = () => import("../../host/doors.js");',
       'features/peek/perceptive.js': 'export const MODULE = "perceptive";',
       'types/garage.js': 'import "../core/segment.js"; export const key = "garage";',
@@ -93,7 +93,11 @@ describe('the rule checker', () => {
   });
 
   it('rule 8: the panel kit imported outside ui/', () => {
-    expect(breaches({ 'features/rest.js': 'import "../node_modules/panel-kit/kit.js";' }).panelKit).toEqual(['features/rest.js']);
+    expect(breaches({ 'features/rest.js': 'import "../node_modules/panel-kit/components/index.js";' }).panelKit).toEqual(['features/rest.js']);
+  });
+
+  it('rule 8: the kit\'s pure library may be imported anywhere', () => {
+    expect(breaches({ 'features/rest.js': 'import "../node_modules/panel-kit/lib/snap.js";' }).panelKit).toEqual([]);
   });
 
   it('rule 9: a cycle, however long', () => {

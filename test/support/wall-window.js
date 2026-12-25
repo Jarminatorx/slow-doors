@@ -32,6 +32,7 @@ export const wallProfile = { active: true, api };
 // lang/en.json lands in `missing`. `settings` is read live, so a test may
 // change it between renders.
 export async function installWallWindow({ fakes = DOOR_FAKES, settings, modules = new Map(), scene = { grid: { units: 'ft' } } }) {
+  if (!customElements.get('file-picker')) customElements.define('file-picker', class extends HTMLElement { get name() { return this.getAttribute('name'); } });
   if (!modules.has('wall-profile')) modules.set('wall-profile', wallProfile);
   const hooks = {};
   const missing = new Set();

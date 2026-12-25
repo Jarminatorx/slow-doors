@@ -49,23 +49,14 @@ export function buildHeightSection(app, wallDoc) {
   const values = { wallTop: fin(bounds.top), wallBottom: fin(bounds.bottom), doorTop: flagValue(f.doorTop), doorBottom: flagValue(f.doorBottom) };
   const control = key => {
     const [lo, hi, extra] = first[key];
-    return ui.range(fieldName(key), values[key], lo, hi, step, units, { ...scaleFor(lo, hi, grid), snap: heightSnap(grid), ...extra });
+    return ui.range(fieldName(key), values[key], { min: lo, max: hi, step, unit: units, ...scaleFor(lo, hi, grid), snap: heightSnap(grid), free: true, ...extra });
   };
-  const row = (labelKey, key, door = false) => ui.row(text(labelKey), text(`${labelKey}Hint`), control(key))
-    .replace("<div ", `<div ${door ? "data-sd-door " : ""}data-sd-height-row="${key}" `);
-  const fieldset = document.createElement("fieldset");
-  fieldset.className = "sd-section sd-height";
-  fieldset.dataset.sdKey = "sd:height";
-  fieldset.innerHTML = `
-    <legend><i class="fas fa-arrows-up-down sd-icon"></i>${text("HeightLegend")}</legend>
-    <div class="sd-grid">
-      ${row("WallTop", "wallTop")}
-      ${row("WallBottom", "wallBottom")}
-      ${row("DoorTop", "doorTop", true)}
-      ${row("DoorBottom", "doorBottom", true)}
-    </div>`;
+  const row = (labelKey, key, door = false) => ui.row(text(labelKey), text(`${labelKey}Hint`), control(key),
+    { attrs: { "data-sd-door": door, "data-sd-height-row": key } });
+  const rows = row("WallTop", "wallTop") + row("WallBottom", "wallBottom") + row("DoorTop", "doorTop", true) + row("DoorBottom", "doorBottom", true);
+  const fieldset = ui.section("sd:height", text("HeightLegend"), ui.grid(rows), { icon: "fas fa-arrows-up-down", cls: "sd-height" });
   detachFields(fieldset);
-  ui.finish(app, fieldset, fieldset);
+  ui.finish(app, fieldset);
   const field = key => fieldset.querySelector(`[name="${fieldName(key)}"]`);
   const handle = key => kit.weightedOf(field(key));
   const num = key => { const v = field(key)?.value; return v === "" || v === undefined ? null : Number(v); };
@@ -93,9 +84,7 @@ export function buildHeightSection(app, wallDoc) {
       if (!h || !el) continue;
       const busy = document.activeElement === h.box || document.activeElement === h.slider;
       if (el.value === "") {
-        h.box.placeholder = Number.isFinite(auto) ? String(tidy(auto)) : "";
-        const p = Number.isFinite(auto) ? h.position(auto) : null;
-        if (p !== null && !busy) h.slider.value = String(p);
+        h.setDefault(Number.isFinite(auto) ? tidy(auto) : null);
       } else if (!isFull(el.value) && Number(el.value) !== now && !busy) {
         el.value = String(tidy(now));
         h.refresh();
@@ -151,5 +140,5 @@ export function buildHeightSection(app, wallDoc) {
 // The door rows show on doors, dimmed while Slow Doors is off for the door.
 export function showDoorRows(wallDoc, root, heightSection) {
   const isDoor = showsDoor(root, wallDoc), on = showsSlowDoorsOn(root, wallDoc);
-  for (const el of heightSection.querySelectorAll("[data-sd-door]")) { el.hidden = !isDoor; el.classList.toggle("sd-na", !on); }
+  for (const el of heightSection.querySelectorAll("[data-sd-door]")) { el.hidden = !isDoor; kit.dim(el, "slow-doors-off", !on); }
 }

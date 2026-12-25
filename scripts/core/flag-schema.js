@@ -1,5 +1,6 @@
 import { fullFlag } from "./heights.js";
 import { clamp } from "./segment.js";
+import { deepFreeze } from "../../node_modules/panel-kit/lib/freeze.js";
 
 export const DOOR_EVENTS = ["opening", "opened", "closing", "closed", "passThrough", "proximity", "blast", "locked"];
 
@@ -61,11 +62,6 @@ export const FLAG_SCHEMA = deepFreeze({
   macroList: { kind: "macros" },
   macros: { kind: "any", default: {} }
 });
-
-function deepFreeze(value) {
-  if (value && typeof value === "object") Object.values(value).forEach(deepFreeze);
-  return Object.freeze(value);
-}
 
 const isNumber = raw => raw !== null && raw !== undefined && Number.isFinite(Number(raw));
 

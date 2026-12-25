@@ -44,14 +44,14 @@ export function watchRelevance(app, root, section) {
   const update = () => {
     const type = shownType();
     const noBars = barsOf() < 2 || typeOf(type).slats;
-    for (const key of ["barRandomness", "barSeed"]) field(key)?.closest(".sd-row")?.classList.toggle("sd-na", noBars);
+    for (const key of ["barRandomness", "barSeed"]) kit.dim(field(key)?.closest(".sd-row"), "bars", noBars);
     const echo = field("echo");
     if (echo) {
       echo.placeholder = String(defaultEcho(type));
       if (echo.value === "") { const s = echo.closest(".sd-slide")?.querySelector(".sd-slider"); if (s) s.value = echo.placeholder; }
     }
     const strength = root.querySelector('[name="animation.strength"]')?.closest(".form-group");
-    strength?.classList.toggle("sd-na", !typeOf(type).strength);
+    kit.dim(strength, "type", !typeOf(type).strength);
   };
   const signal = controllerOf(app).watch("relevance");
   const onChange = ev => { const n = ev.target?.name; if (n === "animation.type" || n === BARS) update(); };

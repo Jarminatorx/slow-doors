@@ -1,6 +1,6 @@
-export const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+import { clamp01 } from "../../node_modules/panel-kit/lib/numbers.js";
 
-export const clamp01 = value => clamp(value, 0, 1);
+export { clamp, clamp01 } from "../../node_modules/panel-kit/lib/numbers.js";
 
 export function segmentLength([ax, ay, bx, by]) {
   return Math.hypot(bx - ax, by - ay);
