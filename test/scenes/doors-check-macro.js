@@ -258,7 +258,7 @@
   const windowScene = {
     key: "window", title: "The wall window", data: room(14, 11),
     make: async scene => { await scene.createEmbeddedDocuments("Wall", [door("door", "louvres", [6, 3, 9, 3], { image: "louvres-wood", duration: 250 })]); },
-    baseline: [...base, flag("door", { bars: 0 }), state("door", OPEN), pan(4, 5)],
+    baseline: [...base, flag("door", { bars: 0 }), state("door", OPEN), pan(7.2, 5)],
     steps: [
       {
         title: "Slow Doors sits under Door Animation", conditions: "The door's wall window is open.", you: "Scroll the window down.",
@@ -267,7 +267,7 @@
       },
       {
         title: "A change shows on the door at once", conditions: "The louvre door is open, and so is its wall window.", you: "Press Four slats, then Twelve slats. Leave Update Wall alone.",
-        expect: "The open door at the top of the map shows four long slats, then twelve short ones.", pass: "The slats change at each press.", fail: "The slats stay as they were.", setup: [{ do: "sheet", type: "Wall", id: "door", position: { left: 600, top: 420, height: 380 } }],
+        expect: "The open door at the top of the map shows four long slats, then twelve short ones.", pass: "The slats change at each press.", fail: "The slats stay as they were.", setup: [{ do: "sheet", type: "Wall", id: "door", position: { left: Math.round(globalThis.innerWidth / 2) + 240, top: 40 } }],
         press: [{ label: "Four slats", actions: [slats(4)], back: { label: "Twelve slats", actions: [slats(12)] } }]
       }
     ]
