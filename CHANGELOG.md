@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The mouse wheel scrolls the wall window over a slider.** It used to change the slider. Drag the slider or its number box to set it.
 - **The wall window edits the door live.** A slider or a number moves the door on your screen as you drag or type, and saves once you let go. Update Wall keeps the changes. The close button and Escape put back what the window opened with. Pasted settings, Destroyed, Save as World Default and the name an unnamed door gets stand.
 - **Every section of the wall window folds**, with Compact Wall Configuration off too. Foundry's own sections start open once: the shared panel kit now remembers them.
 - **The wall window reads properly in Foundry's light theme.** Its pinned top and bottom were dark, with dark text on them. Defaults, units and small notes have more contrast in both themes.
