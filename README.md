@@ -146,7 +146,7 @@ Data/modules/slow-doors/
   module.json
   scripts/          (the module's source: slow-doors.js, core, types, host, features, ui)
   styles/           (the wall window's style sheet)
-  node_modules/panel-kit/  (panel kit 2.2.0, from npm install: lib/, foundry/, components/, README.md, INSTALL.md; don't edit here)
+  node_modules/panel-kit/  (panel kit 3.0.0, from npm install: lib/, foundry/, components/, README.md, INSTALL.md; don't edit here)
   macros/           (the ready-made macros as .js files, README.md, RECIPES.md)
   packs/macros/     (the Slow Doors Macros compendium)
   packs/check-scenes/  (the Slow Doors Test Scenes compendium)
