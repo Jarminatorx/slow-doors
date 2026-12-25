@@ -4,6 +4,7 @@
 - **The wall window edits the door live.** A slider or a number moves the door on your screen as you drag or type, and saves once you let go. Update Wall keeps the changes. The close button and Escape put back what the window opened with. Pasted settings, Destroyed, Save as World Default and the name an unnamed door gets stand.
 - **Every section of the wall window folds**, with Compact Wall Configuration off too. Foundry's own sections start open once: the shared panel kit now remembers them.
 - **The wall window reads properly in Foundry's light theme.** Its pinned top and bottom were dark, with dark text on them. Defaults, units and small notes have more contrast in both themes.
+- **Each section folds from its top left corner.** The box's edge runs down from the arrow, and a folded section is its title and a straight line. The boxes have more room inside, and section titles have no icons.
 - **Greyed-out rows are easier to read.** They show at 70% strength, up from 45%.
 - **Units stand inside their number boxes**, and the boxes in our sections end level with the menus.
 - **Another GM's change shows in the open window**, and stays when you close it.

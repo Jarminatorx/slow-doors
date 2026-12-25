@@ -95,7 +95,7 @@ function sectionHtml(wallDoc, enabled) {
   const f = readDoorFlags(wallDoc);
   const units = unitsOf(wallDoc);
   return `
-    ${ui.legend(text("Legend"), { icon: "fas fa-hourglass-half", toggle: { name: fieldOfFlag("enabled"), checked: enabled, hint: text("EnabledHint") } })}
+    ${ui.legend(text("Legend"), { toggle: { name: fieldOfFlag("enabled"), checked: enabled, hint: text("EnabledHint") } })}
     <div class="sd-toggles">
       ${toggle("slow-door-lockout-chk", f.lockout, "Lockout", "lockout")}
       ${toggle("slow-door-destroyed-chk", f.destroyed, "Destroyed")}

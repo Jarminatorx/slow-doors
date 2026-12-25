@@ -132,7 +132,7 @@ export const heightSection = {
     const { app, document: doc, session } = host;
     const grid = Number(doc.parent?.grid?.distance ?? canvas.scene?.grid?.distance) || 5;
     const scale = { grid, span: WALL_SPAN_SQUARES * grid };
-    const fieldset = ui.section("sd:height", text("HeightLegend"), ui.grid(heightRows(doc, session, scale)), { icon: "fas fa-arrows-up-down", cls: "sd-height" });
+    const fieldset = ui.section("sd:height", text("HeightLegend"), ui.grid(heightRows(doc, session, scale)), { cls: "sd-height" });
     target.append(fieldset);
     ui.finish(app, fieldset);
     followWall(doc, fieldset, scale);
