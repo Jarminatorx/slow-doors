@@ -2,14 +2,14 @@
   "id": "slow-doors",
   "title": "Slow Doors",
   "description": "Doors that block sight, light and movement in step with their opening animation instead of snapping open or shut. Adds barred doors, curtains, louvres, iris, garage, blast, sci-fi, revolving and airlock doors, a view that uncovers gradually behind rising doors, door images that follow the moving pieces, proximity doors, per-door macros, and a compact wall configuration window.",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14"
   },
   "url": "https://github.com/Jarminatorx/slow-doors",
   "manifest": "https://github.com/Jarminatorx/slow-doors/releases/latest/download/module.json",
-  "download": "https://github.com/Jarminatorx/slow-doors/releases/download/2.1.0/slow-doors.zip",
+  "download": "https://github.com/Jarminatorx/slow-doors/releases/download/2.3.0/slow-doors.zip",
   "bugs": "https://github.com/Jarminatorx/slow-doors/issues",
   "authors": [
     {

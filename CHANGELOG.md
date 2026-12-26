@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.0
 - **An empty checkbox in the wall window has an outline** in Foundry's dark theme.
 - **An open window follows a change of Foundry's theme.** Its labels and its pinned top and bottom kept the old theme's colours.
 - **The mouse wheel scrolls the wall window over a slider.** It used to change the slider. Drag the slider or its number box to set it.
@@ -16,7 +16,9 @@
 - **Use Elevation is gone from Proximity.** It is always on: a door saved with it off now measures in 3D too, where the scene's Advanced Vision is on. A token far above the doorway no longer opens such a door.
 - **Rows that cannot apply to the door's animation type are hidden.** They were greyed. A row that waits on another row's value stays greyed and usable.
 - **A new animation type, its image and its name go back together** when you close the window.
-- **Beside an older Wall Profile (2.0.1 or earlier) or Wall Murals (0.77 or earlier), the sections keep their order** and each change saves once.
+- **Beside an older Wall Profile (2.1.0 or earlier) or Wall Murals (0.77 or earlier), the sections keep their order** and each change saves once.
+
+## 2.2.0
 - **Wall Murals 2.0.0 has a new module id, `wall-murals`, and Slow Doors reads that id alone.** Update the two together: a Wall Murals before 2.0.0 (`penumbra-wall-murals`) no longer reaches a door, and murals from it are set up again. The rule for murals from before 0.10.0 is gone.
 - **A barred door's bars stay solid under a see-through mural.** The bars act as a mask: the mural's picture and base show between them. A barred door with a see-through mural showed the picture alone before; set Bars to 0 for that. `api.glassParts` is no longer asked of Wall Murals.
 - `api.doorPieces` gives a door's `bars`, `[{ segment, bottom?, top? }]`, so Wall Murals draws them in its shadows and its view.
