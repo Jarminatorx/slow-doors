@@ -1,15 +1,19 @@
 import { DEFAULT_TYPE, typeOf } from "../../types/registry.js";
-import { doorFlags, fieldOfFlag, readFlag, writeFlags } from "../../host/flags.js";
-import { runsEveryDoor } from "../../host/settings.js";
+import { fieldOfFlag, readDoorFlags, readFlag, writeFlags } from "../../host/flags.js";
+import { MODULE_ID } from "../../host/settings.js";
 import { isProximityDoor } from "../../doors/door-state.js";
 import { kit } from "../panel.js";
 import { attachDoorMenu } from "./door-menu.js";
-import { saveFieldsOnChange } from "./field-saving.js";
-import { detachFields, doorSelect } from "./form-fields.js";
+import { showsDoor, showsSections, showsSlowDoorsOn } from "./door-facts.js";
+import { cleanFields } from "./field-cleaning.js";
+import { addLoopSwitch } from "./loop-switch.js";
 import { macroListHtml, wireMacroList } from "./macro-list.js";
-import { defaultEcho } from "./relevance.js";
+import { followPreviews } from "./previews.js";
+import { defaultEcho, walksByDefault, watchLockoutLength, watchRelevance } from "./relevance.js";
 import { controlsFor, group, row, toggle, typesWith } from "./rows.js";
+import { DOOR, doorSchema, FIELDS } from "./schema.js";
 import { text, unitsOf } from "./text.js";
+import { fillNewDoors } from "./turn-on.js";
 
 const { ui } = kit;
 
@@ -71,8 +75,7 @@ function proximityGroup(f, units, opensNear) {
   const { slider, checkbox } = controlsFor(f);
   return group("sd:near", "SectionProximity",
     row("Proximity", checkbox("proximity", opensNear))
-    + row("ProximityDistance", slider("proximityDistance", 1, units))
-    + row("UseElevation", checkbox("useElevation")));
+    + row("ProximityDistance", slider("proximityDistance", 1, units)));
 }
 
 const closingEchoUnit = value => (Number(value) > 0 ? "" : text("Off"));
@@ -80,19 +83,19 @@ const closingEchoUnit = value => (Number(value) > 0 ? "" : text("Off"));
 function passThroughGroup(f, type) {
   const { slider, checkbox } = controlsFor(f);
   const echoes = { types: typesWith(t => t.passThrough.echoes) };
+  const walksOrEchoes = typesWith(t => t.passThrough.allowed || t.passThrough.echoes);
   return group("sd:pass", "SectionPassThrough",
-    row("PassThrough", checkbox("passThrough", f.passThrough ?? typeOf(type || DEFAULT_TYPE).passThrough.default), { types: typesWith(t => t.passThrough.allowed) })
+    row("PassThrough", checkbox("passThrough", f.passThrough ?? walksByDefault(type)), { types: typesWith(t => t.passThrough.allowed) })
     + row("Echo", slider("echo", 1, "", { placeholder: defaultEcho(type) }), echoes)
-    + row("ClosingEcho", slider("closingEcho", 1, closingEchoUnit(f.closingEcho)), echoes));
+    + row("ClosingEcho", slider("closingEcho", 1, closingEchoUnit(f.closingEcho)), echoes),
+    { types: walksOrEchoes, named: false });
 }
 
-function sectionHtml(wallDoc, opensNear) {
-  const f = doorFlags(wallDoc);
+function sectionHtml(wallDoc, enabled) {
+  const f = readDoorFlags(wallDoc);
   const units = unitsOf(wallDoc);
-  // doorFlags answers off for a wall that is no door yet, and a tick showing that would save an explicit "off".
-  const enabled = readFlag(wallDoc, "enabled") ?? runsEveryDoor();
   return `
-    ${ui.legend(text("Legend"), { icon: "fas fa-hourglass-half", toggle: { name: fieldOfFlag("enabled"), checked: enabled, hint: text("EnabledHint") } })}
+    ${ui.legend(text("Legend"), { toggle: { name: fieldOfFlag("enabled"), checked: enabled, hint: text("EnabledHint") } })}
     <div class="sd-toggles">
       ${toggle("slow-door-lockout-chk", f.lockout, "Lockout", "lockout")}
       ${toggle("slow-door-destroyed-chk", f.destroyed, "Destroyed")}
@@ -105,7 +108,7 @@ function sectionHtml(wallDoc, opensNear) {
       ${fragmentsGroup(f, units)}
       ${revolvingGroup(f)}
       ${airlockGroup(f)}
-      ${proximityGroup(f, units, opensNear)}
+      ${proximityGroup(f, units, isProximityDoor(wallDoc))}
       ${passThroughGroup(f, wallDoc.animation?.type)}
       ${group("sd:macros", "SectionMacros", macroListHtml(f.macroList ?? []), { hint: "MacrosHint" })}
     </div>
@@ -119,17 +122,15 @@ function followClosingEcho(section) {
 }
 
 // A destroyed door is a secret door, so players lose its icon. Its old type comes back with the tick's removal.
-function wireDestroyed(app, wallDoc, section) {
-  section.querySelector(".slow-door-destroyed-chk").addEventListener("change", async ev => {
-    const { SECRET, DOOR } = CONST.WALL_DOOR_TYPES;
-    const destroyed = ev.target.checked;
-    const current = Number(wallDoc.door);
-    const door = destroyed ? SECRET : Number(doorFlags(wallDoc).doorTypeBefore) || DOOR;
-    const select = doorSelect(app.element);
-    if (select) select.value = String(door);
-    const changes = { destroyed, ...(destroyed && current !== SECRET ? { doorTypeBefore: current } : {}) };
-    await writeFlags(wallDoc, changes, { render: false }, { door });
-  });
+function wireDestroyed({ document: doc, session }, section) {
+  const tick = section.querySelector(".slow-door-destroyed-chk");
+  tick.addEventListener("change", () => session.act(() => {
+    const { SECRET, DOOR: PLAIN } = CONST.WALL_DOOR_TYPES;
+    const destroyed = tick.checked, current = Number(doc.door);
+    const door = destroyed ? SECRET : Number(readFlag(doc, "doorTypeBefore")) || PLAIN;
+    return writeFlags(doc, { destroyed, ...(destroyed && current !== SECRET && { doorTypeBefore: current }) }, { render: false }, { door });
+  }, [DOOR, FIELDS.destroyed, FIELDS.doorTypeBefore]));
+  return session.subscribe(() => { tick.checked = !!session.get(FIELDS.destroyed); }, [FIELDS.destroyed]);
 }
 
 function wireRerolls(section) {
@@ -139,19 +140,35 @@ function wireRerolls(section) {
   }
 }
 
-export function buildSection(app, wallDoc) {
-  const section = document.createElement("fieldset");
-  section.className = "slow-doors-config-fieldset sd-section";
-  section.dataset.sdKey = "sd:main";
-  section.innerHTML = sectionHtml(wallDoc, isProximityDoor(wallDoc));
-  section.querySelector(":scope > legend > .sd-legend-toggle").classList.add("slow-door-enabled-chk");
-  detachFields(section);
-  followClosingEcho(section);
-  saveFieldsOnChange(app, wallDoc, section);
-  wireDestroyed(app, wallDoc, section);
-  wireMacroList(app, wallDoc, section);
-  wireRerolls(section);
-  attachDoorMenu(app, wallDoc, section);
-  ui.finish(app, section);
-  return section;
+function showOnDoors(host, section) {
+  const show = () => { section.hidden = !showsDoor(host.session); };
+  show();
+  return host.session.subscribe(() => { show(); host.fit(); }, [DOOR]);
 }
+
+export const doorSection = {
+  ref: { module: MODULE_ID, id: "door" },
+  window: "wall",
+  place: "door",
+  schema: doorSchema,
+  when: showsSections,
+  mount(target, host) {
+    const { app, document: doc, session } = host;
+    const section = document.createElement("fieldset");
+    section.className = "slow-doors-config-fieldset sd-section";
+    section.dataset.sdKey = "sd:main";
+    section.innerHTML = sectionHtml(doc, showsSlowDoorsOn(session));
+    section.querySelector(":scope > legend > .sd-legend-toggle").classList.add("slow-door-enabled-chk");
+    target.append(section);
+    followClosingEcho(section);
+    cleanFields(section, session);
+    wireRerolls(section);
+    attachDoorMenu(host, section);
+    ui.finish(app, section);
+    const releases = [
+      showOnDoors(host, section), wireDestroyed(host, section), wireMacroList(host, section), fillNewDoors(host), followPreviews(host),
+      watchLockoutLength(host, section), watchRelevance(host, section), addLoopSwitch(host)
+    ];
+    return { destroy() { for (const release of releases) release(); } };
+  }
+};

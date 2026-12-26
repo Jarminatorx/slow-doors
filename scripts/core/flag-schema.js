@@ -22,7 +22,6 @@ export const FLAG_SCHEMA = deepFreeze({
   revealDistance: { kind: "number", accepts: "orZero", min: 0, max: 200, default: 60 },
   pieceScale: { kind: "number", accepts: "filled", min: 0.1, max: 4, default: null },
   overheadOpacity: { kind: "number", accepts: "finite", min: 0, max: 1, default: 0.25 },
-  useElevation: { kind: "bool", default: true },
 
   doorBottom: { kind: "level" },
   doorTop: { kind: "level" },
@@ -105,6 +104,15 @@ export function parserFor(entry) {
   if (!make) throw new Error(`No flag kind "${entry.kind}"`);
   return make(entry);
 }
+
+const STORED_KINDS = { bool: "boolean", number: "number", level: "number", choice: "choice", text: "string", macros: "list" };
+const KINDS_OF_ANY = { lockout: "boolean", doorTypeBefore: "number", macros: "object" };
+
+/** What the store takes for each flag, in the shape of the panel kit's contract. The parsers above stay the reader. */
+export const STORED_FLAGS = deepFreeze(Object.fromEntries(Object.entries(FLAG_SCHEMA).map(([key, { kind, accepts, options, min, max, default: value = null }]) => [key, {
+  kind: STORED_KINDS[kind] ?? KINDS_OF_ANY[key], default: value,
+  ...(options && { choices: options }), ...(min !== undefined && { min }), ...(max !== undefined && { max }), ...(accepts === "nonzero" && value && { zeroIsNone: true })
+}])));
 
 /**
  * The macro entries of the form that preceded `macroList`: `macros` held one macro per event.

@@ -19,7 +19,6 @@ describe('release zip', () => {
     expect(forbidden('package-lock.json')).toBe(true);
     expect(forbidden('node_modules/pixi.js/dist/pixi.js')).toBe(true);
     expect(forbidden('node_modules/panel-kit/components/index.js')).toBe(false);
-    expect(forbidden('node_modules/panel-kit/package.json')).toBe(false);
     expect(forbidden('scripts/slow-doors.js')).toBe(false);
     expect(forbidden('checks/build.mjs')).toBe(true);
     expect(forbidden('checks/scenes/slow-doors-doors.json')).toBe(true);
@@ -48,7 +47,7 @@ describe('release zip', () => {
     expect(entries).toContain('scripts/types/registry.js');
     expect(entries).toContain('scripts/types/garage.js');
     expect(entries.some((e) => e.startsWith('packs/_source/'))).toBe(false);
-    expect(entries).toContain('node_modules/panel-kit/components/index.js');
+    for (const path of ['components/index.js', 'host/index.js', 'session/index.js', 'lib/settings.js', 'foundry/operators.js']) expect(entries).toContain(`node_modules/panel-kit/${path}`);
     expect(entries.filter(forbidden)).toEqual([]);
   });
 });

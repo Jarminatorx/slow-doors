@@ -1,61 +1,53 @@
-import { typeOf } from "../../types/registry.js";
-import { fieldOfFlag } from "../../host/flags.js";
+import { DEFAULT_TYPE, typeOf } from "../../types/registry.js";
 import { kit } from "../panel.js";
-import { controllerOf } from "./controller.js";
-
-const { escapeAttr, refit } = kit;
+import { DURATION, FIELDS, STRENGTH, TYPE } from "./schema.js";
 
 export const defaultEcho = type => typeOf(type).passThrough.echo;
+export const walksByDefault = type => !!typeOf(type || DEFAULT_TYPE).passThrough.default;
 
 // Clicks are ignored for the whole animation; past this the door seems broken.
 const LONG_LOCKOUT_MS = 10000;
 
-export function watchLockoutLength(app, root, section, wallDoc) {
+export function watchLockoutLength(host, section) {
+  const { session } = host;
   const warning = section.querySelector(".sd-warning");
-  const lockout = section.querySelector(".slow-door-lockout-chk");
-  const durationInput = () => root.querySelector('[name="animation.duration"]');
   const update = () => {
-    const raw = durationInput()?.value;
-    const ms = Number(raw !== undefined && raw !== "" ? raw : wallDoc.animation?.duration) || 0;
-    const show = !!lockout?.checked && ms > LONG_LOCKOUT_MS;
+    const ms = Number(session.get(DURATION)) || 0;
+    const show = (session.get(FIELDS.lockout) ?? true) && ms > LONG_LOCKOUT_MS;
     if (show) {
       const seconds = Math.round(ms / 100) / 10;
-      warning.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>${escapeAttr(
+      warning.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>${kit.escapeAttr(
         game.i18n.format("SLOWDOORS.WallConfig.LongLockout", { seconds }))}`;
     }
-    if (warning.hidden === show) { warning.hidden = !show; refit(app); }
+    if (warning.hidden === show) { warning.hidden = !show; host.fit(); }
   };
-  lockout?.addEventListener("change", update);
-  // On the window, because Foundry may redraw the duration field.
-  const signal = controllerOf(app).watch("lockout");
-  const onDuration = ev => { if (ev.target?.name === "animation.duration") update(); };
-  root.addEventListener("input", onDuration, { signal });
-  root.addEventListener("change", onDuration, { signal });
   update();
+  return session.subscribe(update, [FIELDS.lockout, DURATION]);
 }
 
-// The kit dims by Animation Type (followSelect). What a row needs beyond its type is dimmed here, so call this after it.
-export function watchRelevance(app, root, section) {
-  const wallDoc = app.document;
-  const field = key => section.querySelector(`[name="${fieldOfFlag(key)}"]`);
-  const BARS = fieldOfFlag("bars");
-  const shownType = () => root.querySelector('[name="animation.type"]')?.value ?? wallDoc.animation?.type ?? "";
-  const barsOf = () => Number(field("bars")?.value) || 0;
+/** A row that cannot apply to the door's type is hidden. One that waits for more bars is dimmed. */
+export function watchRelevance(host, section) {
+  const { session } = host;
+  const field = key => section.querySelector(`[name="${FIELDS[key]}"]`);
+  const strength = host.field(STRENGTH);
+  let showStrength = () => {}, shownType;
   const update = () => {
-    const type = shownType();
-    const noBars = barsOf() < 2 || typeOf(type).slats;
-    for (const key of ["barRandomness", "barSeed"]) kit.dim(field(key)?.closest(".sd-row"), "bars", noBars);
+    const type = session.get(TYPE) ?? "";
+    const tooFew = (Number(session.get(FIELDS.bars)) || 0) < 2;
+    for (const key of ["barRandomness", "barSeed"]) kit.dim(field(key).closest(".sd-row"), "bars", tooFew);
+    if (type === shownType) return;
+    shownType = type;
+    for (const el of section.querySelectorAll("[data-sd-types]")) el.hidden = !el.dataset.sdTypes.split(",").includes(type);
     const echo = field("echo");
-    if (echo) {
-      echo.placeholder = String(defaultEcho(type));
-      if (echo.value === "") { const s = echo.closest(".sd-slide")?.querySelector(".sd-slider"); if (s) s.value = echo.placeholder; }
-    }
-    const strength = root.querySelector('[name="animation.strength"]')?.closest(".form-group");
-    kit.dim(strength, "type", !typeOf(type).strength);
+    echo.placeholder = String(defaultEcho(type));
+    if (echo.value === "") echo.closest(".sd-slide").querySelector(".sd-slider").value = echo.placeholder;
+    const walks = field("passThrough");
+    walks.defaultChecked = walksByDefault(type);
+    walks.checked = session.get(FIELDS.passThrough) ?? walks.defaultChecked;
+    showStrength();
+    showStrength = typeOf(type).strength ? () => {} : strength.hide("slow-doors.type");
+    host.fit();
   };
-  const signal = controllerOf(app).watch("relevance");
-  const onChange = ev => { const n = ev.target?.name; if (n === "animation.type" || n === BARS) update(); };
-  root.addEventListener("change", onChange, { signal });
-  root.addEventListener("input", onChange, { signal });
   update();
+  return session.subscribe(update, [TYPE, FIELDS.bars]);
 }

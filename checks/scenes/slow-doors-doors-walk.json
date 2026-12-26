@@ -98,9 +98,9 @@
       "sort": 0,
       "rotation": 0,
       "bezierFactor": 0,
-      "fillColor": "#bdcc28",
+      "fillColor": "#cc3f28",
       "fillAlpha": 0.5,
-      "strokeColor": "#bdcc28",
+      "strokeColor": "#cc3f28",
       "strokeAlpha": 1,
       "texture": null,
       "fontFamily": "",
@@ -132,9 +132,9 @@
       "sort": 0,
       "rotation": 0,
       "bezierFactor": 0,
-      "fillColor": "#bdcc28",
+      "fillColor": "#cc3f28",
       "fillAlpha": 0.5,
-      "strokeColor": "#bdcc28",
+      "strokeColor": "#cc3f28",
       "strokeAlpha": 1,
       "texture": null,
       "fontFamily": "",
@@ -166,9 +166,9 @@
       "sort": 0,
       "rotation": 0,
       "bezierFactor": 0,
-      "fillColor": "#bdcc28",
+      "fillColor": "#cc3f28",
       "fillAlpha": 0.5,
-      "strokeColor": "#bdcc28",
+      "strokeColor": "#cc3f28",
       "strokeAlpha": 1,
       "texture": null,
       "fontFamily": "",
@@ -706,8 +706,7 @@
           "settings": [
             "slow-doors.globalDisable",
             "slow-doors.allDoors",
-            "slow-doors.quality",
-            "slow-doors.liveWallConfig"
+            "slow-doors.quality"
           ]
         }
       }

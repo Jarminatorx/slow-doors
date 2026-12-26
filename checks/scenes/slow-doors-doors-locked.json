@@ -537,8 +537,7 @@
           "settings": [
             "slow-doors.globalDisable",
             "slow-doors.allDoors",
-            "slow-doors.quality",
-            "slow-doors.liveWallConfig"
+            "slow-doors.quality"
           ]
         }
       }
