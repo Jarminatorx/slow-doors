@@ -15,7 +15,7 @@
 /* Sub-groups, the legend's box, dimming and handing over: the kit's (1.5). */
 .sd-section .sd-row > input[type="checkbox"] { justify-self: start; margin: 0; }
 
-.sd-section .sd-warning { margin: 0; font-size: 0.9em; color: var(--color-level-warning, #ee9b3a); }
+.sd-section .sd-warning { margin: 0; font-size: 0.9em; color: var(--sd-warning); }
 .sd-section .sd-warning i { margin-right: 0.3em; }
 /* Macros: a list of entries, each a macro and the events it runs on (like Regions' Subscribed Events). */
 .sd-section .sd-macro-list, .sd-section .sd-macro-add { grid-column: 1 / -1; }
