@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **An empty checkbox in the wall window has an outline** in Foundry's dark theme.
 - **An open window follows a change of Foundry's theme.** Its labels and its pinned top and bottom kept the old theme's colours.
 - **The mouse wheel scrolls the wall window over a slider.** It used to change the slider. Drag the slider or its number box to set it.
 - **The wall window edits the door live.** A slider or a number moves the door on your screen as you drag or type, and saves once you let go. Update Wall keeps the changes. The close button and Escape put back what the window opened with. Pasted settings, Destroyed, Save as World Default and the name an unnamed door gets stand.
