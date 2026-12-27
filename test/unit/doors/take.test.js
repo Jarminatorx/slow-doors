@@ -206,7 +206,6 @@ describe('proximity', () => {
     expect(updates.map((u) => u.ds)).toEqual([1]);
   });
 
-  // 1.47.0: Use Elevation (on by default) with Wall Profile's heights: 3D reach.
   describe('with Wall Profile heights and an 8 ft door', () => {
     beforeEach(() => {
       globalThis.WALL_HEIGHT_ON = true;
@@ -231,9 +230,9 @@ describe('proximity', () => {
       expect(near(12, 17.3)).toBe(true);
     });
 
-    it('measures flat distance with Use Elevation off', () => {
+    it('counts height on a door saved with the old Use Elevation off', () => {
       flags.useElevation = false;
-      expect(near(40, 45.3)).toBe(true);
+      expect(near(40, 45.3)).toBe(false);
     });
 
     it("measures flat distance without Wall Profile's heights", () => {

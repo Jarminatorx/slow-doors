@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DOOR_FAKES, fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
 
 const page = (door) => `<header class="window-header"><h1 class="window-title">Wall Configuration: w1</h1></header>
-  <div class="window-content"><form>
+  <div class="window-content"><form><div data-application-part="body">
   <fieldset><legend>Wall Restrictions</legend><div class="form-group"><label>Sight</label><select name="sight"><option>1</option></select></div></fieldset>
   <fieldset><legend>Door Configuration</legend>
     <div class="form-group"><label>Door</label><select name="door"><option value="0" ${door ? '' : 'selected'}>None</option><option value="1" ${door ? 'selected' : ''}>Door</option></select></div>
@@ -19,16 +19,15 @@ const page = (door) => `<header class="window-header"><h1 class="window-title">W
   <fieldset><legend>Wall Coordinates</legend>
     <div class="form-group"><label>A</label><input type="number" name="c.0" value="0"><input type="number" name="c.1" value="0"></div>
   </fieldset>
-  <footer><button type="submit">Update Wall</button></footer></form></div>`;
+  </div><footer data-application-part="footer"><button type="submit">Update Wall</button></footer></form></div>`;
 
 const settings = {};
-const bounds = { top: 12, bottom: 0 };
 let env, kit, flags, wallDoc, writes, app, sheet, copied, pastes, selected;
 
 const wallProfile = {
   active: true,
   api: {
-    getWallBounds: () => ({ ...bounds }),
+    getWallBounds: ({ flags: { 'wall-profile': { top, bottom } } }) => ({ top: top ?? Infinity, bottom: bottom ?? -Infinity }),
     wallBoundsUpdate: (bottom, top) => ({
       'flags.wall-profile.bottom': Number.isFinite(bottom) ? bottom : null,
       'flags.wall-profile.top': Number.isFinite(top) ? top : null,
@@ -43,21 +42,25 @@ const field = (k) => row(k).querySelector(`[name="sd-height-${k}"]`);
 const box = (k) => row(k).querySelector('.sd-wbox');
 const slider = (k) => row(k).querySelector('.sd-wslider');
 const doorRows = () => [...heights().querySelectorAll('[data-sd-door]')];
-const form = () => app.querySelector('form');
+const form = () => app.querySelector('[data-application-part="body"]');
 const pinnedParts = (block) => [...block.children]
-  .map((el) => (el.classList.contains('sd-name-block') ? 'Name' : el.querySelector('legend')?.textContent));
+  .map((el) => (el.querySelector('.sd-name-block') ? 'Name' : el.querySelector('legend')?.textContent));
 const enabledBox = () => app.querySelector('.slow-door-enabled-chk');
 
 const render = async () => {
-  env.hooks.renderWallConfig(sheet, app);
+  env.draw(sheet);
   await tick();
 };
 const open = async (door) => {
   app = mountWindow(page(door));
-  sheet = { document: wallDoc, element: app, setPosition() {}, title: 'Wall Configuration: w1' };
+  sheet = env.sheet(wallDoc, { element: app, title: 'Wall Configuration: w1' });
   foundry.applications.instances.clear();
   foundry.applications.instances.set('s', sheet);
   await render();
+};
+const reopen = () => {
+  app.remove();
+  return open(wallDoc.door > 0);
 };
 const typeIn = async (k, value) => {
   box(k).value = value;
@@ -95,14 +98,10 @@ beforeAll(async () => {
 
 beforeEach(() => {
   for (const key of Object.keys(settings)) delete settings[key];
-  Object.assign(settings, { liveWallConfig: true, compactWallConfig: true });
+  Object.assign(settings, { compactWallConfig: true });
   flags = { enabled: true, lockout: false, name: null, doorTop: null, doorBottom: null, doorHeight: 8, bars: 0, barRatio: 0.5 };
   writes = [];
-  wallDoc = {
-    id: 'w1', door: 1, ds: 0, animation: { type: 'scifi', duration: 500 }, parent: { grid: { units: 'ft', distance: 5 } },
-    flags: {}, getFlag: (_, key) => flags[key],
-    update: async (d, o) => { writes.push([d, o]); },
-  };
+  wallDoc = env.wall({ door: 1, animation: { type: 'scifi', duration: 500 }, flags: { 'slow-doors': flags, 'wall-profile': { top: 12, bottom: 0 } } }, writes);
   copied = null;
   pastes = [];
   selected = [];
@@ -122,22 +121,22 @@ describe('a door\'s window', () => {
   });
 
   it('puts Loop on the kit\'s footer switch', () => {
-    expect(app.querySelector('.sd-footer-switch[data-sd-switch="loop"]')).not.toBeNull();
+    expect(app.querySelector('.panel-footer-switch[data-panel-switch="loop"]')).not.toBeNull();
   });
 
   describe('pinned block', () => {
     it('comes first in the form as the kit\'s pinned block', () => {
-      const pinned = form().firstElementChild;
+      const pinned = app.querySelector('form').firstElementChild;
       expect(pinned.classList.contains('sd-pin-top')).toBe(true);
       expect(app.classList.contains('sd-pinned-top')).toBe(true);
     });
 
     it('holds Name, Wall Coordinates and Levels in that order', () => {
-      expect(pinnedParts(form().firstElementChild)).toEqual(['Name', 'Wall Coordinates', 'Levels']);
+      expect(pinnedParts(app.querySelector('.sd-pin-top'))).toEqual(['Name', 'Wall Coordinates', 'Levels']);
     });
 
     it('keeps Foundry\'s own fields in the form', () => {
-      const pinned = form().firstElementChild;
+      const pinned = app.querySelector('.sd-pin-top');
       expect(pinned.querySelector('[name="c.0"]')).not.toBeNull();
       expect(pinned.querySelector('[name="levels"]')).not.toBeNull();
     });
@@ -149,14 +148,14 @@ describe('a door\'s window', () => {
       const fresh = document.createElement('div');
       fresh.innerHTML = page(true).replace('name="c.0" value="0"', 'name="c.0" value="77"');
       for (const el of [...form().children]) if (!el.classList.contains('sd-pin-top')) el.remove();
-      form().append(...fresh.querySelector('form').children);
+      form().append(...fresh.querySelector('[data-application-part="body"]').children);
       await render();
-      const block = form().querySelector('.sd-pin-top');
+      const block = app.querySelector('.sd-pin-top');
       expect(pinnedParts(block)).toEqual(['Name', 'Wall Coordinates', 'Levels']);
-      expect(form().querySelectorAll('[name="c.0"]')).toHaveLength(1);
-      expect(form().querySelectorAll('[name="levels"]')).toHaveLength(1);
+      expect(app.querySelectorAll('[name="c.0"]')).toHaveLength(1);
+      expect(app.querySelectorAll('[name="levels"]')).toHaveLength(1);
       expect(block.querySelector('[name="c.0"]').value).toBe('77');
-      expect(form().querySelectorAll('.sd-name-block')).toHaveLength(1);
+      expect(app.querySelectorAll('.sd-name-block')).toHaveLength(1);
     });
   });
 
@@ -166,44 +165,44 @@ describe('a door\'s window', () => {
       const fresh = document.createElement('div');
       fresh.innerHTML = page(true).replace(/<fieldset><legend>Wall Coordinates[\s\S]*?<\/fieldset>/, row(value));
       for (const el of [...form().children]) if (!el.classList.contains('sd-pin-top')) el.remove();
-      form().append(...fresh.querySelector('form').children);
+      form().append(...fresh.querySelector('[data-application-part="body"]').children);
       await render();
     };
 
     it('holds the row once, and the fresh one after a redraw that keeps the form', async () => {
-      form().querySelector('.sd-pin-top').remove();
+      app.querySelector('.sd-pin-top').remove();
       for (const value of ['one', 'two']) {
         await redraw(value);
-        const block = form().querySelector('.sd-pin-top');
+        const block = app.querySelector('.sd-pin-top');
         expect([...block.children].map((el) => /Wall Coordinates/.test(el.textContent))).toEqual([false, true, false]);
-        expect(form().querySelectorAll('#W-1-coordinates')).toHaveLength(1);
+        expect(app.querySelectorAll('#W-1-coordinates')).toHaveLength(1);
         expect(block.querySelector('#W-1-coordinates').value).toBe(value);
       }
     });
 
     // Monk's Wall Enhancement adds its pencil on each render, after the first row's box, before Slow Doors' turn.
     it('keeps one button another module adds to the row, however often the window redraws', async () => {
-      form().querySelector('.sd-pin-top').remove();
+      app.querySelector('.sd-pin-top').remove();
       await redraw('zero');
       let clicks = 0;
       for (const value of ['one', 'two', 'three']) {
         const pencil = document.createElement('button');
         pencil.className = 'edit-wall-points';
         pencil.addEventListener('click', () => { clicks += 1; });
-        form().querySelector('.sd-pin-top #W-1-coordinates').after(pencil);
+        app.querySelector('.sd-pin-top #W-1-coordinates').after(pencil);
         await redraw(value);
-        expect(form().querySelectorAll('.edit-wall-points')).toHaveLength(1);
-        expect(form().querySelector('#W-1-coordinates').nextElementSibling.className).toBe('edit-wall-points');
-        expect(form().querySelector('#W-1-coordinates').value).toBe(value);
+        expect(app.querySelectorAll('.edit-wall-points')).toHaveLength(1);
+        expect(app.querySelector('#W-1-coordinates').nextElementSibling.className).toBe('edit-wall-points');
+        expect(app.querySelector('#W-1-coordinates').value).toBe(value);
       }
-      form().querySelector('.edit-wall-points').click();
+      app.querySelector('.edit-wall-points').click();
       expect(clicks).toBe(1);
     });
   });
 
   describe('section order', () => {
     it('runs Door Configuration, Heights, Door Animation, Slow Doors', () => {
-      const order = [...form().children].filter((el) => el.tagName === 'FIELDSET').map((f) => {
+      const order = [...form().querySelectorAll('fieldset')].filter((el) => !el.closest('.sd-pin-top, [hidden], [data-panel-hide]')).map((f) => {
         if (f.classList.contains('slow-doors-config-fieldset')) return 'Slow Doors';
         if (f.classList.contains('sd-height')) return 'Ours';
         return f.querySelector('legend')?.textContent.trim();
@@ -214,7 +213,7 @@ describe('a door\'s window', () => {
 
     it('hides Wall Profile\'s own section and keeps its boxes out of Update Wall', () => {
       const theirs = app.querySelector('input[name="flags.wall-profile.top"]').closest('fieldset');
-      expect(theirs.hidden).toBe(true);
+      expect(theirs.closest('[data-panel-hide]')).not.toBeNull();
       for (const input of theirs.querySelectorAll('input')) expect(input.disabled).toBe(true);
     });
 
@@ -230,9 +229,8 @@ describe('a door\'s window', () => {
       expect(field('wallBottom').value).toBe('0');
     });
 
-    it('hides the named field and keeps it out of Update Wall', () => {
+    it('hides the named field', () => {
       expect(field('wallTop').hidden).toBe(true);
-      expect(field('wallTop').getAttribute('form')).toBe('sd-detached');
     });
 
     it('shows Door Top\'s Auto value and rests its slider there', () => {
@@ -281,7 +279,7 @@ describe('a door\'s window', () => {
       expect(wb.valueAt(0)).toBeNull();
     });
 
-    it('saves a quick drag of Wall Top once, through Wall Profile\'s api, and again on release', async () => {
+    it('saves a drag of Wall Top once, at rest, through Wall Profile\'s api', async () => {
       drag('wallTop', 0.3);
       const dragged = Number(field('wallTop').value);
       expect(dragged).toBeGreaterThan(0);
@@ -290,11 +288,10 @@ describe('a door\'s window', () => {
       drag('wallTop', 0.31);
       drag('wallTop', 0.32);
       await tick(5);
-      expect(writes).toHaveLength(1);
-      expect(Object.keys(writes[0][0]).sort()).toEqual(['flags.wall-profile.bottom', 'flags.wall-profile.top']);
-      expect(writes[0][1].render).toBe(false);
+      expect(writes).toEqual([]);
       await release('wallTop');
-      expect(writes.at(-1)[0]['flags.wall-profile.top']).toBe(Number(field('wallTop').value));
+      const top = Number(field('wallTop').value);
+      expect(writes).toEqual([[{ 'flags.wall-profile.bottom': 0, 'flags.wall-profile.top': top }, expect.objectContaining({ render: false })]]);
     });
 
     it('keeps Door Top\'s Auto within a lowered wall', async () => {
@@ -325,11 +322,16 @@ describe('a door\'s window', () => {
       expect(box('doorTop').value).toBe('10');
     });
 
+    it('brings the old Door Height back when the window closes', async () => {
+      await typeIn('doorTop', '9');
+      expect([flags.doorTop, flags.doorHeight]).toEqual([9, null]);
+      await env.close(sheet);
+      expect([flags.doorTop, flags.doorHeight]).toEqual([null, 8]);
+    });
+
     it('ends the Door Bottom slider at the wall\'s top, where Door Top\'s range starts', async () => {
       await typeIn('wallTop', '10');
       await typeIn('doorTop', '14');
-      flags.doorTop = 10;
-      flags.doorHeight = null;
       drag('doorBottom', 1);
       await release('doorBottom');
       expect(Number(field('doorBottom').value)).toBe(10);
@@ -387,11 +389,10 @@ describe('a door\'s window', () => {
 
     it('pastes onto this door and redraws the window to show it', async () => {
       await copy();
-      sheet.render = () => { sheet.rendered = (sheet.rendered ?? 0) + 1; };
       button(await menuOn(legend()), 'Paste settings from Sci-fi door 01').click();
       await tick();
       expect(pastes.pop()).toEqual([wallDoc]);
-      expect(sheet.rendered).toBe(1);
+      expect(sheet.renders).toBe(1);
     });
 
     it('pastes onto the selected doors', async () => {
@@ -431,17 +432,16 @@ describe('a plain wall\'s window', () => {
     nameBox().value = ' North Wall ';
     fire(nameBox());
     await tick();
-    expect(writes.at(-1)).toEqual([{ 'flags.slow-doors.name': 'North Wall' }, { render: false }]);
+    expect(writes.at(-1)).toEqual([{ 'flags.slow-doors.name': 'North Wall' }, expect.objectContaining({ render: false })]);
   });
 
   it('shows its name in the window title', () => {
-    flags.name = 'North Wall';
-    env.hooks.updateWall(wallDoc, { flags: { 'slow-doors': { name: 'North Wall' } } });
+    env.change(wallDoc, { flags: { 'slow-doors': { name: 'North Wall' } } });
     expect(app.querySelector('.window-title').textContent).toBe('Wall Configuration: North Wall');
   });
 
   it('saves a cleared name as no name', async () => {
-    flags.name = 'North Wall';
+    env.change(wallDoc, { flags: { 'slow-doors': { name: 'North Wall' } } });
     nameBox().value = '';
     fire(nameBox());
     await tick();
@@ -456,15 +456,15 @@ describe('a plain wall\'s window', () => {
     settings.compactWallConfig = false;
     await render();
     expect(app.querySelector('.sd-pin-top')).toBeNull();
-    expect(form().firstElementChild.classList.contains('sd-name-block')).toBe(true);
+    expect(form().firstElementChild.firstElementChild.classList.contains('sd-name-block')).toBe(true);
   });
 
   // 1.47.3: a door never ticked shows the world's "Slow Doors for Every Door".
   describe('a door never ticked', () => {
     beforeEach(() => {
-      wallDoc.getFlag = (m, k) => (k === 'enabled' ? undefined : flags[k]);
+      delete flags.enabled;
       settings.allDoors = true;
-      return render();
+      return reopen();
     });
 
     it('shows ticked while Every Door is on, so saving does not turn it off', () => {
@@ -484,6 +484,7 @@ describe('a plain wall\'s window', () => {
       const swing = document.createElement('option');
       swing.value = 'swing';
       type.append(swing);
+      env.change(wallDoc, { animation: { type: null } });
       type.value = '';
       door.value = '1';
       writes.length = 0;
@@ -497,14 +498,14 @@ describe('a plain wall\'s window', () => {
 
     it('shows unticked while Every Door is off', async () => {
       settings.allDoors = false;
-      await render();
+      await reopen();
       expect(enabledBox().checked).toBe(false);
     });
 
     it('lets its own tick win', async () => {
       settings.allDoors = false;
-      wallDoc.getFlag = (m, k) => (k === 'enabled' ? true : flags[k]);
-      await render();
+      flags.enabled = true;
+      await reopen();
       expect(enabledBox().checked).toBe(true);
     });
   });

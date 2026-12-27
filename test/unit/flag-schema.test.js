@@ -6,8 +6,8 @@ const entries = Object.entries(FLAG_SCHEMA);
 const numbers = entries.filter(([, entry]) => entry.kind === 'number');
 
 describe('the flag schema', () => {
-  it('declares 40 keys in 7 kinds', () => {
-    expect(entries).toHaveLength(40);
+  it('declares 39 keys in 7 kinds', () => {
+    expect(entries).toHaveLength(39);
     expect([...new Set(entries.map(([, entry]) => entry.kind))].sort()).toEqual(['any', 'bool', 'choice', 'level', 'macros', 'number', 'text']);
   });
 

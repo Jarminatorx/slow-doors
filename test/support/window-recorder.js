@@ -1,14 +1,15 @@
 import { vi } from 'vitest';
 import { installFoundry } from './foundry.js';
+import { installWindows, liveWall } from './live-wall.js';
 import { lang, mountWindow } from './wall-window.js';
 import { installWallProfile } from './wall-profile.js';
 
 // Opens the wall window through slow-doors.js itself, on walls that keep their flags as Foundry does, and records every
 // document update. Nothing here names a file of the window, so a recording outlives a move of its code.
 
-const settings = { allDoors: true, liveWallConfig: true, compactWallConfig: true, quality: 'medium' };
+const settings = { allDoors: true, compactWallConfig: true, quality: 'medium' };
 const registered = [];
-let env, seed;
+let env, seed, windows;
 
 export const windowSettings = settings;
 export const registeredSettings = registered;
@@ -19,7 +20,15 @@ const localize = (key) => {
 };
 
 export async function installEntry() {
-  customElements.define('file-picker', class extends HTMLElement { get name() { return this.getAttribute('name'); } });
+  customElements.define('file-picker', class extends HTMLElement {
+    get name() { return this.getAttribute('name'); }
+    get type() { return this.getAttribute('type') ?? 'any'; }
+    get value() { return this.querySelector('input')?.value ?? this.getAttribute('value') ?? ''; }
+    set value(value) {
+      const box = this.querySelector('input');
+      if (box) box.value = value ?? ''; else this.setAttribute('value', value ?? '');
+    }
+  });
   env = installFoundry({ settings, user: { id: 'gm', isGM: true } });
   vi.restoreAllMocks();
   CONFIG.Wall.animationTypes = Object.fromEntries(['swing', 'swivel', 'slide', 'ascend', 'descend']
@@ -29,7 +38,7 @@ export async function installEntry() {
   game.users = { activeGM: game.user };
   foundry.applications = { instances: new Map() };
   foundry.utils = { deepClone: structuredClone };
-  globalThis.libWrapper = { register() {} };
+  windows = installWindows(env.run);
   globalThis.ui = { notifications: { warn() {}, info() {} } };
   globalThis.fromUuidSync = (uuid) => (uuid === 'Macro.trap' ? { name: 'Trap' } : null);
   canvas.scene = { grid: { units: 'ft', distance: 5 }, walls: new Map() };
@@ -37,12 +46,13 @@ export async function installEntry() {
   await installWallProfile();
   await import('../../scripts/slow-doors.js');
   env.run('init');
+  env.run('setup');
 }
 
 export const run = (...args) => env.run(...args);
 
 export function resetWorld() {
-  Object.assign(settings, { allDoors: true, liveWallConfig: true, compactWallConfig: true, globalDisable: false });
+  Object.assign(settings, { allDoors: true, compactWallConfig: true, globalDisable: false });
   game.user.isGM = true;
   globalThis.WALL_BOUNDS = {};
   canvas.walls.controlled = [];
@@ -52,35 +62,28 @@ export function resetWorld() {
   vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed + 0.37) % 1));
 }
 
-function assign(target, path, value) {
-  const keys = path.split('.');
-  const last = keys.pop();
-  const at = keys.reduce((o, key) => (o[key] ??= {}), target);
-  if (last.startsWith('-=')) delete at[last.slice(2)];
-  else at[last] = value;
-}
-
 const UPDATE_MS = 5; // Foundry applies an update after a round trip
 const at = () => Math.round(performance.now());
 
 export function makeWall({ id = 'wall1', door = 1, ds = 0, type = 'swing', animation = {}, flags = {}, bounds, neighbours = [] } = {}) {
   const writes = [];
-  const wall = {
-    id, door, ds, isOwner: true, c: [0, 0, 100, 0], dir: 0, move: 20, sight: 20, light: 20, sound: 20, threshold: {}, doorSound: '',
+  const wall = liveWall({
+    id, door, ds, c: [0, 0, 100, 0], dir: 0, move: 20, sight: 20, light: 20, sound: 20, threshold: {}, doorSound: '',
     animation: { type, texture: null, duration: 500, strength: 1, direction: 1, double: false, flip: false, ...animation },
-    flags: { 'slow-doors': structuredClone(flags) },
-    getFlag(scope, key) { return this.flags[scope]?.[key]; },
-    async update(data, options) {
-      writes.push({ ms: at(), data: structuredClone(data), options });
-      await new Promise((done) => setTimeout(done, UPDATE_MS));
-      for (const [path, value] of Object.entries(data)) assign(this, path, structuredClone(value));
-    },
+    flags: { 'slow-doors': structuredClone(flags), 'wall-profile': { ...bounds } },
+  }, {
+    run: env.run,
+    wrote: (data, options) => writes.push({ ms: at(), data, options }),
+    delay: () => new Promise((done) => setTimeout(done, UPDATE_MS)),
+  });
+  globalThis.WALL_BOUNDS[id] = {
+    get bottom() { return wall.flags['wall-profile'].bottom ?? -Infinity; },
+    get top() { return wall.flags['wall-profile'].top ?? Infinity; },
   };
-  if (bounds) globalThis.WALL_BOUNDS[id] = bounds;
   const walls = [wall, ...neighbours];
   walls.get = (key) => walls.find((w) => w.id === key);
   walls.has = (key) => !!walls.get(key);
-  wall.parent = { grid: { units: 'ft', distance: 5 }, walls };
+  wall.parent = { id: 'scene', collection: { has: () => true }, grid: { units: 'ft', distance: 5 }, walls };
   wall.parent.updateEmbeddedDocuments = async (name, updates, options) => {
     for (const { _id, ...data } of updates) await walls.get(_id).update(data, options);
   };
@@ -96,7 +99,7 @@ const tick = (name, on) => `<div class="form-group"><label>${name}</label><div c
   <input type="checkbox" name="${name}"${on ? ' checked' : ''}></div></div>`;
 
 // Foundry 14's templates/scene/wall-config.hbs in outline, with Wall Profile's section after it.
-const body = (w) => `<div class="standard-form scrollable">
+const body = (w) => `<div class="standard-form scrollable" data-application-part="body">
   <p class="hint">Instructions</p>
   <div class="form-group"><label>Wall Coordinates</label><div class="form-fields"><input type="text" value="[0, 0]" disabled></div></div>
   ${select('levels', ['a', 'b'], 'a')}
@@ -110,7 +113,7 @@ const body = (w) => `<div class="standard-form scrollable">
     ${number('animation.duration', w.animation.duration)}${number('animation.strength', w.animation.strength)}</fieldset>
   <fieldset><legend>Wall Profile</legend>${number('flags.wall-profile.top')}${number('flags.wall-profile.bottom')}</fieldset>
 </div>
-<footer class="form-footer"><button type="submit"><span>Update Wall</span></button></footer>`;
+<footer class="form-footer" data-application-part="footer"><button type="submit"><span>Update Wall</span></button></footer>`;
 
 const frame = (w) => `<header class="window-header"><h1 class="window-title">Wall Configuration: ${w.id}</h1></header>
 <form class="window-content standard-form">${body(w)}</form>`;
@@ -121,15 +124,14 @@ export const settle = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 
 /** One wall's window. `built` holds the HTML of the module's parts as its render hook left them, before the layout pass. */
 export function windowOf({ wall, writes }) {
-  const app = {
-    document: wall, id: `WallConfig-${wall.id}`, title: `Wall Configuration: ${wall.id}`, position: { width: 480 }, widths: [], renders: 0,
+  const app = windows.sheet(wall, {
+    id: `WallConfig-${wall.id}`, title: `Wall Configuration: ${wall.id}`, position: { width: 480 }, widths: [],
     setPosition(position) {
       if (position?.width === undefined) return;
       this.position.width = position.width;
       this.widths.push(position.width);
     },
-    render() { this.renders++; },
-  };
+  });
   const page = {
     app, wall, writes, built: null,
     async open() {
@@ -138,7 +140,7 @@ export function windowOf({ wall, writes }) {
       await page.render();
     },
     async render() {
-      run('renderWallConfig', app, app.element);
+      windows.draw(app);
       page.built = page.all(OURS).map((el) => el.outerHTML);
       await settle();
     },
@@ -146,12 +148,13 @@ export function windowOf({ wall, writes }) {
       app.element.querySelector('form').innerHTML = body(wall);
       await page.render();
     },
-    async close() {
+    async close(how = 'close') {
+      const closed = windows[how](app);
+      await settle(20);
+      await closed;
       app.element.remove();
       foundry.applications.instances.delete(app.id);
       app.element = null;
-      run('closeWallConfig', app);
-      await settle();
     },
     $: (selector) => app.element.querySelector(selector),
     all: (selector) => [...app.element.querySelectorAll(selector)],

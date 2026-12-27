@@ -181,17 +181,6 @@ describe("Perceptive's door movement on a Slow Doors door", () => {
   it('leaves a save that sets no movement as it is', () => {
     expect(save({ dir: 1 })).toEqual({ dir: 1 });
   });
-
-  it("locks Perceptive's field in the wall's window once every render hook ran", async () => {
-    const select = { value: 'swing', disabled: false };
-    const asked = [];
-    const element = { querySelector: (q) => { asked.push(q); return select; } };
-    env.run('renderWallConfig', { document: wallDoc, element }, element);
-    expect(select.disabled).toBe(false);
-    await Promise.resolve();
-    expect(asked).toContain('select[name="flags.perceptive.DoorMovementFlag"]');
-    expect(select).toEqual({ value: 'none', disabled: true, title: 'SLOWDOORS.Perceptive.DoorMovingHint' });
-  });
 });
 
 it('draws nothing with Perceptive off', () => {

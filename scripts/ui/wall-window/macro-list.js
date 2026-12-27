@@ -1,10 +1,10 @@
 import { DOOR_EVENTS } from "../../core/flag-schema.js";
-import { writeFlags } from "../../host/flags.js";
+import { readDoorFlags } from "../../host/flags.js";
 import { kit } from "../panel.js";
-import { detachFields } from "./form-fields.js";
+import { FIELDS } from "./schema.js";
 import { text } from "./text.js";
 
-const { escapeAttr, refit } = kit;
+const { escapeAttr } = kit;
 
 // A dropped macro is saved by its id and shown by its name; a typed name is saved as typed.
 function macroLabel(ref) {
@@ -51,47 +51,54 @@ const entryOf = el => ({
   events: [...el.querySelectorAll(".sd-macro-event:checked")].map(box => box.dataset.event)
 });
 
-export function wireMacroList(app, wallDoc, section) {
+export function wireMacroList(host, section) {
+  const { document: doc, session } = host;
   const list = section.querySelector(".sd-macro-list");
-  const save = async () => {
-    const entries = [...list.querySelectorAll(".sd-macro-entry")].map(entryOf);
-    section.querySelector(".sd-macro-empty").hidden = entries.length > 0;
+  const noteEmpty = () => { section.querySelector(".sd-macro-empty").hidden = !!list.firstElementChild; };
+  const save = () => {
+    noteEmpty();
     // `macros` is the form that preceded the list.
-    await writeFlags(wallDoc, { macroList: entries, macros: null }, { render: false });
+    session.setMany({ [FIELDS.macroList]: [...list.querySelectorAll(".sd-macro-entry")].map(entryOf), [FIELDS.macros]: null });
   };
   const wireEntry = el => {
-    detachFields(el);
     const input = el.querySelector(".slow-door-macro");
     input.addEventListener("dragover", ev => ev.preventDefault());
-    input.addEventListener("drop", async ev => {
+    input.addEventListener("drop", ev => {
       const uuid = droppedMacro(ev);
       if (!uuid) return;
       ev.preventDefault();
       input.value = macroLabel(uuid);
       input.dataset.ref = uuid;
-      await save();
+      save();
     });
-    input.addEventListener("change", async () => {
+    input.addEventListener("change", () => {
       const typed = input.value.trim();
       // The label of a dropped macro, unchanged: its id stays.
       if (typed && typed === macroLabel(input.dataset.ref)) return;
       input.dataset.ref = typed;
-      await save();
+      save();
     });
     for (const box of el.querySelectorAll(".sd-macro-event")) box.addEventListener("change", () => save());
-    el.querySelector(".sd-macro-remove").addEventListener("click", async () => {
+    el.querySelector(".sd-macro-remove").addEventListener("click", () => {
       el.remove();
-      refit(app);
-      await save();
+      host.fit();
+      save();
     });
   };
-  for (const el of list.querySelectorAll(".sd-macro-entry")) wireEntry(el);
-  section.querySelector(".sd-macro-add").addEventListener("click", async () => {
+  for (const el of list.children) wireEntry(el);
+  section.querySelector(".sd-macro-add").addEventListener("click", () => {
     list.insertAdjacentHTML("beforeend", macroEntryHtml({ macro: "", events: [] }));
     const el = list.lastElementChild;
     wireEntry(el);
-    refit(app);
+    host.fit();
     el.querySelector(".slow-door-macro").focus();
-    await save();
+    save();
   });
+  return session.subscribe(changes => {
+    if (changes.every(({ origin }) => origin === "user")) return;
+    list.innerHTML = readDoorFlags(doc).macroList.map(macroEntryHtml).join("");
+    for (const el of list.children) wireEntry(el);
+    noteEmpty();
+    host.fit();
+  }, [FIELDS.macroList, FIELDS.macros]);
 }

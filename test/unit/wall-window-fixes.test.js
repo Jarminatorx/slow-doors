@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 describe('Loop', () => {
-  const box = () => page.$('.sd-footer-switch input');
+  const box = () => page.$('.panel-footer-switch input');
 
   it('says why it refuses a locked door', async () => {
     await open({ ds: LOCKED });
@@ -71,12 +71,11 @@ describe('the order of the sections', () => {
     expect(doorTitles()).toEqual(order);
   });
 
-  it('puts a moved Door Animation back', async () => {
+  it('stays right under a Door Animation that moved, after the next render', async () => {
     await open();
-    const form = page.$('.slow-doors-config-fieldset').parentElement;
+    const form = page.$('[data-application-part="body"]');
     form.append(page.$('fieldset.door-animation'));
-    vi.useRealTimers();
-    await new Promise((resolve) => { setTimeout(resolve); });
+    await page.render();
     expect(doorTitles()).toEqual(order);
   });
 
@@ -92,15 +91,16 @@ describe('the order of the sections', () => {
 });
 
 describe('A change from elsewhere', () => {
-  const shownAfterChange = async (state) => {
+  const shownAfterChange = async (closing) => {
     await open();
-    page.app.state = state;
+    if (closing) await page.app._preClose({});
+    page.wall.animation.texture = 'other.webp';
     run('updateWall', page.wall, { animation: { texture: 'other.webp' } }, {}, 'someone');
     await settle(400);
     return page.field('animation.texture').value === 'other.webp';
   };
 
   it('reaches an open window and leaves a closing one alone', async () => {
-    expect([await shownAfterChange(2), await shownAfterChange(-2)]).toEqual([true, false]);
+    expect([await shownAfterChange(false), await shownAfterChange(true)]).toEqual([true, false]);
   });
 });

@@ -12,7 +12,7 @@ const TYPES = ['swing', 'swivel', 'slide', 'ascend', 'descend', 'curtains', 'iri
 const PLAIN = { door: 0, type: '' };
 const NAMED = { name: 'Vault' };
 const EVERY_FLAG = {
-  enabled: true, lockout: false, name: 'Vault', graphic: 'slice', revealDistance: 25, pieceScale: 1.5, overheadOpacity: 0.6, useElevation: false,
+  enabled: true, lockout: false, name: 'Vault', graphic: 'slice', revealDistance: 25, pieceScale: 1.5, overheadOpacity: 0.6,
   doorBottom: 1, doorTop: 7, bars: 5, barRatio: 0.4, barRandomness: 0.3, barSeed: 12, barsSolid: false, blastRadius: 4, spray: 'omni', destroyed: true,
   doorTypeBefore: 1, fragmentRandomness: 0.7, fragmentSeed: 9, fragmentDensity: 0.8, fragmentLift: 0.2, fragmentRing: true, ringRoof: true,
   ceiling: true, ceilingHolds: true, roofImage: 'roof.webp', roofOverhead: true, wings: 5, airlockArc: 250, airlockFlip: true, proximity: true,
@@ -44,10 +44,11 @@ const depth = (el) => (el.parentElement?.closest(OUTLINED) ? 1 + depth(el.parent
 const titleOf = (el) => (el.querySelector('legend, label, .sd-label, .sd-sub-head')?.textContent.trim().replace(/\s+/g, ' ') ?? '');
 // Where each row stands and whether it shows, once the layout pass has run.
 const outline = () => page.all(OUTLINED)
-  .map((el) => `${'  '.repeat(depth(el))}${el.className || el.tagName} "${titleOf(el)}"${el.hidden ? ' hidden' : ''}`);
+  .map((el) => `${'  '.repeat(depth(el))}${el.className || el.tagName} "${titleOf(el)}"${el.hidden || el.matches('[data-panel-hide]') ? ' hidden' : ''}`);
 const shown = () => Object.fromEntries(page.all('[name]').map((el) => [el.getAttribute('name'),
   { value: el.type === 'checkbox' ? el.checked : el.value ?? el.getAttribute('value'), placeholder: el.placeholder, disabled: el.disabled }]));
 const dimmed = () => page.all('.sd-na').map(titleOf);
+const unused = () => page.all('.slow-doors-config-fieldset [hidden]:is(.sd-row, .sd-sub), [data-panel-hide]').map(titleOf);
 
 const walls = [...TYPES.map((type) => [type, { type }]), ['a plain wall', PLAIN]];
 
@@ -64,13 +65,13 @@ describe.each(walls)('the window of %s', (name, wall) => {
       const value = el.type === 'checkbox' ? !el.checked : el.tagName === 'SELECT' ? el.options[el.options.length - 1].value : el.tagName === 'FILE-PICKER' ? 'new.webp' : '3';
       record[el.getAttribute('name')] = await page.writesOf(() => page.put(el, value));
     }
-    expect({ record, shown: shown(), dimmed: dimmed() }).toMatchSnapshot();
+    expect({ record, shown: shown(), dimmed: dimmed(), unused: unused() }).toMatchSnapshot();
   });
 });
 
 it.each(['blast', 'garage', 'revolving', 'curtains'])('shows every stored flag of %s', async (type) => {
   await open({ type, door: 2, flags: EVERY_FLAG });
-  expect({ built: page.built, shown: shown(), dimmed: dimmed() }).toMatchSnapshot();
+  expect({ built: page.built, shown: shown(), dimmed: dimmed(), unused: unused() }).toMatchSnapshot();
 });
 
 describe('a control given odd values', () => {
@@ -237,29 +238,31 @@ describe('Foundry\'s own fields', () => {
     expect(await changeAll()).toMatchSnapshot();
   });
 
-  it('save nothing with the setting off, or for a wall of another\'s', async () => {
-    windowSettings.liveWallConfig = false;
+  it('save nothing before Update for a player, or for a wall of another\'s', async () => {
+    game.user.isGM = false;
     await open();
     expect(Object.values(await changeAll()).flat()).toEqual([]);
-    windowSettings.liveWallConfig = true;
-    await page.render();
-    page.wall.isOwner = false;
+    game.user.isGM = true;
+    page.app.element.remove();
+    page = windowOf(makeWall());
+    page.app.isEditable = false;
+    await page.open();
     expect(Object.values(await changeAll()).flat()).toEqual([]);
   });
 });
 
-it('dims what each picked type leaves unused', async () => {
+it('hides what each picked type leaves unused', async () => {
   await open({ flags: { ...NAMED, bars: 3 } });
   const record = {};
   for (const type of [...TYPES, '']) {
     await page.put(page.field('animation.type'), type);
-    record[type] = { dimmed: dimmed(), echo: page.flag('echo').placeholder };
+    record[type] = { dimmed: dimmed(), unused: unused(), echo: page.flag('echo').placeholder };
   }
   expect(record).toMatchSnapshot();
 });
 
 describe('Loop', () => {
-  const box = () => page.$('.sd-footer-switch input');
+  const box = () => page.$('.panel-footer-switch input');
 
   it('swings, waits out a change of the picture, and puts the door back', async () => {
     await open();
@@ -297,7 +300,7 @@ describe('Loop', () => {
     await page.put(box(), true);
     await page.render();
     record.push(box().checked);
-    record.push(await page.writesOf(() => page.put(page.field('door'), '0')), box().checked, page.$('.sd-footer-switch').hidden);
+    record.push(await page.writesOf(() => page.put(page.field('door'), '0')), box());
     await page.put(page.field('door'), '1');
     page.wall.ds = 2;
     record.push(await page.writesOf(() => page.put(box(), true)), box().checked);
@@ -318,16 +321,17 @@ describe('changes from elsewhere', () => {
   it('reach the open window', async () => {
     await open();
     page.wall.ds = 1;
+    page.wall.animation.texture = 'other.webp';
     page.wall.flags['slow-doors'].name = 'North gate';
     run('updateWall', page.wall, { ds: 1, flags: { 'slow-doors': { name: 'North gate' } }, animation: { texture: 'other.webp' } }, {}, 'someone');
     await settle(400);
     expect({ shown: shown(), title: page.$('.window-title').textContent, picker: page.field('animation.texture').outerHTML }).toMatchSnapshot();
   });
 
-  it.each(['.door-animation', '.sd-height'])('settle the order again when %s moves to the end', async (moved) => {
+  it.each(['.door-animation', '.sd-height'])('settle the order again on the next render when %s moved to the end', async (moved) => {
     await open();
-    page.$('.standard-form.scrollable').append(page.$(moved));
-    await settle();
+    page.$('.standard-form.scrollable').append(page.$(moved).closest('[data-panel-section]') ?? page.$(moved));
+    await page.render();
     expect(outline()).toMatchSnapshot();
   });
 
@@ -387,6 +391,6 @@ it('shows a door\'s name in the Walls tab', () => {
   expect(tab.innerHTML).toMatchSnapshot();
 });
 
-it('registers the six settings in the order Foundry lists them', () => {
+it('registers the five settings in the order Foundry lists them', () => {
   expect(registeredSettings).toMatchSnapshot();
 });

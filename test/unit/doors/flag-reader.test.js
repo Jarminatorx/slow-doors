@@ -44,7 +44,7 @@ beforeAll(async () => {
 describe('the flag reader', () => {
   it('reads every key at its limits, beyond them, unset and non-numeric as it did before the schema', () => {
     const read = answers(flags.readDoorFlags);
-    expect(Object.keys(read).length).toBeGreaterThan(1400);
+    expect(Object.keys(read).length).toBeGreaterThan(1350);
     expect(read).toMatchSnapshot();
   });
 

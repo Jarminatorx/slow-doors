@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DOOR_EVENTS, FLAG_SCHEMA } from '../../scripts/core/flag-schema.js';
 import { DOOR_FAKES, fire, installWallWindow, lang, mountWindow, tick, wallProfile } from '../support/wall-window.js';
 
-const PAGE = `<div class="window-content"><form>
+const PAGE = `<div class="window-content"><form><div data-application-part="body">
   <fieldset><legend>Door Configuration</legend>
     <div class="form-group"><label>Door</label><select name="door"><option value="0">None</option><option value="1" selected>Door</option></select><p class="hint">Door hint</p></div>
   </fieldset>
@@ -12,7 +12,7 @@ const PAGE = `<div class="window-content"><form>
     <div class="form-group"><label>Strength</label><input type="number" name="animation.strength" value="1"></div>
     <div class="form-group"><label>Duration</label><input type="number" name="animation.duration" value="500"></div>
   </fieldset>
-  <footer><button type="submit">Update Wall</button></footer></form></div>`;
+  </div><footer data-application-part="footer"><button type="submit">Update Wall</button></footer></form></div>`;
 
 const defaultFlags = () => ({
   enabled: true, lockout: false, destroyed: false, graphic: null, revealDistance: 10, bars: 3, barRatio: 0.35,
@@ -22,7 +22,7 @@ const defaultFlags = () => ({
 });
 
 const settings = {};
-let env, flags, writes, app, sheet, sec;
+let env, flags, writes, wallDoc, app, sheet, sec;
 
 const F = (key) => sec.querySelector(`[name="flags.slow-doors.${key}"]`);
 const boxOf = (key) => F(key).closest('.sd-wslide').querySelector('.sd-wbox');
@@ -30,10 +30,17 @@ const sliderOf = (key) => F(key).closest('.sd-wslide').querySelector('.sd-wslide
 const rowOf = (key) => F(key).closest('.sd-row');
 const group = (key) => sec.querySelector(`[data-sd-key="${key}"]`);
 const strengthRow = () => app.querySelector('[name="animation.strength"]').closest('.form-group');
+const isHidden = (row) => !!row.closest('[hidden], [data-panel-hide]');
 const render = async () => {
-  env.hooks.renderWallConfig(sheet, app);
+  env.draw(sheet);
   await tick();
   sec = app.querySelector('.slow-doors-config-fieldset');
+};
+const open = async () => {
+  app?.remove();
+  app = mountWindow(PAGE);
+  sheet = env.sheet(wallDoc, { element: app });
+  await render();
 };
 const typeIn = async (key, value) => {
   boxOf(key).value = value;
@@ -48,17 +55,11 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   for (const key of Object.keys(settings)) delete settings[key];
-  Object.assign(settings, { liveWallConfig: true, compactWallConfig: true });
+  Object.assign(settings, { compactWallConfig: true });
   flags = defaultFlags();
   writes = [];
-  const wallDoc = {
-    door: 1, ds: 0, animation: { type: 'ascend', duration: 500 }, parent: { grid: { units: 'ft' } },
-    getFlag: (_, key) => flags[key],
-    update: async (d, o) => { writes.push([d, o]); },
-  };
-  app = mountWindow(PAGE);
-  sheet = { document: wallDoc, element: app, setPosition() {} };
-  await render();
+  wallDoc = env.wall({ door: 1, animation: { type: 'ascend', duration: 500 }, flags: { 'slow-doors': flags } }, writes);
+  await open();
 });
 
 afterEach(() => {
@@ -77,11 +78,11 @@ describe('installing', () => {
   it('compacts Slow Doors\' rows of Game Settings, and no other module\'s', () => {
     const page = document.createElement('div');
     page.innerHTML = ['slow-doors.debug', 'other.debug'].map((name) => `<div class="form-group"><label>Row</label><input name="${name}"><p class="hint">First. Second.</p></div>`).join('');
-    env.hooks.renderSettingsConfig({}, page);
+    env.run('renderSettingsConfig', {}, page);
     expect([...page.children].map((row) => row.classList.contains('sd-setting'))).toEqual([true, false]);
   });
 
-  it.each(['GlobalDisable', 'AllDoors', 'Quality', 'Debug', 'CompactWallConfig', 'LiveWallConfig'])(
+  it.each(['GlobalDisable', 'AllDoors', 'Quality', 'Debug', 'CompactWallConfig'])(
     'gives the %s setting a short description',
     (key) => {
       expect(lang.SLOWDOORS.Settings[key].Short).toBeTruthy();
@@ -92,7 +93,7 @@ describe('installing', () => {
 describe('the Slow Doors section', () => {
   it('sits right after Door Animation', () => {
     expect(sec).not.toBeNull();
-    expect(sec.previousElementSibling.querySelector('legend').textContent).toContain('Door Animation');
+    expect(sec.closest('[data-panel-section]').previousElementSibling.querySelector('legend').textContent).toContain('Door Animation');
   });
 
   it('compacts the window', () => {
@@ -105,13 +106,14 @@ describe('the Slow Doors section', () => {
   });
 
   it('puts the Loop switch beside Update Wall', () => {
-    expect(app.querySelector('.sd-footer-row .sd-footer-switch[data-sd-switch="loop"]')).not.toBeNull();
+    expect(app.querySelector('.panel-footer-row .panel-footer-switch[data-panel-switch="loop"]')).not.toBeNull();
   });
 
-  it('keeps its fields out of the sheet\'s own submit', () => {
-    for (const el of sec.querySelectorAll('input,select')) expect(el.getAttribute('form')).toBe('sd-detached');
-    const submitted = [...app.querySelector('form').elements].filter((e) => e.name && e.closest('.sd-section'));
-    expect(submitted).toEqual([]);
+  it('leaves the fields nobody touched out of Update Wall', async () => {
+    writes.length = 0;
+    const shown = Object.fromEntries([...app.querySelectorAll('[name]')].map((el) => [el.name, el.value]));
+    await env.submit(sheet, shown);
+    expect(writes.flatMap(([data]) => Object.keys(data)).filter((path) => /^(flags|sd-)/.test(path))).toEqual([]);
   });
 
   it('puts the kit\'s legend box on the title, keeping its old class and name (kit 1.5, 1.47.19)', () => {
@@ -226,14 +228,14 @@ describe('fields shown', () => {
 
   it('ticks Walk Through as the type\'s default: off for Ascend, on for Curtains', async () => {
     expect(F('passThrough').checked).toBe(false);
-    sheet.document.animation.type = 'curtains';
-    await render();
+    env.change(wallDoc, { animation: { type: 'curtains' } });
+    await tick();
     expect(F('passThrough').checked).toBe(true);
   });
 
   it('keeps a stored Walk Through over the type\'s default', async () => {
     flags.passThrough = true;
-    await render();
+    await open();
     expect(F('passThrough').checked).toBe(true);
   });
 
@@ -293,19 +295,17 @@ describe('the door types each row applies to', () => {
   });
 
   it('marks no other row or group', () => {
-    expect(sec.querySelectorAll('[data-sd-types]').length).toBe(16);
+    expect(sec.querySelectorAll('[data-sd-types]').length).toBe(19);
   });
 });
 
 describe('relevance on an Ascend door', () => {
-  it('keeps Reveal Distance live', () => {
-    expect(rowOf('revealDistance').classList.contains('sd-na')).toBe(false);
+  it('shows Reveal Distance', () => {
+    expect(rowOf('revealDistance').hidden).toBe(false);
   });
 
-  it('dims Piece Scale and the Fragments and Revolving groups', () => {
-    expect(rowOf('pieceScale').classList.contains('sd-na')).toBe(true);
-    expect(group('sd:fragments').classList.contains('sd-na')).toBe(true);
-    expect(group('sd:revolving').classList.contains('sd-na')).toBe(true);
+  it('hides Piece Scale and the Fragments and Revolving groups', () => {
+    expect([rowOf('pieceScale'), group('sd:fragments'), group('sd:revolving')].map((el) => el.hidden)).toEqual([true, true, true]);
   });
 
   it('keeps the kit\'s slider attribute apart from the dimming class', () => {
@@ -313,8 +313,8 @@ describe('relevance on an Ascend door', () => {
     expect(dimmed).toEqual([]);
   });
 
-  it('keeps core Strength live', () => {
-    expect(strengthRow().classList.contains('sd-na')).toBe(false);
+  it('shows core Strength', () => {
+    expect(isHidden(strengthRow())).toBe(false);
   });
 });
 
@@ -328,9 +328,8 @@ describe('Animation Type changes', () => {
 
   it('moves relevance to a Blast door, core Strength included', async () => {
     await pickType('blast');
-    expect(group('sd:fragments').classList.contains('sd-na')).toBe(false);
-    expect(rowOf('revealDistance').classList.contains('sd-na')).toBe(true);
-    expect(strengthRow().classList.contains('sd-na')).toBe(true);
+    expect([group('sd:fragments'), rowOf('revealDistance')].map((el) => el.hidden)).toEqual([false, true]);
+    expect(isHidden(strengthRow())).toBe(true);
   });
 
   it('follows with the curtains echo default', async () => {
@@ -352,20 +351,18 @@ describe('sliders', () => {
     expect(writes).toHaveLength(0);
     fire(sliderOf('barRatio'));
     await tick();
-    expect(writes.pop()).toEqual([{ 'flags.slow-doors.barRatio': 0.5 }, { render: false }]);
+    expect(writes).toEqual([[{ 'flags.slow-doors.barRatio': 0.5 }, expect.objectContaining({ render: false })]]);
   });
 
-  // 1.47.39: while dragging, the value is saved as it goes (at most every 120 ms).
-  it('saves a dragged slider before release, at most every 120 ms, then the latest value', async () => {
+  it('saves nothing while it is dragged, then the latest value once at rest', async () => {
     drag(75);
-    await tick();
-    expect(writes).toHaveLength(1);
-    expect(writes.pop()).toEqual([{ 'flags.slow-doors.barRatio': 0.75 }, { render: false }]);
-    drag(60);
-    await tick();
-    expect(writes).toHaveLength(0);
     await tick(140);
-    expect(writes.pop()?.[0]).toEqual({ 'flags.slow-doors.barRatio': 0.6 });
+    drag(60);
+    await tick(140);
+    expect(writes).toEqual([]);
+    fire(sliderOf('barRatio'));
+    await tick();
+    expect(writes.map(([data]) => data)).toEqual([{ 'flags.slow-doors.barRatio': 0.6 }]);
   });
 });
 
@@ -426,8 +423,10 @@ describe('writes', () => {
   it('saves a blank select as null and a checkbox as a boolean', async () => {
     F('graphic').value = 'tile';
     fire(F('graphic'));
+    await tick();
     F('graphic').value = '';
     fire(F('graphic'));
+    await tick();
     F('fragmentRing').checked = true;
     fire(F('fragmentRing'));
     await tick();
@@ -481,7 +480,9 @@ describe('the rest of the window', () => {
 
   it('warns about a long lockout', async () => {
     F('lockout').checked = true;
-    app.querySelector('[name="animation.duration"]').value = '15000';
+    const duration = app.querySelector('[name="animation.duration"]');
+    duration.value = '15000';
+    fire(duration);
     fire(F('lockout'));
     await tick();
     expect(sec.querySelector('.sd-warning').hidden).toBe(false);
@@ -492,11 +493,12 @@ describe('the rest of the window', () => {
       const door = app.querySelector('select[name="door"]');
       door.value = '0';
       fire(door);
+      return tick();
     });
 
-    it('hides the section and the Loop switch', () => {
+    it('hides the section and takes the Loop switch away', () => {
       expect(sec.hidden).toBe(true);
-      expect(app.querySelector('.sd-footer-switch[data-sd-switch="loop"]').hidden).toBe(true);
+      expect(app.querySelector('.panel-footer-switch[data-panel-switch="loop"]')).toBeNull();
     });
 
     it('does not stack sections on a re-render', async () => {
@@ -504,7 +506,7 @@ describe('the rest of the window', () => {
       expect(app.querySelectorAll('.slow-doors-config-fieldset')).toHaveLength(1);
       expect(app.querySelectorAll('.sd-name-block')).toHaveLength(1);
       expect(app.querySelectorAll('fieldset.sd-height')).toHaveLength(1);
-      expect(app.querySelectorAll('.sd-footer-switch')).toHaveLength(1);
+      expect(app.querySelectorAll('.panel-footer-switch')).toHaveLength(0);
     });
 
     it('keeps Heights for a plain wall, without door rows, its wall rows live', async () => {

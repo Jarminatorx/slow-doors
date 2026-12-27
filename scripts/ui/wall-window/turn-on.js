@@ -1,60 +1,34 @@
 import { DEFAULT_TYPE } from "../../types/registry.js";
-import { doorFlags, fieldOfFlag, readFlag, writeFlags } from "../../host/flags.js";
+import { runsEveryDoor } from "../../host/settings.js";
 import { autoDoorName, typeTexture } from "../../doors/door-names.js";
-import { doorSelect, enabledTick } from "./form-fields.js";
-import { pictureOf, showPicture } from "./picture-field.js";
-
-const fieldIn = (app, name) => app.element?.querySelector?.(`[name="${name}"]`) ?? null;
-
-function defaultType(app, wallDoc) {
-  const select = fieldIn(app, "animation.type");
-  if (select ? select.value : wallDoc.animation?.type) return {};
-  if (select) {
-    select.value = DEFAULT_TYPE;
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-  return { "animation.type": DEFAULT_TYPE };
-}
+import { showsDoor } from "./door-facts.js";
+import { DOOR, FIELDS, TEXTURE, TYPE } from "./schema.js";
 
 // An image the user picked stays; an empty one, or another type's own, becomes this type's.
-function defaultPicture(app, wallDoc, texture) {
-  if (!texture) return {};
-  const picker = fieldIn(app, "animation.texture");
-  const current = picker ? pictureOf(picker) : wallDoc.animation?.texture;
+function lacksPicture(current, texture) {
+  if (!texture || current === texture) return false;
   const ownFolder = texture.slice(0, texture.indexOf("/assets/") + 8);
-  if (current === texture || (current && !String(current).startsWith(ownFolder))) return {};
-  if (picker) showPicture(picker, texture);
-  return { "animation.texture": texture };
+  return !current || String(current).startsWith(ownFolder);
 }
 
-function defaultName(app, wallDoc, type) {
-  if (doorFlags(wallDoc).name) return {};
-  const auto = autoDoorName(wallDoc, type);
-  if (!auto) return {};
-  const box = fieldIn(app, fieldOfFlag("name"));
-  if (box) { box.value = auto; box.placeholder = auto; }
-  return { name: auto };
-}
-
-/**
- * What a door lacks when Slow Doors comes on for it: an Animation Type, that type's image and a name. Shows them in the
- * window, so Update Wall agrees, and answers the wall's fields and the flags to write.
- */
-export function turnOnDefaults(app, wallDoc) {
-  const typeNow = () => fieldIn(app, "animation.type")?.value || wallDoc.animation?.type || DEFAULT_TYPE;
-  const texture = typeTexture(typeNow());
-  const fields = { ...defaultType(app, wallDoc), ...defaultPicture(app, wallDoc, texture) };
-  return { fields, changes: defaultName(app, wallDoc, fields["animation.type"] ?? typeNow()) };
+/** What a door lacks when Slow Doors comes on for it, by field: an Animation Type, that type's image and a name. */
+function turnOnDefaults(session, doc) {
+  const type = session.get(TYPE) || DEFAULT_TYPE, texture = typeTexture(type);
+  return {
+    ...(!session.get(TYPE) && { [TYPE]: type }),
+    ...(lacksPicture(session.get(TEXTURE), texture) && { [TEXTURE]: texture }),
+    ...(!session.get(FIELDS.name) && { [FIELDS.name]: autoDoorName(doc, type) })
+  };
 }
 
 /**
- * A wall that becomes a door with the tick on, and no setting of its own, comes on as if ticked. The tick itself stays
- * unwritten, so the door keeps following the world's setting.
+ * A door gets its defaults when its tick goes on, and when a wall becomes a door that follows the world's setting. Its
+ * tick then stays unwritten, so it keeps following.
  */
-export async function turnOnNewDoor(app, wallDoc, section) {
-  const isDoor = Number(doorSelect(app.element)?.value) > 0;
-  if (!isDoor || !enabledTick(section)?.checked) return;
-  if (readFlag(wallDoc, "enabled") !== null) return;
-  const { fields, changes } = turnOnDefaults(app, wallDoc);
-  await writeFlags(wallDoc, changes, { render: false }, fields);
+export function fillNewDoors({ document: doc, session }) {
+  const comesOn = ({ name, value, origin }) => {
+    if (origin !== "user") return false;
+    return name === DOOR ? showsDoor(session) && session.get(FIELDS.enabled) === null && runsEveryDoor() : value === true;
+  };
+  return session.subscribe(changes => { if (changes.some(comesOn)) session.setMany(turnOnDefaults(session, doc)); }, [DOOR, FIELDS.enabled]);
 }

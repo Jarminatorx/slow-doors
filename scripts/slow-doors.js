@@ -18,13 +18,15 @@ import { sight } from "./features/sight.js";
 import { transition } from "./features/transition.js";
 import { typeDefaults } from "./features/type-defaults.js";
 import { wallsTab } from "./features/walls-tab.js";
-import { wallWindow } from "./ui/wall-window/index.js";
+import { offerWallWindow, wallWindow } from "./ui/wall-window/index.js";
 
 // Every hook reaches the features in this order; test/unit/hook-order.test.js records what follows from it.
 const FEATURES = [
   records, apiFeature, animationTypes, doorClicks, typeDefaults, firstPeek, doorImages, doorIcon, wallsTab, ceilings, sight,
   glass, wallWindow, overhead, peeking, restPanels, proximity, passThrough, transition
 ];
+
+offerWallWindow();
 
 Hooks.once("init", () => {
   const { title, version } = game.modules.get(MODULE_ID);

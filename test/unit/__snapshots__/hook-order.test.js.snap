@@ -7,7 +7,6 @@ exports[`startup > keeps the order of the three calls of the banner, the setting
   "allDoors",
   "quality",
   "debug",
-  "liveWallConfig",
   "compactWallConfig",
   "_onMouseDown",
   "isVisible",
@@ -120,7 +119,6 @@ exports[`startup > runs init, setup, ready and the first two scenes 1`] = `
     "setting allDoors",
     "setting quality",
     "setting debug",
-    "setting liveWallConfig",
     "setting compactWallConfig",
     "api set",
     "type curtains SLOWDOORS.AnimationTypes.Curtains",
@@ -233,6 +231,11 @@ exports[`startup > runs init, setup, ready and the first two scenes 1`] = `
     "changed",
   ],
   "setup": [
+    "wrap foundry.applications.sheets.WallConfig.prototype._createPreview MIXED undefined",
+    "wrap foundry.applications.sheets.WallConfig.prototype._previewChanges MIXED undefined",
+    "wrap foundry.applications.sheets.WallConfig.prototype._destroyPreview MIXED undefined",
+    "wrap foundry.applications.sheets.WallConfig.prototype._processSubmitData MIXED undefined",
+    "wrap foundry.applications.sheets.WallConfig.prototype._preClose MIXED undefined",
     "provider slow-doors seesUnder,appliesWallChanges,ownsConfigField",
   ],
   "tearDown": [
@@ -296,7 +299,6 @@ exports[`startup > writes nothing on import and listens to these hooks 1`] = `
 [
   "canvasReady",
   "canvasTearDown",
-  "closeWallConfig",
   "controlToken",
   "createWall",
   "deleteWall",

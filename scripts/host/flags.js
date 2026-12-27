@@ -37,7 +37,6 @@ export function readDoorFlags(doc) {
     revealDistance: PARSE.revealDistance(doc.getFlag(SCOPE, "revealDistance")),
     pieceScale: PARSE.pieceScale(doc.getFlag(SCOPE, "pieceScale")),
     overheadOpacity: PARSE.overheadOpacity(doc.getFlag(SCOPE, "overheadOpacity")),
-    useElevation: PARSE.useElevation(doc.getFlag(SCOPE, "useElevation")),
     doorBottom: PARSE.doorBottom(doc.getFlag(SCOPE, "doorBottom")),
     doorTop: PARSE.doorTop(doc.getFlag(SCOPE, "doorTop")),
     doorHeight: PARSE.doorHeight(doc.getFlag(SCOPE, "doorHeight")),

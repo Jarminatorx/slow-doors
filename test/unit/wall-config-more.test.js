@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DOOR_FAKES, fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
 
-const PAGE = `<div class="window-content"><form>
+const PAGE = `<div class="window-content"><form><div data-application-part="body">
   <fieldset><legend>Door Configuration</legend>
     <div class="form-group"><label>Door</label><select name="door"><option value="0">None</option><option value="1" selected>Door</option><option value="2">Secret</option></select></div>
     <div class="form-group"><label>State</label><select name="ds"><option value="0" selected>Closed</option><option value="1">Open</option><option value="2">Locked</option></select></div>
@@ -11,10 +11,10 @@ const PAGE = `<div class="window-content"><form>
     <div class="form-group"><label>Type</label><select name="animation.type"><option value="" selected>None</option><option value="swing">s</option><option value="louvres">l</option><option value="revolving">r</option></select></div>
     <div class="form-group"><label>Texture</label><input type="text" name="animation.texture" value="mine.webp"></div>
   </fieldset>
-  <footer><button type="submit">Update Wall</button></footer></form></div>`;
+  </div><footer data-application-part="footer"><button type="submit">Update Wall</button></footer></form></div>`;
 
-const settings = { liveWallConfig: true, compactWallConfig: true };
-let env, flags, wallDoc, writes, app, sec;
+const settings = { compactWallConfig: true };
+let env, flags, wallDoc, writes, app, sheet, sec;
 
 const F = (key) => sec.querySelector(`[name="flags.slow-doors.${key}"]`);
 const dimmed = (key) => F(key).closest('.sd-row').classList.contains('sd-na');
@@ -50,22 +50,18 @@ beforeAll(async () => {
 beforeEach(async () => {
   flags = {
     enabled: false, lockout: true, destroyed: false, graphic: null, revealDistance: 10, bars: 0, barRatio: 0.5,
-    blastRadius: 2, spray: null, barRandomness: 0, barSeed: 0, fragmentRandomness: 0, fragmentSeed: 0,
+    blastRadius: 2, spray: null, barRandomness: 0, barSeed: 5, fragmentRandomness: 0, fragmentSeed: 0,
     proximityDistance: 5, macros: { opened: 'Macro.abc' }, macroList: [{ macro: 'Macro.abc', events: ['opened', 'closed'] }],
     passThrough: null, echo: 2, closingEcho: 0, doorHeight: null, barsSolid: true, fragmentsSolid: false, wings: 4,
     doorTypeBefore: null,
   };
   writes = [];
-  wallDoc = { id: 'w1', door: 1, ds: 0, animation: { type: '', duration: 10 }, parent: { grid: { units: 'ft' }, walls: { has: () => true } }, getFlag: (_, key) => flags[key] };
-  wallDoc.update = async (d, o) => {
-    writes.push([d, o]);
-    if ('ds' in d) wallDoc.ds = d.ds;
-  };
+  wallDoc = env.wall({ door: 1, animation: { type: '', texture: 'mine.webp', duration: 10 }, flags: { 'slow-doors': flags } }, writes);
   app = mountWindow(PAGE);
-  const sheet = { document: wallDoc, element: app, setPosition() {} };
+  sheet = env.sheet(wallDoc, { element: app });
   foundry.applications.instances.clear();
   foundry.applications.instances.set('x', sheet);
-  env.hooks.renderWallConfig(sheet, app);
+  env.draw(sheet);
   await tick();
   sec = app.querySelector('.slow-doors-config-fieldset');
 });
@@ -99,10 +95,10 @@ describe('bar randomness', () => {
     expect(dimmed('barRandomness')).toBe(false);
   });
 
-  it('is dimmed on Louvres, whose bars are slats', async () => {
+  it('is hidden on Louvres, whose bars are slats', async () => {
     await setBars(5);
     await pickType('louvres');
-    expect(dimmed('barRandomness')).toBe(true);
+    expect(F('barRandomness').closest('.sd-row').hidden).toBe(true);
   });
 });
 
@@ -112,13 +108,12 @@ describe('a revolving door', () => {
     await pickType('revolving');
   });
 
-  it('makes the Revolving group live', () => {
-    expect(group('sd:revolving').classList.contains('sd-na')).toBe(false);
+  it('shows the Revolving group', () => {
+    expect(group('sd:revolving').hidden).toBe(false);
   });
 
-  it('dims Echo and the Bars group', () => {
-    expect(F('echo').closest('.sd-row').classList.contains('sd-na')).toBe(true);
-    expect(group('sd:bars').classList.contains('sd-na')).toBe(true);
+  it('hides Echo and the Bars group', () => {
+    expect([F('echo').closest('.sd-row').hidden, group('sd:bars').hidden]).toEqual([true, true]);
   });
 
   it('does not list eleven types under Bars', () => {
@@ -212,9 +207,17 @@ describe('macros', () => {
     ]);
   });
 
-  it('keeps every entry out of the sheet\'s own submit', async () => {
+  it('gives no entry a name, so Update Wall leaves its boxes alone', async () => {
     await addTorchFlare();
-    for (const input of sec.querySelectorAll('.sd-macro-entry input')) expect(input.getAttribute('form')).toBe('sd-detached');
+    expect(sec.querySelectorAll('.sd-macro-entry [name]')).toHaveLength(0);
+  });
+
+  it('puts the list back when the window closes, on the screen and on the door', async () => {
+    const before = structuredClone(flags.macroList);
+    await name(0, 'Creak');
+    await env.close(sheet);
+    expect([flags.macroList, flags.macros]).toEqual([before, { opened: 'Macro.abc' }]);
+    expect(slot(0).value).toBe('Trap');
   });
 
   it('removes an entry, and hides the \'no macros\' note while one is listed', async () => {
@@ -238,14 +241,13 @@ describe('the door', () => {
   });
 
   it('keeps Door State in step while the window is open', () => {
-    wallDoc.ds = 1;
-    env.hooks.updateWall(wallDoc, { ds: 1 });
+    env.change(wallDoc, { ds: 1 });
     expect(app.querySelector('[name="ds"]').value).toBe('1');
   });
 
   it('loops: opens, waits, closes; unticked, back as it was', async () => {
     vi.useFakeTimers();
-    const box = app.querySelector('.sd-footer-switch[data-sd-switch="loop"] input');
+    const box = app.querySelector('.panel-footer-switch[data-panel-switch="loop"] input');
     box.checked = true;
     fire(box);
     await vi.advanceTimersByTimeAsync(1150);

@@ -13,12 +13,12 @@ const typeNames = types => types.split(",").map(key => {
   return label ? game.i18n.localize(label) : key;
 }).join(", ");
 
-// `types`: the Animation Types the row matters for. The kit dims it on other doors.
+// `types`: the Animation Types the row matters for. It is hidden on other doors.
 export function row(labelKey, control, { hint = `${labelKey}Hint`, types = "" } = {}) {
   return ui.row(text(labelKey), text(hint), control, { types });
 }
 
-// `named: false` dims by type without listing the types in the title line.
+// `named: false` hides by type without listing the types in the title line.
 export function group(key, titleKey, rows, { types = "", hint = "", named = true } = {}) {
   return ui.sub(key, text(titleKey), rows, { hint: hint ? text(hint) : "", note: types && named ? typeNames(types) : "", types });
 }
@@ -49,8 +49,10 @@ export function controlsFor(f) {
   // `kind` is "bar" or "fragment": each has a random layout of its own.
   const randomRows = kind => {
     const word = kind === "bar" ? "Bar" : "Fragment";
-    return row("BarRandomness", slider(`${kind}Randomness`, 0.05), { hint: `${word}RandomnessHint` })
-      + row("BarSeed", seed(`${kind}Seed`), { hint: `${word}SeedHint` });
+    // Slats are always even.
+    const types = kind === "bar" ? typesWith(type => type.barsGroup && !type.slats) : "";
+    return row("BarRandomness", slider(`${kind}Randomness`, 0.05), { hint: `${word}RandomnessHint`, types })
+      + row("BarSeed", seed(`${kind}Seed`), { hint: `${word}SeedHint`, types });
   };
   return { slider, percent, percentOrDefault, checkbox, select, randomRows };
 }

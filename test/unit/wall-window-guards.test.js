@@ -2,16 +2,17 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DOOR_FAKES, fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
 
-const PAGE = `<div class="window-content"><form><fieldset>
+const PAGE = `<div class="window-content"><form><div data-application-part="body"><fieldset>
   <div class="form-group"><select name="door"><option value="0">None</option><option value="1">Door</option><option value="2">Secret</option></select></div>
-</fieldset></form></div>`;
+</fieldset></div></form></div>`;
 
-const settings = { liveWallConfig: true, compactWallConfig: false, allDoors: true };
-let env, app, sheet, flags, writes, wallDoc;
+const settings = { compactWallConfig: false, allDoors: true };
+let env, app, sheet, flags, updates, wallDoc;
+const writes = () => updates.map(([data]) => data);
 
 const field = (key) => app.querySelector(`[name="flags.slow-doors.${key}"]`);
 const open = async () => {
-  env.hooks.renderWallConfig(sheet, app);
+  env.draw(sheet);
   await tick();
 };
 
@@ -21,13 +22,10 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   flags = { enabled: true, bars: 3, name: 'Vault' };
-  writes = [];
-  wallDoc = {
-    door: 1, ds: 0, animation: { type: 'swing' }, getFlag: (_, key) => flags[key], flags: { 'slow-doors': flags },
-    update: async (data) => { writes.push(data); },
-  };
+  updates = [];
+  wallDoc = env.wall({ door: 1, animation: { type: 'swing' }, flags: { 'slow-doors': flags } }, updates);
   app = mountWindow(PAGE);
-  sheet = { document: wallDoc, element: app, setPosition() {} };
+  sheet = env.sheet(wallDoc, { element: app });
   foundry.applications.instances.set('wall', sheet);
   await open();
 });
@@ -43,20 +41,22 @@ describe('a dragged slider', () => {
     fire(field('bars'), 'input');
   };
 
-  it('writes nothing when it comes back to the stored value', async () => {
-    drag('3');
-    await tick(150);
-    expect(writes).toEqual([]);
+  it('writes nothing while it moves, and its value once at rest', async () => {
+    drag('5');
     drag('4');
     await tick(150);
-    expect(writes).toEqual([{ 'flags.slow-doors.bars': 4 }]);
+    expect(writes()).toEqual([]);
+    fire(field('bars'));
+    await tick(150);
+    expect(writes()).toEqual([{ 'flags.slow-doors.bars': 4 }]);
   });
 
-  it('writes nothing once its section has been replaced', async () => {
+  it('keeps its value, in one write, when the window redraws in the middle of it', async () => {
     drag('4');
     await open();
     await tick(150);
-    expect(writes).toEqual([]);
+    expect(writes()).toEqual([{ 'flags.slow-doors.bars': 4 }]);
+    expect(field('bars').value).toBe('4');
   });
 });
 
@@ -66,17 +66,18 @@ it('leaves the old type unwritten when a secret door is destroyed', async () => 
   tickBox.checked = true;
   fire(tickBox);
   await tick();
-  expect(writes).toEqual([{ door: 2, 'flags.slow-doors.destroyed': true }]);
+  expect(writes()).toEqual([{ door: 2, 'flags.slow-doors.destroyed': true }]);
 });
 
 describe('a change of the wall from elsewhere', () => {
-  const rename = (name) => env.hooks.updateWall(wallDoc, { flags: { 'slow-doors': { name } } });
+  const rename = (name) => env.change(wallDoc, { flags: { 'slow-doors': { name } } });
 
   it('fills the Name box, and leaves it alone while the user types in it', () => {
     rename('Crypt');
     expect(field('name').value).toBe('Crypt');
     field('name').focus();
     field('name').value = 'Cry';
+    fire(field('name'), 'input');
     rename('Gate');
     expect(field('name').value).toBe('Cry');
   });
@@ -85,10 +86,10 @@ describe('a change of the wall from elsewhere', () => {
     class WallTab { rendered = true; render = vi.fn(); }
     const tab = new WallTab();
     foundry.applications.instances.set('tab', tab);
-    env.hooks.updateWall(wallDoc, { ds: 1 });
+    env.change(wallDoc, { ds: 1 });
     expect(tab.render).not.toHaveBeenCalled();
     rename('Crypt');
-    env.hooks.updateWall(wallDoc, { flags: { 'slow-doors': { enabled: false } } });
+    env.change(wallDoc, { flags: { 'slow-doors': { enabled: false } } });
     expect(tab.render).toHaveBeenCalledTimes(2);
   });
 });

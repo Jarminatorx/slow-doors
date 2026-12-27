@@ -27,12 +27,7 @@
       "CompactWallConfig": {
         "Name": "Compact Wall Configuration",
         "Short": "Tighter wall window",
-        "Hint": "Tighter spacing in the wall configuration window, hints as (?) tooltips, and collapsible sections that remember their state. Off = Foundry's normal layout (the Slow Doors section stays compact). Takes effect the next time a wall is opened."
-      },
-      "LiveWallConfig": {
-        "Name": "Apply Wall Changes Immediately",
-        "Short": "No Update Wall needed",
-        "Hint": "Changes in the wall configuration window (Double Door, Flip Door Texture, Door State, restrictions and so on) are saved as soon as you make them, instead of waiting for Update Wall. Takes effect the next time a wall is opened."
+        "Hint": "Tighter spacing in the wall configuration window, and hints as (?) tooltips. Off = Foundry's normal layout (the Slow Doors section stays compact). Takes effect the next time a wall is opened."
       }
     },
     "WallConfig": {
@@ -78,12 +73,12 @@
       "SprayOmni": "All directions",
       "SpraySpiral": "Spiral",
       "Proximity": "Open when near",
-      "ProximityHint": "The door opens by itself when any token comes within Proximity Distance, and closes when the last one leaves; everyone sees it. Tokens the GM has hidden don't count. Needs a GM connected. Locked doors stay shut, and opening or closing it by hand isn't undone. On by default for Sci-fi doors.",
+      "ProximityHint": "The door opens by itself when any token comes within Proximity Distance, and closes when the last one leaves; everyone sees it. Only tokens at the doorway's height count (Door Bottom to Door Top, with the scene's Advanced Vision on), and the distance is measured in 3D. Tokens the GM has hidden don't count. Needs a GM connected. Locked doors stay shut, and opening or closing it by hand isn't undone. On by default for Sci-fi doors.",
       "ProximityDistance": "Proximity Distance",
       "ProximityDistanceHint": "How close a token must come for an Open when near door to open.",
-      "UseElevation": "Use Elevation",
-      "UseElevationHint": "Proximity and Walk-Through only react to tokens at the doorway's height (Door Bottom to Door Top), and Proximity Distance is measured in 3D: a token flying 40 ft up doesn't open an 8 ft Sci-fi door or spin a Revolving door it passes over. Needs Wall Profile, with the scene's Advanced Vision on.",
       "SectionMacros": "Macros",
+      "Rejected": "The change could not be saved. The window shows the saved value again.",
+      "RestoreFailed": "The window closed, but its changes could not be undone.",
       "Loop": "Loop",
       "LoopHint": "Opens and closes this door over and over, half a second's pause each way, so you can watch it while you change its settings (changes show on the next swing). It really opens and closes the door: everyone sees and hears it. Untick, or close this window, to stop; the door goes back to how it was.",
       "LoopLocked": "Slow Doors: unlock the door to loop it.",
