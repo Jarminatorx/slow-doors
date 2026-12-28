@@ -2997,7 +2997,7 @@ exports[`a window with less in it > for a player 1`] = `
   <select name="light"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint sd-hint-tip">About light</p></div><div class="form-group"><label>sound<i class="fa-regular fa-circle-question sd-help" data-tooltip="About sound"></i></label><div class="form-fields">
   <select name="sound"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint sd-hint-tip">About sound</p></div>
     <div class="form-group"><label>threshold.light</label><div class="form-fields">
-  <input type="number" name="threshold.light" value="" step="any"></div></div><div class="form-group"><label>dir<i class="fa-regular fa-circle-question sd-help" data-tooltip="About dir"></i></label><div class="form-fields">
+  <input type="number" name="threshold.light" value="" step="any" data-panel-step="1" data-panel-min="0.1" data-panel-number=""></div></div><div class="form-group"><label>dir<i class="fa-regular fa-circle-question sd-help" data-tooltip="About dir"></i></label><div class="form-fields">
   <select name="dir"><option value="0" selected="">0</option><option value="1">1</option><option value="2">2</option></select></div><p class="hint sd-hint-tip">About dir</p></div></fieldset>
   <fieldset><legend data-panel-collapse="fs:Door Configuration"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Door Configuration" tabindex="0" aria-expanded="true"></i>Door Configuration</legend><div class="form-group"><label>door<i class="fa-regular fa-circle-question sd-help" data-tooltip="About door"></i></label><div class="form-fields">
   <select name="door"><option value="0">0</option><option value="1" selected="">1</option><option value="2">2</option></select></div><p class="hint sd-hint-tip">About door</p></div><div class="form-group"><label>ds<i class="fa-regular fa-circle-question sd-help" data-tooltip="About ds"></i></label><div class="form-fields">
@@ -3011,9 +3011,8 @@ exports[`a window with less in it > for a player 1`] = `
   <input type="checkbox" name="animation.flip"></div></div><div class="form-group"><label>animation.double</label><div class="form-fields">
   <input type="checkbox" name="animation.double"></div></div><div class="form-group"><label>animation.direction<i class="fa-regular fa-circle-question sd-help" data-tooltip="About animation.direction"></i></label><div class="form-fields">
   <select name="animation.direction"><option value="-1">-1</option><option value="1" selected="">1</option></select></div><p class="hint sd-hint-tip">About animation.direction</p></div>
-    <div class="form-group"><label>animation.duration</label><div class="form-fields">
-  <input type="number" name="animation.duration" value="500" step="any"></div></div><div class="form-group"><label>animation.strength</label><div class="form-fields">
-  <input type="number" name="animation.strength" value="1" min="0" max="2" step="0.05"></div></div></fieldset>
+    <div class="form-group panel-weighted-row"><label>animation.duration</label><div class="form-fields panel-weighted-fields" style="--panel-unit-ch: 0;">
+  <input type="range" class="panel-wslider" min="0" max="1" step="0.001" tabindex="-1" aria-valuetext="500"><input type="text" class="panel-wbox" inputmode="decimal"><input type="number" name="animation.duration" value="500" step="any" hidden="" data-panel-number=""><span class="panel-unit panel-wunit"></span></div></div><div class="form-group panel-weighted-row"><label>animation.strength</label><div class="form-fields panel-weighted-fields" style="--panel-unit-ch: 0;"><input type="range" class="panel-wslider" min="0" max="1" step="0.001" tabindex="-1" aria-valuetext="1"><input type="text" class="panel-wbox" inputmode="decimal"><input type="number" name="animation.strength" value="1" hidden="" step="any" data-panel-number=""><span class="panel-unit panel-wunit"></span></div></div></fieldset>
   <fieldset><legend data-panel-collapse="fs:Wall Profile"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Wall Profile" tabindex="0" aria-expanded="true"></i>Wall Profile</legend><div class="form-group"><label>flags.wall-profile.top</label><div class="form-fields">
   <input type="number" name="flags.wall-profile.top" value="" step="any"></div></div><div class="form-group"><label>flags.wall-profile.bottom</label><div class="form-fields">
   <input type="number" name="flags.wall-profile.bottom" value="" step="any"></div></div></fieldset>
@@ -3039,8 +3038,8 @@ exports[`a window with less in it > for a player 1`] = `
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group "animation.duration"",
-    "  form-group "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "FIELDSET "Wall Profile"",
     "  form-group "flags.wall-profile.top"",
     "  form-group "flags.wall-profile.bottom"",
@@ -3063,7 +3062,7 @@ exports[`a window with less in it > with Slow Doors disabled 1`] = `
   <select name="light"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint sd-hint-tip">About light</p></div><div class="form-group"><label>sound<i class="fa-regular fa-circle-question sd-help" data-tooltip="About sound"></i></label><div class="form-fields">
   <select name="sound"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint sd-hint-tip">About sound</p></div>
     <div class="form-group"><label>threshold.light</label><div class="form-fields">
-  <input type="number" name="threshold.light" value="" step="any"></div></div><div class="form-group"><label>dir<i class="fa-regular fa-circle-question sd-help" data-tooltip="About dir"></i></label><div class="form-fields">
+  <input type="number" name="threshold.light" value="" step="any" data-panel-step="1" data-panel-min="0.1" data-panel-number=""></div></div><div class="form-group"><label>dir<i class="fa-regular fa-circle-question sd-help" data-tooltip="About dir"></i></label><div class="form-fields">
   <select name="dir"><option value="0" selected="">0</option><option value="1">1</option><option value="2">2</option></select></div><p class="hint sd-hint-tip">About dir</p></div></fieldset>
   <fieldset><legend data-panel-collapse="fs:Door Configuration"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Door Configuration" tabindex="0" aria-expanded="true"></i>Door Configuration</legend><div class="form-group"><label>door<i class="fa-regular fa-circle-question sd-help" data-tooltip="About door"></i></label><div class="form-fields">
   <select name="door"><option value="0">0</option><option value="1" selected="">1</option><option value="2">2</option></select></div><p class="hint sd-hint-tip">About door</p></div><div class="form-group"><label>ds<i class="fa-regular fa-circle-question sd-help" data-tooltip="About ds"></i></label><div class="form-fields">
@@ -3077,9 +3076,8 @@ exports[`a window with less in it > with Slow Doors disabled 1`] = `
   <input type="checkbox" name="animation.flip"></div></div><div class="form-group"><label>animation.double</label><div class="form-fields">
   <input type="checkbox" name="animation.double"></div></div><div class="form-group"><label>animation.direction<i class="fa-regular fa-circle-question sd-help" data-tooltip="About animation.direction"></i></label><div class="form-fields">
   <select name="animation.direction"><option value="-1">-1</option><option value="1" selected="">1</option></select></div><p class="hint sd-hint-tip">About animation.direction</p></div>
-    <div class="form-group"><label>animation.duration</label><div class="form-fields">
-  <input type="number" name="animation.duration" value="500" step="any"></div></div><div class="form-group"><label>animation.strength</label><div class="form-fields">
-  <input type="number" name="animation.strength" value="1" min="0" max="2" step="0.05"></div></div></fieldset>
+    <div class="form-group panel-weighted-row"><label>animation.duration</label><div class="form-fields panel-weighted-fields" style="--panel-unit-ch: 0;">
+  <input type="range" class="panel-wslider" min="0" max="1" step="0.001" tabindex="-1" aria-valuetext="500"><input type="text" class="panel-wbox" inputmode="decimal"><input type="number" name="animation.duration" value="500" step="any" hidden="" data-panel-number=""><span class="panel-unit panel-wunit"></span></div></div><div class="form-group panel-weighted-row"><label>animation.strength</label><div class="form-fields panel-weighted-fields" style="--panel-unit-ch: 0;"><input type="range" class="panel-wslider" min="0" max="1" step="0.001" tabindex="-1" aria-valuetext="1"><input type="text" class="panel-wbox" inputmode="decimal"><input type="number" name="animation.strength" value="1" hidden="" step="any" data-panel-number=""><span class="panel-unit panel-wunit"></span></div></div></fieldset>
   <fieldset><legend data-panel-collapse="fs:Wall Profile"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Wall Profile" tabindex="0" aria-expanded="true"></i>Wall Profile</legend><div class="form-group"><label>flags.wall-profile.top</label><div class="form-fields">
   <input type="number" name="flags.wall-profile.top" value="" step="any"></div></div><div class="form-group"><label>flags.wall-profile.bottom</label><div class="form-fields">
   <input type="number" name="flags.wall-profile.bottom" value="" step="any"></div></div></fieldset>
@@ -3105,8 +3103,8 @@ exports[`a window with less in it > with Slow Doors disabled 1`] = `
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group "animation.duration"",
-    "  form-group "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "FIELDSET "Wall Profile"",
     "  form-group "flags.wall-profile.top"",
     "  form-group "flags.wall-profile.bottom"",
@@ -3131,8 +3129,8 @@ exports[`a window with less in it > without the compact layout 1`] = `
   <select name="sight"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint">About sight</p></div><div class="form-group"><label>light</label><div class="form-fields">
   <select name="light"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint">About light</p></div><div class="form-group"><label>sound</label><div class="form-fields">
   <select name="sound"><option value="0">0</option><option value="10">10</option><option value="20" selected="">20</option></select></div><p class="hint">About sound</p></div>
-    <div class="form-group"><label>threshold.light</label><div class="form-fields" style="--sd-label-colour: rgb(0, 0, 0);">
-  <input type="number" name="threshold.light" value="" step="any" data-sd-step="1" data-sd-min="0.1"></div></div><div class="form-group"><label>dir</label><div class="form-fields">
+    <div class="form-group"><label>threshold.light</label><div class="form-fields">
+  <input type="number" name="threshold.light" value="" step="any" data-panel-step="1" data-panel-min="0.1" data-panel-number=""></div></div><div class="form-group"><label>dir</label><div class="form-fields">
   <select name="dir"><option value="0" selected="">0</option><option value="1">1</option><option value="2">2</option></select></div><p class="hint">About dir</p></div></fieldset>
   <fieldset><legend data-panel-collapse="fs:Door Configuration"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Door Configuration" tabindex="0" aria-expanded="true"></i>Door Configuration</legend><div class="form-group"><label>door</label><div class="form-fields">
   <select name="door"><option value="0">0</option><option value="1" selected="">1</option><option value="2">2</option></select></div><p class="hint">About door</p></div><div class="form-group"><label>ds</label><div class="form-fields">
@@ -3178,9 +3176,8 @@ exports[`a window with less in it > without the compact layout 1`] = `
   <input type="checkbox" name="animation.flip"></div></div><div class="form-group"><label>animation.double</label><div class="form-fields">
   <input type="checkbox" name="animation.double"></div></div><div class="form-group"><label>animation.direction</label><div class="form-fields">
   <select name="animation.direction"><option value="-1">-1</option><option value="1" selected="">1</option></select></div><p class="hint">About animation.direction</p></div>
-    <div class="form-group sd-weighted-row"><label>animation.duration</label><div class="form-fields sd-weighted-fields" style="--sd-unit-ch: 0;">
-  <input type="range" class="sd-wslider" min="0" max="1" step="0.001" tabindex="-1" aria-valuetext="500"><input type="text" class="sd-wbox" inputmode="decimal"><input type="number" name="animation.duration" value="500" step="any" hidden=""><span class="sd-unit sd-wunit"></span></div></div><div class="form-group sd-weighted-row"><label>animation.strength</label><div class="form-fields sd-weighted-fields" style="--sd-unit-ch: 0;">
-  <input type="range" class="sd-wslider" min="0" max="1" step="0.001" tabindex="-1" aria-valuetext="1"><input type="text" class="sd-wbox" inputmode="decimal"><input type="number" name="animation.strength" value="1" step="any" hidden=""><span class="sd-unit sd-wunit"></span></div></div></fieldset><div data-panel-section="slow-doors.door"><fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
+    <div class="form-group panel-weighted-row"><label>animation.duration</label><div class="form-fields panel-weighted-fields" style="--panel-unit-ch: 0;">
+  <input type="range" class="panel-wslider" min="0" max="1" step="0.001" tabindex="-1" aria-valuetext="500"><input type="text" class="panel-wbox" inputmode="decimal"><input type="number" name="animation.duration" value="500" step="any" hidden="" data-panel-number=""><span class="panel-unit panel-wunit"></span></div></div><div class="form-group panel-weighted-row"><label>animation.strength</label><div class="form-fields panel-weighted-fields" style="--panel-unit-ch: 0;"><input type="range" class="panel-wslider" min="0" max="1" step="0.001" tabindex="-1" aria-valuetext="1"><input type="text" class="panel-wbox" inputmode="decimal"><input type="number" name="animation.strength" value="1" hidden="" step="any" data-panel-number=""><span class="panel-unit panel-wunit"></span></div></div></fieldset><div data-panel-section="slow-doors.door"><fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
     <div class="sd-toggles">
       
@@ -3428,8 +3425,8 @@ exports[`a window with less in it > without the compact layout 1`] = `
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -3505,8 +3502,8 @@ exports[`changes from elsewhere > are answered in a redrawn form 1`] = `
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -3881,8 +3878,8 @@ exports[`changes from elsewhere > settle the order again on the next render when
   "  form-group "animation.flip"",
   "  form-group "animation.double"",
   "  form-group "animation.direction"",
-  "  form-group sd-weighted-row "animation.duration"",
-  "  form-group sd-weighted-row "animation.strength"",
+  "  form-group panel-weighted-row "animation.duration"",
+  "  form-group panel-weighted-row "animation.strength"",
   "slow-doors-config-fieldset sd-section "Slow Doors"",
   "  sd-row "Door image"",
   "  sd-row "Reveal Distance" hidden",
@@ -3953,8 +3950,8 @@ exports[`changes from elsewhere > settle the order again on the next render when
   "  form-group "animation.flip"",
   "  form-group "animation.double"",
   "  form-group "animation.direction"",
-  "  form-group sd-weighted-row "animation.duration"",
-  "  form-group sd-weighted-row "animation.strength"",
+  "  form-group panel-weighted-row "animation.duration"",
+  "  form-group panel-weighted-row "animation.strength"",
   "slow-doors-config-fieldset sd-section "Slow Doors"",
   "  sd-row "Door image"",
   "  sd-row "Reveal Distance" hidden",
@@ -7220,8 +7217,8 @@ exports[`the window of a plain wall > builds the same parts and lays them out th
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "slow-doors-config-fieldset sd-section "Slow Doors" hidden",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -8611,8 +8608,8 @@ exports[`the window of airlock > builds the same parts and lays them out the sam
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength" hidden",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength" hidden",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -9993,8 +9990,8 @@ exports[`the window of ascend > builds the same parts and lays them out the same
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance"",
@@ -11376,8 +11373,8 @@ exports[`the window of blast > builds the same parts and lays them out the same 
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength" hidden",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength" hidden",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -12763,8 +12760,8 @@ exports[`the window of curtains > builds the same parts and lays them out the sa
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -14147,8 +14144,8 @@ exports[`the window of descend > builds the same parts and lays them out the sam
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance"",
@@ -15530,8 +15527,8 @@ exports[`the window of garage > builds the same parts and lays them out the same
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength" hidden",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength" hidden",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance"",
@@ -16913,8 +16910,8 @@ exports[`the window of iris > builds the same parts and lays them out the same 1
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength" hidden",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength" hidden",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance"",
@@ -18295,8 +18292,8 @@ exports[`the window of louvres > builds the same parts and lays them out the sam
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -19681,8 +19678,8 @@ exports[`the window of revolving > builds the same parts and lays them out the s
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength" hidden",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength" hidden",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -21065,8 +21062,8 @@ exports[`the window of scifi > builds the same parts and lays them out the same 
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength" hidden",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength" hidden",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -22445,8 +22442,8 @@ exports[`the window of slide > builds the same parts and lays them out the same 
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -23829,8 +23826,8 @@ exports[`the window of swing > builds the same parts and lays them out the same 
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -25213,8 +25210,8 @@ exports[`the window of swivel > builds the same parts and lays them out the same
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "slow-doors-config-fieldset sd-section "Slow Doors"",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",
@@ -26697,8 +26694,8 @@ exports[`turning Slow Doors on > follows the world for a wall that becomes a doo
     "  form-group "animation.flip"",
     "  form-group "animation.double"",
     "  form-group "animation.direction"",
-    "  form-group sd-weighted-row "animation.duration"",
-    "  form-group sd-weighted-row "animation.strength"",
+    "  form-group panel-weighted-row "animation.duration"",
+    "  form-group panel-weighted-row "animation.strength"",
     "slow-doors-config-fieldset sd-section "Slow Doors" hidden",
     "  sd-row "Door image"",
     "  sd-row "Reveal Distance" hidden",

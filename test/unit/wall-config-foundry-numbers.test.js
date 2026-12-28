@@ -4,7 +4,7 @@ import { DOOR_FAKES, fire, installWallWindow, mountWindow, tick } from '../suppo
 
 const DURATION = 'animation.duration', STRENGTH = 'animation.strength', DISTANCE = 'threshold.light', TOP = 'flags.other-module.top';
 const settings = {};
-let env, app, sheet, wallDoc, writes, kit;
+let env, app, sheet, wallDoc, writes;
 
 const body = () => `<fieldset><legend>Restrictions</legend>
     <div class="form-group"><label for="w-light">Light</label><div class="form-fields"><select id="w-light" name="light"><option value="30" selected>Proximity</option></select><input type="number" name="${DISTANCE}" placeholder="ft" min="0" step="any" value="${wallDoc.threshold.light ?? ''}"></div></div>
@@ -20,8 +20,8 @@ const body = () => `<fieldset><legend>Restrictions</legend>
   </fieldset>`;
 const field = (name) => app.querySelector(`[name="${name}"]`);
 const row = (name) => field(name).closest('.form-group');
-const box = (name) => row(name).querySelector('.sd-wbox');
-const slider = (name) => row(name).querySelector('.sd-wslider');
+const box = (name) => row(name).querySelector('.panel-wbox');
+const slider = (name) => row(name).querySelector('.panel-wslider');
 const data = () => writes.map(([changes]) => changes);
 const typeIn = async (name, value) => {
   box(name).value = value;
@@ -45,7 +45,6 @@ beforeAll(async () => {
     }
   });
   env = await installWallWindow({ settings, fakes: DOOR_FAKES });
-  ({ kit } = await import('../../scripts/ui/panel.js'));
 });
 
 beforeEach(async () => {
@@ -105,14 +104,15 @@ describe.each([[DURATION, '750', 1200], [STRENGTH, '1', 1.5]])('%s', (name, open
     await tick();
     expect(box(name)).not.toBe(typing);
     expect(field(name).value).toBe(String(typed));
-    expect(row(name).querySelectorAll('.sd-wslider')).toHaveLength(1);
+    expect(row(name).querySelectorAll('.panel-wslider')).toHaveLength(1);
     expect(document.activeElement).toBe(box(name));
   });
 });
 
 it('gives 250 to 3000 ms most of Duration\'s travel, and takes any longer time in the box', async () => {
-  const at = kit.weightedOf(field(DURATION));
-  expect(at.position(3000) - at.position(250)).toBeGreaterThan(0.5);
+  const placeOf = async (ms) => { await typeIn(DURATION, ms); return Number(slider(DURATION).value); };
+  expect(await placeOf('3000') - await placeOf('250')).toBeGreaterThan(0.5);
+  writes.length = 0;
   await typeIn(DURATION, '15000');
   expect(data()).toEqual([{ [DURATION]: 15000 }]);
   expect(app.querySelector('.sd-warning').hidden).toBe(false);
@@ -123,7 +123,7 @@ const pointer = (el, type, clientX, buttons = 1) => el.dispatchEvent(Object.assi
 describe('a distance with no maximum', () => {
   it('drags without a slider, and saves once on release', async () => {
     const input = field(DISTANCE);
-    expect([input.hidden, row(DISTANCE).querySelector('.sd-wslider')]).toEqual([false, null]);
+    expect([input.hidden, row(DISTANCE).querySelector('.panel-wslider')]).toEqual([false, null]);
     pointer(input, 'pointerdown', 0);
     for (const x of [4, 12, 20]) pointer(document, 'pointermove', x);
     await tick(5);
@@ -151,7 +151,7 @@ describe('a distance with no maximum', () => {
 
 it('leaves another module\'s number as it was', () => {
   const input = field(TOP);
-  expect([input.hidden, input.step, input.dataset.sdStep, row(TOP).querySelector('.sd-wslider')]).toEqual([false, '1', undefined, null]);
+  expect([input.hidden, input.step, input.dataset.panelStep, row(TOP).querySelector('.panel-wslider')]).toEqual([false, '1', undefined, null]);
 });
 
 it('hides Strength on a type without it, through a redraw', async () => {

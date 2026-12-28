@@ -8,14 +8,11 @@ class ForcedReplacement {
   static create(value) { return new ForcedReplacement(value); }
 }
 
-class NumberField {
-  constructor(more) { Object.assign(this, more); }
-}
 const NUMBERS = {
   'threshold.light': { positive: true }, 'threshold.sight': { positive: true }, 'threshold.sound': { positive: true },
   'animation.duration': { positive: true }, 'animation.strength': {},
 };
-const schema = { getField: (name) => (NUMBERS[name] ? new NumberField(NUMBERS[name]) : undefined) };
+const schema = { getField: (name) => NUMBERS[name] };
 
 const sheetClass = () => class WallConfig {
   isEditable = true;
@@ -42,7 +39,7 @@ export function installWindows(run) {
   const WallConfig = sheetClass();
   Object.assign(foundry, {
     helpers: { SocketError: class extends Error {} },
-    data: { operators: { ForcedDeletion, ForcedReplacement }, fields: { NumberField } },
+    data: { operators: { ForcedDeletion, ForcedReplacement } },
     applications: { ...foundry.applications, sheets: { WallConfig } },
   });
   globalThis.libWrapper = {

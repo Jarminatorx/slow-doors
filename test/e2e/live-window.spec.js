@@ -133,7 +133,7 @@ test('Duration and Strength drag as kit rows, save once at rest, and close resto
   const before = await animation();
   await expect(sheet.locator('range-picker[name="animation.strength"]')).toHaveCount(0);
   for (const name of ['duration', 'strength']) {
-    const box = sheet.locator('.form-group', { has: gmPage.locator(`[name="animation.${name}"]`) }).locator('.sd-wbox');
+    const box = sheet.locator('.form-group', { has: gmPage.locator(`[name="animation.${name}"]`) }).locator('.panel-wbox');
     await box.scrollIntoViewIfNeeded();
     const { x, y, width, height } = await box.boundingBox();
     await gmPage.mouse.move(x + width / 2, y + height / 2);
@@ -156,7 +156,7 @@ test('every number of Foundry\'s own takes the drag, and a proximity distance sa
   const missed = await sheet.evaluate((root) => {
     const { schema } = canvas.scene.walls.contents[0];
     return [...root.querySelectorAll('input[type="number"][name], range-picker[name]')]
-      .filter((el) => schema.getField(el.getAttribute('name')) && !el.dataset.sdStep && !el.parentElement.querySelector('.sd-wbox'))
+      .filter((el) => schema.getField(el.getAttribute('name')) && !el.hasAttribute('data-panel-number'))
       .map((el) => el.getAttribute('name'));
   });
   expect(missed).toEqual([]);
