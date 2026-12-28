@@ -8,6 +8,15 @@ class ForcedReplacement {
   static create(value) { return new ForcedReplacement(value); }
 }
 
+class NumberField {
+  constructor(more) { Object.assign(this, more); }
+}
+const NUMBERS = {
+  'threshold.light': { positive: true }, 'threshold.sight': { positive: true }, 'threshold.sound': { positive: true },
+  'animation.duration': { positive: true }, 'animation.strength': {},
+};
+const schema = { getField: (name) => (NUMBERS[name] ? new NumberField(NUMBERS[name]) : undefined) };
+
 const sheetClass = () => class WallConfig {
   isEditable = true;
   rendered = false;
@@ -33,7 +42,7 @@ export function installWindows(run) {
   const WallConfig = sheetClass();
   Object.assign(foundry, {
     helpers: { SocketError: class extends Error {} },
-    data: { operators: { ForcedDeletion, ForcedReplacement } },
+    data: { operators: { ForcedDeletion, ForcedReplacement }, fields: { NumberField } },
     applications: { ...foundry.applications, sheets: { WallConfig } },
   });
   globalThis.libWrapper = {
@@ -83,7 +92,7 @@ function put(source, path, value) {
  */
 export function liveWall(source, { run, wrote = () => {}, delay = async () => {}, ...more }) {
   const wall = {
-    documentName: 'Wall', isOwner: true, _source: source, collection: { has: () => true },
+    documentName: 'Wall', schema, isOwner: true, _source: source, collection: { has: () => true },
     getFlag(scope, key) { return source.flags[scope]?.[key]; },
     updateSource: (changes) => Object.fromEntries(Object.entries(flatten(changes)).filter(([path, value]) => put(source, path, value))),
     async update(data, options = {}) {

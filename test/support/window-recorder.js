@@ -93,8 +93,8 @@ export function makeWall({ id = 'wall1', door = 1, ds = 0, type = 'swing', anima
 const option = (value, chosen) => `<option value="${value}"${String(value) === String(chosen ?? '') ? ' selected' : ''}>${value}</option>`;
 const select = (name, values, chosen) => `<div class="form-group"><label>${name}</label><div class="form-fields">
   <select name="${name}">${values.map((v) => option(v, chosen)).join('')}</select></div><p class="hint">About ${name}</p></div>`;
-const number = (name, value) => `<div class="form-group"><label>${name}</label><div class="form-fields">
-  <input type="number" name="${name}" value="${value ?? ''}" step="any"></div></div>`;
+const number = (name, value, limits = 'step="any"') => `<div class="form-group"><label>${name}</label><div class="form-fields">
+  <input type="number" name="${name}" value="${value ?? ''}" ${limits}></div></div>`;
 const tick = (name, on) => `<div class="form-group"><label>${name}</label><div class="form-fields">
   <input type="checkbox" name="${name}"${on ? ' checked' : ''}></div></div>`;
 
@@ -110,7 +110,7 @@ const body = (w) => `<div class="standard-form scrollable" data-application-part
   <fieldset class="door-animation"><legend>Door Animation</legend>
     <div class="form-group"><label>Texture</label><div class="form-fields"><file-picker name="animation.texture" type="image" value="${w.animation.texture ?? ''}"><input type="text" value="${w.animation.texture ?? ''}"></file-picker></div></div>
     ${tick('animation.flip', w.animation.flip)}${tick('animation.double', w.animation.double)}${select('animation.direction', [-1, 1], w.animation.direction)}
-    ${number('animation.duration', w.animation.duration)}${number('animation.strength', w.animation.strength)}</fieldset>
+    ${number('animation.duration', w.animation.duration)}${number('animation.strength', w.animation.strength, 'min="0" max="2" step="0.05"')}</fieldset>
   <fieldset><legend>Wall Profile</legend>${number('flags.wall-profile.top')}${number('flags.wall-profile.bottom')}</fieldset>
 </div>
 <footer class="form-footer" data-application-part="footer"><button type="submit"><span>Update Wall</span></button></footer>`;

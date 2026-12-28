@@ -2,11 +2,15 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DOOR_FAKES, fire, installWallWindow, mountWindow, tick } from '../support/wall-window.js';
 
-const DURATION = 'animation.duration', STRENGTH = 'animation.strength';
+const DURATION = 'animation.duration', STRENGTH = 'animation.strength', DISTANCE = 'threshold.light', TOP = 'flags.other-module.top';
 const settings = {};
 let env, app, sheet, wallDoc, writes, kit;
 
-const body = () => `<fieldset><legend>Door Configuration</legend>
+const body = () => `<fieldset><legend>Restrictions</legend>
+    <div class="form-group"><label for="w-light">Light</label><div class="form-fields"><select id="w-light" name="light"><option value="30" selected>Proximity</option></select><input type="number" name="${DISTANCE}" placeholder="ft" min="0" step="any" value="${wallDoc.threshold.light ?? ''}"></div></div>
+    <div class="form-group"><label>Top</label><div class="form-fields"><input type="number" name="${TOP}" min="0" max="50" step="1" value="5"></div></div>
+  </fieldset>
+  <fieldset><legend>Door Configuration</legend>
     <div class="form-group"><label>Door</label><select name="door"><option value="0">None</option><option value="1" selected>Door</option></select></div>
     <div class="form-group"><label>Type</label><select name="animation.type"><option value="swing" selected>s</option><option value="blast">b</option></select></div>
   </fieldset>
@@ -47,7 +51,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   settings.compactWallConfig = true;
   writes = [];
-  wallDoc = env.wall({ door: 1, animation: { type: 'swing', duration: 750, strength: 1 }, flags: { 'slow-doors': { enabled: true, name: 'Vault', lockout: true } } }, writes);
+  wallDoc = env.wall({ door: 1, threshold: { light: 10 }, animation: { type: 'swing', duration: 750, strength: 1 }, flags: { 'slow-doors': { enabled: true, name: 'Vault', lockout: true } } }, writes);
   app = mountWindow(`<div class="window-content"><form><div data-application-part="body"></div><footer data-application-part="footer"><button type="submit">Update Wall</button></footer></form></div>`);
   sheet = env.sheet(wallDoc, { element: app });
   await redraw();
@@ -112,6 +116,42 @@ it('gives 250 to 3000 ms most of Duration\'s travel, and takes any longer time i
   await typeIn(DURATION, '15000');
   expect(data()).toEqual([{ [DURATION]: 15000 }]);
   expect(app.querySelector('.sd-warning').hidden).toBe(false);
+});
+
+const pointer = (el, type, clientX, buttons = 1) => el.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, buttons, clientX }), { pointerId: 1 }));
+
+describe('a distance with no maximum', () => {
+  it('drags without a slider, and saves once on release', async () => {
+    const input = field(DISTANCE);
+    expect([input.hidden, row(DISTANCE).querySelector('.sd-wslider')]).toEqual([false, null]);
+    pointer(input, 'pointerdown', 0);
+    for (const x of [4, 12, 20]) pointer(document, 'pointermove', x);
+    await tick(5);
+    expect([input.value, data()]).toEqual(['15', []]);
+    pointer(document, 'pointerup', 20, 0);
+    await tick(5);
+    expect(data()).toEqual([{ [DISTANCE]: 15 }]);
+  });
+
+  it('stops above 0, which Foundry refuses', async () => {
+    pointer(field(DISTANCE), 'pointerdown', 0);
+    pointer(document, 'pointermove', -400);
+    pointer(document, 'pointerup', -400, 0);
+    await tick(5);
+    expect(Number(field(DISTANCE).value)).toBeGreaterThan(0);
+  });
+
+  it('may be cleared', async () => {
+    field(DISTANCE).value = '';
+    fire(field(DISTANCE));
+    await tick(5);
+    expect(data()).toEqual([{ [DISTANCE]: null }]);
+  });
+});
+
+it('leaves another module\'s number as it was', () => {
+  const input = field(TOP);
+  expect([input.hidden, input.step, input.dataset.sdStep, row(TOP).querySelector('.sd-wslider')]).toEqual([false, '1', undefined, null]);
 });
 
 it('hides Strength on a type without it, through a redraw', async () => {

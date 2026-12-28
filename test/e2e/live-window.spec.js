@@ -151,6 +151,31 @@ test('Duration and Strength drag as kit rows, save once at rest, and close resto
   await expect.poll(animation).toEqual(before);
 });
 
+test('every number of Foundry\'s own takes the drag, and a proximity distance saves once', async ({ gmPage }) => {
+  const sheet = await open(gmPage);
+  const missed = await sheet.evaluate((root) => {
+    const { schema } = canvas.scene.walls.contents[0];
+    return [...root.querySelectorAll('input[type="number"][name], range-picker[name]')]
+      .filter((el) => schema.getField(el.getAttribute('name')) && !el.dataset.sdStep && !el.parentElement.querySelector('.sd-wbox'))
+      .map((el) => el.getAttribute('name'));
+  });
+  expect(missed).toEqual([]);
+  await sheet.locator('select[name="light"]').selectOption('30');
+  const distance = sheet.locator('[name="threshold.light"]');
+  await expect(distance).toBeVisible();
+  await expect.poll(async () => (await writes(gmPage)).length).toBeGreaterThan(0);
+  await gmPage.evaluate(() => { globalThis.writes.length = 0; });
+  await distance.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await distance.boundingBox();
+  await gmPage.mouse.move(x + width / 2, y + height / 2);
+  await gmPage.mouse.down();
+  await gmPage.mouse.move(x + width / 2 + 40, y + height / 2, { steps: 8 });
+  expect(await writes(gmPage)).toEqual([]);
+  await gmPage.mouse.up();
+  await expect.poll(() => writes(gmPage)).toEqual([{ 'threshold.light': Number(await distance.inputValue()) }]);
+  await sheet.screenshot({ path: test.info().outputPath('distance.png') });
+});
+
 test('a door height keeps its number and its slider while the wall limits it', async ({ gmPage }) => {
   const sheet = await open(gmPage);
   const row = (key) => sheet.locator(`[data-sd-height-row="${key}"]`);
