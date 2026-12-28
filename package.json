@@ -7,7 +7,8 @@
     "test": "vitest run",
     "bench": "vitest bench --run",
     "test:e2e": "node checks/build.mjs --if-stale && playwright test",
-    "checks": "node checks/build.mjs"
+    "checks": "node checks/build.mjs",
+    "macros": "node tools/build-pack.mjs"
   },
   "dependencies": {
     "panel-kit": "github:rune-goblin/panel-kit#4.2.0"

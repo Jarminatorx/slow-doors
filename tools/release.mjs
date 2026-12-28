@@ -1,19 +1,23 @@
-// Builds the release zip from an allowlist, with the test scenes compiled into a compendium, then checks the zip holds no
+// Builds the release zip from an allowlist, with its two compendiums compiled from their JSON, then checks the zip holds no
 // automated tests, no package manifests and nothing from node_modules but the panel kit. Usage: node tools/release.mjs [out.zip]
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { compilePack } from '@foundryvtt/foundryvtt-cli';
 import { compileScenes } from '../checks/compile.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PANEL_KIT = 'node_modules/panel-kit';
 const SHIPPED = [
-  'module.json', 'LICENSE', 'README.md', 'CHANGELOG.md', 'scripts', 'styles', 'macros', 'packs/macros', 'lang', 'assets',
+  'module.json', 'LICENSE', 'README.md', 'CHANGELOG.md', 'scripts', 'styles', 'macros', 'lang', 'assets',
   'checks/index.js', 'checks/panel',
 ];
-const TEST_SCENES = 'packs/check-scenes';
+const PACKS = {
+  'packs/macros': (dest) => compilePack(resolve(ROOT, 'packs/_source/macros'), dest),
+  'packs/check-scenes': (dest) => compileScenes(dest),
+};
 
 // A kit linked from the sibling folder is its whole repo, so only what its package publishes ships.
 function kitFiles() {
@@ -28,12 +32,12 @@ export function forbidden(entry) {
   return entry.startsWith('node_modules/') && !entry.startsWith('node_modules/panel-kit/');
 }
 
-// Compiled afresh: the pack in the repo is one Foundry may have open, and may have written to.
-async function zipTestScenes(out) {
+// Compiled afresh: a pack in the module folder is one Foundry may have open, and may have written to.
+async function zipPacks(out) {
   const dir = mkdtempSync(join(tmpdir(), 'slow-doors-packs-'));
   mkdirSync(join(dir, 'packs'));
-  await compileScenes(join(dir, TEST_SCENES));
-  execFileSync('zip', ['-qr', out, TEST_SCENES], { cwd: dir, stdio: 'inherit' });
+  for (const [path, compile] of Object.entries(PACKS)) await compile(join(dir, path));
+  execFileSync('zip', ['-qr', out, ...Object.keys(PACKS)], { cwd: dir, stdio: 'inherit' });
   rmSync(dir, { recursive: true });
 }
 
@@ -46,7 +50,7 @@ async function main() {
 
   rmSync(out, { force: true });
   execFileSync('zip', ['-qr', out, ...shipped, '-x', '*.DS_Store'], { cwd: ROOT, stdio: 'inherit' });
-  await zipTestScenes(out);
+  await zipPacks(out);
 
   const entries = execFileSync('unzip', ['-Z1', out], { encoding: 'utf8' }).split('\n').filter(Boolean);
   const bad = entries.filter(forbidden);

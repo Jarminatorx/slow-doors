@@ -3,4 +3,5 @@ test/foundry-data/
 test/e2e-report/
 test/e2e-results/
 packs/check-scenes/
+packs/macros/
 packs/.staging/

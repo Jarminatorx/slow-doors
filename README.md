@@ -169,7 +169,7 @@ Each check sets up its scene, says what you should see, and takes Pass or Fail, 
 
 ## Development
 
-Run `npm install` after cloning: Slow Doors loads the panel kit from `node_modules/panel-kit/`.
+Run `npm install` after cloning: Slow Doors loads the panel kit from `node_modules/panel-kit/`. Then close Foundry and run `npm run macros` and `npm run checks` to build the two compendiums, which git ignores.
 
 - `npm test` runs the unit tests in `test/unit` with Vitest. They import each part from its own file with Foundry stubbed (`test/support`); the wall-window tests run in Vitest's jsdom environment.
 - `npm run bench` times door frames on a large scene (`test/unit/doors/frames.bench.js`).
