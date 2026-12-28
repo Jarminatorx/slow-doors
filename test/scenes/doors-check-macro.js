@@ -241,7 +241,7 @@
       await scene.createEmbeddedDocuments("Token", [token("walker", "Walker", 6.5, 4.5)]);
     },
     // A held roof would catch a walker coming down from above it.
-    baseline: [...base, flag("door", { ceilingHolds: false }), { do: "update", type: "Token", id: "walker", changes: { elevation: 0 } }, flag("door", { ceilingHolds: true }), AT_ROOM],
+    baseline: [...base, flag("door", { ceilingHolds: false }), { do: "update", type: "Token", id: "walker", changes: { elevation: 0 } }, put(6.5, 4.5), { do: "gm" }, flag("door", { ceilingHolds: true }), AT_ROOM],
     steps: [
       {
         title: "The roof stops a rising token", conditions: "The walker stands at 0 ft inside a revolving door. The door's roof is at 10 ft and holds tokens.", you: "Press Fly up to 30 ft.",
