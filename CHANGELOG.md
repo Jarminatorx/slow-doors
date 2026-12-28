@@ -7,6 +7,7 @@
 - **Each height slider moves only with its own number.** Moving a wall height used to slide the other three. Door Top, Door Bottom and Wall Top now share one scale.
 - **A door height keeps its number when the wall gets shorter.** The row shows "Limited to 6 ft" while the wall limits it. The box used to change to the wall's height and stay there after the wall was raised again.
 - **A wall height stops at the other one.** A Wall Bottom typed above Wall Top used to overwrite Wall Top.
+- **Reset Test takes the check's answer back**, so a check you reset counts as not done.
 
 ## 2.3.0
 - **An empty checkbox in the wall window has an outline** in Foundry's dark theme.
