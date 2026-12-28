@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Animation Duration and Door Animation Strength have the kit's slider and number box.** Drag either one, or type in the box. Duration's slider runs from 100 to 5000 ms, and the box takes any longer time.
+
 ## 2.3.0
 - **An empty checkbox in the wall window has an outline** in Foundry's dark theme.
 - **An open window follows a change of Foundry's theme.** Its labels and its pinned top and bottom kept the old theme's colours.

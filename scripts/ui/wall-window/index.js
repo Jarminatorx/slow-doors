@@ -3,6 +3,7 @@ import { MODULE_ID, compactsWallWindow } from "../../host/settings.js";
 import { contribute, offerHost } from "../../../node_modules/panel-kit/host/index.js";
 import { kit } from "../panel.js";
 import { compactSettingsRows } from "../settings-rows.js";
+import { weighAnimationRows } from "./animation-rows.js";
 import { heightSection } from "./height-section.js";
 import { pruneStalePin, topElements } from "./layout.js";
 import { nameBlock } from "./name-block.js";
@@ -73,6 +74,7 @@ export const wallWindow = {
       const root = elementOf(html, app);
       if (!root) return;
       showNameInTitle(app, root);
+      weighAnimationRows(root);
       // After every module's render hook, so the compact layout reaches their rows, and before the browser paints.
       queueMicrotask(() => dressWindow(app, root));
     },

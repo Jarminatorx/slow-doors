@@ -124,6 +124,33 @@ test("a change of Foundry's own fields moves the door on this screen, and close 
   await expect.poll(door).toEqual(opened);
 });
 
+test('Duration and Strength drag as kit rows, save once at rest, and close restores', async ({ gmPage }) => {
+  const sheet = await open(gmPage);
+  const animation = () => gmPage.evaluate(() => {
+    const { duration, strength } = canvas.scene.walls.contents[0]._source.animation;
+    return { duration, strength };
+  });
+  const before = await animation();
+  await expect(sheet.locator('range-picker[name="animation.strength"]')).toHaveCount(0);
+  for (const name of ['duration', 'strength']) {
+    const box = sheet.locator('.form-group', { has: gmPage.locator(`[name="animation.${name}"]`) }).locator('.sd-wbox');
+    await box.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await box.boundingBox();
+    await gmPage.mouse.move(x + width / 2, y + height / 2);
+    await gmPage.mouse.down();
+    await gmPage.mouse.move(x + width / 2 + 40, y + height / 2, { steps: 8 });
+    expect(await writes(gmPage)).toEqual([]);
+    await gmPage.mouse.up();
+    await expect.poll(async () => (await writes(gmPage)).length).toBe(1);
+    const [write] = await writes(gmPage);
+    expect(write).toEqual({ [`animation.${name}`]: Number(await box.inputValue()) });
+    expect(write[`animation.${name}`]).toBeGreaterThan(before[name]);
+    await gmPage.evaluate(() => { globalThis.writes.length = 0; });
+  }
+  await close(gmPage, sheet);
+  await expect.poll(animation).toEqual(before);
+});
+
 test('Escape restores a value still being typed', async ({ gmPage }) => {
   const sheet = await open(gmPage);
   await sheet.locator(flag('bars')).fill('9');
