@@ -49,65 +49,82 @@ const doorHeights = {
   toUpdate: changes => Object.fromEntries(Object.entries(changes).map(([name, value]) => [fieldOfFlag(keyOf(name)), value]))
 };
 
+const LIMIT_NOTE = `<p class="sd-limit" hidden></p>`;
+const roundHeight = v => Math.round(v * 1e6) / 1e6;
 const isFull = v => v !== "" && Math.abs(Number(v)) >= DOOR_FULL;
 
+// Set once as the window opens, so a slider moves only with its own number. Door rows share Wall Top's scale.
+function rangesFor(opened, span) {
+  const floor = Math.max(opened.wallBottom ?? 0, 0);
+  const low = opened.wallBottom === null || opened.wallBottom < 0 ? -span : floor;
+  return { above: [low, floor + span], wallBottom: [-span, floor + span] };
+}
+
 function heightRows(doc, session, { grid, span }) {
-  const at = Object.fromEntries(Object.entries(HEIGHT_FIELDS).map(([key, name]) => [key, session.get(name)]));
-  const floor = at.wallBottom ?? 0, low = at.wallBottom ?? -span, ceiling = at.wallTop ?? floor + span;
-  const ranges = {
-    wallTop: [low, floor + span, { at: "max", value: null, label: "∞" }],
-    wallBottom: [-span, at.wallTop ?? span, { at: "min", value: null, label: "-∞" }],
-    doorTop: [low, ceiling, { at: "max", value: DOOR_FULL, label: "∞" }],
-    doorBottom: [low, ceiling, { at: "min", value: -DOOR_FULL, label: "-∞" }]
+  const at = Object.fromEntries(Object.entries(HEIGHT_FIELDS).map(([key, name]) => [key, session.get(name) ?? null]));
+  const ranges = rangesFor(at, span);
+  const ends = {
+    wallTop: { at: "max", value: null, label: "∞" },
+    wallBottom: { at: "min", value: null, label: "-∞" },
+    doorTop: { at: "max", value: DOOR_FULL, label: "∞" },
+    doorBottom: { at: "min", value: -DOOR_FULL, label: "-∞" }
   };
   const control = key => {
-    const [min, max, end] = ranges[key];
-    return ui.range(HEIGHT_FIELDS[key], at[key] ?? "", { min, max, step: grid >= 5 ? 0.1 : 0.01, unit: unitsOf(doc), ...scaleFor(min, max, grid), snap: heightSnap(grid), free: true, end });
+    const [min, max] = ranges[key] ?? ranges.above;
+    return ui.range(HEIGHT_FIELDS[key], at[key] ?? "", { min, max, step: grid >= 5 ? 0.1 : 0.01, unit: unitsOf(doc), ...scaleFor(min, max, grid), snap: heightSnap(grid), free: true, end: ends[key] });
   };
-  const row = (labelKey, key, door = false) => ui.row(text(labelKey), text(`${labelKey}Hint`), control(key),
+  const row = (labelKey, key, door = false) => ui.row(text(labelKey), text(`${labelKey}Hint`), control(key) + (door ? LIMIT_NOTE : ""),
     { attrs: { "data-sd-door": door, "data-sd-height-row": key } });
   return row("WallTop", "wallTop") + row("WallBottom", "wallBottom") + row("DoorTop", "doorTop", true) + row("DoorBottom", "doorBottom", true);
 }
 
-/** Keeps the rows' ranges, Auto values and door heights within the wall as the fields show it. */
-function followWall(doc, fieldset, { grid, span }) {
+/** Keeps the door rows' Auto values and limit notes in step with the wall as the fields show it. */
+function followWall(doc, fieldset, { grid, fit }) {
   const tidy = heightSnap(grid);
   const field = key => fieldset.querySelector(`[name="${HEIGHT_FIELDS[key]}"]`);
   const handle = key => kit.weightedOf(field(key));
   const num = key => { const { value } = field(key); return value === "" ? null : Number(value); };
-  const wallNow = () => ({ bottom: num("wallBottom") ?? -Infinity, top: num("wallTop") ?? Infinity });
-  const bandNow = () => {
-    const wall = wallNow();
-    return doorBand(doc, { wallBottom: wall.bottom, wallTop: wall.top, doorBottom: num("doorBottom"), doorTop: num("doorTop") });
+  const bandNow = () => doorBand(doc, {
+    wallBottom: num("wallBottom") ?? -Infinity, wallTop: num("wallTop") ?? Infinity, doorBottom: num("doorBottom"), doorTop: num("doorTop")
+  });
+  const isLimited = (key, now) => {
+    const { value } = field(key);
+    return value !== "" && !isFull(value) && Math.abs(Number(value) - now) > 1e-6;
   };
-  const show = (key, value) => {
-    const el = field(key);
-    if (el.value === "" || isFull(el.value) || Number(el.value) === value) return;
-    el.value = String(tidy(value));
-    handle(key).refresh();
+  const noteLimit = (key, now) => {
+    const note = field(key).closest("[data-sd-height-row]").querySelector(".sd-limit"), limited = isLimited(key, now);
+    if (limited) note.textContent = game.i18n.format("SLOWDOORS.WallConfig.LimitedTo", { height: `${roundHeight(now)} ${unitsOf(doc)}`.trim() });
+    if (note.hidden !== limited) return;
+    note.hidden = !limited;
+    fit();
   };
-  // Shows a set door value as it applies within the wall. Only a change of the door row itself saves it.
   const sync = () => {
-    const wall = wallNow(), band = bandNow();
-    const floor = Number.isFinite(wall.bottom) ? wall.bottom : 0;
-    const low = Number.isFinite(wall.bottom) ? wall.bottom : -span;
-    const ceiling = Number.isFinite(wall.top) ? wall.top : floor + span;
-    handle("wallTop").setRange(low, floor + span);
-    handle("wallBottom").setRange(-span, Number.isFinite(wall.top) ? wall.top : span);
-    handle("doorBottom").setRange(low, ceiling);
-    handle("doorTop").setRange(band.bottom, ceiling);
+    const band = bandNow();
     for (const [key, auto, now] of [["doorBottom", band.autoBottom, band.bottom], ["doorTop", band.autoTop, band.top]]) {
-      const { box, slider, setDefault } = handle(key);
-      if (field(key).value === "") setDefault(Number.isFinite(auto) ? tidy(auto) : null);
-      else if (![box, slider].includes(document.activeElement)) show(key, now);
+      if (field(key).value === "") handle(key).setDefault(Number.isFinite(auto) ? tidy(auto) : null);
+      noteLimit(key, now);
     }
   };
+  // An edit of a door row itself saves the height that applies. One that the wall limits later keeps its number.
+  const holdToWall = key => {
+    const now = bandNow()[key === "doorTop" ? "top" : "bottom"];
+    if (!isLimited(key, now)) return;
+    field(key).value = String(roundHeight(now));
+    handle(key).refresh();
+  };
+  // An edit previews on the wall itself, where one end past the other would overwrite the other's number.
+  const stopAtOtherEnd = key => {
+    const bottom = num("wallBottom"), top = num("wallTop");
+    if (bottom === null || top === null || bottom <= top) return;
+    field(key).value = String(key === "wallTop" ? bottom : top);
+    handle(key).refresh();
+  };
+  for (const key of ["wallTop", "wallBottom"]) field(key).addEventListener("input", () => stopAtOtherEnd(key));
   for (const key of Object.keys(HEIGHT_FIELDS)) {
     field(key).addEventListener("input", sync);
     field(key).addEventListener("change", () => {
+      if (key === "doorTop" || key === "doorBottom") holdToWall(key);
       sync();
-      if (key === "doorTop") show(key, bandNow().top);
-      if (key === "doorBottom") show(key, bandNow().bottom);
     });
   }
   sync();
@@ -135,7 +152,7 @@ export const heightSection = {
     const fieldset = ui.section("sd:height", text("HeightLegend"), ui.grid(heightRows(doc, session, scale)), { cls: "sd-height" });
     target.append(fieldset);
     ui.finish(app, fieldset);
-    followWall(doc, fieldset, scale);
+    followWall(doc, fieldset, { grid, fit: () => host.fit() });
     showDoorRows(session, fieldset);
     const releases = [
       session.subscribe(() => { showDoorRows(session, fieldset); host.fit(); }, [DOOR, FIELDS.enabled]),

@@ -17,6 +17,8 @@
 
 .sd-section .sd-warning { margin: 0; font-size: 0.9em; color: var(--sd-warning); }
 .sd-section .sd-warning i { margin-right: 0.3em; }
+.sd-section .sd-limit { grid-column: 2; margin: 0; font-size: 0.9em; line-height: 1.2; color: var(--sd-warning); }
+.sd-section .sd-limit[hidden] { display: none; }
 /* Macros: a list of entries, each a macro and the events it runs on (like Regions' Subscribed Events). */
 .sd-section .sd-macro-list, .sd-section .sd-macro-add { grid-column: 1 / -1; }
 .sd-section .sd-sub :is(.sd-macro-list, .sd-macro-add) { margin-left: var(--sd-sub-row-indent); }

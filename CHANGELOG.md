@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+- **Animation Duration and Door Animation Strength have the kit's slider and number box.** Drag either one, or type in the box. Duration's slider runs from 100 to 5000 ms, and the box takes any longer time.
+- **The Light, Sight and Sound proximity distances can be dragged sideways**, as every other number in the wall window can.
+- Panel kit 4.3.0: the kit gives Foundry's own numbers their drag and sliders, so Slow Doors no longer carries its own code for them. A drag saves once, on release.
+- **Each height slider moves only with its own number.** Moving a wall height used to slide the other three. Door Top, Door Bottom and Wall Top now share one scale.
+- **A door height keeps its number when the wall gets shorter.** The row shows "Limited to 6 ft" while the wall limits it. The box used to change to the wall's height and stay there after the wall was raised again.
+- **A wall height stops at the other one.** A Wall Bottom typed above Wall Top used to overwrite Wall Top.
+- **Reset Test takes the check's answer back**, so a check you reset counts as not done.
+
 ## 2.3.0
 - **An empty checkbox in the wall window has an outline** in Foundry's dark theme.
 - **An open window follows a change of Foundry's theme.** Its labels and its pinned top and bottom kept the old theme's colours.

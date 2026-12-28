@@ -20,6 +20,7 @@ const localize = (key) => {
 };
 
 export async function installEntry() {
+  customElements.define('range-picker', class extends HTMLElement { get value() { return Number(this.getAttribute('value')); } });
   customElements.define('file-picker', class extends HTMLElement {
     get name() { return this.getAttribute('name'); }
     get type() { return this.getAttribute('type') ?? 'any'; }
@@ -110,7 +111,7 @@ const body = (w) => `<div class="standard-form scrollable" data-application-part
   <fieldset class="door-animation"><legend>Door Animation</legend>
     <div class="form-group"><label>Texture</label><div class="form-fields"><file-picker name="animation.texture" type="image" value="${w.animation.texture ?? ''}"><input type="text" value="${w.animation.texture ?? ''}"></file-picker></div></div>
     ${tick('animation.flip', w.animation.flip)}${tick('animation.double', w.animation.double)}${select('animation.direction', [-1, 1], w.animation.direction)}
-    ${number('animation.duration', w.animation.duration)}${number('animation.strength', w.animation.strength)}</fieldset>
+    ${number('animation.duration', w.animation.duration)}<div class="form-group"><label>animation.strength</label><div class="form-fields"><range-picker name="animation.strength" value="${w.animation.strength}" min="0" max="2" step="0.05"></range-picker></div></div></fieldset>
   <fieldset><legend>Wall Profile</legend>${number('flags.wall-profile.top')}${number('flags.wall-profile.bottom')}</fieldset>
 </div>
 <footer class="form-footer" data-application-part="footer"><button type="submit"><span>Update Wall</span></button></footer>`;

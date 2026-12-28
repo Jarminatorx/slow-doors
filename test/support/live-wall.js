@@ -8,6 +8,12 @@ class ForcedReplacement {
   static create(value) { return new ForcedReplacement(value); }
 }
 
+const NUMBERS = {
+  'threshold.light': { positive: true }, 'threshold.sight': { positive: true }, 'threshold.sound': { positive: true },
+  'animation.duration': { positive: true }, 'animation.strength': {},
+};
+const schema = { getField: (name) => NUMBERS[name] };
+
 const sheetClass = () => class WallConfig {
   isEditable = true;
   rendered = false;
@@ -83,7 +89,7 @@ function put(source, path, value) {
  */
 export function liveWall(source, { run, wrote = () => {}, delay = async () => {}, ...more }) {
   const wall = {
-    documentName: 'Wall', isOwner: true, _source: source, collection: { has: () => true },
+    documentName: 'Wall', schema, isOwner: true, _source: source, collection: { has: () => true },
     getFlag(scope, key) { return source.flags[scope]?.[key]; },
     updateSource: (changes) => Object.fromEntries(Object.entries(flatten(changes)).filter(([path, value]) => put(source, path, value))),
     async update(data, options = {}) {

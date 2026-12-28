@@ -46,9 +46,8 @@ Writing your own? See [RECIPES.md](RECIPES.md).
 The `.js` files here are the only source: each starts with `// @name`, `@folder`, `@img`, `@events` (and optional `@needs`) lines. Close Foundry, then from the module folder:
 
 ```
-cd tools
 npm install        # once
-node build-pack.mjs
+npm run macros
 ```
 
-This writes `packs/_source/macros/*.json` and compiles `packs/macros`. Add `--foundry "<Foundry's resources/app folder>"` to check that every icon exists. Tests: `npx vitest run test/unit/macros`.
+This writes `packs/_source/macros/*.json` and compiles `packs/macros`, which git ignores. `tools/release.mjs` compiles its own for a release. Add `-- --foundry "<Foundry's resources/app folder>"` to check that every icon exists. Tests: `npx vitest run test/unit/macros`.

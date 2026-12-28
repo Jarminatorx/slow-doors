@@ -6,18 +6,20 @@
   "scripts": {
     "test": "vitest run",
     "bench": "vitest bench --run",
+    "pretest:e2e": "foundry-test upgrade --for-tests",
     "test:e2e": "node checks/build.mjs --if-stale && playwright test",
-    "checks": "node checks/build.mjs"
+    "checks": "node checks/build.mjs",
+    "macros": "node tools/build-pack.mjs"
   },
   "dependencies": {
-    "panel-kit": "github:rune-goblin/panel-kit#4.2.0"
+    "panel-kit": "github:rune-goblin/panel-kit#4.3.0"
   },
   "devDependencies": {
     "@foundryvtt/foundryvtt-cli": "^3.0.5",
     "@playwright/test": "^1.66.1",
     "acorn": "^8.19.2",
     "eslint-scope": "^9.1.3",
-    "foundry-test": "github:rune-goblin/foundry-test#0.15.0",
+    "foundry-test": "github:rune-goblin/foundry-test",
     "jsdom": "^29.1.1",
     "vitest": "^4.1.12"
   }
