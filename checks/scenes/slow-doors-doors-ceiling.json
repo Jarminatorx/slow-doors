@@ -328,6 +328,15 @@
             }
           },
           {
+            "do": "viewer",
+            "id": "walker",
+            "x": 650,
+            "y": 450
+          },
+          {
+            "do": "gm"
+          },
+          {
             "do": "update",
             "type": "Wall",
             "id": "door",
