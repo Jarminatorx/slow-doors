@@ -2,6 +2,9 @@
 
 ## Unreleased
 - **Animation Duration and Door Animation Strength have the kit's slider and number box.** Drag either one, or type in the box. Duration's slider runs from 100 to 5000 ms, and the box takes any longer time.
+- **Each height slider moves only with its own number.** Moving a wall height used to slide the other three. Door Top, Door Bottom and Wall Top now share one scale.
+- **A door height keeps its number when the wall gets shorter.** The row shows "Limited to 6 ft" while the wall limits it. The box used to change to the wall's height and stay there after the wall was raised again.
+- **A wall height stops at the other one.** A Wall Bottom typed above Wall Top used to overwrite Wall Top.
 
 ## 2.3.0
 - **An empty checkbox in the wall window has an outline** in Foundry's dark theme.

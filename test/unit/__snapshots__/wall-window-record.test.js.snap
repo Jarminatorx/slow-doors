@@ -1237,7 +1237,7 @@ exports[`a control given odd values > cleans doorBottom 1`] = `
         "",
         "",
         "8",
-        "0.8049087610684535",
+        "0.3825336292096694",
       ],
       [
         "doorBottom",
@@ -1270,7 +1270,7 @@ exports[`a control given odd values > cleans doorBottom 1`] = `
         "",
         "",
         "8",
-        "0.8049087610684535",
+        "0.3825336292096694",
       ],
       [
         "doorBottom",
@@ -1315,14 +1315,14 @@ exports[`a control given odd values > cleans doorBottom 1`] = `
         "",
         "",
         "12",
-        "0",
+        "0.4306588341160958",
       ],
       [
         "doorBottom",
         "12",
         "12",
         "0",
-        "1",
+        "0.4297052118095917",
       ],
     ],
     "writes": [
@@ -1360,14 +1360,14 @@ exports[`a control given odd values > cleans doorBottom 1`] = `
         "",
         "",
         "12",
-        "0.98",
+        "0.4306588341160958",
       ],
       [
         "doorBottom",
         "5",
         "5",
         "0",
-        "0.6444034840155971",
+        "0.3323286099333826",
       ],
     ],
     "writes": [
@@ -1406,14 +1406,14 @@ exports[`a control given odd values > cleans doorBottom 1`] = `
         "",
         "",
         "12",
-        "0.98",
+        "0.4306588341160958",
       ],
       [
         "doorBottom",
         "6.27",
         "6.27",
         "0",
-        "0.7215782732833891",
+        "0.3550290873359122",
       ],
     ],
     "writes": [
@@ -1451,7 +1451,7 @@ exports[`a control given odd values > cleans doorBottom 1`] = `
         "",
         "",
         "8",
-        "0.8049087610684535",
+        "0.3825336292096694",
       ],
       [
         "doorBottom",
@@ -1579,7 +1579,7 @@ exports[`a control given odd values > cleans doorTop 1`] = `
         "12",
         "12",
         "9",
-        "0.98",
+        "0.4306588341160958",
       ],
       [
         "doorBottom",
@@ -1624,7 +1624,7 @@ exports[`a control given odd values > cleans doorTop 1`] = `
         "5",
         "5",
         "9",
-        "0.6407097589343013",
+        "0.33343740437066693",
       ],
       [
         "doorBottom",
@@ -1670,7 +1670,7 @@ exports[`a control given odd values > cleans doorTop 1`] = `
         "6.27",
         "6.27",
         "9",
-        "0.7151178198123943",
+        "0.3562397426529091",
       ],
       [
         "doorBottom",
@@ -2310,10 +2310,10 @@ exports[`a control given odd values > cleans wallBottom 1`] = `
     "shown": [
       [
         "wallTop",
-        "40",
-        "40",
+        "12",
+        "12",
         "",
-        "0.553073700449525",
+        "0.42873296380060627",
       ],
       [
         "wallBottom",
@@ -2327,14 +2327,14 @@ exports[`a control given odd values > cleans wallBottom 1`] = `
         "",
         "",
         "9",
-        "0.6651580150872357",
+        "0.3959307713615587",
       ],
       [
         "doorBottom",
         "",
         "",
         "0",
-        "0.4704810286040217",
+        "0.02",
       ],
     ],
     "writes": [],
@@ -2346,7 +2346,7 @@ exports[`a control given odd values > cleans wallBottom 1`] = `
         "12",
         "12",
         "",
-        "0.43599018446458476",
+        "0.42873296380060627",
       ],
       [
         "wallBottom",
@@ -2360,7 +2360,7 @@ exports[`a control given odd values > cleans wallBottom 1`] = `
         "",
         "",
         "6",
-        "0.6734345226860299",
+        "0.3516863532953594",
       ],
       [
         "doorBottom",
@@ -2389,38 +2389,38 @@ exports[`a control given odd values > cleans wallBottom 1`] = `
     "shown": [
       [
         "wallTop",
-        "40",
-        "40",
+        "12",
+        "12",
         "",
-        "0",
+        "0.42873296380060627",
       ],
       [
         "wallBottom",
-        "40",
-        "40",
+        "12",
+        "12",
         "",
-        "1",
+        "0.4413351741274396",
       ],
       [
         "doorTop",
         "",
         "",
-        "40",
-        "0",
+        "12",
+        "0.4306588341160958",
       ],
       [
         "doorBottom",
         "",
         "",
-        "40",
-        "0.02",
+        "12",
+        "0.4297052118095917",
       ],
     ],
     "writes": [
       {
         "data": {
-          "flags.wall-profile.bottom": 40,
-          "flags.wall-profile.top": 40,
+          "flags.wall-profile.bottom": 12,
+          "flags.wall-profile.top": 12,
         },
         "ms": 0,
         "options": {
@@ -2438,28 +2438,28 @@ exports[`a control given odd values > cleans wallBottom 1`] = `
         "12",
         "12",
         "",
-        "0.40775310907308526",
+        "0.42873296380060627",
       ],
       [
         "wallBottom",
         "5",
         "5",
         "",
-        "0.6306092994829698",
+        "0.36621205669704826",
       ],
       [
         "doorTop",
         "",
         "",
         "12",
-        "0.98",
+        "0.4306588341160958",
       ],
       [
         "doorBottom",
         "",
         "",
         "5",
-        "0.02",
+        "0.3323286099333826",
       ],
     ],
     "writes": [
@@ -2481,38 +2481,38 @@ exports[`a control given odd values > cleans wallBottom 1`] = `
     "shown": [
       [
         "wallTop",
-        "40",
-        "40",
+        "12",
+        "12",
         "",
-        "0.6309218721273944",
+        "0.42873296380060627",
       ],
       [
         "wallBottom",
         "6.27",
         "6.27",
         "",
-        "0.5965954115438807",
+        "0.38303502397794714",
       ],
       [
         "doorTop",
         "",
         "",
-        "15.5",
-        "0.2784937323390253",
+        "12",
+        "0.4306588341160958",
       ],
       [
         "doorBottom",
         "",
         "",
         "6.5",
-        "0.025760978341170384",
+        "0.35879147990840277",
       ],
     ],
     "writes": [
       {
         "data": {
           "flags.wall-profile.bottom": 6.27,
-          "flags.wall-profile.top": 40,
+          "flags.wall-profile.top": 12,
         },
         "ms": 0,
         "options": {
@@ -2527,10 +2527,10 @@ exports[`a control given odd values > cleans wallBottom 1`] = `
     "shown": [
       [
         "wallTop",
-        "40",
-        "40",
+        "12",
+        "12",
         "",
-        "0.553073700449525",
+        "0.42873296380060627",
       ],
       [
         "wallBottom",
@@ -2544,21 +2544,21 @@ exports[`a control given odd values > cleans wallBottom 1`] = `
         "",
         "",
         "9",
-        "0.6651580150872357",
+        "0.3959307713615587",
       ],
       [
         "doorBottom",
         "",
         "",
         "0",
-        "0.4704810286040217",
+        "0.02",
       ],
     ],
     "writes": [
       {
         "data": {
           "flags.wall-profile.bottom": null,
-          "flags.wall-profile.top": 40,
+          "flags.wall-profile.top": 12,
         },
         "ms": 0,
         "options": {
@@ -2585,23 +2585,23 @@ exports[`a control given odd values > cleans wallTop 1`] = `
       ],
       [
         "wallBottom",
-        "-3",
-        "-3",
+        "0",
+        "0",
         "",
-        "0.18783559600885322",
+        "0.2",
       ],
       [
         "doorTop",
         "",
         "",
-        "6",
-        "0.5404602097257744",
+        "9",
+        "0.3959307713615587",
       ],
       [
         "doorBottom",
         "",
         "",
-        "-3",
+        "0",
         "0.02",
       ],
     ],
@@ -2611,38 +2611,38 @@ exports[`a control given odd values > cleans wallTop 1`] = `
     "shown": [
       [
         "wallTop",
-        "-3",
-        "-3",
+        "0",
+        "0",
         "",
         "0",
       ],
       [
         "wallBottom",
-        "-3",
-        "-3",
+        "0",
+        "0",
         "",
-        "1",
+        "0.2",
       ],
       [
         "doorTop",
         "",
         "",
-        "-3",
+        "0",
         "0",
       ],
       [
         "doorBottom",
         "",
         "",
-        "-3",
+        "0",
         "0.02",
       ],
     ],
     "writes": [
       {
         "data": {
-          "flags.wall-profile.bottom": -3,
-          "flags.wall-profile.top": -3,
+          "flags.wall-profile.bottom": 0,
+          "flags.wall-profile.top": 0,
         },
         "ms": 0,
         "options": {
@@ -2660,34 +2660,34 @@ exports[`a control given odd values > cleans wallTop 1`] = `
         "40",
         "40",
         "",
-        "0.6110238240145985",
+        "0.6160118443445031",
       ],
       [
         "wallBottom",
-        "-3",
-        "-3",
+        "0",
+        "0",
         "",
-        "0.18783559600885322",
+        "0.2",
       ],
       [
         "doorTop",
         "",
         "",
-        "6",
-        "0.5743004939658348",
+        "9",
+        "0.3959307713615587",
       ],
       [
         "doorBottom",
         "",
         "",
-        "-3",
+        "0",
         "0.02",
       ],
     ],
     "writes": [
       {
         "data": {
-          "flags.wall-profile.bottom": -3,
+          "flags.wall-profile.bottom": 0,
           "flags.wall-profile.top": 40,
         },
         "ms": 0,
@@ -2720,7 +2720,7 @@ exports[`a control given odd values > cleans wallTop 1`] = `
         "",
         "",
         "5",
-        "0.98",
+        "0.33343740437066693",
       ],
       [
         "doorBottom",
@@ -2752,34 +2752,34 @@ exports[`a control given odd values > cleans wallTop 1`] = `
         "6.27",
         "6.27",
         "",
-        "0.37367337594741157",
+        "0.3526325476170463",
       ],
       [
         "wallBottom",
-        "-3",
-        "-3",
+        "0",
+        "0",
         "",
-        "0.18783559600885322",
+        "0.2",
       ],
       [
         "doorTop",
         "",
         "",
-        "6",
-        "0.9361986189705965",
+        "6.5",
+        "0.36001032222821755",
       ],
       [
         "doorBottom",
         "",
         "",
-        "-3",
+        "0",
         "0.02",
       ],
     ],
     "writes": [
       {
         "data": {
-          "flags.wall-profile.bottom": -3,
+          "flags.wall-profile.bottom": 0,
           "flags.wall-profile.top": 6.27,
         },
         "ms": 0,
@@ -2802,30 +2802,30 @@ exports[`a control given odd values > cleans wallTop 1`] = `
       ],
       [
         "wallBottom",
-        "-3",
-        "-3",
+        "0",
+        "0",
         "",
-        "0.18783559600885322",
+        "0.2",
       ],
       [
         "doorTop",
         "",
         "",
-        "6",
-        "0.5404602097257744",
+        "9",
+        "0.3959307713615587",
       ],
       [
         "doorBottom",
         "",
         "",
-        "-3",
+        "0",
         "0.02",
       ],
     ],
     "writes": [
       {
         "data": {
-          "flags.wall-profile.bottom": -3,
+          "flags.wall-profile.bottom": 0,
           "flags.wall-profile.top": null,
         },
         "ms": 0,
@@ -3149,7 +3149,7 @@ exports[`a window with less in it > without the compact layout 1`] = `
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s306&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s306&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -3157,20 +3157,20 @@ exports[`a window with less in it > without the compact layout 1`] = `
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s307&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s307&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s308&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s308&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset></div>
   <fieldset class="door-animation"><legend data-panel-collapse="fs:Door Animation"><i class="fa-solid fa-chevron-down panel-chev" role="button" aria-label="Door Animation" tabindex="0" aria-expanded="true"></i>Door Animation</legend>
     <div class="form-group"><label>Texture</label><div class="form-fields"><file-picker name="animation.texture" type="image" value=""><input type="text" value=""></file-picker></div></div>
@@ -4400,7 +4400,7 @@ exports[`shows every stored flag of blast 1`] = `
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s114&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s114&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -4408,20 +4408,20 @@ exports[`shows every stored flag of blast 1`] = `
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s115&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s115&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="7 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall.">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="7" step="any" hidden="">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s116&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s116&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="1 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none).">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="1" step="any" hidden="">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -5018,7 +5018,7 @@ exports[`shows every stored flag of curtains 1`] = `
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s126&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s126&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -5026,20 +5026,20 @@ exports[`shows every stored flag of curtains 1`] = `
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s127&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s127&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="7 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall.">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="7" step="any" hidden="">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s128&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s128&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="1 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none).">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="1" step="any" hidden="">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -5633,7 +5633,7 @@ exports[`shows every stored flag of garage 1`] = `
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s118&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s118&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -5641,20 +5641,20 @@ exports[`shows every stored flag of garage 1`] = `
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s119&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s119&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="7 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall.">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="7" step="any" hidden="">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s120&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s120&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="1 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none).">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="1" step="any" hidden="">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -6247,7 +6247,7 @@ exports[`shows every stored flag of revolving 1`] = `
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s122&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s122&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -6255,20 +6255,20 @@ exports[`shows every stored flag of revolving 1`] = `
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s123&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s123&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="7 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall.">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="7" step="any" hidden="">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s124&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s124&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="1 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none).">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="1" step="any" hidden="">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -6951,7 +6951,7 @@ exports[`the window of a plain wall > builds the same parts and lays them out th
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s106&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s106&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -6959,20 +6959,20 @@ exports[`the window of a plain wall > builds the same parts and lays them out th
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop" hidden="">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s107&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s107&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom" hidden="">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s108&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s108&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);" hidden="">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -8342,7 +8342,7 @@ exports[`the window of airlock > builds the same parts and lays them out the sam
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s98&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s98&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -8350,20 +8350,20 @@ exports[`the window of airlock > builds the same parts and lays them out the sam
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s99&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s99&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s100&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s100&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -9724,7 +9724,7 @@ exports[`the window of ascend > builds the same parts and lays them out the same
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s26&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s26&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -9732,20 +9732,20 @@ exports[`the window of ascend > builds the same parts and lays them out the same
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s27&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s27&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s28&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s28&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -11107,7 +11107,7 @@ exports[`the window of blast > builds the same parts and lays them out the same 
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s74&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s74&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -11115,20 +11115,20 @@ exports[`the window of blast > builds the same parts and lays them out the same 
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s75&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s75&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s76&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s76&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -12494,7 +12494,7 @@ exports[`the window of curtains > builds the same parts and lays them out the sa
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s42&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s42&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -12502,20 +12502,20 @@ exports[`the window of curtains > builds the same parts and lays them out the sa
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s43&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s43&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s44&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s44&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -13878,7 +13878,7 @@ exports[`the window of descend > builds the same parts and lays them out the sam
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s34&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s34&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -13886,20 +13886,20 @@ exports[`the window of descend > builds the same parts and lays them out the sam
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s35&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s35&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s36&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s36&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -15261,7 +15261,7 @@ exports[`the window of garage > builds the same parts and lays them out the same
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s66&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s66&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -15269,20 +15269,20 @@ exports[`the window of garage > builds the same parts and lays them out the same
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s67&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s67&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s68&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s68&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -16644,7 +16644,7 @@ exports[`the window of iris > builds the same parts and lays them out the same 1
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s50&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s50&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -16652,20 +16652,20 @@ exports[`the window of iris > builds the same parts and lays them out the same 1
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s51&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s51&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s52&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s52&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -18026,7 +18026,7 @@ exports[`the window of louvres > builds the same parts and lays them out the sam
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s58&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s58&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -18034,20 +18034,20 @@ exports[`the window of louvres > builds the same parts and lays them out the sam
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s59&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s59&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s60&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s60&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -19412,7 +19412,7 @@ exports[`the window of revolving > builds the same parts and lays them out the s
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s90&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s90&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -19420,20 +19420,20 @@ exports[`the window of revolving > builds the same parts and lays them out the s
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s91&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s91&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s92&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s92&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -20796,7 +20796,7 @@ exports[`the window of scifi > builds the same parts and lays them out the same 
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s82&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s82&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -20804,20 +20804,20 @@ exports[`the window of scifi > builds the same parts and lays them out the same 
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s83&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s83&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s84&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s84&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -22176,7 +22176,7 @@ exports[`the window of slide > builds the same parts and lays them out the same 
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s18&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s18&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -22184,20 +22184,20 @@ exports[`the window of slide > builds the same parts and lays them out the same 
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s19&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s19&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s20&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s20&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -23560,7 +23560,7 @@ exports[`the window of swing > builds the same parts and lays them out the same 
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s2&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s2&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -23568,20 +23568,20 @@ exports[`the window of swing > builds the same parts and lays them out the same 
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s3&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s3&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s4&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s4&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>
@@ -24944,7 +24944,7 @@ exports[`the window of swivel > builds the same parts and lays them out the same
       </div>
     </div><div class="sd-row" data-sd-height-row="wallBottom">
       <label class="sd-label" for="sd-field-n">Wall Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The wall&amp;#39;s bottom (an elevation). Blank or the slider&amp;#39;s left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s10&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:-200,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;zeroAt&quot;:0.2,&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:null,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s10&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Wall Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The wall's bottom (an elevation). Blank or the slider's left end: no limit. Saved through Wall Profile; without it every wall is full height. Saves as you drag.">
         <input type="number" class="sd-wvalue" name="sd-height-wallBottom" value="0" step="any" hidden="">
@@ -24952,20 +24952,20 @@ exports[`the window of swivel > builds the same parts and lays them out the same
       </div>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorTop">
       <label class="sd-label" for="sd-field-n">Door Top<i class="fa-regular fa-circle-question sd-help" data-tooltip="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile&amp;#39;s eye level, with the scene&amp;#39;s Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway&amp;#39;s top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock&amp;#39;s shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall&amp;#39;s height: a token whose eye is above it looks over a piece in its own room, but through the doorway it&amp;#39;s reached under the wall above, so it still blocks. The slider&amp;#39;s far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s11&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;max&quot;,&quot;value&quot;:99999,&quot;label&quot;:&quot;∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s11&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="8 ft" aria-label="Door Top">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The top of the doorway (an elevation), kept between Wall Bottom and Wall Top. While the door is open or moving, the wall above it still blocks sight for eyes higher than this (Wall Profile's eye level, with the scene's Advanced Vision on; without it Foundry has no heights and an open doorway is open); an eye above the doorway's top looks down through it and sees the floor beyond out to where that line of sight meets it, less the higher it is, and keeps stopping light (with Penumbra its shadows show the gap above a swinging door; Ascend, Descend, Garage and Iris let light through only where the gap is as they move). Every piece of the door (leaves, the Airlock's shell, curtain folds, slats, bars, fragments) stands this tall, whatever its wall's height: a token whose eye is above it looks over a piece in its own room, but through the doorway it's reached under the wall above, so it still blocks. The slider's far end (∞): as tall as the wall, so nothing above the doorway blocks. Auto (greyed): 1.6 grid squares above Door Bottom (8 ft on a 5 ft grid), no taller than the wall." placeholder="8">
         <input type="number" class="sd-wvalue" name="sd-height-doorTop" value="" step="any" hidden="" placeholder="8">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div><div class="sd-row" data-sd-door="" data-sd-height-row="doorBottom">
       <label class="sd-label" for="sd-field-n">Door Bottom<i class="fa-regular fa-circle-question sd-help" data-tooltip="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall&amp;#39;s bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider&amp;#39;s far left (-∞): as low as the wall. Auto (greyed): the wall&amp;#39;s bottom (0 when it has none)." aria-hidden="true"></i></label>
-      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:12,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:3},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s12&quot;}">
+      <div class="sd-wslide" style="--sd-unit-ch: 2.8" data-sd-weighted="{&quot;min&quot;:0,&quot;max&quot;:200,&quot;step&quot;:0.1,&quot;units&quot;:&quot;ft&quot;,&quot;curve&quot;:{&quot;mid&quot;:20},&quot;end&quot;:{&quot;at&quot;:&quot;min&quot;,&quot;value&quot;:-99999,&quot;label&quot;:&quot;-∞&quot;},&quot;free&quot;:true,&quot;snapId&quot;:&quot;s12&quot;}">
         <input type="range" class="sd-wslider" tabindex="-1" min="0" max="1" step="0.001" value="0" aria-valuetext="0 ft" aria-label="Door Bottom">
         <input type="text" inputmode="decimal" class="sd-wbox" value="" id="sd-field-n" aria-description="The bottom of the doorway (an elevation), kept between Wall Bottom and Wall Top. Above the wall's bottom, the wall under the doorway still blocks sight for eyes lower than this while the door is open, and keeps stopping light (a window, or a hatch high in the wall). The slider's far left (-∞): as low as the wall. Auto (greyed): the wall's bottom (0 when it has none)." placeholder="0">
         <input type="number" class="sd-wvalue" name="sd-height-doorBottom" value="" step="any" hidden="" placeholder="0">
         <span class="sd-unit">ft</span>
-      </div>
+      </div><p class="sd-limit" hidden=""></p>
     </div></div></fieldset>",
     "<fieldset class="slow-doors-config-fieldset sd-section" data-sd-key="sd:main" style="--sd-label-colour: rgb(0, 0, 0);">
     <legend data-sd-collapse="sd:main"><i class="fa-solid fa-chevron-down sd-chev" role="button" aria-label="Slow Doors" tabindex="0" aria-expanded="true"></i><span class="sd-legend-title">Slow Doors</span><input type="checkbox" class="sd-legend-toggle slow-door-enabled-chk" name="flags.slow-doors.enabled" checked="" data-tooltip="Animate this door&amp;#39;s blocking in step with its opening and closing, instead of snapping open or shut." aria-label="Slow Doors"></legend>

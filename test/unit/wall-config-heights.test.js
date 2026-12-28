@@ -329,13 +329,67 @@ describe('a door\'s window', () => {
       expect([flags.doorTop, flags.doorHeight]).toEqual([null, 8]);
     });
 
-    it('ends the Door Bottom slider at the wall\'s top, where Door Top\'s range starts', async () => {
-      await typeIn('wallTop', '10');
-      await typeIn('doorTop', '14');
+    it('keeps every other slider still while a wall height moves', async () => {
+      await typeIn('doorTop', '9');
+      await typeIn('doorBottom', '2');
+      const places = () => ['wallBottom', 'doorTop', 'doorBottom'].map((k) => slider(k).value);
+      const before = places();
+      for (const top of ['5', '40', '12']) {
+        await typeIn('wallTop', top);
+        expect(places()).toEqual(before);
+      }
+    });
+
+    it('puts one height at one place on Wall Top, Door Top and Door Bottom', () => {
+      const places = ['wallTop', 'doorTop', 'doorBottom'].map((k) => kit.weightedOf(field(k)).position(6));
+      expect(places[1]).toBeCloseTo(places[0], 1);
+      expect(places[2]).toBeCloseTo(places[0], 1);
+    });
+
+    it('keeps a door height that a lowered wall limits, and says what applies', async () => {
+      await typeIn('doorTop', '11');
+      const note = () => row('doorTop').querySelector('.sd-limit');
+      expect(note().hidden).toBe(true);
+      writes.length = 0;
+      await typeIn('wallTop', '6');
+      expect([field('doorTop').value, box('doorTop').value, note().hidden, note().textContent]).toEqual(['11', '11', false, 'Limited to 6 ft']);
+      expect(writes.flatMap(([data]) => Object.keys(data)).filter((path) => path.includes('door'))).toEqual([]);
+      await typeIn('wallTop', '12');
+      expect([box('doorTop').value, note().hidden, flags.doorTop]).toEqual(['11', true, 11]);
+    });
+
+    it('brings a Door Bottom dragged past the wall\'s top back to it on release', async () => {
       drag('doorBottom', 1);
+      expect(row('doorBottom').querySelector('.sd-limit').hidden).toBe(false);
       await release('doorBottom');
-      expect(Number(field('doorBottom').value)).toBe(10);
-      expect(kit.weightedOf(field('doorTop')).valueAt(0)).toBe(10);
+      expect(field('doorBottom').value).toBe('12');
+      expect(flags.doorBottom).toBe(12);
+      expect(row('doorBottom').querySelector('.sd-limit').hidden).toBe(true);
+    });
+
+    it('holds a door height to the wall\'s exact top', async () => {
+      await typeIn('wallTop', '10.3');
+      await typeIn('doorTop', '14');
+      expect(flags.doorTop).toBe(10.3);
+    });
+
+    it('holds a typed wall height at the other one, which keeps its number', async () => {
+      await typeIn('wallBottom', '40');
+      await tick(5);
+      expect(wallDoc.flags['wall-profile']).toEqual({ top: 12, bottom: 12 });
+      expect([box('wallBottom').value, box('wallTop').value]).toEqual(['12', '12']);
+    });
+
+    it('stops a dragged wall height at the other one, which keeps its number', async () => {
+      drag('wallBottom', 0.6);
+      expect([field('wallBottom').value, box('wallBottom').value]).toEqual(['12', '12']);
+      drag('wallBottom', 0.3);
+      const dragged = Number(field('wallBottom').value);
+      await release('wallBottom');
+      await tick(5);
+      expect(dragged).toBeLessThan(12);
+      expect(wallDoc.flags['wall-profile']).toEqual({ top: 12, bottom: dragged });
+      expect(field('wallTop').value).toBe('12');
     });
   });
 

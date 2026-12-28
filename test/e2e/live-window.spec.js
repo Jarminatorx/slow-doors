@@ -151,6 +151,22 @@ test('Duration and Strength drag as kit rows, save once at rest, and close resto
   await expect.poll(animation).toEqual(before);
 });
 
+test('a door height keeps its number and its slider while the wall limits it', async ({ gmPage }) => {
+  const sheet = await open(gmPage);
+  const row = (key) => sheet.locator(`[data-sd-height-row="${key}"]`);
+  const type = async (key, value) => { await row(key).locator('.sd-wbox').fill(value); await row(key).locator('.sd-wbox').press('Tab'); };
+  await type('doorTop', '11');
+  const place = await row('doorTop').locator('.sd-wslider').inputValue();
+  await type('wallTop', '6');
+  await expect(row('doorTop').locator('.sd-limit')).toBeVisible();
+  await expect(row('doorTop').locator('.sd-limit')).toContainText('Limited to 6');
+  await expect(row('doorTop').locator('.sd-wbox')).toHaveValue('11');
+  await expect(row('doorTop').locator('.sd-wslider')).toHaveValue(place);
+  await sheet.screenshot({ path: test.info().outputPath('limited.png') });
+  await type('wallTop', '12');
+  await expect(row('doorTop').locator('.sd-limit')).toBeHidden();
+});
+
 test('Escape restores a value still being typed', async ({ gmPage }) => {
   const sheet = await open(gmPage);
   await sheet.locator(flag('bars')).fill('9');
