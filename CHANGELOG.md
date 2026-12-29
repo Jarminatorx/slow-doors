@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Wall heights apply from Foundry's Wall Palette.** Changing Wall Top, Wall Bottom, Door Top or Door Bottom there and pressing Apply did nothing. The rows also follow the selection: they kept the first wall's heights when you selected another.
 - **Animation Duration and Door Animation Strength have the kit's slider and number box.** Drag either one, or type in the box. Duration's slider runs from 100 to 5000 ms, and the box takes any longer time.
 - **The Light, Sight and Sound proximity distances can be dragged sideways**, as every other number in the wall window can.
 - Panel kit 4.3.0: the kit gives Foundry's own numbers their drag and sliders, so Slow Doors no longer carries its own code for them. A drag saves once, on release.

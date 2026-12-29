@@ -4,6 +4,7 @@ import { WALL_PROFILE_HEIGHTS, doorBand, getWallBounds, wallBoundsUpdate } from 
 import { MODULE_ID } from "../../host/settings.js";
 import { kit } from "../panel.js";
 import { showsDoor, showsSections, showsSlowDoorsOn } from "./door-facts.js";
+import { followPalette } from "./palette.js";
 import { DOOR, FIELDS, HEIGHT_FIELDS, heightSchema } from "./schema.js";
 import { text, unitsOf } from "./text.js";
 
@@ -128,6 +129,15 @@ function followWall(doc, fieldset, { grid, fit }) {
     });
   }
   sync();
+  return {
+    rows: Object.fromEntries(Object.keys(HEIGHT_FIELDS).map(key => [key, field(key)])),
+    read: (wall, key) => (key.startsWith("wall") ? wallHeights : doorHeights).read(wall, HEIGHT_FIELDS[key]),
+    show(key, value) {
+      field(key).value = value ?? "";
+      handle(key).refresh();
+      sync();
+    }
+  };
 }
 
 // The door rows show on doors, dimmed while Slow Doors is off for the door.
@@ -152,9 +162,10 @@ export const heightSection = {
     const fieldset = ui.section("sd:height", text("HeightLegend"), ui.grid(heightRows(doc, session, scale)), { cls: "sd-height" });
     target.append(fieldset);
     ui.finish(app, fieldset);
-    followWall(doc, fieldset, { grid, fit: () => host.fit() });
+    const heights = followWall(doc, fieldset, { grid, fit: () => host.fit() });
     showDoorRows(session, fieldset);
     const releases = [
+      followPalette({ app, onRedraw: listener => host.onRedraw(listener) }, fieldset, heights),
       session.subscribe(() => { showDoorRows(session, fieldset); host.fit(); }, [DOOR, FIELDS.enabled]),
       // The one height that preceded Door Top and Bottom goes with their first edit, and comes back with them on close.
       session.subscribe(changes => {

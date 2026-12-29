@@ -564,3 +564,43 @@ describe('a plain wall\'s window', () => {
     });
   });
 });
+
+describe("in Foundry's Wall Palette", () => {
+  const stored = (name) => app.querySelector(`[name="${name}"]`);
+  let changed;
+  const openPalette = async (dirty = new Set()) => {
+    app.remove();
+    app = mountWindow(page(true));
+    changed = [];
+    app.addEventListener('change', (ev) => changed.push(ev.target.name));
+    sheet = Object.assign(env.sheet(wallDoc, { element: app, title: 'Wall Palette' }), { isSelect: true, _dirtyFields: dirty });
+    foundry.applications.instances.set('s', sheet);
+    await render();
+  };
+  it("passes each height on to the field the palette saves", async () => {
+    await open(true);
+    await openPalette();
+    await typeIn('wallTop', '9');
+    await typeIn('doorTop', '6');
+    expect(stored('flags.wall-profile.top')).toMatchObject({ value: '9', disabled: false });
+    expect(stored('flags.slow-doors.doorTop')).toMatchObject({ value: '6', disabled: false, hidden: true });
+    expect(changed).toEqual(expect.arrayContaining(['flags.wall-profile.top', 'flags.slow-doors.doorTop']));
+  });
+  it("shows the heights of the walls selected next, and keeps an edit not yet applied", async () => {
+    await open(true);
+    const dirty = new Set();
+    await openPalette(dirty);
+    const other = env.wall({ id: 'w2', door: 1, flags: { 'wall-profile': { top: 30, bottom: 2 } } });
+    sheet.document = other;
+    await render();
+    expect([field('wallTop').value, field('wallBottom').value]).toEqual(['30', '2']);
+    await typeIn('wallTop', '20');
+    dirty.add('flags.wall-profile.top');
+    await render();
+    expect([field('wallTop').value, stored('flags.wall-profile.top').value]).toEqual(['20', '20']);
+    stored('flags.wall-profile.top').disabled = true;
+    app.querySelector('form').addEventListener('submit', (ev) => ev.preventDefault());
+    app.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect([stored('flags.wall-profile.top').disabled, stored('flags.wall-profile.bottom').disabled]).toEqual([false, true]);
+  });
+});
