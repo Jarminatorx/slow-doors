@@ -451,8 +451,8 @@
             "title": "A locked door rattles",
             "conditions": "The door is shut and locked.",
             "you": "Wait until the door stands still, then press Rattle the door.",
-            "expect": "The door shakes twice in its frame and stays shut.",
-            "pass": "Both shakes are small, and the doorway stays filled.",
+            "expect": "The door shakes four times in its frame and stays shut.",
+            "pass": "The shakes are easy to see, and the doorway stays filled.",
             "fail": "The door stays still, or opens.",
             "setup": [
               {

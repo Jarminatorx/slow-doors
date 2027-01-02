@@ -11,9 +11,9 @@ const SLIDE = 1.2;             // the gap slats slide open, x the token's half w
 const OPEN_THICKNESS = 0.15;   // a board turned edge-on is this share of the door's thickness
 const PEEK_TURN = 0.6;         // share of a quarter turn the peeked slats open
 
-// Bars sets the slat count; otherwise about one per SLAT_PX of door.
+// Bars sets the slat count; at 0, about one per SLAT_PX of door.
 export function louvreSlatCount(bars, coords, detail = 1) {
-  if (bars >= 2) return bars;
+  if (bars >= 1) return bars;
   return clamp(Math.round(segmentLength(coords) / (SLAT_PX * detail)), 4, FLAG_SCHEMA.bars.max);
 }
 

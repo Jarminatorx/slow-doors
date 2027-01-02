@@ -7,15 +7,15 @@ const ECHO_FIRST_BOOST = 1.4;      // the first bounce back is this much bigger;
 
 // The push over time: { s (signed openness; negative = swung back past
 // closed), done }. Hump 0 is the push, then `echo` smaller, quicker humps,
-// alternating sides when signed.
-export function passSwing(elapsed, { firstMs, echo, amplitude, signed, fromHump = 0 }) {
-  let t = elapsed, ms = firstMs * Math.pow(ECHO_QUICKEN, fromHump), a = amplitude * Math.pow(ECHO_DECAY, fromHump);
+// alternating sides when signed. `decay` and `quicken`: what each keeps of the last one's swing and time.
+export function passSwing(elapsed, { firstMs, echo, amplitude, signed, fromHump = 0, decay = ECHO_DECAY, quicken = ECHO_QUICKEN }) {
+  let t = elapsed, ms = firstMs * Math.pow(quicken, fromHump), a = amplitude * Math.pow(decay, fromHump);
   for (let k = fromHump; k <= echo; k++) {
     if (t < ms) {
       const v = a * (k >= 1 ? ECHO_FIRST_BOOST : 1) * Math.sin(Math.PI * t / ms);
       return { s: signed && k % 2 ? -v : v, done: false };
     }
-    t -= ms; ms *= ECHO_QUICKEN; a *= ECHO_DECAY;
+    t -= ms; ms *= quicken; a *= decay;
   }
   return { s: 0, done: true };
 }

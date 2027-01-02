@@ -344,6 +344,18 @@ describe('api.rattle', () => {
     expect({ ds: wallDoc.ds, sight: real.sight, y: Math.abs(sprites()[0].y) }).toEqual({ ds: 2, sight: 20, y: 0 });
   });
 
+  it('shakes four times by default, for long enough to see', async () => {
+    atRest('slide', { echo: 0 });
+    features.api.rattle('door1');
+    const xs = [];
+    for (let i = 0; i < 60 && host.doors.motions.has('door1'); i++) { env.step(10); xs.push(sp().x); }
+    const moved = xs.map((x) => Math.abs(x - xs.at(-1)));
+    const peaks = moved.filter((m, i) => i && m > moved[i - 1] && m >= (moved[i + 1] ?? 0));
+    expect(peaks).toHaveLength(4);
+    expect(Math.min(...peaks)).toBeGreaterThan(Math.max(...peaks) * 0.5);
+    expect(xs.length * 10).toBeGreaterThan(400);
+  });
+
   it('leaves a Revolving door alone', () => {
     atRest('revolving');
     expect(features.api.rattle('door1')).not.toContain('Rattled');

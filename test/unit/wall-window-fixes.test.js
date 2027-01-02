@@ -22,6 +22,25 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('Bars at 0', () => {
+  const unit = () => page.$('[name="flags.slow-doors.bars"]').closest('.sd-slide').querySelector('.sd-unit').textContent;
+  const bars = (value) => page.put(page.$('[name="flags.slow-doors.bars"]'), String(value));
+
+  it('reads Auto on a door of slats, and only there', async () => {
+    await open({ type: 'louvres' });
+    expect(unit()).toBe('Auto');
+    await bars(1);
+    expect(unit()).toBe('');
+    await bars(0);
+    expect(unit()).toBe('Auto');
+  });
+
+  it('reads nothing on a swing door', async () => {
+    await open({ type: 'swing' });
+    expect(unit()).toBe('');
+  });
+});
+
 describe('Loop', () => {
   const box = () => page.$('.panel-footer-switch input');
 

@@ -223,7 +223,7 @@
             "run": [
               {
                 "label": "Open the door",
-                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const door = by(\"Wall\", \"door\"), seen = [];\n        if (door.ds !== 0) { await door.update({ ds: 0 }); await pause(2000); }\n        const start = performance.now();\n        const hooks = [\"opening\", \"blast\", \"opened\"].map(name => [name, Hooks.on(\"slowDoors.\" + name, d => { if (d.id === door.id) seen.push(name + \" at \" + Math.round(performance.now() - start) + \" ms\"); })]);\n        await door.update({ ds: 1 }); await pause(2500); hooks.forEach(([name, id]) => Hooks.off(\"slowDoors.\" + name, id)); return seen.join(\"\\n\");"
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const door = by(\"Wall\", \"door\"), seen = [];\n        while (door.ds !== 0) { await door.update({ ds: 0 }); await pause(2000); }\n        const start = performance.now();\n        const hooks = [\"opening\", \"blast\", \"opened\"].map(name => [name, Hooks.on(\"slowDoors.\" + name, d => { if (d.id === door.id) seen.push(name + \" at \" + Math.round(performance.now() - start) + \" ms\"); })]);\n        await door.update({ ds: 1 }); await pause(2500); hooks.forEach(([name, id]) => Hooks.off(\"slowDoors.\" + name, id)); return seen.join(\"\\n\");"
               }
             ]
           }

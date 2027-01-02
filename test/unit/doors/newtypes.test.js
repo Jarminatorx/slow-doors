@@ -29,6 +29,10 @@ describe('louvres', () => {
     expect(louvreSlatCount(0, c)).toBe(10);
   });
 
+  it('are one board at 1', () => {
+    expect(louvreSlatCount(1, c)).toBe(1);
+  });
+
   it('take their slat count from Bars', () => {
     expect(louvreSlatCount(6, c)).toBe(6);
     flags.bars = 6;

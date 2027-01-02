@@ -9,7 +9,7 @@ import { cleanFields } from "./field-cleaning.js";
 import { addLoopSwitch } from "./loop-switch.js";
 import { macroListHtml, wireMacroList } from "./macro-list.js";
 import { followPreviews } from "./previews.js";
-import { defaultEcho, walksByDefault, watchLockoutLength, watchRelevance } from "./relevance.js";
+import { barsUnit, defaultEcho, walksByDefault, watchLockoutLength, watchRelevance } from "./relevance.js";
 import { controlsFor, group, row, toggle, typesWith } from "./rows.js";
 import { DOOR, doorSchema, FIELDS } from "./schema.js";
 import { text, unitsOf } from "./text.js";
@@ -34,10 +34,10 @@ function appearanceRows(f, units) {
 `;
 }
 
-function barsGroup(f) {
+function barsGroup(f, type) {
   const { slider, percent, checkbox, randomRows } = controlsFor(f);
   return group("sd:bars", "SectionBars",
-    row("Bars", slider("bars", 1))
+    row("Bars", slider("bars", 1, barsUnit(type, f.bars)))
     + row("BarRatio", percent("barRatio"))
     + randomRows("bar")
     + row("BarsSolid", checkbox("barsSolid")),
@@ -104,7 +104,7 @@ function sectionHtml(wallDoc, enabled) {
     <div class="sd-body">
       <div class="sd-grid">${appearanceRows(f, units)}
       </div>
-      ${barsGroup(f)}
+      ${barsGroup(f, wallDoc.animation?.type)}
       ${fragmentsGroup(f, units)}
       ${revolvingGroup(f)}
       ${airlockGroup(f)}

@@ -1,5 +1,6 @@
 import { DEFAULT_TYPE, typeOf } from "../../types/registry.js";
 import { kit } from "../panel.js";
+import { text } from "./text.js";
 import { DURATION, FIELDS, STRENGTH, TYPE } from "./schema.js";
 
 export const defaultEcho = type => typeOf(type).passThrough.echo;
@@ -25,6 +26,9 @@ export function watchLockoutLength(host, section) {
   return session.subscribe(update, [FIELDS.lockout, DURATION]);
 }
 
+/** What stands beside the Bars number: a door of slats picks their number at 0. */
+export const barsUnit = (type, bars) => (typeOf(type || DEFAULT_TYPE).slats && !(Number(bars) > 0) ? text("Auto") : "");
+
 /** A row that cannot apply to the door's type is hidden. One that waits for more bars is dimmed. */
 export function watchRelevance(host, section) {
   const { session } = host;
@@ -35,6 +39,7 @@ export function watchRelevance(host, section) {
     const type = session.get(TYPE) ?? "";
     const tooFew = (Number(session.get(FIELDS.bars)) || 0) < 2;
     for (const key of ["barRandomness", "barSeed"]) kit.dim(field(key).closest(".sd-row"), "bars", tooFew);
+    field("bars").closest(".sd-slide").querySelector(".sd-unit").textContent = barsUnit(type, session.get(FIELDS.bars));
     if (type === shownType) return;
     shownType = type;
     for (const el of section.querySelectorAll("[data-sd-types]")) el.hidden = !el.dataset.sdTypes.split(",").includes(type);

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- **A rattle is easier to see.** It is four shakes that fade slowly, where it was two quick ones. `api.rattle`'s `times` is 4 unless given, and each shake lasts about a tenth of a second.
+- **Louvres: Bars at 1 is one board, and Bars at 0 reads Auto.** Both picked a number of slats for the door's width, with nothing to say so.
+- **The guided test reports two checks correctly.** Walk up to the door said "shut" when you pressed Walk away before it had finished looking, and Open the door could miss "opening" when pressed again while it was still shutting the door.
+
 ## 2.4.0
 - **Wall heights apply from Foundry's Wall Palette.** Changing Wall Top, Wall Bottom, Door Top or Door Bottom there and pressing Apply did nothing. The rows also follow the selection: they kept the first wall's heights when you selected another.
 - **Animation Duration and Door Animation Strength have the kit's slider and number box.** Drag either one, or type in the box. Duration's slider runs from 100 to 5000 ms, and the box takes any longer time.

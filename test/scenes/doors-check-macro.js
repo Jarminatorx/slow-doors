@@ -186,7 +186,7 @@
     steps: [{
       title: "It opens as the walker comes and shuts as it leaves", conditions: "The sci-fi door is shut and opens when a token is within 10 ft. The walker stands 20 ft south of it.", you: "Press Walk up to the door. Once it is open, press Walk away.",
       expect: "The door opens after the walker comes up to it, and shuts after the walker leaves.", pass: "Under the row of buttons, Walk up to the door says the door is open, and Walk away says it is shut.", fail: "Walk up to the door says shut, or Walk away says open.", setup: [],
-      run: [["Walk up to the door", 6], ["Walk away", 9]].map(([text, y]) => walk(text, 6.5, y, `await pause(2500); return "The door is " + states[by("Wall", "scifi").ds] + ".";`))
+      run: [["Walk up to the door", 6, 1], ["Walk away", 9, 0]].map(([text, y, ds]) => walk(text, 6.5, y, `for (let waited = 0; by("Wall", "scifi").ds !== ${ds} && waited < 2500; waited += 50) await pause(50); return "The door is " + states[by("Wall", "scifi").ds] + ".";`))
     }]
   };
 
@@ -201,7 +201,7 @@
     steps: [
       {
         title: "A locked door rattles", conditions: "The door is shut and locked.", you: "Wait until the door stands still, then press Rattle the door.",
-        expect: "The door shakes twice in its frame and stays shut.", pass: "Both shakes are small, and the doorway stays filled.", fail: "The door stays still, or opens.", setup: [state("door", LOCKED)], hold: 5,
+        expect: "The door shakes four times in its frame and stays shut.", pass: "The shakes are easy to see, and the doorway stays filled.", fail: "The door stays still, or opens.", setup: [state("door", LOCKED)], hold: 5,
         run: [{ label: "Rattle the door", js: `${FIND} return game.modules.get("slow-doors").api.rattle(by("Wall", "door").id);` }]
       },
       {
@@ -226,7 +226,7 @@
       title: "A blast door tells macros what happens, in order", conditions: "The blast door is shut. It takes a second and a half to open.", you: "Press Open the door and wait three seconds.",
       expect: "Three lines show under the row of buttons, in this order: opening, blast, opened.", pass: "Opening is near 0 ms, blast before 1500 ms and opened near 1500 ms.", fail: "A line is missing, repeated or out of order.", setup: [],
       run: [{ label: "Open the door", js: `${FIND} const door = by("Wall", "door"), seen = [];
-        if (door.ds !== 0) { await door.update({ ds: 0 }); await pause(2000); }
+        while (door.ds !== 0) { await door.update({ ds: 0 }); await pause(2000); }
         const start = performance.now();
         const hooks = ["opening", "blast", "opened"].map(name => [name, Hooks.on("slowDoors." + name, d => { if (d.id === door.id) seen.push(name + " at " + Math.round(performance.now() - start) + " ms"); })]);
         await door.update({ ds: 1 }); await pause(2500); hooks.forEach(([name, id]) => Hooks.off("slowDoors." + name, id)); return seen.join("\\n");` }]

@@ -34,7 +34,7 @@
       "Legend": "Slow Doors",
       "Lockout": "Lock while moving",
       "Bars": "Bars",
-      "BarsHint": "Split the door into bars that let sight, light and sound through the gaps (movement stays blocked). 0 or 1 = a solid door. On a Louvres door this is the number of slats instead.",
+      "BarsHint": "Split the door into bars that let sight, light and sound through the gaps (movement stays blocked). 0 or 1 = a solid door. On a Louvres door this is the number of slats instead, and 0 (Auto) fits the number to the width of the door.",
       "BarRandomness": "Randomness",
       "BarRandomnessHint": "How uneven the bars are: bar and gap widths. 0 = perfectly even.",
       "BarRatio": "Bar Width",

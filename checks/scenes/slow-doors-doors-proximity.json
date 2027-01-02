@@ -390,11 +390,11 @@
             "run": [
               {
                 "label": "Walk up to the door",
-                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\");\n    await t.move([{ x: 650, y: 600, action: \"walk\" }]); for (let waited = 0; t.y !== 600 && waited < 4000; waited += 100) await pause(100); await pause(2500); return \"The door is \" + states[by(\"Wall\", \"scifi\").ds] + \".\";"
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\");\n    await t.move([{ x: 650, y: 600, action: \"walk\" }]); for (let waited = 0; t.y !== 600 && waited < 4000; waited += 100) await pause(100); for (let waited = 0; by(\"Wall\", \"scifi\").ds !== 1 && waited < 2500; waited += 50) await pause(50); return \"The door is \" + states[by(\"Wall\", \"scifi\").ds] + \".\";"
               },
               {
                 "label": "Walk away",
-                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\");\n    await t.move([{ x: 650, y: 900, action: \"walk\" }]); for (let waited = 0; t.y !== 900 && waited < 4000; waited += 100) await pause(100); await pause(2500); return \"The door is \" + states[by(\"Wall\", \"scifi\").ds] + \".\";"
+                "js": "const by = (type, id) => canvas.scene.getEmbeddedCollection(type).find(d => d.flags[\"guided-test\"]?.id === id);\n    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));\n    const states = [\"shut\", \"open\", \"locked\"]; const t = by(\"Token\", \"walker\");\n    await t.move([{ x: 650, y: 900, action: \"walk\" }]); for (let waited = 0; t.y !== 900 && waited < 4000; waited += 100) await pause(100); for (let waited = 0; by(\"Wall\", \"scifi\").ds !== 0 && waited < 2500; waited += 50) await pause(50); return \"The door is \" + states[by(\"Wall\", \"scifi\").ds] + \".\";"
               }
             ]
           }
