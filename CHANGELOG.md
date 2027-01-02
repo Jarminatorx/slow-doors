@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.4.1
 - **A rattle is easier to see.** It is four shakes that fade slowly, where it was two quick ones. `api.rattle`'s `times` is 4 unless given, and each shake lasts about a tenth of a second.
 - **Louvres: Bars at 1 is one board, and Bars at 0 reads Auto.** Both picked a number of slats for the door's width, with nothing to say so.
 - **The guided test reports two checks correctly.** Walk up to the door said "shut" when you pressed Walk away before it had finished looking, and Open the door could miss "opening" when pressed again while it was still shutting the door.
